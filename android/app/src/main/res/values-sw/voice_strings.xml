@@ -1,0 +1,22 @@
+<resources>
+    <string name="voice_permission_missing">Ruhusu maikrofoni katika mipangilio ya HellFire Ass, au andika.</string>
+    <string name="voice_local_unavailable">Utambuzi wa sauti kwenye simu haupatikani. Andika; huduma ya mtandao haijaanzishwa.</string>
+    <string name="voice_language_unavailable">Lugha hii haipatikani kwa utambuzi kwenye simu. Sakinisha kifurushi chake cha sauti bila mtandao katika mipangilio ya Android, au andika.</string>
+    <string name="voice_listening">Ninasikiliza kwenye simu hii…</string>
+    <string name="voice_processing">Ninachakata kwenye simu hii…</string>
+    <string name="voice_checking_language">Ninaangalia lugha za sauti zilizosakinishwa…</string>
+    <string name="voice_start_failed">Utambuzi kwenye simu haukuanza au ulikatizwa. Jaribu tena, au andika.</string>
+    <string name="voice_no_match">Sauti haikusikika vizuri. Jaribu tena, au andika.</string>
+    <string name="voice_busy">Maikrofoni au kitambua sauti kinatumika. Simamisha rekodi nyingine, au andika.</string>
+    <string name="voice_check_transcript">Nimesikia kwenye simu. Hakiki majina, kiasi na muda kabla ya kutuma.</string>
+    <string name="voice_uncertain_transcript">Sauti haikuwa wazi. Hakiki majina, kiasi na muda hapa chini, au rudia kabla ya kutuma.</string>
+    <string name="voice_check_proposal">Sauti haikuwa wazi. Hakiki pendekezo lote na uthibitishe kwenye skrini, au ulirudie. Ndiyo ya sauti haitatekeleza pendekezo hili.</string>
+    <string name="voice_confirm_prompt">Sema ndiyo kuthibitisha, au hapana kughairi.</string>
+    <string name="voice_confirmation_uncertain">Uthibitisho haukuwa wazi. Sema ndiyo au hapana pekee, au tumia skrini.</string>
+    <string name="voice_finish">Maliza kuzungumza</string>
+    <string name="voice_cancel">Ghairi maikrofoni</string>
+    <string name="voice_stopped">Maikrofoni imesimamishwa. Sauti isiyokamilika haijatumwa.</string>
+    <string name="voice_stop_reading">Acha kusoma</string>
+    <string name="voice_output_ready">Sauti bila mtandao iko tayari kwa lugha iliyochaguliwa.</string>
+    <string name="voice_output_unavailable">Sauti bila mtandao haipatikani kwa lugha hii au imekatizwa. Soma jibu, au sakinisha sauti bila mtandao katika mipangilio ya Android.</string>
+</resources>

@@ -1,0 +1,13 @@
+# Synthetic recognition outputs, not audio/model accuracy. first hypothesis<TAB>alternate<TAB>confidence<TAB>needs review
+nimelipa bodaboda elfu tano	nimelipa bodaboda elfu kumi	0.91	true
+log cash lunch 5000	log cash lunch 50000	0.95	true
+nikumbushe kumpigia Asha kesho saa nne asubuhi	nikumbushe kumpigia Aisha kesho saa nne asubuhi	0.9	true
+remind me to call Juma tomorrow 5pm	remind me to call Juma tomorrow 5am	0.91	true
+nikumbushe kesho saa tisa alasiri	nikumbushe kesho saa sita alasiri	0.9	true
+remember Mwanaisha: call after 17:00	remember Mwanahawa: call after 17:00	0.87	true
+log cash nauli 3000 na chakula 7000	log cash nauli 3000 na chakula 7000	0.95	false
+How much did I spend jana?	how much did I spend jana	0.92	false
+nikumbushe kutuma invoice Friday saa nne asubuhi	nikumbushe kutuma invoice Friday saa nne asubuhi	0.42	true
+Nimepokea 50000 kutoka kwa Juma.	nimepokea 50000 kutoka kwa Juma	0.91	false
+email asha@example.invalid: invoice	 email aisha@example.invalid: invoice	0.92	true
+remind me to call Zawadi in 20 minutes	remind me to call Zawadi in 30 minutes	0.93	true
