@@ -1,0 +1,5 @@
+<resources>
+    <string name="memory_owner_correction">Sahihisho lako</string>
+    <string name="memory_valid_since">Toleo la sasa tangu %1$s</string>
+    <string name="memory_previous_period">Toleo la awali: %1$s hadi %2$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="memory_owner_correction">Your correction</string>
+    <string name="memory_valid_since">Current version since %1$s</string>
+    <string name="memory_previous_period">Previous version: %1$s to %2$s</string>
+</resources>

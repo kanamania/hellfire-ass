@@ -26,11 +26,11 @@ class TaskConditionsTest {
     }
     @Test fun `conditions are met only when HellFire can see it`() {
         val set = now.toEpochMilli()
-        assertTrue(TaskConditions.met("DEBT_UNPAID:juma", listOf(DebtBalance("Juma Ali", 0, set, null)), emptyList(), emptyMap(), set))
+        assertFalse(TaskConditions.met("DEBT_UNPAID:juma", listOf(DebtBalance("Juma Ali", 0, set, null)), emptyList(), emptyMap(), set)) // a person-wide balance is not a particular loan
         assertFalse(TaskConditions.met("DEBT_UNPAID:juma", listOf(DebtBalance("Juma Ali", 50_000, set, null)), emptyList(), emptyMap(), set))
         assertFalse(TaskConditions.met("DEBT_UNPAID:juma", emptyList(), emptyList(), emptyMap(), set)) // unknown: remind anyway
         val reply = Interaction("tel:712345678", "+255712345678", "SMS", true, set + 60_000, "Nimeona", "s1")
-        assertTrue(TaskConditions.met("NO_REPLY:asha", emptyList(), listOf(reply), mapOf("tel:712345678" to "Asha"), set))
+        assertFalse(TaskConditions.met("NO_REPLY:asha", emptyList(), listOf(reply), mapOf("tel:712345678" to "Asha"), set)) // no specific request linked: remind anyway
         assertFalse(TaskConditions.met("NO_REPLY:asha", emptyList(), listOf(reply.copy(at = set - 60_000)), mapOf("tel:712345678" to "Asha"), set))
         assertFalse(TaskConditions.met("NO_REPLY:asha", emptyList(), listOf(reply.copy(incoming = false)), mapOf("tel:712345678" to "Asha"), set))
     }
