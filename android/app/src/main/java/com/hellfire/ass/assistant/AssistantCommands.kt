@@ -197,7 +197,7 @@ object AssistantCommands {
                 requireNotNull(app.database.ownerCommands().find(command.proposalId))
             }
         }
-        if (record.schedulePending) reconcile(app, record)
+        if (record.schedulePending) reconcileApprovedCommand { reconcile(app, record) }
         return if (duplicate) "Already applied." else requireNotNull(record.result)
     }
 

@@ -133,11 +133,8 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         pending = null
         confirmButton?.visibility = View.GONE
         queryJob = scope.launch {
-            lastAnswer = try {
-                withContext(Dispatchers.IO) { AssistantCommands.execute(app, command) }
-            } catch (e: CancellationException) { throw e }
-            catch (e: IllegalArgumentException) { e.message ?: "Command could not be applied." }
-            catch (caught: Exception) { Diagnostics.warn(caught); "Command could not be fully applied. Open HellFire Ass to check; nothing was sent." }
+            val outcome = withContext(Dispatchers.IO) { runConfirmedCommand { AssistantCommands.execute(app, command) } }
+            lastAnswer = if (outcome.state == CommandState.SCHEDULING_PENDING) strings(R.string.assistant_scheduling_pending) else outcome.message
             answerView?.text = lastAnswer
             lastSpokenAnswer = SpokenAnswer.of(lastAnswer)
             if (voiceTurn) say(SpokenAnswer.of(lastAnswer))
