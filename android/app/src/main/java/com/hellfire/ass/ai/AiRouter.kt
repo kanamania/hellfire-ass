@@ -2,6 +2,7 @@ package com.hellfire.ass.ai
 
 import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.events.NotificationSnapshot
+import com.hellfire.ass.data.SourceEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -65,16 +66,31 @@ class AiRouter(
     suspend fun generate(
         task: AiTask, text: String, manual: ModelRef? = null, kind: InputKind = InputKind.USER_TEXT,
         required: Set<Capability> = setOf(Capability.TEXT),
-    ): RoutedGeneration = inference.withLock {
+    ): RoutedGeneration = generateRequest(task, text, manual, kind, required)
+
+    /** Captured input never reaches this method automatically: a source/category preview needs fresh owner approval. */
+    suspend fun generatePersonal(preview: PersonalEvidencePreview, approval: PersonalEvidenceApproval,
+        currentSources: suspend () -> List<SourceEvent>): RoutedGeneration =
+        generateRequest(preview.task, preview.prompt, preview.destination, InputKind.USER_TEXT, setOf(Capability.TEXT), preview, approval, currentSources)
+
+    private suspend fun generateRequest(task: AiTask, text: String, manual: ModelRef?, kind: InputKind,
+        required: Set<Capability>, personal: PersonalEvidencePreview? = null, approval: PersonalEvidenceApproval? = null,
+        currentSources: (suspend () -> List<SourceEvent>)? = null): RoutedGeneration = inference.withLock {
         if (text.isBlank() || text.toByteArray(Charsets.UTF_8).size > 32_000) throw AiException(AiError.INVALID_REQUEST)
+        if (personal != null) requireNotNull(approval).consume(personal, clock.millis())
         val initial = try { store.read() } catch (e: AiException) {
-            if (task != AiTask.CHAT) throw e
+            if (task != AiTask.CHAT || personal != null) throw e
             val generated = providers.getValue(ProviderId.LOCAL).generate("", GenerationRequest(OfflineProvider.MODEL, text, required = required))
             return@withLock RoutedGeneration(UUID.randomUUID().toString(), ProviderId.LOCAL, generated,
                 listOf(RouteAttempt(OfflineProvider.ref, AiError.STORAGE)))
         }
         // A manual choice becomes preferred; the saved fallback list remains visible and ordered.
-        val route = if (kind != InputKind.USER_TEXT) listOf(OfflineProvider.ref)
+        if (personal != null) {
+            if (!initial.cloudEnabled || manual?.provider == ProviderId.LOCAL) throw AiException(AiError.PRIVACY)
+            personal.verifySources(requireNotNull(currentSources).invoke())
+        }
+        val route = if (personal != null) listOf(requireNotNull(manual)) // Approval names this exact destination; no cloud fallback.
+            else if (kind != InputKind.USER_TEXT) listOf(OfflineProvider.ref)
             else if (manual != null) listOf(manual) + initial.route(task).drop(1) else initial.route(task)
         val failures = mutableListOf<RouteAttempt>()
         val requestId = UUID.randomUUID().toString()
@@ -98,9 +114,9 @@ class AiRouter(
                 record(AiAudit(requestId, clock.millis(), task, ref.provider, ref.model, preflight.name))
                 continue
             }
-            val safe = if (local) text else CloudPrivacy.redact(text)
+            val safe = if (local || personal != null) text else CloudPrivacy.redact(text)
             val offlineHelp = local && (provider as? OfflineProvider)?.generalPurpose != true
-            val prompt = if (offlineHelp) safe else when (task) {
+            val prompt = if (offlineHelp || personal != null) safe else when (task) {
                 AiTask.CHAT -> safe
                 AiTask.REASONING -> "Reason carefully about this user-provided question:\n$safe"
                 AiTask.DRAFT -> "Draft a reply for review. Do not send anything:\n$safe"

@@ -169,9 +169,13 @@ object WebSync {
      * so an interrupted pass resumes without resending finished kinds.
      */
     suspend fun run(db: EventDatabase, cipher: PayloadCipher, saved: JSONObject?, call: Call, save: (JSONObject) -> Unit, now: Long = System.currentTimeMillis(),
-        device: String? = null): Counts {
+        device: String? = null, selectedKinds: Set<String> = WebProjectionPolicy.allKinds): Counts {
+        WebProjectionPolicy.validate(selectedKinds)
         val remote = call.send("GET", "/api/sync/state", null).getString("dataset")
-        val previous = saved?.takeIf { it.optString("dataset") == remote && it.has("rows") }
+        val selection = selectedKinds.sorted().joinToString(",")
+        // A batch can reach the server just before the process dies without saving its ids locally. Reset on consent
+        // changes so excluded rows cannot survive merely because that final id checkpoint was lost.
+        val previous = saved?.takeIf { it.optString("dataset") == remote && it.has("rows") && it.has("selection") && it.optString("selection") == selection }
         // Owner news choices made on the web go into Room first, so this pass pushes the merged state.
         var newsSeq = previous?.optLong("newsActionSeq") ?: 0L
         val actions = newsActions(call, newsSeq)
@@ -180,7 +184,8 @@ object WebSync {
             newsSeq = maxOf(newsSeq, actions.maxOf { it.seq })
         }
         val state = previous ?: JSONObject()
-            .put("dataset", call.send("POST", "/api/sync/reset", JSONObject().apply { device?.let { put("device", it) } }).getString("dataset")).put("rows", JSONObject()).also(save)
+            .put("dataset", call.send("POST", "/api/sync/reset", JSONObject().apply { device?.let { put("device", it) } }).getString("dataset"))
+            .put("selection", selection).put("rows", JSONObject()).also(save)
         state.put("newsActionSeq", newsSeq)
         val dataset = state.getString("dataset")
         val held = state.getJSONObject("rows")
@@ -188,10 +193,12 @@ object WebSync {
         var upserted = 0
         var deleted = 0
         var bytes = 0
-        for (kind in kinds.map { it.name } + "summary") {
+        // Remove excluded kinds before offering any newly selected data. Interrupted removals resume from saved ids.
+        val orderedKinds = (kinds.map { it.name } + "summary").sortedBy { it in selectedKinds }
+        for (kind in orderedKinds) {
             currentCoroutineContext().ensureActive()
             val spec = kinds.firstOrNull { it.name == kind }
-            val local = if (spec == null) summary(db, now) else read(sql, spec, now)
+            val local = if (kind !in selectedKinds) emptyMap() else if (spec == null) summary(db, now) else read(sql, spec, now)
             val server = held.optJSONObject(kind) ?: JSONObject().also { held.put(kind, it) }
             val changed = local.filter { server.optString(it.key) != it.value.hash }
             val gone = server.keys().asSequence().filter { it !in local }.toList()
@@ -301,11 +308,23 @@ object WebSync {
     fun readStatus(context: Context): String = context.getSharedPreferences(CONFIG, Context.MODE_PRIVATE).getString("status", "Off").orEmpty()
 
     /** Saves a new server and token; a different server starts from a full copy. */
-    fun enable(app: HellFireApp, url: String, token: String) {
+    fun enable(app: HellFireApp, url: String, token: String, selectedKinds: Set<String> = emptySet()) {
         validate(url, token)
-        app.secrets.save(CONFIG, JSONObject().put("url", url.trim().trimEnd('/')).put("token", token).put("generation", UUID.randomUUID().toString()))
+        app.secrets.save(CONFIG, WebProjectionPolicy.write(JSONObject().put("url", url.trim().trimEnd('/')).put("token", token)
+            .put("generation", UUID.randomUUID().toString()), selectedKinds))
         schedule(app); now(app)
         status(app, "Waiting for the first sync")
+    }
+
+    /** Excluded server rows are removed by the next successful sync; offline servers still retain their old copy. */
+    suspend fun select(app: HellFireApp, selectedKinds: Set<String>) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val config = requireNotNull(app.secrets.read(CONFIG)) { "Connect a web server first." }
+            WebProjectionPolicy.write(config, selectedKinds).put("generation", UUID.randomUUID().toString())
+            app.secrets.save(CONFIG, config)
+            status(app, "Selection saved · excluded server copies await deletion on the next successful sync")
+        }
+        schedule(app); now(app)
     }
 
     /** Stops syncing. With [wipe], the server copy is deleted first; failure to reach the server keeps sync on. */
@@ -330,6 +349,11 @@ class WebSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             val app = applicationContext as HellFireApp
             try {
                 val config = app.secrets.read(WebSync.CONFIG) ?: return@withLock Result.success()
+                val selectedKinds = WebProjectionPolicy.read(config)
+                if (selectedKinds == null) {
+                    WebSync.status(app, "Paused · choose web-copy categories in Settings. Existing server data remains until deletion succeeds.")
+                    return@withLock Result.success()
+                }
                 val generation = config.getString("generation")
                 WebSync.status(app, "Syncing")
                 // Web commands first, so this pass already mirrors their results.
@@ -337,7 +361,7 @@ class WebSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 val counts = WebSync.run(app.database, app.cipher, app.secrets.read(WebSync.STATE),
                     WebSync.https(config.getString("url"), config.getString("token")),
                     save = { state -> if (app.secrets.read(WebSync.CONFIG)?.optString("generation") == generation) app.secrets.save(WebSync.STATE, state) else throw Superseded() },
-                    device = WebSync.device(app))
+                    device = WebSync.device(app), selectedKinds = selectedKinds)
                 PerfLog.record("web_sync_rows", counts.upserted.toLong() + counts.deleted)
                 PerfLog.record("web_sync_bytes", counts.bytes.toLong())
                 WebSync.status(app, "Synced · ${counts.upserted} updated, ${counts.deleted} removed", success = true)

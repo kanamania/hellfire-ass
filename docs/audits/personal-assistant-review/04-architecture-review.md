@@ -2,6 +2,74 @@
 
 Audit target `main @ 85f5ae5`. `A/` = `android/app/src/main/java/com/hellfire/ass/`.
 
+## Privacy implementation update — 2026-12-07 (HF-094)
+
+The findings below describe the earlier audit target. This update records the
+new privacy implementation; Android compilation/runtime checks are deferred until
+all requested task implementations are complete, per the owner.
+
+- **Selected plaintext projections:** Web access now requires an explicit set of
+  record kinds. New connections select nothing by default. Existing configurations
+  without a selection pause ordinary uploads until reviewed; they do not silently
+  opt into the new policy. A changed selection uses the existing dataset-reset
+  flow to remove the active mirror before selected-only resync, including uploads
+  whose final local id checkpoint was lost in a crash. A lost local tracking state
+  also resets the mirror. This clears pending browser commands/news choices; the
+  settings action discloses that consequence. Offline/unreachable servers retain
+  their previous copy until deletion
+  succeeds, and the settings page says so. Server backups can retain older copies.
+- **Encryption tradeoff:** the existing encrypted library already provides opaque
+  records, passphrase-derived keys, tombstones and browser decryption for supported
+  media/library entities. It cannot transparently replace the ordinary mirror:
+  money/task/message/memory projections use different types, server-side JSONB
+  search and overview queries expect plaintext, and browser commands refer to
+  those records. Replacing them requires corresponding browser decryption,
+  search and command changes plus a deliberate key-recovery flow. This slice
+  preserves the owner's intentional plaintext mirror, reduces its scope through
+  explicit per-kind consent, and retains the separate encrypted library. It does
+  not mislabel HTTPS or server disk encryption as end-to-end protection.
+- **One-request cloud evidence:** the source page can prepare a question about
+  one accessible, non-security-sensitive source. The complete redacted request,
+  source ID, category and exact provider/model are displayed before approval.
+  The approval is single-use, expires after five minutes, is bound to that exact
+  preview and destination, and is not persisted/restored. Source deletion,
+  changed content or protected/unavailable state invalidates the preview before
+  sending. No source collection, attachments or original recordings are included.
+  Names/sensitive prose can remain after email/number redaction; the preview
+  explicitly explains provider retention and potential charges.
+- **Boundaries preserved:** automatic captured-input routes remain local-only;
+  the existing global cloud switch, provider enablement, credentials, capability
+  and spending checks still apply. Personal-evidence requests cannot fall back
+  to another cloud destination. Responses are interpretations for review and
+  cannot execute actions. Web projection selection is separate from cloud consent.
+- **Verification:** regression tests were authored for selective upload/removal,
+  legacy consent, changed/protected sources, exact request text, consent expiry,
+  single use, disabled cloud, budget denial and destination-bound failures.
+  These Android tests have not yet been run; no phone/live-provider claim is made.
+
+## Dependency remediation update — 2026-12-07 (HF-095)
+
+The WhatsApp worker retains `whatsapp-web.js` 1.34.8 and its existing Puppeteer
+override. Only the optional transitive `cross-spawn` lock entry changes from 7.0.6
+to compatible 7.1.2, addressing the Windows command/argument-injection advisories
+without a major upgrade or npm's proposed WhatsApp downgrade. The critical
+[Windows batch-file advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+does not affect other platforms; it was not evidence of an exploitable Linux relay.
+
+The six remaining full-lockfile moderate findings belong to the optional
+RemoteAuth/archive dependency tree. The selected connection uses LocalAuth, and
+the documented systemd/CI install omits optional dependencies. A fresh isolated
+`npm ci --omit=dev --omit=optional --ignore-scripts` installed that production set:
+worker tests passed 6/6, importing `whatsapp-web.js` and constructing LocalAuth
+succeeded without starting a browser, and `npm run audit:production` reported zero
+vulnerabilities. The script audits exactly the installed production selection;
+it does not claim the full optional lock tree is vulnerability-free. RemoteAuth
+must not be enabled without revisiting its dependencies and integration tests.
+
+CI now repeats the worker production audit and production dependency audits for
+the web API and Telegram worker; the existing frontend audit remains. These are
+local Node test/audit results, not hosted-CI or live WhatsApp pairing evidence.
+
 ## Actual architecture
 
 The phone is the system. It captures, stores, decides and acts.
