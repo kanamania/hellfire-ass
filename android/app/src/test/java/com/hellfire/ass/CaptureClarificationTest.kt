@@ -94,6 +94,15 @@ class CaptureClarificationTest {
         assertNull(ClarificationPolicy.missing("SYSTEM", "Payment invoice", false, false))
         assertNull(ClarificationPolicy.missing("MESSAGE", "Thanks for lunch", false, false))
     }
+    @Test fun recognized_balance_only_needs_no_payment_question_but_unparsed_payment_does() = runBlocking {
+        val balance = captured("android_sms", "Available balance TZS 20000", "balance")
+        app.finances.collect(balance, System.currentTimeMillis(), "SELCOM", "Available balance TZS 20000")
+        Clarifications.collect(app, db.events().find(balance)!!, "FINANCE_CANDIDATE")
+        assertTrue(db.clarifications().open().isEmpty())
+        val unclear = captured("android_sms", "Payment was deducted. Available balance TZS 20000", "unclear-payment")
+        Clarifications.collect(app, db.events().find(unclear)!!, "FINANCE_CANDIDATE")
+        assertEquals("PAYMENT_DETAILS", db.clarifications().open().single().kind)
+    }
 
     @Test fun a_late_payment_candidate_is_updated_instead_of_silently_conflicting() = runBlocking {
         val id = captured("android_sms", "Payment details for the invoice are unclear")

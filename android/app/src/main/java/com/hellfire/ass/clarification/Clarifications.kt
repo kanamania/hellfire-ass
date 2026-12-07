@@ -43,7 +43,9 @@ object Clarifications {
             if (duplicateTask(app, event, it, now)) db.tasks().close(it.id, "DUPLICATE", now)
             else add(app, event, "TASK", it.id, now)
         }
-        ClarificationPolicy.missing(label, text, payments.isNotEmpty(), tasks.isNotEmpty())?.let {
+        val knownBalanceOnly = label == "FINANCE_CANDIDATE" && payments.isEmpty() && !ClarificationPolicy.paymentAction(text) &&
+            com.hellfire.ass.finance.FinanceParser.balance(fields["sender_hint"]?.firstOrNull().orEmpty(), text) != null
+        ClarificationPolicy.missing(label, text, payments.isNotEmpty() || knownBalanceOnly, tasks.isNotEmpty())?.let {
             add(app, event, it, event.id, now)
         }
     }

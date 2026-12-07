@@ -13,5 +13,7 @@ object ClarificationPolicy {
         else -> null
     }
     fun delayMinutes(value: Int) = value.coerceIn(1, 15)
+    fun paymentAction(text: String) = Regex("(?i)\\b(paid|payment|received|debited|credited|sent|withdrawn|bought|purchased|reversed|refund|fees?|charges?|deducted|umelipa|umepokea|umetuma|umetoa|umenunua|muamala|makato|tozo)\\b")
+        .containsMatchIn(text)
     fun missingPayment(account: String?, category: String?) = account.isNullOrBlank() || category.isNullOrBlank()
 }
