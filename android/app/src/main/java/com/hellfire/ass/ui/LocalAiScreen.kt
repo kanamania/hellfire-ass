@@ -80,4 +80,14 @@ fun LocalAiScreen(app: HellFireApp) {
         finally { busy = false }
     } }) { Text("Index now (up to 2,000 sources)") }
     TextButton(enabled = !busy && app.semantic.configured, onClick = { scope.launch { busy = true; try { app.semantic.remove(); result = "Embedding model and vectors removed; literal search remains." } finally { busy = false } } }) { Text("Remove embedding model and index") }
+    OutlinedButton(enabled = !busy && app.semantic.configured, onClick = { scope.launch {
+        busy = true
+        result = try {
+            val measured = app.semantic.evaluateRetrieval()
+            measured.json().toString(2)
+        } catch (e: CancellationException) { throw e }
+        catch (e: Exception) { Diagnostics.warn(e); "Retrieval evaluation unavailable. Import a supported model and check device temperature." }
+        finally { busy = false }
+    } }) { Text("Evaluate this embedding model · bilingual synthetic corpus") }
+    Text("This runs real inference on the imported model. Synthetic retrieval scores are not owner-corpus accuracy or phone battery measurements. Compare model hashes and language-specific results before choosing a model.")
 }

@@ -42,7 +42,6 @@ object Clarifications {
         ClarificationPolicy.missing(label, text, payments.isNotEmpty(), tasks.isNotEmpty())?.let {
             add(app, event, it, event.id, now)
         }
-        ClarificationWork.schedule(app)
     }
 
     private suspend fun add(app: HellFireApp, source: SourceEvent, kind: String, target: String, now: Long) {
@@ -127,7 +126,16 @@ object Clarifications {
             else -> throw IllegalArgumentException("Choose Payment, Task or Message.")
         }
         val now = System.currentTimeMillis()
-        db.clarifications().close(q.id, "RESOLVED", type + if (note.isBlank()) "" else ": " + note.trim(), now)
+        val answer = org.json.JSONObject().put("type", type).put("account", accountId).put("category", category)
+            .put("amount", amount).put("title", title).put("due", due).put("party", party).put("note", note.trim())
+        db.clarifications().close(q.id, "RESOLVED", answer.toString(), now)
+        if (note.isNotBlank()) {
+            val sourceId = app.events.store(com.hellfire.ass.events.NotificationSnapshot("clarification:" + q.id, "owner.clarification", now, now,
+                source = "owner_clarification", fields = mapOf("text" to listOf(note.trim())),
+                provenance = mapOf("source_event_id" to q.sourceId, "question_id" to q.id)), app.packageName)!!.id
+            db.memory().insert(com.hellfire.ass.memory.MemoryItem(NotificationNormalizer.sha256("clarification-memory:" + q.id),
+                sourceId, "Clarification · " + type, note.trim(), "OWNER_NOTE", 100, now, now))
+        }
         audit(app, q, "OWNER_CLARIFICATION_ANSWER")
         "Details saved. Payments still need posting approval; tasks still need activation in Review."
     }

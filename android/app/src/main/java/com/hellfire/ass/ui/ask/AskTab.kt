@@ -119,7 +119,7 @@ fun AskTab() {
         running = scope.launch {
             try {
                 if (route == null || route.model?.model == "grounded-local") {
-                    val answer = withContext(Dispatchers.IO) { if (route?.model?.model == "grounded-local") engine.grounded(q) else engine.answer(q) }
+                    val answer = withContext(Dispatchers.IO) { app.conversations.respond(q, "ask") }
                     items += answer.command?.let { ChatItem.Proposal(it) } ?: ChatItem.Reply(answer, "On this phone")
                     rememberLast(app, q, answer.text)
                 } else {
@@ -187,6 +187,7 @@ fun AskTab() {
                             }
                         }
                     }, onEdit = { input = item.command.utterance }, onDiscard = {
+                        app.captureScope.launch { AssistantCommands.discard(app, item.command) }
                         items[items.indexOf(item)] = item.copy(state = "DISCARDED")
                         items += ChatItem.Status("Proposal discarded. Nothing changed.")
                     })
@@ -222,7 +223,7 @@ fun AskTab() {
         Text(stringResource(R.string.ui_ask_history), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         SwitchRow(stringResource(R.string.ui_keep_encrypted_history), historyEnabled, { value -> historyEnabled = value; app.getSharedPreferences("ui", 0).edit().putBoolean(AskHistory.KEY, value).apply() })
         Note("Keeps the last 40 question/answer pairs on this phone. Commands and approvals are never restored. Turning this off stops new saves; use Clear to delete saved history.")
-        SecondaryButton(stringResource(R.string.ui_clear_history_and_conversation), { scope.launch { withContext(Dispatchers.IO) { app.secrets.remove(AskHistory.KEY) }; app.assistant.clearContext(); items.clear(); historySheet = false } })
+        SecondaryButton(stringResource(R.string.ui_clear_history_and_conversation), { scope.launch { withContext(Dispatchers.IO) { app.secrets.remove(AskHistory.KEY) }; app.assistant.clearContext(); app.conversations.clear(); items.clear(); historySheet = false } })
     }
     if (picker) RoutePicker { picker = false }
     sources?.let { ids -> HfBottomSheet({ sources = null }) {

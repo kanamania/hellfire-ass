@@ -140,7 +140,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         return proposed.copy(text = proposed.text + "\nUnderstood on this phone as: \"${output.trim().take(300)}\". Check it before confirming.")
     }
 
-    private suspend fun propose(command: OwnerCommand): Answer {
+    internal suspend fun propose(command: OwnerCommand): Answer {
         val resolved = when (command) {
             is OwnerCommand.TaskAction -> {
                 val matches = app.database.tasks().activeMatching(command.query)
@@ -159,13 +159,14 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                         val items = TemplateItems.decode(matches[0].items)
                         if (items.any { it.type != "TASK" && it.amount == null })
                             return Answer("Template ${matches[0].name} has lines without an amount. Open Home › Templates to fill them in and use it.")
-                        command.copy(templateId = matches[0].id, name = matches[0].name, lines = items.map(TemplateItems::describe))
+                        command.copy(templateId = matches[0].id, name = matches[0].name, lines = items.map(TemplateItems::describe), templateSnapshot = matches[0].items)
                     }
                     else -> return Answer("Several templates match; say the full name: ${matches.joinToString { it.name }}.")
                 }
             }
             else -> command
         }
+        AssistantCommands.prepare(app, resolved)
         return Answer("Proposed: ${resolved.summary}\nConfirm to apply. Nothing has changed yet.", command = resolved)
     }
     suspend fun source(id: String): String {

@@ -391,6 +391,9 @@ interface InboxDao {
     @Query("UPDATE drawer_message SET inContext = 0 WHERE sessionId = :sessionId") suspend fun clearContext(sessionId: String)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAction(action: ActionRecord): Long
+    @Query("SELECT * FROM action_record WHERE id=:id") suspend fun action(id: String): ActionRecord?
+    @Query("SELECT * FROM action_record WHERE actionType=:type AND state NOT IN ('EXECUTED','DISMISSED') ORDER BY createdAt DESC LIMIT 30")
+    fun activeActions(type: String): Flow<List<ActionRecord>>
     @Query("UPDATE action_record SET state = :state, result = :result, error = :error, updatedAt = :now WHERE id = :id") suspend fun setActionState(id: String, state: String, result: String?, error: String?, now: Long)
     @Query("SELECT * FROM action_record WHERE inboxId = :inboxId ORDER BY createdAt") fun actions(inboxId: String): Flow<List<ActionRecord>>
     @Query("SELECT * FROM action_record WHERE itemId = :itemId ORDER BY createdAt") fun actionsForItem(itemId: String): Flow<List<ActionRecord>>

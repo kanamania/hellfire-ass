@@ -103,7 +103,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         queryJob = scope.launch {
             answerView?.text = "Checking local evidence…"
             try {
-                val result = app.assistant.answer(text)
+                val result = app.conversations.respond(text, "voice")
                 lastAnswer = result.text
                 lastSpokenAnswer = SpokenAnswer.of(result.text, result.figureLabel, result.figure)
                 answerView?.text = result.text + if (result.sources.isNotEmpty()) "\n${result.sources.size} saved source(s) · open HellFire Ass to view them" else ""

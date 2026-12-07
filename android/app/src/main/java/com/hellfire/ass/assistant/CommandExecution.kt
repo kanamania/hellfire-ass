@@ -58,7 +58,7 @@ object CommandIdentity {
             is OwnerCommand.Remind -> listOf("REMIND", command.utterance, command.title, command.dueAt, command.condition)
             is OwnerCommand.Remember -> listOf("REMEMBER", command.utterance, command.subject, command.text)
             is OwnerCommand.TaskAction -> listOf("TASK", command.utterance, command.query, command.action, command.dueAt, command.taskId, command.title)
-            is OwnerCommand.Draft -> listOf("DRAFT", command.utterance, command.channel, command.recipient, command.subject, command.body)
+            is OwnerCommand.Draft -> listOf("DRAFT", command.utterance, command.channel, command.recipient, command.subject, command.body, command.accountId, command.replyToMessageId)
             is OwnerCommand.Cash -> listOf("CASH", command.utterance, command.occurredAt, command.kind,
                 JSONArray(command.items.map { JSONArray(listOf(it.first, it.second)) }).toString())
             is OwnerCommand.UseTemplate -> listOf("TEMPLATE", command.utterance, command.query, command.templateId, command.name, command.templateSnapshot,

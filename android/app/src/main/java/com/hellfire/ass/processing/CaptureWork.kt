@@ -54,6 +54,8 @@ class ProcessEventsWorker(context: Context, params: WorkerParameters) : Coroutin
                 }, { id, time, text, outgoing -> TaskScheduler.collect(app, id, time, text, outgoing) },
                 { id, time, caller -> TaskScheduler.missedCall(app, id, time, caller) },
                 { event, label -> com.hellfire.ass.clarification.Clarifications.collect(app, event, label) }) { app.cipher }.drain()
+            com.hellfire.ass.clarification.Clarifications.reconcile(app)
+            com.hellfire.ass.clarification.ClarificationWork.schedule(app)
             Result.success()
         } catch (e: CancellationException) { throw e }
         catch (caught: Exception) { Diagnostics.warn(caught); Result.retry() }

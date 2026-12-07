@@ -45,7 +45,7 @@ sealed interface OwnerCommand {
             else -> "Reschedule task: ${title ?: query} → ${dueAt?.let(TaskTime::display) ?: "no time given"} EAT"
         }
     }
-    data class Draft(override val utterance: String, val channel: String, val recipient: String, val subject: String, val body: String,
+    data class Draft(override val utterance: String, val channel: String, val recipient: String, val subject: String, val body: String, val accountId: String? = null, val replyToMessageId: String? = null,
         override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "${if (channel == "EMAIL_IMAP") "Email" else "WhatsApp"} draft to $recipient" +
             (if (subject.isNotEmpty()) " · $subject" else "") + "\n$body\nConfirming saves a draft only; sending needs separate approval in Messages."
@@ -276,8 +276,8 @@ object AssistantCommands {
             is OwnerCommand.Draft -> {
                 // With several accounts the first one sends; the draft names it and the owner can change it before approving.
                 val email = command.channel == "EMAIL_IMAP"
-                val config = requireNotNull(if (email) Accounts.list(app.secrets, Accounts.MAIL).firstOrNull()
-                    else Accounts.sendingGateways(app.secrets).firstOrNull()) {
+                val config = requireNotNull(if (email) Accounts.list(app.secrets, Accounts.MAIL).let { all -> if (command.accountId == null) all.firstOrNull() else all.firstOrNull { it.getString("id") == command.accountId } }
+                    else Accounts.sendingGateways(app.secrets).let { all -> if (command.accountId == null) all.firstOrNull() else all.firstOrNull { it.getString("id") == command.accountId } }) {
                     if (email) "Set up an email account in Settings › Email first."
                     else "WhatsApp sending needs a Business API connection in Settings › WhatsApp. WhatsApp Web is capture-only."
                 }
@@ -285,7 +285,7 @@ object AssistantCommands {
                 val from = if (email) config.getString("address") else Accounts.label(config)
                 val id = UUID.randomUUID().toString()
                 app.database.withTransaction {
-                    app.database.communications().draft(OutboundDraft(id, command.channel, config.getString("id"), command.recipient, command.subject, command.body, now))
+                    app.database.communications().draft(OutboundDraft(id, command.channel, config.getString("id"), command.recipient, command.subject, command.body, now, replyToMessageId = command.replyToMessageId))
                     app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_COMMAND_DRAFT", "DRAFT", now))
                 }
                 "Draft saved from $from. Review and approve it in Inbox to send; nothing was sent."

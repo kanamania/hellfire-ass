@@ -65,6 +65,7 @@ class HellFireApp : Application() {
     val speakers by speakersInstance
     val skills by lazy { AiSkills(database) }
     val assistant by lazy { AssistantEngine(this) }
+    val conversations by lazy { com.hellfire.ass.assistant.AssistantConversation(this) }
     val finances by lazy { FinanceRepository(database) { id, text -> skills.ignoredFor(this, "IGNORE_FINANCE", id, text) } }
     val templates by lazy { TemplateRunner(database, finances, packageName) { events.capture(it, packageName) } }
     val cipher by lazy { PayloadCipher.deviceCipher() }

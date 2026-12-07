@@ -1,0 +1,23 @@
+<resources>
+    <string name="plan_start">Work through this with HellFire</string>
+    <string name="plan_followup">Follow up</string>
+    <string name="plan_meeting">Prepare for meeting</string>
+    <string name="plan_receipt">Review receipt and payment</string>
+    <string name="plan_title">Plans in progress</string>
+    <string name="plan_boundary">Each step needs your review. Drafts are not sent; money changes stay in Money and calendar writes need separate approval.</string>
+    <string name="plan_reviewed">I reviewed this step</string>
+    <string name="plan_no_tasks">No linked open commitments were found. Check the sources for agreements HellFire may have missed.</string>
+    <string name="plan_prepare_draft">Prepare draft for review</string>
+    <string name="plan_prepare_reminder">Review proposed reminder</string>
+    <string name="plan_collect_notes">Collect source excerpts</string>
+    <string name="plan_notes">Preparation notes</string>
+    <string name="plan_prepare_notes">Review notes before saving</string>
+    <string name="plan_match_caution">Enter the receipt amount. Matches use the source timestamp ±1 day and are candidates, not proof of settlement.</string>
+    <string name="plan_find_payment">Find confirmed payments</string>
+    <string name="plan_correction_caution">Open the selected transaction to review a reversal and corrected posting. Nothing changes here automatically. This step completes only when a reversal is recorded.</string>
+    <string name="plan_review_correction">Review correction in Money</string>
+    <string name="plan_check_result">Check recorded outcome</string>
+    <string name="plan_proposal">Proposed step</string>
+    <string name="plan_confirm_step">Confirm this step</string>
+    <string name="plan_cancel">Cancel remaining steps</string>
+</resources>

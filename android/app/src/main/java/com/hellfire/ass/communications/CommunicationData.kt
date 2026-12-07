@@ -28,6 +28,8 @@ data class IntegrationState(@PrimaryKey val adapter: String, val state: String, 
 
 @Dao
 interface CommunicationDao {
+    @Query("SELECT * FROM communication_message WHERE sourceId IN (:ids) ORDER BY occurredAt DESC LIMIT 100")
+    suspend fun fromSources(ids: List<String>): List<CommunicationMessage>
     @Query("SELECT * FROM communication_message WHERE :query = '' OR instr(lower(sender || ' ' || recipient || ' ' || subject || ' ' || body), lower(:query)) > 0 ORDER BY occurredAt DESC, id DESC LIMIT :limit")
     fun inbox(query: String, limit: Int): Flow<List<CommunicationMessage>>
 

@@ -48,6 +48,7 @@ fun ReviewPage() {
         message?.let { Banner(it) }
         Note(stringResource(R.string.ui_payments_tasks_and_replies_in_one_place))
         CaptureClarificationSection()
+        SupervisedPlanSection()
         when {
             readyPayments.isNotEmpty() && (proposed.minOfOrNull { it.dueAt } ?: Long.MAX_VALUE) > System.currentTimeMillis() + 86_400_000L -> {
                 val next = readyPayments.minBy { it.occurredAt }
