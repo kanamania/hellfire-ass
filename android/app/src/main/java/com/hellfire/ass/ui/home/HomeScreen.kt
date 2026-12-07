@@ -158,6 +158,7 @@ fun HomeScreen() {
                 }
             }
         }
+        com.hellfire.ass.ui.insights.DailyPlanningSection()
         ListCard {
             ListRow(stringResource(R.string.assistant_more_tools), modifier = Modifier.testTag("home-tools-button"),
                 subtitle = stringResource(R.string.assistant_more_tools_detail), chevron = true, onClick = { tools = true })

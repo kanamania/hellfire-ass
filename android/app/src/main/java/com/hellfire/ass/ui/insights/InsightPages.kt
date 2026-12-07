@@ -55,6 +55,7 @@ fun BriefPage() {
     }
     PushedPage(if (mode == "Evening") "Evening wrap-up" else "Morning brief", breadcrumb = "Home") {
         SegmentedControl(listOf("Morning", "Evening"), mode, { mode = it })
+        DailyPlanningSection()
         val b = brief
         when {
             failed -> Banner("The brief could not be read. Check storage and try again.", Tone.Danger, null)
