@@ -46,7 +46,8 @@ object BackupTables {
         else -> throw IllegalArgumentException("Backup schema requires a matching app version")
     }
     /** Columns added after schema 8. Older archives may omit exactly these; they restore as the column default (NULL, NONE, TASK, 0). */
-    val addedColumns = mapOf("assistant_task" to setOf("completedAt", "direction", "amount", "kind", "repeatMonthly", "personKey", "repeatRule", "alertProfile", "snoozeMinutes", "condition"), "ledger_entry" to setOf("personKey"), "media_item" to setOf("durationMs", "storage", "contentKind",
+    val addedColumns = mapOf("memory_item" to setOf("validFrom", "validUntil", "supersededBy"),
+        "assistant_task" to setOf("completedAt", "direction", "amount", "kind", "repeatMonthly", "personKey", "repeatRule", "alertProfile", "snoozeMinutes", "condition"), "ledger_entry" to setOf("personKey"), "media_item" to setOf("durationMs", "storage", "contentKind",
         "externalUri", "availability", "origin", "favorite", "modifiedAt", "width", "height", "originalMetadata", "syncEnabled"),
         "person_alias" to setOf("personKey"), "debt_entry" to setOf("personKey"),
         "finance_candidate" to setOf("accountId", "category", "duplicateOf"))
@@ -134,6 +135,7 @@ object BackupTables {
         return count
     }
     fun revokeRestoredApprovals(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE memory_item SET validFrom=CASE WHEN kind='OWNER_CORRECTION' THEN COALESCE(confirmedAt,createdAt) ELSE createdAt END WHERE validFrom=0")
         db.execSQL("UPDATE owner_command_execution SET state='DISCARDED', schedulePending=0 WHERE state='PROPOSED'")
         db.execSQL("UPDATE capture_question SET notifiedAt=NULL WHERE state='OPEN'")
         db.execSQL("UPDATE calendar_change SET state='RESTORED', approvalId=NULL, approvedAt=NULL WHERE state IN ('PROPOSED','APPROVED','APPLYING','UNKNOWN')")

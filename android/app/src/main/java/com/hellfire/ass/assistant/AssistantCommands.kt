@@ -231,8 +231,9 @@ object AssistantCommands {
                 }
                 val sourceId = ownerSource(app, command, now)
                 val id = NotificationNormalizer.sha256("task:$sourceId")
+                val boundCondition = TaskConditions.bindForApproval(app, condition, id, now)
                 app.database.tasks().insert(AssistantTask(id, sourceId, command.title, command.dueAt, party = "OWNER",
-                    evidence = command.utterance, createdAt = now, updatedAt = now, condition = condition))
+                    evidence = command.utterance, createdAt = now, updatedAt = now, condition = boundCondition))
                 check(app.database.tasks().activate(id, command.title, command.dueAt, "OWNER", TaskTime.firstAlert(command.dueAt, now), now) == 1)
                 "Reminder active for ${TaskTime.display(command.dueAt)} EAT. Manage it in Tasks."
             }

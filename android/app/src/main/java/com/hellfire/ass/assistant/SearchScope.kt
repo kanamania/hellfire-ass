@@ -36,7 +36,7 @@ object SearchScope {
         "mail" to setOf("email_imap"), "whatsapp" to setOf("whatsapp_web", "whatsapp_business"),
         "telegram" to setOf("telegram"), "notification" to setOf("android_notification"),
         "audio" to setOf("media_transcript", "in_person_audio", "call_recording_import"),
-        "memory" to setOf("owner_memory", "owner_command", "owner_entry"))
+        "memory" to setOf("owner_memory", "owner_command", "owner_entry", "owner_clarification"))
     private val sourceFilter = Regex("(?i)\\b(?:source|channel|chanzo)\\s*:\\s*([a-z_]+)")
     private val threadFilter = Regex("(?i)\\b(?:thread|mazungumzo)\\s*:\\s*(?:\"([^\"]{1,300})\"|([^\\s]{1,300}))")
     private val relativePeriod = Regex("(?i)\\b(today|yesterday|tomorrow|this week|last week|this month|last month|leo|jana|kesho|wiki hii|wiki iliyopita|mwezi huu|mwezi uliopita)\\b|\\b20\\d{2}-\\d{2}-\\d{2}\\b")

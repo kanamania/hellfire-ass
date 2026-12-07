@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +65,19 @@ fun CaptureClarificationSection() {
         var busy by remember { mutableStateOf(false) }
         var loaded by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
+        var voiceActive by remember { mutableStateOf(false) }
+        var voiceStatus by remember { mutableStateOf("") }
+        val context = LocalContext.current
+        val categoryNames = Categories.associateWith { categoryLabel(it) }
+        val voice = remember(q.id, context) { com.hellfire.ass.assistant.LocalVoiceInput(context,
+            onStatus = { voiceStatus = it }, onPartial = { voiceStatus = it },
+            onResult = { result ->
+                val choice = categoryNames.entries.firstOrNull { it.key.equals(result.text.trim(), true) || it.value.equals(result.text.trim(), true) }
+                if (type == "PAYMENT" && choice != null) category = choice.key else note = result.text
+                voiceStatus = context.getString(R.string.voice_check_transcript)
+            }, onActiveChanged = { voiceActive = it }) }
+        DisposableEffect(voice) { onDispose { voice.close() } }
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { voice.cancel() }
         LaunchedEffect(q.id) {
             withContext(Dispatchers.IO) {
                 source = app.database.events().find(q.sourceId)?.let { EventText.raw(app, it) }.orEmpty()
@@ -116,6 +130,11 @@ fun CaptureClarificationSection() {
                 }
             }
             HfTextField(note, { note = it }, stringResource(R.string.clarify_note), singleLine = false)
+            SecondaryButton(stringResource(if (voiceActive) R.string.voice_finish else R.string.clarify_voice), {
+                if (voiceActive) voice.stop() else voice.start(UiLanguage.locale)
+            }, enabled = !busy)
+            if (voiceActive) QuietButton(stringResource(R.string.voice_cancel), { voice.cancel() })
+            if (voiceStatus.isNotEmpty()) Text(voiceStatus, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Hf.colors.onSurface)
             Note(stringResource(R.string.clarify_boundary))
             error?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Hf.colors.danger) }
             val savedLabel = stringResource(R.string.clarify_saved)
