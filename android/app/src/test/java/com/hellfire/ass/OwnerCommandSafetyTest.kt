@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import com.hellfire.ass.assistant.AssistantCommands
+import com.hellfire.ass.assistant.CommandIdentity
 import com.hellfire.ass.assistant.OwnerCommand
 import com.hellfire.ass.data.EventDatabase
 import com.hellfire.ass.security.PayloadCipher
@@ -44,10 +45,61 @@ class OwnerCommandSafetyTest {
         val cash = OwnerCommand.Cash("log cash maji 1500", listOf("maji" to 1500L), now)
         AssistantCommands.execute(app, cash)
         assertEquals("Already applied.", AssistantCommands.execute(app, cash))
+        // A restored value is a different object but retains the durable proposal identity.
+        assertNotSame(cash, cash.copy())
+        assertEquals("Already applied.", AssistantCommands.execute(app, cash.copy()))
         assertEquals(1, db.finances().allCandidates().size)
+        val execution = db.ownerCommands().find(cash.proposalId)!!
+        assertEquals("APPLIED", execution.state)
+        assertNotNull(execution.approvedAt)
         // Asking again is a new proposal and applies.
         AssistantCommands.execute(app, OwnerCommand.Cash("log cash maji 1500", listOf("maji" to 1500L), now + 1))
         assertEquals(2, db.finances().allCandidates().size)
+    }
+
+    @Test fun `prepared and discarded proposals do not mutate records during recovery`() = runBlocking {
+        val command = OwnerCommand.Cash("log cash maji 1500", listOf("maji" to 1500L), System.currentTimeMillis())
+        AssistantCommands.prepare(app, command)
+        assertEquals("PROPOSED", db.ownerCommands().find(command.proposalId)!!.state)
+        AssistantCommands.recover(app)
+        assertTrue(db.finances().allCandidates().isEmpty())
+        AssistantCommands.discard(app, command)
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { AssistantCommands.execute(app, command.copy()) } }
+        assertTrue(db.finances().allCandidates().isEmpty())
+    }
+
+    @Test fun `changed proposal payload cannot reuse an existing approval identity`() = runBlocking {
+        val command = OwnerCommand.Cash("log cash maji 1500", listOf("maji" to 1500L), System.currentTimeMillis())
+        AssistantCommands.prepare(app, command)
+        val changed = command.copy(items = listOf("maji" to 150_000L))
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { AssistantCommands.execute(app, changed) } }
+        assertTrue(db.finances().allCandidates().isEmpty())
+        AssistantCommands.execute(app, command)
+        assertEquals(1500L, db.finances().allCandidates().single().amount)
+    }
+
+    @Test fun `stale proposal needs a fresh review before its first application`() = runBlocking {
+        val command = OwnerCommand.Cash("log cash maji 1500", listOf("maji" to 1500L), System.currentTimeMillis(),
+            proposedAt = System.currentTimeMillis() - CommandIdentity.APPROVAL_WINDOW - 1000)
+        AssistantCommands.prepare(app, command)
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { AssistantCommands.execute(app, command) } }
+        assertEquals("PROPOSED", db.ownerCommands().find(command.proposalId)!!.state)
+        assertNull(db.ownerCommands().find(command.proposalId)!!.approvedAt)
+        assertTrue(db.finances().allCandidates().isEmpty())
+    }
+
+    @Test fun `committed reminder schedules can be reconciled without reapplying the mutation`() = runBlocking {
+        val now = System.currentTimeMillis()
+        val command = OwnerCommand.Remind("remind me to check invoice tomorrow", "check invoice", now + 86_400_000)
+        AssistantCommands.execute(app, command)
+        val task = db.tasks().all().single()
+        // Simulate death after the approved database commit, before pending scheduling was marked complete.
+        db.openHelper.writableDatabase.execSQL("UPDATE owner_command_execution SET schedulePending = 1 WHERE id = ?", arrayOf(command.proposalId))
+        AssistantCommands.recover(app)
+        assertFalse(db.ownerCommands().find(command.proposalId)!!.schedulePending)
+        assertEquals(listOf(task.id), db.tasks().all().map { it.id })
+        assertEquals("Already applied.", AssistantCommands.execute(app, command.copy()))
+        assertEquals(1, db.tasks().all().size)
     }
     @Test fun `a reminder confirmed after its time is refused and can be retried`() = runBlocking {
         val late = OwnerCommand.Remind("remind me to pay rent today 06:00", "pay rent", System.currentTimeMillis() - 3_600_000)
