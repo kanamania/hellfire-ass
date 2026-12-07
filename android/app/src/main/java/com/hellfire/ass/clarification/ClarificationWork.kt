@@ -17,6 +17,14 @@ object ClarificationWork {
     private const val NAME = "capture-clarification"
     const val CHANNEL = "capture-clarification"
     const val NOTICE = 81
+    suspend fun refresh(app: HellFireApp) {
+        val manager = app.getSystemService(NotificationManager::class.java)
+        val existing = manager.activeNotifications.firstOrNull { it.tag == "clarifications" && it.id == NOTICE } ?: return
+        val count = app.database.clarifications().open().count { it.notBefore <= System.currentTimeMillis() }
+        if (count == 0) manager.cancel("clarifications", NOTICE)
+        else manager.notify("clarifications", NOTICE, Notification.Builder.recoverBuilder(app, existing.notification)
+            .setContentText(app.getString(R.string.clarify_notification_body, count)).setOnlyAlertOnce(true).build())
+    }
     suspend fun schedule(app: HellFireApp, replace: Boolean = false, minimumDelay: Long = 0) {
         if (!Clarifications.enabled(app)) return
         val at = app.database.clarifications().next() ?: return
@@ -55,13 +63,14 @@ class ClarificationWorker(context: Context, params: WorkerParameters) : Coroutin
                 }
                 val open = PendingIntent.getActivity(app, 81, Intent(app, MainActivity::class.java)
                     .setData(Uri.parse("hellfire://review")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                val visible = app.database.clarifications().open().filter { it.notBefore <= now }
                 val later = PendingIntent.getBroadcast(app, 81, Intent(app, ClarificationLaterReceiver::class.java)
-                    .setAction(ClarificationLaterReceiver.ACTION).putExtra("ids", questions.map { it.id }.toTypedArray()),
+                    .setAction(ClarificationLaterReceiver.ACTION).putExtra("ids", visible.map { it.id }.take(100).toTypedArray()),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 manager.notify("clarifications", ClarificationWork.NOTICE,
                     Notification.Builder(app, ClarificationWork.CHANNEL).setSmallIcon(R.drawable.ic_hellfire)
                         .setContentTitle(app.getString(R.string.clarify_notification_title))
-                        .setContentText(app.getString(R.string.clarify_notification_body, questions.size))
+                        .setContentText(app.getString(R.string.clarify_notification_body, visible.size))
                         .setVisibility(Notification.VISIBILITY_SECRET).setOnlyAlertOnce(true).setAutoCancel(true)
                         .setContentIntent(open)
                         .addAction(Notification.Action.Builder(null, app.getString(R.string.clarify_open), open).build())
@@ -92,6 +101,10 @@ class ClarificationLaterReceiver : BroadcastReceiver() {
                 ids.forEach { app.database.clarifications().defer(it, now + 30 * 60_000L, now) }
                 context.getSystemService(NotificationManager::class.java).cancel("clarifications", ClarificationWork.NOTICE)
                 ClarificationWork.schedule(app, replace = true)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                com.hellfire.ass.Diagnostics.warn(e)
+                runCatching { app.database.events().failure("clarification", "CLARIFICATION_SNOOZE_FAILED") }
             } finally { pending.finish() }
         }
     }

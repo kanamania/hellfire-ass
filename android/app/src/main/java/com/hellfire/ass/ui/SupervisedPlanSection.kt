@@ -150,6 +150,7 @@ fun SupervisedPlanSection() {
                     Note(stringResource(R.string.plan_correction_caution))
                     val ledger = SupervisedPlans.progress(plan).optString("ledger")
                     PrimaryButton(stringResource(R.string.plan_review_correction), { selected = null; nav.push(Screen.Transaction, ledger) })
+                    SecondaryButton(stringResource(R.string.plan_no_correction), { run { SupervisedPlans.noCorrectionNeeded(app, plan.id) } }, enabled = !busy)
                     SecondaryButton(stringResource(R.string.plan_check_result), { run { SupervisedPlans.reconcile(app, plan.id) } }, enabled = !busy)
                 }
             }

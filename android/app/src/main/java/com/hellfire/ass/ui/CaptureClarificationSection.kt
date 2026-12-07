@@ -57,6 +57,8 @@ fun CaptureClarificationSection() {
         var account by rememberSaveable { mutableStateOf<String?>(null) }
         var category by rememberSaveable { mutableStateOf<String?>(null) }
         var amount by rememberSaveable { mutableStateOf("") }
+        var paymentKind by remember { mutableStateOf<String?>(null) }
+        var merchantName by rememberPrivateDraft("clarification-merchant-" + q.id)
         var title by rememberSaveable { mutableStateOf("") }
         var due by rememberSaveable { mutableStateOf("") }
         var party by rememberSaveable { mutableStateOf<String?>(null) }
@@ -119,6 +121,8 @@ fun CaptureClarificationSection() {
                     GroupLabel(stringResource(R.string.ui_category))
                     ChipPicker(Categories, category, { categoryLabel(it) }) { category = it }
                     if (candidate == null) HfTextField(amount, { amount = it }, stringResource(R.string.ui_amount_tzs), number = true)
+                    if (candidate == null) ChipPicker(listOf("EXPENSE", "INCOME", "OWN_TRANSFER", "REFUND"), paymentKind, { Fmt.kind(it) }) { paymentKind = it }
+                    if (candidate?.merchant != null) HfTextField(merchantName, { merchantName = it }, stringResource(R.string.clarify_merchant))
                     if (accounts.isEmpty()) Note(stringResource(R.string.clarify_no_account))
                     if (candidate != null) CheckRow(stringResource(R.string.clarify_remember), rememberChoice, { rememberChoice = it })
                 }
@@ -140,7 +144,8 @@ fun CaptureClarificationSection() {
             val savedLabel = stringResource(R.string.clarify_saved)
             PrimaryButton(stringResource(R.string.clarify_save), {
                 act {
-                    Clarifications.answer(app, q.id, type, account, category, amount, title, due, party.orEmpty(), rememberChoice, note)
+                    Clarifications.answer(app, q.id, type, account, category, amount, title, due, party.orEmpty(), rememberChoice, note,
+                        merchantName, candidate?.kind ?: paymentKind.orEmpty())
                     savedLabel
                 }
             }, enabled = loaded && !busy)

@@ -1,5 +1,6 @@
 <resources>
     <string name="clarify_voice">Jibu kwa sauti</string>
+    <string name="clarify_merchant">Jina la mfanyabiashara · chagua Baadaye kama hujui</string>
     <string name="clarify_channel">Vipengee vinavyohitaji maelezo</string>
     <string name="clarify_notification_title">HellFire inahitaji maelezo kidogo</string>
     <string name="clarify_notification_body">Vipengee %1$d vinahitaji kundi au ufafanuzi. Vikague kwa faragha ndani ya HellFire.</string>

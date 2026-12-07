@@ -1,5 +1,6 @@
 <resources>
     <string name="clarify_voice">Answer by voice</string>
+    <string name="clarify_merchant">Merchant name · use Later if unknown</string>
     <string name="clarify_channel">Captured items needing details</string>
     <string name="clarify_notification_title">HellFire needs a little context</string>
     <string name="clarify_notification_body">%1$d captured items need categorization or clarification. Review privately in HellFire.</string>

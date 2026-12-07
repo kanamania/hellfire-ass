@@ -104,9 +104,25 @@ object SupervisedPlans {
         val step = current(record) ?: return@withTransaction
         val data = progress(record)
         val proposal = data.optString("proposal").takeIf { it.isNotBlank() }
-        if (proposal != null && app.database.ownerCommands().find(proposal)?.state == "APPLIED") finish(app, record, step)
-        else if (step == "CORRECTION" && data.optString("ledger").let { it.isNotBlank() && app.database.finances().reversed(it) })
-            finish(app, record, step)
+        val execution = proposal?.let { app.database.ownerCommands().find(it) }
+        if (execution?.state == "APPLIED" && !execution.schedulePending) finish(app, record, step)
+        else if (step == "CORRECTION") {
+            val original = data.optString("ledger").takeIf { it.isNotBlank() }?.let { app.database.finances().entry(it) }
+            if (original != null && app.database.finances().reversed(original.id)) {
+                val replacementKey = com.hellfire.ass.events.NotificationNormalizer.sha256(original.dedupeKey + "|after:" + original.id)
+                val replacement = app.database.finances().byKey(replacementKey)
+                if (replacement != null && !app.database.finances().reversed(replacement.id)) finish(app, record, step)
+            }
+        }
+    }
+
+    suspend fun noCorrectionNeeded(app: HellFireApp, id: String) = app.database.withTransaction {
+        val record = active(app, id, "CORRECTION")
+        liveSources(app, record)
+        val ledger = progress(record).getString("ledger")
+        require(app.database.finances().entry(ledger) != null && !app.database.finances().reversed(ledger)) { "This payment changed. Review its current outcome." }
+        app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_PLAN_NO_CORRECTION", ledger, System.currentTimeMillis()))
+        finish(app, record, "CORRECTION")
     }
 
     private suspend fun active(app: HellFireApp, id: String, step: String): ActionRecord {
