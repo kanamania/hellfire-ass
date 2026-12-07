@@ -1,0 +1,22 @@
+<resources>
+    <string name="planning_title">Panga muda wa kazi zako</string>
+    <string name="planning_scope">Mapendekezo hadi matatu ya muda leo au kesho, 09:00–18:00 EAT, kwa kazi ulizothibitisha zinazotakiwa ndani ya siku saba. Kalenda na vikumbusho havibadiliki mpaka uidhinishe.</string>
+    <string name="planning_failed">Kazi au kalenda haikuweza kuthibitishwa. Pakia mapendekezo upya, angalia ruhusa ya kalenda, kisha hakiki tena.</string>
+    <string name="planning_reading">Tunaangalia kazi zilizohifadhiwa na nafasi kwenye kalenda…</string>
+    <string name="planning_calendar_incomplete">Taarifa za nafasi kwenye kalenda hazijakamilika. Ruhusu kusoma kalenda kisha pakia upya kabla ya kutumia mapendekezo.</string>
+    <string name="planning_none">Hakuna muda mpya wa kupendekeza. Kazi na vikumbusho vilivyopo bado vipo kwenye Kazi.</string>
+    <string name="planning_reason">Nafasi ya dakika %1$d kabla ya muda wa mwisho %2$s. Makadirio ya muda na kipaumbele yanaweza kuhaririwa.</string>
+    <string name="planning_review_slot">Hakiki muda kwenye kalenda</string>
+    <string name="planning_edit_estimate">Hariri muda na kipaumbele</string>
+    <string name="planning_later">Ondoa kwa leo</string>
+    <string name="planning_not_useful">Haifai kwa kazi hii</string>
+    <string name="planning_remaining">Kazi nyingine %1$d zimebaki; angalia Kazi kwa muda wa mwisho unaohitaji kuzingatiwa.</string>
+    <string name="planning_refresh">Pakia mapendekezo upya</string>
+    <string name="planning_calendar_approval">Chagua kalenda, hariri muda ikiwa unahitaji, kisha hakiki na uidhinishe. Muda wa mwisho wa kazi na kikumbusho cha HellFire havibadiliki. Akaunti ya kalenda uliyochagua inaweza kusawazisha tukio uliloidhinisha.</string>
+    <string name="planning_duration">Makadirio ya dakika · 15–240</string>
+    <string name="planning_low">Kipaumbele cha chini</string>
+    <string name="planning_normal">Kipaumbele cha kawaida</string>
+    <string name="planning_high">Kipaumbele cha juu</string>
+    <string name="planning_duration_error">Weka dakika kamili kati ya 15 na 240.</string>
+    <string name="planning_save_preference">Hifadhi makadirio</string>
+</resources>

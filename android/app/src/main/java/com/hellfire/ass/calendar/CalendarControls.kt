@@ -34,7 +34,8 @@ fun CalendarPermissionRow() {
 }
 
 @Composable
-fun TaskCalendarControls(task: AssistantTask) {
+fun TaskCalendarControls(task: AssistantTask, suggestedStart: Long? = null, suggestedEnd: Long? = null,
+    onOutcome: (String) -> Unit = {}) {
     val app = LocalEnv.current.app
     val scope = rememberCoroutineScope()
     val nav = LocalNav.current
@@ -43,8 +44,8 @@ fun TaskCalendarControls(task: AssistantTask) {
     var chosen by remember(task.id) { mutableStateOf<Long?>(null) }
     var expanded by remember(task.id) { mutableStateOf(false) }
     var title by remember(task.id, task.updatedAt) { mutableStateOf(task.title) }
-    var start by remember(task.id, task.updatedAt) { mutableStateOf(TaskTime.display(task.dueAt)) }
-    var end by remember(task.id, task.updatedAt) { mutableStateOf(TaskTime.display(task.dueAt + 3_600_000)) }
+    var start by remember(task.id, task.updatedAt, suggestedStart) { mutableStateOf(TaskTime.display(suggestedStart ?: task.dueAt)) }
+    var end by remember(task.id, task.updatedAt, suggestedEnd) { mutableStateOf(TaskTime.display(suggestedEnd ?: (task.dueAt + 3_600_000))) }
     var zone by remember(task.id) { mutableStateOf(task.timezone) }
     var message by remember(task.id) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -98,11 +99,12 @@ fun TaskCalendarControls(task: AssistantTask) {
             "${change.calendarLabel}\n${change.title}\n${TaskTime.display(change.start)} – ${TaskTime.display(change.end)} EAT\nTimezone: ${change.timezone}\nLinked to this task's original source.\nThis may sync to the selected calendar account.$warnings",
             "Approve ${change.operation.lowercase()}", onConfirm = {
                 proposal = null
-                run { val token = app.calendar.approve(change.id); message = when (app.calendar.applyApproved(change.id, token).substringBefore(" ·")) {
+                run { val token = app.calendar.approve(change.id); val result = app.calendar.applyApproved(change.id, token).substringBefore(" ·")
+                    message = when (result) {
                     "APPLIED" -> "Calendar updated."
                     "NOT_APPLIED" -> "Calendar change not applied. Check permissions, task and destination, then review again."
                     else -> "Calendar result unconfirmed. Use Check calendar result before trying again."
-                } }
+                }; onOutcome(result) }
             }, onDismiss = { proposal = null })
     }
 }
