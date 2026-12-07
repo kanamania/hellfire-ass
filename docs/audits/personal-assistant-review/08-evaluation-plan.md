@@ -63,6 +63,37 @@ Continue the existing performance measurements with cold/warm p50/p95 latency,
 peak memory and sustained battery/thermals by workload. Preserve the distinction
 between host, actual model, emulator and physical owner evidence in every report.
 
+### HF-071 optional recording process-death probe
+
+After the new emulator app and instrumentation APKs are built and installed, run:
+
+```bash
+python3 tools/recording_crash_probe.py emulator-5580
+```
+
+The harness verifies the target is the owned `hellfire_fixture_api35` AVD and the
+debuggable `com.hellfire.ass.emulator` package. It records/restores changed ADB
+microphone/notification test grants. An optional argument path in `PredeviceRunner`
+starts the real visible microphone monitoring service from a foreground activity,
+waits for an authenticated 64 KiB AAC chunk, then emits READY. The host kills only
+that fixture package's process with its own UID, restarts instrumentation and
+verifies recovery retains the same authenticated first-chunk bytes. No production
+component is exported and app-lock, recording notice and consent checks remain.
+
+This path is separate from normal JUnit discovery: an unrequested probe is never
+counted as a passing or skipped JUnit recording test. Its report is
+`android/build/reports/predevice/recording-crash.json`, with separate setup/recovery
+logs. Only an actual successful recording/recovery attempt reports PASS. A timeout,
+missing permissions, blocked recording, unavailable codec, missing item or absent
+completion reports BLOCKED; small/quiet AAC may not commit a full chunk within the
+probe window. Inspect fixture recovery/deduplication if a prior identical synthetic
+original exists; the harness does not wipe app data to manufacture a fresh pass.
+
+This establishes process-death prefix retention only when run successfully. The
+uncommitted tail can be lost; power loss, sustained OEM background survival and
+real-world speech quality remain separate gates. Probe code is authored, not an
+assertion of executed Android evidence.
+
 ## Principles
 - **Reuse what exists.** Extend `tools/generate_predevice_fixtures.py`, which already follows these conventions:
   - fixed seed;
