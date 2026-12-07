@@ -1,4 +1,5 @@
 <resources>
+    <string name="assistant_condition">Sharti</string>
     <string name="assistant_more_tools">Zana zaidi</string>
     <string name="assistant_more_tools_detail">Maktaba, rekodi, watu, violezo na habari</string>
     <string name="assistant_tools_media">Kunasa na maktaba</string>

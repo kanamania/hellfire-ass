@@ -221,7 +221,7 @@ object Clarifications {
         }
         if (note.isNotBlank()) {
             val sourceId = app.events.store(com.hellfire.ass.events.NotificationSnapshot("clarification:" + q.id, "owner.clarification", now, now,
-                source = "owner_clarification", fields = mapOf("text" to listOf(note.trim())),
+                source = "owner_clarification", fields = mapOf("text" to listOf(note.trim()), "sender_hint" to EventText.fields(app, source)["sender_hint"].orEmpty()),
                 provenance = mapOf("source_event_id" to q.sourceId, "question_id" to q.id)), app.packageName)!!.id
             db.memory().insert(com.hellfire.ass.memory.MemoryItem(NotificationNormalizer.sha256("clarification-memory:" + q.id),
                 sourceId, "Clarification · " + type, note.trim(), "OWNER_NOTE", 100, now, now))

@@ -291,7 +291,7 @@ private fun AnswerCard(item: ChatItem.Reply, onSources: (List<String>) -> Unit, 
 
 @Composable
 private fun proposalRows(c: OwnerCommand): Pair<String, List<Pair<String, String>>> = when (c) {
-    is OwnerCommand.Remind -> stringResource(R.string.assistant_create_reminder) to listOf(stringResource(R.string.assistant_what) to c.title, stringResource(R.string.assistant_when) to Fmt.weekdayDayTime(c.dueAt), stringResource(R.string.assistant_alert) to stringResource(R.string.assistant_until_done))
+    is OwnerCommand.Remind -> stringResource(R.string.assistant_create_reminder) to listOfNotNull(stringResource(R.string.assistant_what) to c.title, stringResource(R.string.assistant_when) to Fmt.weekdayDayTime(c.dueAt), stringResource(R.string.assistant_alert) to stringResource(R.string.assistant_until_done), c.condition?.let { stringResource(R.string.assistant_condition) to com.hellfire.ass.tasks.TaskConditions.describe(it) })
     is OwnerCommand.Remember -> stringResource(R.string.assistant_save_note) to listOf(stringResource(R.string.assistant_about) to c.subject, stringResource(R.string.assistant_note) to c.text)
     is OwnerCommand.TaskAction -> stringResource(R.string.assistant_update_task) to listOfNotNull(stringResource(R.string.ui_task) to (c.title ?: c.query),
         stringResource(R.string.assistant_change) to when (c.action) { "DONE" -> stringResource(R.string.assistant_mark_done); "SNOOZE" -> stringResource(R.string.assistant_snooze_saved_setting); else -> stringResource(R.string.assistant_move) }, c.dueAt?.let { stringResource(R.string.assistant_new_time) to Fmt.weekdayDayTime(it) })

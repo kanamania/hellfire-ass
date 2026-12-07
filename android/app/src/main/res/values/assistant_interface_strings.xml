@@ -1,4 +1,5 @@
 <resources>
+    <string name="assistant_condition">Condition</string>
     <string name="assistant_more_tools">More tools</string>
     <string name="assistant_more_tools_detail">Library, recordings, people, templates and news</string>
     <string name="assistant_tools_media">Capture and library</string>

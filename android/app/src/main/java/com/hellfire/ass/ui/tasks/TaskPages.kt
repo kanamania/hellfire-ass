@@ -64,6 +64,7 @@ fun TaskPage(id: String) {
                 "DONE" -> SecondaryButton(stringResource(R.string.ui_not_done_yet), { act("Task is active again.") { TaskScheduler.reopen(app, t.id) } })
             }
         }
+        t.condition?.let { Note(stringResource(R.string.assistant_condition) + ": " + com.hellfire.ass.tasks.TaskConditions.describe(it)) }
         TaskCalendarControls(t)
         QuietButton(stringResource(R.string.ui_show_source), { nav.push(Screen.Source, t.sourceId) })
     }

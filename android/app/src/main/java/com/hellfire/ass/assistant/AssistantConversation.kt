@@ -60,6 +60,7 @@ class AssistantConversation(private val app: HellFireApp, private val clock: Clo
                 nextAnchor = effectiveQuery.take(600)
                 val fresh = session.engine.searchEvidence(effectiveQuery)
                 val retained = if (explicitScope) emptyList() else prior!!.evidence.filter { p ->
+                    !p.interpretation &&
                     app.database.events().find(p.sourceId)?.let { e ->
                         e.contentAvailable && !e.securitySensitive && EventText.raw(app, e).contains(p.text)
                     } == true

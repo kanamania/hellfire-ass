@@ -235,7 +235,7 @@ object AssistantCommands {
                 app.database.tasks().insert(AssistantTask(id, sourceId, command.title, command.dueAt, party = "OWNER",
                     evidence = command.utterance, createdAt = now, updatedAt = now, condition = boundCondition))
                 check(app.database.tasks().activate(id, command.title, command.dueAt, "OWNER", TaskTime.firstAlert(command.dueAt, now), now) == 1)
-                "Reminder active for ${TaskTime.display(command.dueAt)} EAT. Manage it in Tasks."
+                "Reminder active for ${TaskTime.display(command.dueAt)} EAT. Manage it in Tasks." + (boundCondition?.let { "\n" + TaskConditions.describe(it) } ?: "")
             }
             is OwnerCommand.Remember -> {
                 val sourceId = ownerSource(app, command, now, allowRedaction = false)
