@@ -158,8 +158,11 @@ object TaskScheduler {
     suspend fun activate(app: HellFireApp, id: String, title: String, due: Long, party: String) = lock.withLock {
         require(title.isNotBlank() && title.length <= 500 && party in setOf("OWNER", "OTHER", "UNKNOWN"))
         val now = System.currentTimeMillis()
+        val previous = app.database.tasks().task(id)
+        val bound = TaskConditions.bindForApproval(app, previous?.condition, id, now)
         app.database.withTransaction {
             require(app.database.tasks().activate(id, title, due, party, TaskTime.firstAlert(due, now), now) == 1)
+            if (bound != previous?.condition) app.database.tasks().condition(id, bound)
             app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_TASK_APPROVAL", "ACTIVE", now))
         }
         notifications(app).cancel(id, 71)
@@ -218,9 +221,10 @@ object TaskScheduler {
     private suspend fun closeIfMet(app: HellFireApp, task: AssistantTask, now: Long, manager: NotificationManager): Boolean {
         val condition = task.condition ?: return false
         val met = try {
-            TaskConditions.met(condition, com.hellfire.ass.insights.Debts.balances(app.database.debts().all()),
+            TaskConditions.met(condition, emptyList(),
                 if (condition.startsWith("NO_REPLY")) com.hellfire.ass.insights.loadInteractions(app, task.createdAt) else emptyList(),
-                com.hellfire.ass.insights.loadAliases(app), task.createdAt)
+                emptyMap(), task.createdAt,
+                TaskConditions.paymentTaskId(condition)?.let { id -> app.database.tasks().task(id)?.let(::listOf) }.orEmpty())
         } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught); false }
         if (!met) return false
         app.database.withTransaction {

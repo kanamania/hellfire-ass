@@ -105,9 +105,12 @@ class EverydaySkillsTest {
         assertEquals(50, db.memory().browse("", "", 50).first().size)
         assertEquals(120, db.memory().browse("", "", 150).first().size)
         assertEquals("m0", db.memory().browse("needle", "", 50).first().single().id)
-        db.memory().revise("m0", "Topic 0", "Corrected", 200)
+        source("correction")
+        val corrected = db.memory().revise("m0", "Topic 0", "Corrected", 200, "correction")
         assertEquals("old needle", db.memory().revisions("m0").first().single().text)
         assertEquals("Corrected", db.memory().browse("Corrected", "OWNER_CORRECTION", 50).first().single().text)
+        assertEquals("correction", corrected.sourceId)
+        assertEquals("s", db.memory().item("m0")!!.sourceId)
         db.memory().forget("m0"); assertTrue(db.memory().revisions("m0").first().isEmpty())
     }
     @Test fun `shared text retries save one source and one reminder proposal`() = runBlocking {
@@ -163,7 +166,8 @@ class EverydaySkillsTest {
     @Test fun `backup round trip retains skills provenance usage and correction versions`() = runBlocking {
         source("s")
         db.memory().insert(MemoryItem("m", "s", "Topic", "Old text", "OWNER_NOTE", 100, 1, 1))
-        db.memory().revise("m", "Topic", "New text", 2)
+        source("correction")
+        val corrected = db.memory().revise("m", "Topic", "New text", 2, "correction")
         val id = skills.suggest("Guide", "GUIDANCE", "invoice", "Use source evidence", "Owner correction", "s")
         skills.save(db.skills().find(id)!!.copy(state = "ACTIVE")); skills.record(db.skills().find(id)!!, "Ask", "request", "s", "Included")
         val bytes = ByteArrayOutputStream()
@@ -175,6 +179,8 @@ class EverydaySkillsTest {
             assertEquals("PENDING", restored.skills().find(id)!!.state)
             assertEquals(1, restored.skills().history(id, 100).size)
             assertEquals("Old text", restored.memory().revisions("m").first().single().text)
+            assertEquals(corrected.id, restored.memory().item("m")!!.supersededBy)
+            assertEquals("correction", restored.memory().searchAt("Topic", 2).single().sourceId)
             assertFalse("ai_skill" in BackupTables.tablesFor(16))
         } finally { restored.close() }
     }
