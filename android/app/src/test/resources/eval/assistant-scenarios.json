@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "set": "assistant-scenarios-2026-12-07",
+  "clock": "2026-12-07T09:00:00Z",
+  "limits": "Separate scenario fixtures, not real-message/model accuracy or a statistically blind benchmark. After debugging, these become regression cases.",
+  "sources": [
+    {"id":"mail-sept","source":"email_imap","at":"2026-09-10T08:00:00Z","sender":"asha@example.invalid","thread":"invoice-A","body":"Asha confirmed the equipment invoice will be sent on Friday. This is the September agreement."},
+    {"id":"wa-sept","source":"whatsapp_web","at":"2026-09-12T08:00:00Z","sender":"255712345678@c.us","thread":"invoice-A","body":"Tumekubaliana invoice ya vifaa, ankara itatumwa Ijumaa. Makubaliano ya Septemba."},
+    {"id":"mail-oct","source":"email_imap","at":"2026-10-10T08:00:00Z","sender":"asha@example.invalid","thread":"invoice-A","body":"The equipment invoice deadline changed to Monday. This supersedes the earlier agreement for October."},
+    {"id":"telegram-nov","source":"telegram","at":"2026-11-10T08:00:00Z","sender":"asha@example.invalid","thread":"telegram-A","body":"Invoice copies are available in the November archive."},
+    {"id":"juma-sept","source":"email_imap","at":"2026-09-13T08:00:00Z","sender":"juma@example.invalid","thread":"invoice-J","body":"Juma sent the separate invoice for garden tools."},
+    {"id":"juma-oct","source":"email_imap","at":"2026-10-13T08:00:00Z","sender":"juma@example.invalid","thread":"invoice-J","body":"Ankara ya Juma imebadilishwa kwa Oktoba."},
+    {"id":"other-1","source":"email_imap","at":"2026-09-14T08:00:00Z","sender":"other@example.invalid","thread":"other-1","body":"Invoice for furniture was received."},
+    {"id":"other-2","source":"email_imap","at":"2026-09-14T08:01:00Z","sender":"other@example.invalid","thread":"other-2","body":"Invoice for a book purchase was received."},
+    {"id":"other-3","source":"email_imap","at":"2026-09-14T08:02:00Z","sender":"other@example.invalid","thread":"other-3","body":"Invoice for travel was received."},
+    {"id":"other-4","source":"email_imap","at":"2026-09-14T08:03:00Z","sender":"other@example.invalid","thread":"other-4","body":"Invoice for groceries was received."},
+    {"id":"other-5","source":"email_imap","at":"2026-09-14T08:04:00Z","sender":"other@example.invalid","thread":"other-5","body":"Invoice for music was received."},
+    {"id":"other-6","source":"email_imap","at":"2026-09-14T08:05:00Z","sender":"other@example.invalid","thread":"other-6","body":"Invoice for insurance was received."},
+    {"id":"other-7","source":"email_imap","at":"2026-09-14T08:06:00Z","sender":"other@example.invalid","thread":"other-7","body":"Invoice for delivery was received."},
+    {"id":"other-8","source":"email_imap","at":"2026-09-14T08:07:00Z","sender":"other@example.invalid","thread":"other-8","body":"Invoice for repair was received."},
+    {"id":"other-9","source":"email_imap","at":"2026-09-14T08:08:00Z","sender":"other@example.invalid","thread":"other-9","body":"Invoice for water was received."},
+    {"id":"other-10","source":"email_imap","at":"2026-09-14T08:09:00Z","sender":"other@example.invalid","thread":"other-10","body":"Invoice for electricity was received."}
+  ],
+  "queries": [
+    {"query":"search Asha invoice September","expected":["mail-sept","wa-sept"],"language":"en"},
+    {"query":"search Asha invoice October","expected":["mail-oct"],"language":"en"},
+    {"query":"search Asha invoice source:email","expected":["mail-sept","mail-oct"],"language":"en"},
+    {"query":"tafuta Asha ankara Septemba source:whatsapp","expected":["wa-sept"],"language":"sw"},
+    {"query":"search Juma invoice September","expected":["juma-sept"],"language":"en"},
+    {"query":"search Asha moonbase","expected":[],"language":"en"},
+    {"query":"search Asha invoice September thread:invoice-A","expected":["mail-sept","wa-sept"],"language":"en"},
+    {"query":"tafuta Juma ankara Oktoba","expected":["juma-oct"],"language":"sw"},
+    {"query":"search Asha invoice source:telegram","expected":["telegram-nov"],"language":"en"},
+    {"query":"search Asha source:email thread:invoice-A","expected":["mail-sept","mail-oct"],"language":"mixed"}
+  ]
+}

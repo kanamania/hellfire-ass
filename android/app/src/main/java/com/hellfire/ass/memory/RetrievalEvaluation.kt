@@ -15,8 +15,11 @@ object RetrievalEvaluation {
         val recall get() = if (expected.isEmpty()) 1.0 else expected.count { it in found }.toDouble() / expected.size
     }
     data class Report(val model: String, val elapsedMs: Long, val results: List<Result>) {
-        fun json(): JSONObject = JSONObject().put("synthetic", true).put("actual_model_inference", true).put("model", model)
+        fun json(): JSONObject = JSONObject().put("schema_version", 1).put("evidence_class", "model_synthetic")
+            .put("set", "public-bilingual-passage-retrieval").put("synthetic", true).put("actual_model_inference", true).put("model", model)
             .put("elapsed_ms", elapsedMs).put("recall_at_10", results.map { it.recall }.average())
+            .put("metrics", JSONObject().put("retrieval_recall_at_10", JSONObject()
+                .put("matched", results.sumOf { r -> r.expected.count { it in r.found } }).put("expected", results.sumOf { it.expected.size })))
             .put("cases", JSONArray(results.map { r -> JSONObject().put("query", r.query).put("language", r.language)
                 .put("expected", JSONArray(r.expected.toList())).put("retrieved", JSONArray(r.found)).put("recall_at_10", r.recall) }))
     }
