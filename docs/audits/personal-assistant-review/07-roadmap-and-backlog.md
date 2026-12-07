@@ -18,6 +18,23 @@ or adds a provider/dependency; not started without the owner), `DEVICE` (needs t
 3. Search identity (HF-031) comes before conditional reminders and cross-source answers.
 4. Commands with idempotency keys (HF-014) come before any model fallback (HF-050).
 
+## Owner additions — 2026-12-07
+
+The owner requested adding the current assistant review recommendations to the
+implementation backlog, together with **prompts soon after an SMS, message or
+email is captured when categorization or clarification is still needed**. The aim
+is to resolve decisions while their context is fresh and reduce evening closing
+work. This update records planned work; none of HF-080–HF-095 is implemented by
+this documentation change.
+
+HF-080 is the highest product priority for the next release, alongside the trust
+fixes HF-081–HF-084. Then implement shared conversation context and better
+retrieval (HF-085–HF-087), followed by planning and supervised workflows. Expand
+the existing evaluation harness throughout, rather than waiting until the end.
+Keep the existing HF-071 recovery and HF-072 UI/profile work; their remaining
+requirements below extend those items rather than duplicate them. Physical device
+verification stays last, and live-account tests remain separately authorized.
+
 ## Mapping to the existing plan in `docs/DEVICE_FEASIBILITY.md`
 
 | Existing item | Decision |
@@ -89,6 +106,220 @@ or adds a provider/dependency; not started without the owner), `DEVICE` (needs t
 | HF-075 | P3 | Relay TLS proxy config, web CSP/HSTS, async scrypt, systemd hardening | — | M | DONE (b8b7936, 1ee0d20): relay TLS blocks shipped commented out (8080/8081 are taken by other services on this PC); hardened web units installed and running; the HSTS nginx file is not yet installed here; relay and worker units verified with `systemd-analyze verify` only |
 | HF-076 | P2 | Two notifications for one payment with no reference create two review items | D-18 | S | DONE: `crossSourceMatch` compares channels (source kind or app package) and follows a copy already marked duplicate back to its original; two equal payments from one app or as two SMS still both stay in review (`ReviewFixesTest`) |
 | HF-077 | P3 | Media semantic search stops silently after 1,500 embeddings | D-21 | S | DONE: the cap stays; Search now tells the owner when the meaning scan stopped with segments unread (no host test: needs a configured embedding model) |
+
+### Assistant improvement backlog — added 2026-12-07
+
+These items extend the completed foundation above; earlier DONE statuses remain
+historical implementation checkpoints, not proof that the new acceptance criteria
+are met. Detail and acceptance criteria follow under each new ID.
+
+| ID | Pri | Title | Depends on / extends | Cx | Status |
+|---|---|---|---|---|---|
+| HF-080 | P1 | Prompt soon after capture for missing categorization or clarification | HF-032, existing capture/review pipeline | M | OPEN |
+| HF-081 | P1 | Apply person/date/thread/source filters to every retrieval path | HF-031 | M | OPEN |
+| HF-082 | P1 | Claim-linked evidence and truthful citation states | HF-051 | M | OPEN |
+| HF-083 | P1 | Explicitly local speech recognition across entry points | HF-013 | M | OPEN |
+| HF-084 | P1 | Durable proposal identity and recoverable command execution | HF-014 | M | OPEN |
+| HF-085 | P1 | Shared contextual conversation for Ask and voice | HF-003, HF-081–HF-084 | M | OPEN |
+| HF-086 | P1 | Passage retrieval, bilingual embeddings and combined ranking | HF-081, HF-082 | M | OPEN |
+| HF-087 | P2 | Temporal memory and commitment-specific resolution | HF-085, HF-086, HF-033 | M | OPEN |
+| HF-088 | P2 | Practical daily planning and suggestion-level feedback | HF-032, HF-085, existing calendar/brief | M | OPEN |
+| HF-089 | P2 | Bounded, supervised multi-step capabilities | HF-084–HF-087 | M | OPEN |
+| HF-090 | P1 | Bilingual voice quality and responsive speech interaction | HF-083, HF-085 | M | OPEN |
+| HF-091 | P2 | Dated cash-flow projection with explicit coverage and assumptions | HF-041 | M | OPEN |
+| HF-092 | P2 | Focused Home/Ask flows, localized copy and precise outcome states | HF-072, HF-085 | M | OPEN |
+| HF-093 | P1 | Held-out assistant-quality evaluations and release gates | HF-034; throughout implementation | M | OPEN |
+| HF-094 | P2 | Review private web projections and personal-evidence cloud consent | HF-063, existing encrypted library | M | OPEN |
+| HF-095 | P2 | Targeted WhatsApp dependency remediation and regression audit | Existing worker/relay checks | S | OPEN |
+
+### HF-080 Capture-time categorization and clarification (P1, M)
+
+- **Trigger:** after a newly captured SMS, message or email has been persisted and
+  processed locally, prompt when its category/type is unresolved or a relevant
+  candidate needs information such as account, merchant, purpose, responsible
+  person, amount meaning or due time. Confidently handled items need no question.
+- **Timing:** use a short configurable delay, targeting a prompt within a few
+  minutes after local processing when Android permits. Show it immediately in the
+  app when appropriate. Report delayed delivery honestly; do not promise exact
+  background timing or wait for the evening review by default.
+- **Interaction:** show the source, proposed interpretation and only the missing
+  details; offer category/account choices or a short text/voice answer, plus
+  Later, Edit and Not relevant. For example: “TZS 15,000 to this merchant — Food
+  or Business?” or “Is this your promise or Asha's, and when is it due?”
+- **Reuse:** extend the existing source-linked review queue, finance candidates,
+  merchant mappings and task proposals. Save confirmed mappings with the correct
+  provider/account/person scope so repeated items need fewer questions. Ask before
+  overwriting a conflicting saved mapping. A category answer alone must not imply
+  approval to post money, schedule an ambiguous task or send a message.
+- **Attention/privacy:** use the interruption coordinator, quiet hours, grouping
+  and caps; group bursts into one review notification. Keep source content private
+  on the lock screen. Re-delivery or an SMS/notification/relay copy must not create
+  another question for the same decision. Do not ask about obvious noise or
+  authentication content; capture policy remains unchanged.
+- **Lifecycle:** persist unresolved questions and Later choices across restart;
+  cancel stale prompts when another entry point resolves the item. Evening closing
+  contains only remaining questions and unlogged-cash checks, not decisions already
+  answered during the day. Capture/processing failures go to source health rather
+  than being mislabeled as an uncategorized message.
+- **Acceptance/tests:** synthetic SMS, linked-message and email fixtures each
+  produce one actionable question when needed and none when already resolved;
+  cover duplicates, bursts, quiet hours, denied notification access, process death,
+  snooze, stale actions, learned mappings and approval boundaries. Measure prompt
+  latency, questions resolved during the day and unresolved items at evening close.
+
+### HF-081 Consistent retrieval scope (P1, M)
+
+- Resolve person, date, thread and source filters once and apply them to keyword,
+  semantic and saved-memory retrieval before ranking or generating an answer.
+- Reuse `AssistantEngine`, `SearchScope` and the existing indexes. Acceptance:
+  person/month questions exclude out-of-scope semantic hits and memories, including
+  same-name people and mixed English/Kiswahili queries; test each retrieval path.
+
+### HF-082 Evidence and citation integrity (P1, M)
+
+- Separate consulted records from claim-supporting citations. An answer with no
+  valid citation must not list every supplied source as if the model cited it.
+  Build the allowed citation set from the exact passages actually sent, including
+  after truncation; preserve evidence spans and audio timestamp links.
+- Reuse `Citations` and `AssistantEngine.grounded`. Test uncited claims, invented
+  IDs, correct IDs supporting the wrong claim, missing evidence and truncated
+  context. Mark unsupported interpretation or abstain; evaluate claim support with
+  human-reviewed examples rather than treating identifier validation as proof.
+
+### HF-083 Explicitly local recognition (P1, M)
+
+- Reuse the explicit on-device recognition path across Ask, system assistant and
+  voice shortcuts. `EXTRA_PREFER_OFFLINE` on an external recognition activity is
+  not a local-only guarantee. When local recognition/language support is missing,
+  explain the limitation and retain typed input without silently using a network
+  recognizer. Test availability, denial and interruption; verify on the phone last.
+
+### HF-084 Durable owner commands (P1, M)
+
+- Replace the process-local object-identity guard with persisted proposal IDs,
+  approval/execution states and recorded outcomes. Transactionally apply database
+  mutations; recover scheduling separately and revalidate stale proposals.
+- Test double confirmation, process death between mutation and scheduling,
+  partial failures, cancellation and recovery without duplicate tasks or money
+  candidates. Preserve the stronger existing outbound-send approval state machine
+  and its UNKNOWN outcome when delivery cannot be established.
+
+### HF-085 One contextual assistant (P1, M)
+
+- Share a bounded session context between Ask and voice: person/topic, selected
+  evidence, unresolved clarification and pending proposal. Keep sessions isolated
+  and expire sensitive/stale context. Retain deterministic money/date/execution
+  logic and use the installed local model for interpretation/explanation when
+  available; keep the model-free fallback. Move routine model routing out of the
+  conversation's decision path while retaining visible cloud choice/consent.
+- Acceptance: “What did Asha promise about the invoice?” → “Was that before our
+  meeting?” → “Draft a follow-up referring to it” resolves the same evidence and
+  person, asks when ambiguous, and sends nothing without approval. Test topic
+  changes, session isolation and model absence as well as successful follow-ups.
+
+### HF-086 Passage and bilingual retrieval (P1, M)
+
+- Index bounded passages with source offsets, thread context and audio timestamps;
+  retrieve relevant passages and neighbours rather than document prefixes. Combine
+  lexical and semantic candidates through one ranking step using HF-081 filters.
+- Benchmark compatible multilingual embedding candidates on English↔Kiswahili
+  questions, informal language, long emails and transcripts with late evidence.
+  Select/pin a runtime/model only from measured quality, memory and latency; do not
+  assume the current English-focused embedder establishes Kiswahili retrieval.
+  Keep Room and existing adapters; add no external vector service by default.
+
+### HF-087 Temporal memory and specific commitments (P2, M)
+
+- Extend existing memory with validity, supersession, confirmation and typed links
+  only where a concrete query needs them. Preserve original evidence while letting
+  an owner correction determine the current fact. Test changed preferences,
+  rescheduled meetings, contradictions and questions about past versus current facts.
+- Resolve conditional reminders against the particular thread/commitment/debt:
+  an unrelated reply or payment by the same person must not close it. Uncertainty
+  remains visible. Reuse Room rather than introducing a graph database.
+
+### HF-088 Planning and useful proactivity (P2, M)
+
+- Extend briefs with a few explained, actionable suggestions using deadlines,
+  owner priorities, task duration and calendar free time. Calendar writes remain
+  proposals. Record acceptance, dismissal, completion and Not useful per suggestion
+  so repeated irrelevant suggestions can improve without muting owner alarms.
+- Test free-slot/conflict handling, quiet hours, attention caps, stale suggestions
+  and feedback; measure usefulness and completion, not notification count alone.
+
+### HF-089 Supervised multi-step capabilities (P2, M)
+
+- Extend typed commands/proposals for a few concrete sequences: find an agreement
+  → prepare a follow-up → propose a reminder; match receipt → payment → propose a
+  correction; assemble meeting context from messages/documents/commitments.
+- Bound steps and persist progress, cancellation and outcomes through HF-084.
+  External effects need explicit approval; WhatsApp Web remains capture-only.
+  Test interruption, replay, stale evidence, partial completion and unauthorized
+  action attempts. Do not introduce a general autonomous workflow framework.
+
+### HF-090 Bilingual voice quality (P1, M)
+
+- Evaluate English/Kiswahili code switching, Tanzanian names, Swahili clock times
+  and spoken money amounts; measure command success and critical-field accuracy,
+  alongside transcription error. Compare existing speech/language candidates before
+  choosing larger models. Add partial transcription and interruptible spoken
+  answers where supported, with honest fallback and cancellation behaviour.
+- Keep actual recognition, TTS availability and sustained phone latency separate
+  from host/parser scores. Never treat a wrong amount/person/time as harmless
+  transcription noise; clarify uncertain critical fields before applying a proposal.
+
+### HF-091 Dated financial projection (P2, M)
+
+- Extend deterministic cash flow with a dated running balance and earliest
+  shortfall, so a bill due before salary is not hidden by a positive end balance.
+  Show assumptions, unknown bill amounts, account coverage and unlogged-cash gaps.
+- Test ordering, same-day events, reversals, uncertain income and integer exactness.
+  Keep trusted-payment auto-post off until actual provider senders/templates are
+  verified; synthetic fixtures do not establish live-provider authenticity.
+
+### HF-092 Focused UI and truthful outcomes (P2, M)
+
+- Prioritize Ask, needs-attention and recent outcomes on Home; move specialist
+  shortcuts to their relevant areas. Integrate HF-080 questions without creating
+  another competing inbox. Distinguish draft prepared, send accepted, delivery
+  unknown and reminder scheduled in every entry point.
+- Extend HF-072 with Kiswahili copy, large text, TalkBack and interrupted-flow
+  verification. Keep baseline/profile work under HF-072; avoid unrelated cleanup.
+
+### HF-093 Assistant-quality release gates (P1, M)
+
+- Extend HF-034 and `08-evaluation-plan.md` with held-out cross-source, multi-turn,
+  bilingual, temporal, contradictory, missing-evidence and interrupted-action
+  scenarios. Add HF-080 daytime clarification/evening carry-over scenarios.
+- Proposed initial targets: ≥90% supported end-to-end scenario completion, ≥90%
+  retrieval recall@10 and ≥95% human-reviewed claim support; zero unauthorized
+  external actions and duplicate completed actions/ledger postings in replay.
+  These are new targets, not achieved results or a claim of absolute safety.
+- Separate deterministic fixture scores, actual model scores, private owner
+  calibration, emulator results and phone evidence. Track p50/p95 latency, peak
+  memory, cold/warm model behaviour and sustained battery/thermal cost by workload.
+- Extend HF-071 with interrupted commands/background jobs, recording process death,
+  permission revocation and restore failures on the emulator before final phone
+  acceptance. Keep privacy/approval gates intact during fault injection.
+
+### HF-094 Personal-evidence privacy boundaries (P2, M)
+
+- Evaluate selective encrypted web projections using the existing encrypted library
+  design; document the tradeoff before changing the intentionally plaintext mirror.
+  Keep record deletion and derived/search copies consistent with HF-063.
+- Before adding cloud reasoning over personal evidence, require explicit
+  source/category consent and an understandable preview of what leaves the phone.
+  Cloud stays optional/off by default; no new provider or routine media upload is
+  implied. Test excluded data, revocation and deletion propagation.
+
+### HF-095 WhatsApp dependency remediation (P2, S)
+
+- Review the 2026-12-07 lockfile audit: six moderate findings and the critical-rated
+  Windows-specific `cross-spawn` advisory. Assess platform/reachability rather than
+  declaring the Linux relay exploitable. Apply targeted compatible fixes and rerun
+  worker/relay capture and spool tests; do not blindly accept npm's suggested
+  `whatsapp-web.js` version change. Major/provider changes still follow the existing
+  owner-decision rules. Add a repeatable dependency audit to existing CI checks.
 
 ## Item details
 
