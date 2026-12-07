@@ -25,12 +25,14 @@ fun SourceActions(sourceId: String, evidence: String) {
     val scope = rememberCoroutineScope()
     var note by rememberSaveable { mutableStateOf(false) }
     var task by rememberSaveable { mutableStateOf(false) }
+    var cloud by remember { mutableStateOf(false) }
     var subject by rememberPrivateDraft("source-$sourceId-subject")
     var quote by rememberPrivateDraft("source-$sourceId-quote", evidence.take(4000))
     var result by remember { mutableStateOf<String?>(null) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryButton(stringResource(R.string.ui_remember_this), { note = true })
         SecondaryButton(stringResource(R.string.ui_create_task), { task = true })
+        SecondaryButton("Preview cloud question…", { cloud = true })
     }
     result?.let { Note(it) }
     if (note) HfBottomSheet({ note = false }) {
@@ -59,4 +61,5 @@ fun SourceActions(sourceId: String, evidence: String) {
         }, Modifier.fillMaxWidth(), enabled = subject.isNotBlank() && quote.isNotBlank())
     }
     if (task) TaskEditSheet(TaskDraft(null, evidence.take(300), System.currentTimeMillis() + 3_600_000, "OWNER", sourceId = sourceId)) { result = it; task = false }
+    if (cloud) PersonalEvidenceSheet(sourceId) { cloud = false }
 }

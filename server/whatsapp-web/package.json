@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node src/main.js",
-    "test": "node --test"
+    "test": "node --test",
+    "audit:production": "npm audit --omit=dev --omit=optional --audit-level=moderate"
   },
   "dependencies": {
     "qrcode": "1.5.4",

@@ -79,9 +79,9 @@ fun AiSettingsScreen(app: HellFireApp, budgetOnly: Boolean = false) {
         HfCard {
             SwitchRow("Allow cloud AI", current.cloudEnabled, { enabled ->
                 runOperation("Cloud ${if (enabled) "enabled for text you submit in Ask" else "disabled"}.") { app.ai.store.update { it.copy(cloudEnabled = enabled) } }
-            }, subtitle = "Only for text you type in Ask with a cloud model chosen", enabled = !busy)
+            }, subtitle = "For text you submit in Ask, or a selected source after its separate one-request preview and approval", enabled = !busy)
         }
-        Note("Captured notifications, SMS, finance, recordings and media stay local. Cloud requests redact security content, emails and long numbers. Review your text before submitting; names and other sensitive prose may remain.")
+        Note("Automatic capture and reasoning over saved sources stay local. A source-page cloud question needs a separate preview naming the source, category and destination, followed by approval for that request. Security content cannot be included. Emails and long numbers are redacted; names and other sensitive prose may remain.")
     }
     SectionCard("Monthly budget") {
         Text("$month · USD ${usd(monthly.values.sumOf { it.charged })} of ${usd(current.monthlyCap)} estimated or reserved", style = Hf.type.body, color = Hf.colors.onSurface)

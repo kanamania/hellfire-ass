@@ -9,6 +9,7 @@ import com.hellfire.ass.memory.MemoryItem
 import com.hellfire.ass.news.*
 import com.hellfire.ass.security.PayloadCipher
 import com.hellfire.ass.sync.WebSync
+import com.hellfire.ass.sync.WebProjectionPolicy
 import com.hellfire.ass.tasks.AssistantTask
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -93,7 +94,43 @@ class WebSyncTest {
         if (label != null) db.openHelper.writableDatabase.execSQL("UPDATE event_processing SET label = ? WHERE eventId = ?", arrayOf(label, id))
     }
 
-    private fun sync(server: FakeServer, device: String? = null) = runBlocking { WebSync.run(db, cipher, state, server, save = { state = JSONObject(it.toString()) }, now = now, device = device) }
+    private fun sync(server: FakeServer, device: String? = null, selected: Set<String> = WebProjectionPolicy.allKinds) = runBlocking {
+        WebSync.run(db, cipher, state, server, save = { state = JSONObject(it.toString()) }, now = now, device = device, selectedKinds = selected)
+    }
+
+    @Test fun `only explicitly selected kinds are copied including no money summary by implication`() {
+        seed()
+        val server = FakeServer()
+        sync(server, selected = setOf("task"))
+        assertEquals(listOf("pay"), server.ids("task"))
+        assertTrue(server.ids("message").isEmpty())
+        assertTrue(server.ids("summary").isEmpty())
+        assertTrue(server.ids("event").isEmpty())
+        assertTrue(server.ids("ledger").isEmpty())
+    }
+
+    @Test fun `revoking categories removes previously copied rows and survives a lost local cursor`() {
+        seed()
+        val server = FakeServer()
+        sync(server)
+        assertFalse(server.ids("message").isEmpty())
+        // A previous upload may have reached the server before its id checkpoint was saved on the phone.
+        server.rows.getValue("message")["uncheckpointed"] = JSONObject().put("id", "uncheckpointed")
+        sync(server, selected = setOf("task"))
+        assertTrue(server.ids("message").isEmpty())
+        assertTrue(server.ids("memory").isEmpty())
+        assertTrue(server.ids("summary").isEmpty())
+        assertEquals(listOf("pay"), server.ids("task"))
+        state = null
+        sync(server, selected = emptySet())
+        assertTrue(server.rows.values.all { it.isEmpty() })
+    }
+
+    @Test fun `legacy configurations require explicit selection and unknown kinds fail closed`() {
+        assertNull(WebProjectionPolicy.read(JSONObject().put("url", "https://synthetic.invalid")))
+        assertEquals(emptySet<String>(), WebProjectionPolicy.read(WebProjectionPolicy.write(JSONObject(), emptySet())))
+        assertThrows(IllegalArgumentException::class.java) { WebProjectionPolicy.validate(setOf("passwords")) }
+    }
 
     @Test fun `a second phone cannot reset another phone's web copy`() {
         seed()
