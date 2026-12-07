@@ -15,7 +15,17 @@ class CitationsTest {
         assertEquals(1, bad.invented)
         assertTrue(bad.text.contains("[not a supplied source]"))
         assertTrue(bad.text.contains("not supported by your saved evidence"))
-        assertEquals(supplied, bad.sources)
-        assertEquals(supplied, Citations.check("No citations at all.", supplied).sources)
+        assertEquals(emptyList<String>(), bad.sources)
+        assertEquals(supplied, bad.consulted)
+        val uncited = Citations.check("No citations at all.", supplied)
+        assertEquals(emptyList<String>(), uncited.sources)
+        assertTrue(uncited.text.contains("No supplied passage was validly cited"))
+    }
+    @Test fun `a valid identifier does not claim to prove the statement`() {
+        val unsupported = Citations.check("The invoice was paid [3f2a9b1c-0000]. Asha also agreed to Monday.", supplied)
+        assertEquals(listOf("3f2a9b1c-0000"), unsupported.sources)
+        assertEquals(1, unsupported.uncitedClaims)
+        assertTrue(unsupported.text.contains("do not independently verify"))
+        assertTrue(unsupported.text.contains("uncited interpretation"))
     }
 }
