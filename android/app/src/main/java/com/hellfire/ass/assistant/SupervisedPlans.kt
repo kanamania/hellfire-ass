@@ -40,18 +40,24 @@ object SupervisedPlans {
     suspend fun create(app: HellFireApp, kind: String, ids: List<String>): String {
         require(kind in kinds && ids.isNotEmpty() && ids.size <= 10)
         val unique = ids.distinct()
-        for (id in unique) require(app.database.events().find(id)?.let { it.contentAvailable && !it.securitySensitive } == true) { "Choose available non-sensitive sources." }
+        val hashes = JSONObject()
+        for (id in unique) {
+            val event = requireNotNull(app.database.events().find(id))
+            require(event.contentAvailable && !event.securitySensitive) { "Choose available non-sensitive sources." }
+            hashes.put(id, event.payloadHash)
+        }
         val now = System.currentTimeMillis()
         val id = UUID.randomUUID().toString()
         app.database.inbox().insertAction(ActionRecord(id, null, null, TYPE, when (kind) {
             "FOLLOW_UP" -> "Follow up on this agreement"; "MEETING" -> "Prepare for this meeting"; else -> "Review receipt and payment"
-        }, JSONObject().put("kind", kind).put("sources", JSONArray(unique)).toString(), createdAt = now, updatedAt = now))
+        }, JSONObject().put("kind", kind).put("sources", JSONArray(unique)).put("hashes", hashes).toString(), createdAt = now, updatedAt = now))
         return id
     }
 
     suspend fun liveSources(app: HellFireApp, record: ActionRecord): List<EvidencePassage> = sources(record).map { id ->
         val source = requireNotNull(app.database.events().find(id)) { "A source was deleted. Cancel this plan and choose current evidence." }
         require(source.contentAvailable && !source.securitySensitive) { "A source is unavailable. Cancel this plan and choose current evidence." }
+        require(JSONObject(record.payload).optJSONObject("hashes")?.optString(id) == source.payloadHash) { "A source changed after this plan was prepared. Start again to review current evidence." }
         requireNotNull(EvidencePassages.best(id, EventText.raw(app, source), emptyList(), EventText.sourceLabel(source)))
     }
 
@@ -68,6 +74,9 @@ object SupervisedPlans {
             (step == "NOTES" && command is OwnerCommand.Remember))
         liveSources(app, record)
         AssistantCommands.prepare(app, command)
+        progress(record).optString("proposal").takeIf { it.isNotBlank() && it != command.proposalId }?.let {
+            app.database.ownerCommands().discard(it)
+        }
         save(app, record, progress(record).put("proposal", command.proposalId))
     }
 

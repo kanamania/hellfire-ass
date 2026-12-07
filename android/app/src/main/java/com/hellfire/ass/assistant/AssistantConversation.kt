@@ -44,7 +44,7 @@ class AssistantConversation(private val app: HellFireApp, private val clock: Clo
             val explicitScope = requested.period != null || requested.person != null || requested.sources.isNotEmpty() || requested.thread != null
             val isCommand = runCatching { AssistantCommands.parse(query, clock.instant()) }.getOrNull() != null
             val lower = query.trim().lowercase(java.util.Locale.ROOT)
-            val direct = isCommand || FinanceQuestion.isQuestion(query) || AskRouting.financeFollowUp(lower) ||
+            val direct = isCommand || FinanceQuestion.isQuestion(query) ||
                 lower in setOf("time", "what time is it", "what time is it?", "saa ngapi")
             val continuation = !direct && prior != null && prior.evidence.isNotEmpty() && ConversationContext.isFollowUp(query)
             val result = if (continuation && ConversationContext.wantsDraft(query)) {
