@@ -106,8 +106,10 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             else -> search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))
         }
     }
-    suspend fun grounded(query: String): Answer {
-        val exact = answer(query)
+    suspend fun grounded(query: String): Answer = interpret(query, answer(query))
+
+    /** Reuse selected evidence for a follow-up without routing the new wording as a fresh command. */
+    suspend fun interpret(query: String, exact: Answer): Answer {
         // Only retrieved evidence is interpreted; structured finance, calendar and command answers remain deterministic.
         if (exact.command != null || exact.evidence.isEmpty()) return exact
         if (!app.localModel.configured) return exact.copy(text = exact.text + "\nInstall the on-device language model for an evidence-based explanation.")
@@ -127,6 +129,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         if (checked.sources.isEmpty()) return Answer("The local model did not cite a supplied passage, so I could not establish its answer from your saved evidence. Try a narrower question or open the matching source records.")
         return Answer(checked.text, checked.sources, evidence = supplied.filter { it.sourceId in checked.sources })
     }
+
+    suspend fun searchEvidence(query: String): Answer = withContext(Dispatchers.IO) { search(query) }
 
     /** On-device rewrite of an unrecognised instruction into a command the rules then check (HF-050). */
     private suspend fun rewrite(query: String): Answer? {

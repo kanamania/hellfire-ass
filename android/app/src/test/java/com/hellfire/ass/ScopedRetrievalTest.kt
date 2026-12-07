@@ -67,7 +67,7 @@ class ScopedRetrievalTest {
         source("wrong-source", "2026-09-10T10:00:00Z", "Asha <asha@example.invalid>", source = "android_sms")
         val august = Instant.parse("2026-08-10T10:00:00Z").toEpochMilli()
         db.memory().insert(MemoryItem("old-memory", old, "Asha Mwita", "Invoice was approved in August", "OWNER_NOTE", 100, august, august,
-            validUntil = Instant.parse("2026-09-01T00:00:00Z").toEpochMilli()))
+            validUntil = Instant.parse("2026-08-31T21:00:00Z").toEpochMilli()))
         val answer = AssistantEngine(app, Clock.fixed(now, ZoneOffset.UTC)).answer("search Asha invoice September source:email thread:invoice-thread")
         assertEquals(listOf(correct), answer.sources)
         assertFalse(answer.text.contains("approved in August"))
