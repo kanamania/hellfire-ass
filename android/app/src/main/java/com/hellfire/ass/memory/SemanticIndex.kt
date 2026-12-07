@@ -20,6 +20,7 @@ import com.hellfire.ass.performance.WorkPriority
 import com.hellfire.ass.performance.rolesToEvict
 import com.hellfire.ass.performance.timedStage
 import com.hellfire.ass.data.SourceEvent
+import com.hellfire.ass.assistant.EvidencePassages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -44,6 +45,18 @@ import java.io.FileNotFoundException
     entity = SourceEvent::class, parentColumns = ["id"], childColumns = ["sourceId"], onDelete = ForeignKey.CASCADE)])
 class SemanticVector(@PrimaryKey val sourceId: String, val model: String, val vector: ByteArray, val createdAt: Long)
 
+/** Rebuildable passage cache. Offsets refer to [SemanticIndex.sourceText]. */
+@Entity(tableName = "semantic_passage", primaryKeys = ["sourceId", "start"], indices = [Index("model")], foreignKeys = [ForeignKey(
+    entity = SourceEvent::class, parentColumns = ["id"], childColumns = ["sourceId"], onDelete = ForeignKey.CASCADE)])
+data class SemanticPassage(val sourceId: String, val start: Int, val end: Int, val model: String, val vector: ByteArray)
+
+object SemanticPassageSchema {
+    fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS semantic_passage (sourceId TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, model TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY(sourceId, start), FOREIGN KEY(sourceId) REFERENCES source_event(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_semantic_passage_model ON semantic_passage(model)")
+    }
+}
+
 @Dao
 interface SemanticDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(values: List<SemanticVector>)
@@ -56,7 +69,20 @@ interface SemanticDao {
     suspend fun page(model: String, after: String, limit: Int): List<SemanticVector>
     @Query("DELETE FROM semantic_vector WHERE model != :model") suspend fun dropOtherModels(model: String)
     @Query("DELETE FROM semantic_vector") suspend fun clear()
-    @Query("DELETE FROM semantic_vector WHERE sourceId IN (:ids)") suspend fun forget(ids: List<String>)
+    @Query("DELETE FROM semantic_vector WHERE sourceId IN (:ids)") suspend fun forgetVectors(ids: List<String>)
+    @Query("DELETE FROM semantic_passage WHERE sourceId IN (:ids)") suspend fun forgetPassages(ids: List<String>)
+    @Transaction suspend fun forget(ids: List<String>) { forgetVectors(ids); forgetPassages(ids) }
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun passages(values: List<SemanticPassage>)
+    @Query("DELETE FROM semantic_passage WHERE sourceId = :id") suspend fun clearPassages(id: String)
+    @Query("DELETE FROM semantic_passage WHERE model != :model") suspend fun dropOtherPassages(model: String)
+    @Query("DELETE FROM semantic_passage") suspend fun clearPassages()
+    @Query("SELECT * FROM semantic_passage WHERE model = :model AND (sourceId > :afterId OR (sourceId = :afterId AND start > :afterStart)) ORDER BY sourceId, start LIMIT :limit")
+    suspend fun passagePage(model: String, afterId: String, afterStart: Int, limit: Int): List<SemanticPassage>
+    @Transaction suspend fun indexed(source: SemanticVector, passages: List<SemanticPassage>) {
+        clearPassages(source.sourceId)
+        this.passages(passages)
+        put(listOf(source))
+    }
 }
 
 object SemanticSchema {
@@ -117,6 +143,8 @@ class SemanticIndex(private val app: HellFireApp) {
         return digest.digest().joinToString("") { "%02x".format(it) }.also { cachedId = Triple(key.first, key.second, it) }
     }
 
+    private fun indexId() = modelId() + ":passages-v1"
+
     private suspend inline fun <T> withEmbedder(file: File = modelFile, interactive: Boolean = false, block: (TextEmbedder) -> T): T = HeavyModelGate.mutex.withLock gate@{
         check(supported) { "The pinned MediaPipe text embedder has no x86_64 runtime; use an ARM64 device" }
         check(app.getSystemService(PowerManager::class.java).currentThermalStatus < PowerManager.THERMAL_STATUS_SEVERE) { "Device must cool before local inference" }
@@ -150,8 +178,10 @@ class SemanticIndex(private val app: HellFireApp) {
 
     fun sourceText(event: SourceEvent): String {
         val fields = JSONObject(app.cipher.decrypt(event.encryptedPayload).toString(Charsets.UTF_8)).getJSONObject("fields")
-        return fields.keys().asSequence().flatMap { key -> fields.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().asSequence() }
-            .filter { it.isNotBlank() }.joinToString("\n")
+        // Stable order and visible text only: do not embed serialized transport envelopes or unrelated metadata.
+        return listOf("title", "text", "big_text", "text_lines", "messages", "sub_text").flatMap { key ->
+            fields.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+        }.filter { it.isNotBlank() }.distinct().joinToString("\n")
     }
 
     suspend fun import(uri: Uri) = withContext(Dispatchers.IO) {
@@ -169,7 +199,8 @@ class SemanticIndex(private val app: HellFireApp) {
                 java.nio.file.Files.move(temp.toPath(), modelFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 cachedId = null
                 app.getSharedPreferences("model-catalog", 0).edit().remove("installed-EMBEDDING").apply()
-                dao.dropOtherModels(modelId())
+                dao.dropOtherModels(indexId())
+                dao.dropOtherPassages(indexId())
             } finally { temp.delete() }
         }
         SemanticIndexWork.schedule(app)
@@ -179,13 +210,13 @@ class SemanticIndex(private val app: HellFireApp) {
         mutex.withLock {
             WorkManager.getInstance(app).cancelUniqueWork(SemanticIndexWork.NAME).result.get()
             HeavyModelGate.mutex.withLock { closeCached() }
-            modelFile.delete(); cachedId = null; dao.clear()
+            modelFile.delete(); cachedId = null; dao.clear(); dao.clearPassages()
         }
     }
 
     suspend fun status(): String = withContext(Dispatchers.IO) {
         if (!configured) "No embedding model imported. Search uses literal matching only."
-        else mutex.withLock { val model = modelId(); "${dao.indexedCount(model)} sources indexed, ${dao.pendingCount(model)} pending." }
+        else mutex.withLock { val model = indexId(); "${dao.indexedCount(model)} sources indexed by passage, ${dao.pendingCount(model)} pending. Kiswahili/cross-language quality must be measured for the installed model." }
     }
 
     /** Embeds up to [max] unindexed non-sensitive sources, newest first. Returns the number processed. */
@@ -194,8 +225,9 @@ class SemanticIndex(private val app: HellFireApp) {
         if (max == 0 || !configured) return@withContext 0
         if (app.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return@withContext 0
         mutex.withLock {
-            val model = modelId()
+            val model = indexId()
             dao.dropOtherModels(model)
+            dao.dropOtherPassages(model)
             var done = 0
             var batch = dao.pending(model, minOf(32, max))
             if (batch.isEmpty()) return@withLock 0
@@ -205,11 +237,19 @@ class SemanticIndex(private val app: HellFireApp) {
                     if (app.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) break
                     if (ExecutionScheduler.shouldYield(WorkPriority.DEFERRED)) break
                     val now = System.currentTimeMillis()
-                    dao.put(batch.map { event ->
+                    for (event in batch) {
+                        currentCoroutineContext().ensureActive()
                         val text = sourceText(event)
-                        SemanticVector(event.id, model, if (text.isBlank()) ByteArray(0) else VectorMath.encode(embed(embedder, text)), now)
-                    })
-                    done += batch.size
+                        val passages = EvidencePassages.windows(text).map { range ->
+                            currentCoroutineContext().ensureActive()
+                            if (ExecutionScheduler.shouldYield(WorkPriority.DEFERRED) ||
+                                app.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return@withEmbedder
+                            SemanticPassage(event.id, range.first, range.last + 1, model,
+                                VectorMath.encode(embed(embedder, text.substring(range.first, range.last + 1))))
+                        }.filter { it.vector.isNotEmpty() }
+                        dao.indexed(SemanticVector(event.id, model, if (passages.isEmpty()) ByteArray(0) else byteArrayOf(1), now), passages)
+                        done++
+                    }
                     if (done >= max) break
                     batch = dao.pending(model, minOf(32, max - done))
                 }
@@ -226,34 +266,65 @@ class SemanticIndex(private val app: HellFireApp) {
 
     fun embeddingModel(): String? = if (!configured) null else runCatching { modelId() }.getOrNull()
 
-    /** Best [limit] sources by cosine similarity at or above [minScore]. Scores are uncalibrated. */
-    suspend fun search(query: String, limit: Int = 10, minScore: Float = 0.35f): List<Pair<String, Float>> = withContext(Dispatchers.IO) {
+    /** Compare imported compatible models with the same public bilingual corpus; no quality claim is made until this runs. */
+    suspend fun evaluateRetrieval(): RetrievalEvaluation.Report {
+        val model = requireNotNull(embeddingModel()) { "Import a supported embedding model first" }
+        return RetrievalEvaluation.run(model) { text ->
+            check(embeddingModel() == model) { "The embedding model changed; rerun the evaluation" }
+            embedText(text).also { check(embeddingModel() == model) { "The embedding model changed; rerun the evaluation" } }
+        }
+    }
+
+    data class Hit(val sourceId: String, val score: Float, val start: Int, val end: Int)
+
+    /** Scope is checked before top-k selection, so unrelated high-scoring sources cannot crowd out eligible evidence. */
+    suspend fun searchPassages(query: String, limit: Int = 10, minScore: Float = 0.35f,
+        accepts: suspend (SourceEvent) -> Boolean = { true }): List<Hit> = withContext(Dispatchers.IO) {
+        require(limit in 1..100)
         if (!configured) return@withContext emptyList()
         ExecutionScheduler.noteWaiting(WorkPriority.INTERACTIVE)
         try {
         mutex.withLock {
             val started = android.os.SystemClock.elapsedRealtime()
-            val model = modelId()
+            val model = indexId()
             val q = withEmbedder(interactive = true) { embed(it, query) }
             if (q.isEmpty()) return@withLock emptyList()
-            val scored = mutableListOf<Pair<String, Float>>()
-            var after = ""
+            val best = mutableMapOf<String, Hit>()
+            var after = ""; var afterStart = -1
+            var lastId = ""; var eligible = false
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val page = dao.page(model, after, 500)
+                val page = dao.passagePage(model, after, afterStart, 500)
                 if (page.isEmpty()) break
-                // Keep only the running best to bound memory on large indexes.
-                page.forEach { v -> VectorMath.decode(v.vector).takeIf { it.size == q.size }?.let { scored += v.sourceId to VectorMath.dot(q, it) } }
-                if (scored.size > 5000) { val best = VectorMath.top(limit, scored.asSequence()); scored.clear(); scored += best }
-                after = page.last().sourceId
+                for (v in page) {
+                    if (v.sourceId != lastId) {
+                        lastId = v.sourceId
+                        val event = app.database.events().find(v.sourceId)
+                        eligible = event != null && event.contentAvailable && !event.securitySensitive && event.source != "owner_skill_use" && accepts(event)
+                    }
+                    if (!eligible) continue
+                    val values = VectorMath.decode(v.vector)
+                    if (values.size != q.size) continue
+                    val score = VectorMath.dot(q, values)
+                    if (score >= minScore && score.isFinite() && score > (best[v.sourceId]?.score ?: Float.NEGATIVE_INFINITY))
+                        best[v.sourceId] = Hit(v.sourceId, score, v.start, v.end)
+                    if (best.size > limit * 2) {
+                        val keep = best.values.sortedByDescending { it.score }.take(limit)
+                        best.clear(); keep.forEach { best[it.sourceId] = it }
+                    }
+                }
+                after = page.last().sourceId; afterStart = page.last().start
             }
-            val hits = VectorMath.top(limit, scored.asSequence()).filter { it.second >= minScore }
+            val hits = best.values.sortedWith(compareByDescending<Hit> { it.score }.thenBy { it.sourceId }).take(limit)
             PerfLog.record("semantic_search_ms", android.os.SystemClock.elapsedRealtime() - started)
             QueryTrace.record("semantic_search", android.os.SystemClock.elapsedRealtime() - started, hits.size)
             hits
         }
         } finally { ExecutionScheduler.clearWaiting(WorkPriority.INTERACTIVE) }
     }
+
+    suspend fun search(query: String, limit: Int = 10, minScore: Float = 0.35f): List<Pair<String, Float>> =
+        searchPassages(query, limit, minScore).map { it.sourceId to it.score }
 }
 
 /** Meaning-search indexing can wait for power; source capture and rules do not. */
