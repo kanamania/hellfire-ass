@@ -52,7 +52,8 @@ class ProcessEventsWorker(context: Context, params: WorkerParameters) : Coroutin
                     app.finances.collect(id, at, sender, text)
                     com.hellfire.ass.finance.AutoPost.consider(app, id, sender)
                 }, { id, time, text, outgoing -> TaskScheduler.collect(app, id, time, text, outgoing) },
-                { id, time, caller -> TaskScheduler.missedCall(app, id, time, caller) }) { app.cipher }.drain()
+                { id, time, caller -> TaskScheduler.missedCall(app, id, time, caller) },
+                { event, label -> com.hellfire.ass.clarification.Clarifications.collect(app, event, label) }) { app.cipher }.drain()
             Result.success()
         } catch (e: CancellationException) { throw e }
         catch (caught: Exception) { Diagnostics.warn(caught); Result.retry() }
@@ -63,8 +64,11 @@ class CaptureMaintenanceWorker(context: Context, params: WorkerParameters) : Cor
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             TaskScheduler.restore(applicationContext as HellFireApp)
+            com.hellfire.ass.assistant.AssistantCommands.recover(applicationContext as HellFireApp)
             CaptureWork.process(applicationContext)
             CommunicationWork.schedule(applicationContext)
+            com.hellfire.ass.clarification.Clarifications.reconcile(applicationContext as HellFireApp)
+            com.hellfire.ass.clarification.ClarificationWork.schedule(applicationContext as HellFireApp)
             if (SmsCaptureSettings.enabled(applicationContext)) SmsSyncWorker.schedule(applicationContext)
             // A failed health check must not stop the maintenance above from counting as done.
             runCatching { MediaWork.pump(applicationContext as HellFireApp) }

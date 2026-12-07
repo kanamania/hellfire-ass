@@ -98,6 +98,22 @@ fun RemindersPage() {
             Note("Without exact access reminders use best-effort Android alarms. Doze, Do Not Disturb, battery restrictions and force-stop can still delay or block delivery.")
         }
         HfCard {
+            var clarify by remember { mutableStateOf(com.hellfire.ass.clarification.Clarifications.enabled(app)) }
+            var delayMinutes by remember { mutableIntStateOf(com.hellfire.ass.clarification.Clarifications.delayMinutes(app)) }
+            SwitchRow(stringResource(R.string.clarify_setting), clarify, { enabled ->
+                clarify = enabled
+                prefs.edit().putBoolean("clarify_after_capture", enabled).apply()
+                if (enabled) scope.launch { com.hellfire.ass.clarification.ClarificationWork.schedule(app, replace = true) }
+            }, subtitle = stringResource(R.string.clarify_setting_detail))
+            if (clarify) {
+                GroupLabel(stringResource(R.string.clarify_delay))
+                ChipPicker(listOf("1", "2", "5", "10", "15"), delayMinutes.toString()) { picked ->
+                    delayMinutes = picked.toInt()
+                    prefs.edit().putInt("clarify_delay_minutes", delayMinutes).apply()
+                }
+            }
+        }
+        HfCard {
             SwitchRow(stringResource(R.string.ui_nightly_cash_review), nightly, { enabled ->
                 nightly = enabled
                 prefs.edit().putBoolean("nightly_review", enabled).apply()

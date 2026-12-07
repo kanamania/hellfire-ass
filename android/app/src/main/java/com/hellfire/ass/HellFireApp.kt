@@ -121,7 +121,12 @@ class HellFireApp : Application() {
             try {
                 storageStatus.value = "STARTING"
                 database.openHelper.writableDatabase
-                if (!recoveredDrafts) { database.communications().recoverAfterProcessStart(); calendar.recover(); recoveredDrafts = true }
+                if (!recoveredDrafts) {
+                    database.communications().recoverAfterProcessStart()
+                    calendar.recover()
+                    com.hellfire.ass.assistant.AssistantCommands.recover(this@HellFireApp)
+                    recoveredDrafts = true
+                }
                 storageStatus.value = "READY"
                 PerfLog.record("startup_ready_ms", android.os.SystemClock.elapsedRealtime() - processStarted)
                 runCatching {
@@ -130,6 +135,8 @@ class HellFireApp : Application() {
                 }
                 try {
                     CaptureWork.recover(this@HellFireApp)
+                    com.hellfire.ass.clarification.Clarifications.reconcile(this@HellFireApp)
+                    com.hellfire.ass.clarification.ClarificationWork.schedule(this@HellFireApp)
                     TaskScheduler.restore(this@HellFireApp)
                     MediaWork.recover(this@HellFireApp)
                     IntelligenceWork.recover(this@HellFireApp)

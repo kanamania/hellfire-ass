@@ -1,5 +1,18 @@
 # Audit progress
 
+## Active implementation — 2026-12-07
+
+The owner authorized autonomous implementation of HF-080–HF-095 and multiple
+agents where useful. Builds and compiling test/typecheck commands are deferred
+until implementation of the tasks is complete; static checks and non-compiling
+tests may run during development. Physical device validation stays last.
+
+Work is isolated under `.worktrees/assistant-improvements` with independent
+retrieval/evidence, local-voice and durable-command branches. Capture-time
+clarification is in progress, with schema 24 integrating its durable questions,
+command execution metadata and rebuildable passage embeddings. No new software
+or device PASS is claimed before final verification.
+
 Audit target: `main @ 85f5ae5` (2026-11-26). Brief: v2 audit prompt, with ten corrections
 agreed in the 2026-11-26 session. The owner then asked for autonomous continuation
 and for found gaps to be implemented.

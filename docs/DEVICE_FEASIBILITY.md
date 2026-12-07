@@ -1,5 +1,14 @@
 # HellFire Ass — implementation and feasibility
 
+## Active assistant improvements — 2026-12-07
+
+HF-080–HF-095 implementation is in progress. The owner requested deferring builds
+and compiling tests until the tasks are implemented. New code is **NOT TESTED**
+until the final verification stage; earlier PASS rows below describe earlier
+checkpoints only. Schema 24 will preserve capture clarification questions and
+command execution metadata while passage vectors remain a rebuildable cache.
+Physical/OEM and live-account outcomes remain separate and unverified.
+
 Latest update: 2026-11-27 (0.11.0 checkpoint, below). Earlier
 checkpoints keep the test counts and APK checksums that were true when they were
 written; the newest checkpoint has the current ones.

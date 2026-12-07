@@ -42,6 +42,7 @@ fun HomeScreen() {
     val nav = LocalNav.current
     val app = env.app
     val skillCount by remember { app.database.skills().pendingCount() }.collectAsStateWithLifecycle(0)
+    val questionCount by remember { app.database.clarifications().count() }.collectAsStateWithLifecycle(0)
     val db = app.database
     val candidates by remember { db.finances().candidates() }.collectAsStateWithLifecycle(emptyList())
     val drafts by remember { db.communications().drafts() }.collectAsStateWithLifecycle(emptyList())
@@ -68,6 +69,8 @@ fun HomeScreen() {
             IconCircleButton(HfIcons.Settings, "Settings", { nav.push(Screen.Settings) })
         }
         AskBar(onAsk = { nav.tab(MainTab.Ask) }, onVoice = { nav.tab(MainTab.Ask, "voice") })
+        if (questionCount > 0) Banner(stringResource(R.string.clarify_pending, questionCount), Tone.Info, HfIcons.Info,
+            Modifier.clickableRow { nav.push(Screen.Review) })
         Row(Modifier.padding(start = 4.dp).offset(y = (-8).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(if (cloudOn) HfIcons.Cloud else HfIcons.Lock, null, Modifier.size(14.dp), tint = Hf.colors.muted)
             Text(if (cloudOn) "Cloud AI on · used only when you choose a cloud model" else "Encrypted on this phone · Cloud AI off",

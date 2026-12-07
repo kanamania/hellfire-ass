@@ -12,6 +12,7 @@ class EventProcessor(private val dao: EventDao,
     private val collectFinance: suspend (String, Long, String, String) -> Unit = { _, _, _, _ -> },
     private val collectTask: suspend (String, Long, String, Boolean) -> Unit = { _, _, _, _ -> },
     private val collectMissedCall: suspend (String, Long, String) -> Unit = { _, _, _ -> },
+    private val clarify: suspend (com.hellfire.ass.data.SourceEvent, String) -> Unit = { _, _ -> },
     private val cipher: () -> PayloadCipher) {
     suspend fun drain() {
         while (true) {
@@ -50,6 +51,7 @@ class EventProcessor(private val dao: EventDao,
                             label
                         }
                     }
+                    clarify(event, label)
                     dao.finish(event.id, "DONE", label, null, System.currentTimeMillis())
                 } catch (e: CancellationException) { throw e }
                 catch (caught: Exception) { Diagnostics.warn(caught);
