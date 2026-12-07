@@ -90,7 +90,12 @@ class GuardTest {
             val row = target.guard().pending(session).single()
             assertArrayEquals(payload, fresh.decrypt(row.encryptedPayload))
             assertTrue(runCatching { old.decrypt(row.encryptedPayload) }.isFailure)
-            assertEquals(23, BackupTables.SCHEMA); assertEquals(BackupTables.tables, BackupTables.tablesFor(21)); assertEquals(BackupTables.tables, BackupTables.tablesFor(22))
+            assertEquals(24, BackupTables.SCHEMA)
+            assertEquals(BackupTables.tablesFor(23), BackupTables.tablesFor(21))
+            assertEquals(BackupTables.tablesFor(23), BackupTables.tablesFor(22))
+            assertFalse("capture_question" in BackupTables.tablesFor(23))
+            assertTrue("capture_question" in BackupTables.tablesFor(24))
+            assertTrue("owner_command_execution" in BackupTables.tablesFor(24))
             assertFalse("guard_state" in BackupTables.tablesFor(19))
             assertTrue("guard_state" in BackupTables.tablesFor(20))
         } finally { target.close() }

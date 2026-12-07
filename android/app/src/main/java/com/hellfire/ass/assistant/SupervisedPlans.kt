@@ -101,6 +101,7 @@ object SupervisedPlans {
     suspend fun reconcile(app: HellFireApp, id: String) = app.database.withTransaction {
         val record = requireNotNull(app.database.inbox().action(id))
         if (record.actionType != TYPE || record.state in setOf("EXECUTED", "DISMISSED")) return@withTransaction
+        liveSources(app, record)
         val step = current(record) ?: return@withTransaction
         val data = progress(record)
         val proposal = data.optString("proposal").takeIf { it.isNotBlank() }
@@ -110,7 +111,13 @@ object SupervisedPlans {
             val original = data.optString("ledger").takeIf { it.isNotBlank() }?.let { app.database.finances().entry(it) }
             if (original != null && app.database.finances().reversed(original.id)) {
                 val replacementKey = com.hellfire.ass.events.NotificationNormalizer.sha256(original.dedupeKey + "|after:" + original.id)
-                val replacement = app.database.finances().byKey(replacementKey)
+                var replacement = app.database.finances().byKey(replacementKey)
+                val seen = mutableSetOf(original.id)
+                while (replacement != null && app.database.finances().reversed(replacement.id)) {
+                    if (!seen.add(replacement.id) || seen.size > 100) { replacement = null; break }
+                    replacement = app.database.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256(
+                        replacement.dedupeKey + "|after:" + replacement.id))
+                }
                 if (replacement != null && !app.database.finances().reversed(replacement.id)) finish(app, record, step)
             }
         }
