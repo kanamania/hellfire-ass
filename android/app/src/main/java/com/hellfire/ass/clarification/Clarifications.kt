@@ -85,7 +85,8 @@ object Clarifications {
     /** Another review screen may have resolved the decision before notification delivery. */
     suspend fun reconcile(app: HellFireApp, now: Long = System.currentTimeMillis()) {
         val db = app.database
-        for (q in db.clarifications().open()) {
+        for (queued in db.clarifications().open()) db.withTransaction {
+            val q = db.clarifications().find(queued.id)?.takeIf { it.state == "OPEN" } ?: return@withTransaction
             val source = db.events().find(q.sourceId)
             val resolved = source == null || !source.contentAvailable || source.securitySensitive || when (q.kind) {
                 "PAYMENT" -> db.finances().findCandidate(q.targetId).let { payment ->
@@ -93,6 +94,18 @@ object Clarifications {
                         (payment.merchant == null || db.finances().merchant(payment.provider, payment.merchant) != null))
                 }
                 "TASK" -> db.tasks().task(q.targetId).let { it == null || it.state != "REVIEW" }
+                "PAYMENT_DETAILS", "TASK_DETAILS", "PURPOSE" -> {
+                    val payments = if (q.kind != "TASK_DETAILS") db.finances().candidatesFor(q.sourceId) else emptyList()
+                    val tasks = if (q.kind != "PAYMENT_DETAILS") db.tasks().fromSource(q.sourceId) else emptyList()
+                    // Replace an unresolved interpretation with the actual derived record, never a second candidate.
+                    for (payment in payments.filter { it.state == "REVIEW" }) {
+                        val merchantMissing = payment.merchant?.let { db.finances().merchant(payment.provider, it) == null } == true
+                        if (ClarificationPolicy.missingPayment(payment.accountId, payment.category) || merchantMissing)
+                            add(app, source!!, "PAYMENT", payment.id, now)
+                    }
+                    for (task in tasks.filter { it.state == "REVIEW" }) add(app, source!!, "TASK", task.id, now)
+                    payments.isNotEmpty() || tasks.isNotEmpty()
+                }
                 else -> false
             }
             if (resolved) db.clarifications().close(q.id, "RESOLVED", null, now)
@@ -121,7 +134,7 @@ object Clarifications {
     /** Saves missing fields for review; never posts a ledger entry or activates an alarm. */
     suspend fun answer(app: HellFireApp, id: String, type: String, accountId: String?, category: String?,
         amount: String, title: String, due: String, party: String, remember: Boolean, note: String = "",
-        merchantName: String = "", paymentKind: String = "EXPENSE"): String = app.database.withTransaction {
+        merchantName: String = "", paymentKind: String = ""): String = app.database.withTransaction {
         val db = app.database
         val q = requireNotNull(db.clarifications().find(id))
         require(q.state == "OPEN") { "This question was already resolved." }
@@ -130,19 +143,33 @@ object Clarifications {
         val safe = NotificationNormalizer.normalize(com.hellfire.ass.events.NotificationSnapshot("clarification", "owner", 0, 0,
             fields = mapOf("text" to listOf(title, note, merchantName))), "hellfire")!!
         require(!safe.securitySensitive && !safe.contentRedacted) { "Remove authentication content from your answer." }
+        var target: String? = null
+        var resolvedPaymentKind = paymentKind
         when (type) {
             "PAYMENT" -> {
                 val chosenAccount = requireNotNull(accountId) { "Choose an account first." }
                 requireNotNull(db.finances().account(chosenAccount)) { "Choose an existing account." }
                 require(!category.isNullOrBlank() && category.length <= 60) { "Choose a category." }
-                val existing = if (q.kind == "PAYMENT") requireNotNull(db.finances().findCandidate(q.targetId)) else null
+                val existing = if (q.kind == "PAYMENT") requireNotNull(db.finances().findCandidate(q.targetId)) else {
+                    val derived = db.finances().candidatesFor(q.sourceId)
+                    require(derived.size <= 1) { "Several payments now use this source. Review the intended payment in Money." }
+                    derived.singleOrNull()
+                }
+                require(existing == null || existing.sourceId == q.sourceId) { "This payment no longer matches the source." }
                 require(existing == null || existing.state == "REVIEW") { "This payment was already reviewed." }
+                require(q.kind == "PAYMENT" || existing == null || existing.accountId == null || existing.accountId == accountId) { "The account was changed elsewhere. Reopen the current payment in Money." }
+                require(q.kind == "PAYMENT" || existing == null || existing.category == null || existing.category == category) { "The category was changed elsewhere. Reopen the current payment in Money." }
                 require(existing != null || paymentKind in setOf("EXPENSE", "INCOME", "OWN_TRANSFER", "REFUND")) { "Choose what the amount means." }
-                val payment = existing ?: FinanceCandidate(NotificationNormalizer.sha256("clarified-payment:" + q.sourceId), q.sourceId,
+                val payment = existing ?: FinanceCandidate(NotificationNormalizer.sha256("finance:${q.sourceId}:0"), q.sourceId,
                     provider = "MANUAL", reference = null, kind = paymentKind, amount = Money.tzs(amount), fee = 0,
                     merchant = null, evidence = EventText.raw(app, source).take(4000), occurredAt = source.occurredAt)
-                if (existing == null) db.finances().candidate(payment)
+                if (existing == null) require(db.finances().candidate(payment) != -1L) { "A payment was created elsewhere. Reopen the current payment in Money." }
+                val stored = requireNotNull(db.finances().findCandidate(payment.id)) { "Payment details were not saved." }
+                require(stored.sourceId == q.sourceId && stored.state == "REVIEW") { "This payment changed. Reopen it in Money." }
                 db.finances().suggestReview(payment.id, accountId, category)
+                require(db.finances().findCandidate(payment.id)?.let { it.accountId == chosenAccount && it.category == category } == true) { "Payment choices were not saved." }
+                target = payment.id
+                resolvedPaymentKind = payment.kind
                 payment.merchant?.let { number ->
                     val alias = db.finances().merchant(payment.provider, number)
                     if (alias == null) {
@@ -162,20 +189,36 @@ object Clarifications {
                 require(party in setOf("OWNER", "OTHER")) { "Choose who is responsible." }
                 val at = TaskTime.parse(due)
                 require(at > System.currentTimeMillis()) { "Choose a future time." }
-                if (q.kind == "TASK") {
-                    require(db.tasks().suggest(q.targetId, title.trim(), at, party, System.currentTimeMillis()) == 1) { "This task was already reviewed." }
-                } else db.tasks().insert(AssistantTask(NotificationNormalizer.sha256("clarified-task:" + q.sourceId), q.sourceId,
+                val existing = if (q.kind == "TASK") requireNotNull(db.tasks().task(q.targetId)) else {
+                    val derived = db.tasks().fromSource(q.sourceId)
+                    require(derived.size <= 1) { "Several tasks now use this source. Review the intended task in Tasks." }
+                    derived.singleOrNull()
+                }
+                require(existing == null || (existing.sourceId == q.sourceId && existing.state == "REVIEW")) { "This task was already reviewed." }
+                val taskId = existing?.id ?: NotificationNormalizer.sha256("task:${q.sourceId}")
+                if (existing == null) require(db.tasks().insert(AssistantTask(taskId, q.sourceId,
                     title.trim(), at, party = party, evidence = EventText.raw(app, source).take(4000),
-                    createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis()))
+                    createdAt = System.currentTimeMillis(), updatedAt = System.currentTimeMillis())) != -1L) { "A task was created elsewhere. Reopen it in Tasks." }
+                else require(db.tasks().suggest(taskId, title.trim(), at, party, System.currentTimeMillis()) == 1) { "This task was already reviewed." }
+                require(db.tasks().task(taskId)?.let { it.sourceId == q.sourceId && it.state == "REVIEW" && it.title == title.trim() && it.dueAt == at && it.party == party } == true) { "Task details were not saved." }
+                target = taskId
             }
             "MESSAGE" -> require(note.length <= 1000)
             else -> throw IllegalArgumentException("Choose Payment, Task or Message.")
         }
         val now = System.currentTimeMillis()
         val answer = org.json.JSONObject().put("type", type).put("account", accountId).put("category", category)
-            .put("amount", amount).put("paymentKind", paymentKind).put("merchantName", merchantName)
+            .put("amount", amount).put("paymentKind", resolvedPaymentKind).put("merchantName", merchantName)
             .put("title", title).put("due", due).put("party", party).put("note", note.trim())
-        db.clarifications().close(q.id, "RESOLVED", answer.toString(), now)
+        require(db.clarifications().close(q.id, "RESOLVED", answer.toString(), now) == 1)
+        target?.let { targetId ->
+            // Retain a resolved target question so capture replays cannot ask the same completed clarification again.
+            add(app, source, type, targetId, now)
+            db.clarifications().forSource(q.sourceId).filter { related ->
+                (related.kind == type && related.targetId == targetId) || related.kind == "PURPOSE" ||
+                    (type == "PAYMENT" && related.kind == "PAYMENT_DETAILS") || (type == "TASK" && related.kind == "TASK_DETAILS")
+            }.forEach { db.clarifications().close(it.id, "RESOLVED", answer.toString(), now) }
+        }
         if (note.isNotBlank()) {
             val sourceId = app.events.store(com.hellfire.ass.events.NotificationSnapshot("clarification:" + q.id, "owner.clarification", now, now,
                 source = "owner_clarification", fields = mapOf("text" to listOf(note.trim())),
