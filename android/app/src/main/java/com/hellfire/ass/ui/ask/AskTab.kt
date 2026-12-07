@@ -3,10 +3,6 @@ package com.hellfire.ass.ui.ask
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
-import android.content.Intent
-import android.speech.RecognizerIntent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -27,6 +23,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hellfire.ass.ai.*
 import com.hellfire.ass.assistant.AssistantCommands
 import com.hellfire.ass.assistant.AssistantEngine
@@ -40,6 +40,7 @@ import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.AskHistory
 import com.hellfire.ass.assistant.runConfirmedCommand
+import com.hellfire.ass.assistant.LocalVoiceInput
 import com.hellfire.ass.ui.money.ChipPicker
 
 /** One chat entry. Kept in memory for the app session only; never written to disk. */
@@ -72,6 +73,26 @@ fun AskTab() {
     var sourceNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var picker by remember { mutableStateOf(false) }
     var sources by remember { mutableStateOf<List<String>?>(null) }
+    var voiceActive by remember { mutableStateOf(false) }
+    var voiceStatus by remember { mutableStateOf("") }
+    var voicePartial by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val voice = remember(context) { LocalVoiceInput(context,
+        onStatus = { voiceStatus = it },
+        onPartial = { voicePartial = it },
+        onResult = { result ->
+            input = result.text
+            voicePartial = ""
+            voiceStatus = context.getString(if (result.needsReview) R.string.voice_uncertain_transcript else R.string.voice_check_transcript)
+        },
+        onActiveChanged = { voiceActive = it },
+    ) }
+    DisposableEffect(voice, lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) { voice.cancel(); voicePartial = "" } }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); voice.close() }
+    }
     val list = rememberLazyListState()
     val items = AskSession.items
     LaunchedEffect(Unit) {
@@ -92,6 +113,7 @@ fun AskTab() {
 
     fun send(text: String) {
         val q = text.trim(); if (q.isEmpty() || running != null) return
+        voice.cancel(); voiceStatus = ""; voicePartial = ""
         items += ChatItem.Question(q); input = ""
         val route = AskSession.route
         running = scope.launch {
@@ -114,14 +136,9 @@ fun AskTab() {
             finally { running = null }
         }
     }
-    val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { input = it }
-    }
     fun listen() {
-        try {
-            voice.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true).putExtra(RecognizerIntent.EXTRA_LANGUAGE, UiLanguage.locale.toLanguageTag()).putExtra(RecognizerIntent.EXTRA_PROMPT, "Ask HellFire"))
-        } catch (caught: Exception) { Diagnostics.warn(caught); items += ChatItem.Status("No speech recogniser is available on this phone. Type your question instead.") }
+        voicePartial = ""
+        voice.start(UiLanguage.locale)
     }
     LaunchedEffect(Unit) { if (nav.consume("voice")) listen() }
 
@@ -182,6 +199,16 @@ fun AskTab() {
                     Text(stringResource(R.string.ui_working), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                     QuietButton(stringResource(R.string.ui_cancel), { running?.cancel() })
                 }
+            }
+        }
+        if (voiceStatus.isNotEmpty()) Column(Modifier.padding(horizontal = ScreenPadding).semantics { liveRegion = LiveRegionMode.Polite }) {
+            Text(voiceStatus, style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+            if (voicePartial.isNotBlank()) Text(voicePartial, style = Hf.type.body, color = Hf.colors.onSurface)
+            if (voiceActive) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuietButton(stringResource(R.string.voice_finish), { voice.stop() })
+                QuietButton(stringResource(R.string.voice_cancel), {
+                    voice.cancel(); voicePartial = ""; voiceStatus = context.getString(R.string.voice_stopped)
+                })
             }
         }
         Box(Modifier.fillMaxWidth().background(Hf.colors.background).border(width = 0.dp, color = Hf.colors.background)) {

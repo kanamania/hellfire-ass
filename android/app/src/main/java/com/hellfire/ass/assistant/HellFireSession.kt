@@ -1,12 +1,5 @@
 package com.hellfire.ass.assistant
 
-import android.Manifest
-import android.content.ComponentName
-import android.content.pm.PackageManager
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
-import android.os.Build
 import android.os.Bundle
 import android.content.Context
 import android.content.Intent
@@ -16,10 +9,10 @@ import android.speech.tts.TextToSpeech
 import android.view.View
 import android.widget.*
 import com.hellfire.ass.MainActivity
-import java.util.Locale
 import kotlinx.coroutines.*
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.Diagnostics
+import com.hellfire.ass.R
 import com.hellfire.ass.security.AppLock
 import com.hellfire.ass.ui.UiLanguage
 
@@ -27,13 +20,23 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
     private val assistant = LocalAssistant()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var queryJob: Job? = null
-    private var recognizer: SpeechRecognizer? = null
     private var speech: TextToSpeech? = null
     private var speechReady = false
     private var lastAnswer = assistant.answer("hello")
+    private var lastSpokenAnswer = SpokenAnswer.of(lastAnswer)
     private var voiceStatus: TextView? = null
     private var pending: OwnerCommand? = null
     private var wasLocked = false
+    private var showing = false
+    private var allowSpokenConfirmation = false
+    private var readbackCompleted = false
+    private var speechSequence = 0L
+    private var confirmUtteranceId: String? = null
+    private val voice by lazy { LocalVoiceInput(sessionContext,
+        onStatus = { voiceStatus?.text = it },
+        onPartial = { input?.setText(it) },
+        onResult = ::handleVoiceResult,
+    ) }
 
     override fun onCreate() {
         super.onCreate()
@@ -42,9 +45,10 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
+        showing = true
         if (AppLock.enabled(sessionContext)) {
             queryJob?.cancel()
-            recognizer?.cancel()
+            voice.cancel()
             speech?.stop()
             pending = null
             lastAnswer = assistant.answer("hello")
@@ -56,7 +60,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
                 setContentView(onCreateContentView())
             }
             // Invoking the assistant is a request to talk: listen straight away when an on-device recognizer is allowed.
-            if (canListen()) scope.launch { delay(250); if (input != null && pending == null) listen() }
+            if (canListen()) scope.launch { delay(250); if (showing && input != null && pending == null) listen() }
         }
     }
 
@@ -87,20 +91,35 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
 
     private val app get() = sessionContext.applicationContext as HellFireApp
 
-    private fun ask(text: String, spoken: Boolean) {
+    private fun ask(text: String, spoken: Boolean, recognitionUncertain: Boolean = false) {
+        voice.cancel()
+        speech?.stop()
+        confirmUtteranceId = null
         queryJob?.cancel()
         voiceTurn = spoken
         pending = null
+        readbackCompleted = false
         confirmButton?.visibility = View.GONE
         queryJob = scope.launch {
             answerView?.text = "Checking local evidence…"
             try {
                 val result = app.assistant.answer(text)
                 lastAnswer = result.text
+                lastSpokenAnswer = SpokenAnswer.of(result.text, result.figureLabel, result.figure)
                 answerView?.text = result.text + if (result.sources.isNotEmpty()) "\n${result.sources.size} saved source(s) · open HellFire Ass to view them" else ""
                 pending = result.command
+                allowSpokenConfirmation = pending?.let { SpokenAnswer.canConfirmByVoice(it.summary, recognitionUncertain) } == true
                 if (pending != null) confirmButton?.visibility = View.VISIBLE
-                if (spoken) say(SpokenAnswer.of(result.text) + if (pending != null) ". Say yes to confirm, or no to cancel." else "")
+                if (spoken) {
+                    val proposal = pending
+                    if (proposal == null) say(lastSpokenAnswer)
+                    else if (allowSpokenConfirmation) say(proposal.summary + ". " + strings(R.string.voice_confirm_prompt), confirmAfter = true)
+                    else {
+                        val warning = strings(R.string.voice_check_proposal)
+                        voiceStatus?.text = warning
+                        say(if (proposal.summary.length <= 1200) proposal.summary + ". " + warning else warning)
+                    }
+                }
             } catch (e: CancellationException) { throw e }
             catch (caught: Exception) { Diagnostics.warn(caught); answerView?.text = "Local evidence unavailable. Open HellFire Ass to check storage, dates and source access." }
         }
@@ -108,6 +127,9 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
 
     private fun confirm() {
         val command = pending ?: return
+        voice.cancel()
+        speech?.stop()
+        confirmUtteranceId = null
         pending = null
         confirmButton?.visibility = View.GONE
         queryJob = scope.launch {
@@ -117,62 +139,57 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
             catch (e: IllegalArgumentException) { e.message ?: "Command could not be applied." }
             catch (caught: Exception) { Diagnostics.warn(caught); "Command could not be fully applied. Open HellFire Ass to check; nothing was sent." }
             answerView?.text = lastAnswer
+            lastSpokenAnswer = SpokenAnswer.of(lastAnswer)
             if (voiceTurn) say(SpokenAnswer.of(lastAnswer))
         }
     }
 
     private fun cancelPending() {
+        voice.cancel()
+        speech?.stop()
+        confirmUtteranceId = null
         pending = null
         confirmButton?.visibility = View.GONE
         lastAnswer = "Cancelled. Nothing was changed."
+        lastSpokenAnswer = lastAnswer
         answerView?.text = lastAnswer
         if (voiceTurn) say(lastAnswer)
     }
 
     /** Speaks [text]; after a proposal, listens again for the spoken yes or no. */
-    private fun say(text: String) {
-        if (!speechReady) { voiceStatus?.text = "Offline voice unavailable; read the answer on screen."; return }
-        speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, if (pending != null) "hellfire-confirm" else "hellfire-answer")
+    private fun say(text: String, confirmAfter: Boolean = false) {
+        if (!speechReady) { voiceStatus?.text = strings(R.string.voice_output_unavailable); return }
+        voice.cancel()
+        val id = "hellfire-speech:${++speechSequence}"
+        confirmUtteranceId = id.takeIf { confirmAfter && pending != null && allowSpokenConfirmation }
+        speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
     }
 
-    private fun canListen(): Boolean = sessionContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED &&
-        Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(sessionContext)
+    private fun canListen(): Boolean = sessionContext.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+        LocalVoiceInput.available(sessionContext)
 
     private fun listen() {
-        if (sessionContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            voiceStatus?.text = "Allow microphone access in HellFire Ass first."; return
-        }
-        if (!canListen()) { voiceStatus?.text = "An on-device recognizer is unavailable. Type your question instead."; return }
-        try {
-            speech?.stop()
-            recognizer?.destroy()
-            recognizer = SpeechRecognizer.createSpeechRecognizer(sessionContext,
-                ComponentName(sessionContext, HellFireRecognitionService::class.java)).apply {
-                setRecognitionListener(object : RecognitionListener {
-                    override fun onReadyForSpeech(params: Bundle?) { voiceStatus?.text = if (pending != null) "Listening · say yes or no" else "Listening offline…" }
-                    override fun onBeginningOfSpeech() { }
-                    override fun onRmsChanged(rmsdB: Float) { }
-                    override fun onBufferReceived(buffer: ByteArray?) { }
-                    override fun onEndOfSpeech() { voiceStatus?.text = "Processing offline…" }
-                    override fun onError(error: Int) { voiceStatus?.text = "Offline speech unavailable or interrupted (Android error $error). Tap Speak or type instead." }
-                    override fun onResults(results: Bundle?) {
-                        val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
-                        voiceStatus?.text = "Heard on device."
-                        when (if (pending != null) SpokenAnswer.confirmation(text) else null) {
-                            true -> confirm()
-                            false -> cancelPending()
-                            null -> { input?.setText(text); ask(text, spoken = true) }
-                        }
-                    }
-                    override fun onPartialResults(partialResults: Bundle?) { }
-                    override fun onEvent(eventType: Int, params: Bundle?) { }
-                })
-                startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, UiLanguage.locale.toLanguageTag())
-                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true))
+        if (!showing) return
+        speech?.stop()
+        confirmUtteranceId = null
+        voice.start(UiLanguage.locale)
+    }
+
+    private fun strings(id: Int): String = UiLanguage.context(sessionContext).getString(id)
+
+    private fun handleVoiceResult(result: VoiceRecognition) {
+        if (!showing) return
+        input?.setText(result.text)
+        if (pending != null) {
+            val confirmation = result.confirmation()
+            when {
+                confirmation == false -> cancelPending()
+                confirmation == true && allowSpokenConfirmation && readbackCompleted -> confirm()
+                SpokenAnswer.confirmation(result.text) != null -> voiceStatus?.text = strings(
+                    if (allowSpokenConfirmation) R.string.voice_confirmation_uncertain else R.string.voice_check_proposal)
+                else -> ask(result.text, spoken = true, recognitionUncertain = result.needsReview)
             }
-        } catch (caught: Exception) { Diagnostics.warn(caught); voiceStatus?.text = "Offline speech could not start. Type your question instead." }
+        } else ask(result.text, spoken = true, recognitionUncertain = result.needsReview)
     }
 
     override fun onCreateContentView(): View {
@@ -227,21 +244,31 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         voiceStatus = label("Offline voice output is optional; text input works without microphone access.")
         speech = TextToSpeech(sessionContext) { status ->
             val engine = speech
-            // Most answers are English; use the UI language's offline voice, else an offline English one.
+            // Only a matching installed offline voice is eligible; no network or wrong-language fallback.
             val voices = engine?.voices.orEmpty().filter { !it.isNetworkConnectionRequired }
-            val voice = voices.firstOrNull { it.locale.language == UiLanguage.locale.language } ?: voices.firstOrNull { it.locale.language == "en" }
+            val voice = voices.firstOrNull { it.locale.language == UiLanguage.locale.language }
             speechReady = status == TextToSpeech.SUCCESS && voice != null
             if (speechReady) {
                 engine?.voice = voice
                 engine?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) { }
-                    @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) { }
+                    @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) {
+                        scope.launch {
+                            if (utteranceId == confirmUtteranceId) { confirmUtteranceId = null; readbackCompleted = false }
+                            voiceStatus?.text = strings(R.string.voice_output_unavailable)
+                        }
+                    }
                     override fun onDone(utteranceId: String?) {
-                        if (utteranceId == "hellfire-confirm") scope.launch { if (pending != null) listen() }
+                        scope.launch {
+                            if (showing && pending != null && allowSpokenConfirmation && utteranceId == confirmUtteranceId) {
+                                readbackCompleted = true
+                                listen()
+                            }
+                        }
                     }
                 })
             }
-            voiceStatus?.text = if (speechReady) "Offline voice ready" else "Offline voice unavailable. Install an offline system voice; text remains available."
+            voiceStatus?.text = strings(if (speechReady) R.string.voice_output_ready else R.string.voice_output_unavailable)
         }
         layout.addView(Button(sessionContext).apply {
             text = "Speak a question offline"
@@ -250,9 +277,21 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         layout.addView(Button(sessionContext).apply {
             text = "Read answer aloud"
             setOnClickListener {
-                if (speechReady) speech?.speak(SpokenAnswer.of(lastAnswer), TextToSpeech.QUEUE_FLUSH, null, "hellfire-answer")
-                else voiceStatus?.text = "Offline voice unavailable; use the text response."
+                if (speechReady) say(lastSpokenAnswer)
+                else voiceStatus?.text = strings(R.string.voice_output_unavailable)
             }
+        })
+        layout.addView(Button(sessionContext).apply {
+            text = strings(R.string.voice_finish)
+            setOnClickListener { voice.stop() }
+        })
+        layout.addView(Button(sessionContext).apply {
+            text = strings(R.string.voice_cancel)
+            setOnClickListener { voice.cancel(); voiceStatus?.text = strings(R.string.voice_stopped) }
+        })
+        layout.addView(Button(sessionContext).apply {
+            text = strings(R.string.voice_stop_reading)
+            setOnClickListener { confirmUtteranceId = null; speech?.stop() }
         })
         layout.addView(Button(sessionContext).apply {
             text = "Open HellFire Ass"
@@ -265,12 +304,16 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         return ScrollView(sessionContext).apply { addView(layout) }
     }
 
-    override fun onHide() { screen = ""; queryJob?.cancel(); recognizer?.cancel(); speech?.stop(); super.onHide() }
+    override fun onHide() {
+        showing = false; screen = ""; pending = null; confirmUtteranceId = null; readbackCompleted = false
+        queryJob?.cancel(); voice.cancel(); speech?.stop(); super.onHide()
+    }
     override fun onDestroy() {
         scope.cancel()
         speechReady = false
-        recognizer?.destroy()
-        recognizer = null
+        showing = false
+        confirmUtteranceId = null
+        voice.close()
         speech?.shutdown()
         speech = null
         super.onDestroy()

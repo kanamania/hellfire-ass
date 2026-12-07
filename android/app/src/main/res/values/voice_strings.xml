@@ -1,0 +1,22 @@
+<resources>
+    <string name="voice_permission_missing">Allow microphone access in HellFire Ass settings, or type instead.</string>
+    <string name="voice_local_unavailable">On-device speech recognition is unavailable. Type instead; no network recognizer was started.</string>
+    <string name="voice_language_unavailable">This language is not available for on-device speech. Install its offline speech pack in Android settings, or type instead.</string>
+    <string name="voice_listening">Listening on this phone…</string>
+    <string name="voice_processing">Processing on this phone…</string>
+    <string name="voice_checking_language">Checking installed speech languages…</string>
+    <string name="voice_start_failed">On-device speech could not start or was interrupted. Try again, or type instead.</string>
+    <string name="voice_no_match">No clear speech was heard. Try again, or type instead.</string>
+    <string name="voice_busy">The microphone or recognizer is busy. Stop the other recording, or type instead.</string>
+    <string name="voice_check_transcript">Heard on this phone. Check names, amounts and times before sending.</string>
+    <string name="voice_uncertain_transcript">Speech was uncertain. Check the names, amounts and times below, or repeat before sending.</string>
+    <string name="voice_check_proposal">Speech was uncertain. Review the full proposal and confirm on screen, or repeat it. A spoken yes will not apply this proposal.</string>
+    <string name="voice_confirm_prompt">Say yes to confirm, or no to cancel.</string>
+    <string name="voice_confirmation_uncertain">Confirmation was unclear. Say only yes or no, or use the screen.</string>
+    <string name="voice_finish">Finish speaking</string>
+    <string name="voice_cancel">Cancel microphone</string>
+    <string name="voice_stopped">Microphone stopped. No partial speech was submitted.</string>
+    <string name="voice_stop_reading">Stop reading</string>
+    <string name="voice_output_ready">Offline voice ready for the selected language.</string>
+    <string name="voice_output_unavailable">Offline speech output is unavailable for this language or was interrupted. Read the answer, or install an offline voice in Android settings.</string>
+</resources>

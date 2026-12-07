@@ -6,17 +6,24 @@ object SpokenAnswer {
     private val footer = Regex("^(Evidence IDs:|Only confirmed payments|Balances reflect|Keyword search covers|Sources and inferences|Meaning matches|Import a text-embedding|Exact phrases are matched|Local model interpretation)", RegexOption.IGNORE_CASE)
 
     /** The answer without footers or source IDs, at most three lines and about 320 characters. */
-    fun of(text: String): String {
+    fun of(text: String, figureLabel: String? = null, figure: Long? = null): String {
+        if (figure != null) return "${figureLabel.orEmpty()}: ${com.hellfire.ass.finance.Money.display(figure)}".trimStart(':', ' ')
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !footer.containsMatchIn(it) }
-        val short = lines.take(3).joinToString(". ").replace(Regex("\\.\\s*\\."), ".")
+        val short = lines.take(3).joinToString(". ").replace(Regex("\\[[A-Za-z0-9:_-]{6,80}]"), "")
+            .replace(Regex("\\.\\s*\\."), ".").replace(Regex("\\s+([.,!?])"), "$1")
+            .replace(Regex(" +"), " ").trim()
         return if (short.length <= 320) short else short.take(317).substringBeforeLast(' ') + "…"
     }
 
-    private val yes = Regex("^(yes|yeah|yep|confirm|do it|ok(ay)?|sure|ndiyo|ndio|sawa|thibitisha|endelea)\\b", RegexOption.IGNORE_CASE)
-    private val no = Regex("^(no|nope|cancel|stop|don't|hapana|acha|ghairi|sitaki)\\b", RegexOption.IGNORE_CASE)
+    private val yes = Regex("^(yes|yeah|yep|confirm(?: it)?|do it|ok(?:ay)?|sure|ndiyo|ndio|sawa|thibitisha|endelea)$", RegexOption.IGNORE_CASE)
+    private val no = Regex("^(no|nope|cancel(?: it)?|stop|don't|hapana|acha|ghairi|sitaki)$", RegexOption.IGNORE_CASE)
     /** true to confirm, false to cancel, null when the reply is a new question. */
     fun confirmation(reply: String): Boolean? {
         val text = reply.trim().trimEnd('.', '!', '?')
-        return when { yes.containsMatchIn(text) -> true; no.containsMatchIn(text) -> false; else -> null }
+        return when { yes.matches(text) -> true; no.matches(text) -> false; else -> null }
     }
+
+    /** A long or uncertain command needs on-screen review; never truncate away critical fields and then ask yes. */
+    fun canConfirmByVoice(summary: String, recognitionUncertain: Boolean): Boolean =
+        !recognitionUncertain && summary.isNotBlank() && summary.length <= 1200
 }

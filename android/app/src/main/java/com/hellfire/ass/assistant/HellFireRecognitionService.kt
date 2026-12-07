@@ -13,7 +13,7 @@ class HellFireRecognitionService : RecognitionService() {
     private var recognizer: SpeechRecognizer? = null
 
     override fun onStartListening(recognizerIntent: Intent, listener: Callback) {
-        if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+        if (Build.VERSION.SDK_INT < 31 || !LocalVoiceInput.available(this)) {
             listener.error(SpeechRecognizer.ERROR_CLIENT)
             return
         }
@@ -31,7 +31,8 @@ class HellFireRecognitionService : RecognitionService() {
                     override fun onPartialResults(partialResults: Bundle?) { if (partialResults != null) listener.partialResults(partialResults) }
                     override fun onEvent(eventType: Int, params: Bundle?) { }
                 })
-                startListening(recognizerIntent)
+                // Identity is enforced by createOnDeviceSpeechRecognizer, not an ignorable offline preference.
+                startListening(Intent(recognizerIntent).putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
             }
         } catch (caught: Exception) { Diagnostics.warn(caught); listener.error(SpeechRecognizer.ERROR_CLIENT) }
     }
