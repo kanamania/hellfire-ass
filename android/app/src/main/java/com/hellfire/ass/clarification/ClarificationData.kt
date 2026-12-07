@@ -20,6 +20,8 @@ data class CaptureQuestion(
 interface ClarificationDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(question: CaptureQuestion): Long
     @Query("SELECT * FROM capture_question WHERE id=:id") suspend fun find(id: String): CaptureQuestion?
+    @Query("SELECT * FROM capture_question WHERE sourceId=:sourceId AND state='OPEN'")
+    suspend fun forSource(sourceId: String): List<CaptureQuestion>
     @Query("SELECT * FROM capture_question WHERE state='OPEN' ORDER BY createdAt LIMIT :limit")
     fun observe(limit: Int = 100): Flow<List<CaptureQuestion>>
     @Query("SELECT * FROM capture_question WHERE state='OPEN' ORDER BY createdAt LIMIT :limit")

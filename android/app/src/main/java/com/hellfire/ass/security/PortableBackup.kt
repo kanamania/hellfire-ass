@@ -597,7 +597,7 @@ class PortableBackup(
             for (key in keys) if (obj.has(key) && !obj.isNull(key)) when (val value = obj.get(key)) {
                 is Boolean -> edit.putBoolean(key, value)
                 is String -> edit.putString(key, value)
-                is Number -> if (key == "overdue_minutes") edit.putInt(key, value.toInt()) else edit.putLong(key, value.toLong())
+                is Number -> if (key in setOf("overdue_minutes", "clarify_delay_minutes")) edit.putInt(key, value.toInt()) else edit.putLong(key, value.toLong())
             }
             edit.apply()
         }

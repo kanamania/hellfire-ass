@@ -158,7 +158,7 @@ object BackupPlanner {
     val settings = listOf(
         "ui" to setOf("language"),
         "media" to setOf("charging", "language"),
-        "capture" to setOf("nightly_review", "gap_alerts", "brief_day", "overdue_minutes"),
+        "capture" to setOf("nightly_review", "gap_alerts", "brief_day", "overdue_minutes", "clarify_after_capture", "clarify_delay_minutes"),
         "model-catalog" to setOf("installed-LANGUAGE", "installed-SPEECH", "installed-EMBEDDING"),
     )
 }

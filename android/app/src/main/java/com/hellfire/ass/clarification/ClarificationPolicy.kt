@@ -9,7 +9,7 @@ object ClarificationPolicy {
         label in setOf("PROMOTION_CANDIDATE", "SYSTEM", "SECURITY_REDACTED", "CONTENT_UNAVAILABLE", "REMOVAL_RECORD") -> null
         label == "FINANCE_CANDIDATE" && !hasPayment -> "PAYMENT_DETAILS"
         !hasTask && promise.containsMatchIn(text) && relevant.containsMatchIn(text) -> "TASK_DETAILS"
-        label == "UNCLASSIFIED" && relevant.containsMatchIn(text) -> "PURPOSE"
+        label == "UNCLASSIFIED" && !hasPayment && !hasTask && relevant.containsMatchIn(text) -> "PURPOSE"
         else -> null
     }
     fun delayMinutes(value: Int) = value.coerceIn(1, 15)

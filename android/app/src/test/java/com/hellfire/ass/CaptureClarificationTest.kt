@@ -7,8 +7,13 @@ import com.hellfire.ass.clarification.*
 import com.hellfire.ass.data.EventDatabase
 import com.hellfire.ass.events.NotificationSnapshot
 import com.hellfire.ass.finance.FinanceAccount
+import com.hellfire.ass.finance.FinanceCandidate
+import com.hellfire.ass.insights.PersonAlias
+import com.hellfire.ass.security.BackupPlanner
+import com.hellfire.ass.security.PortableBackup
 import com.hellfire.ass.security.PayloadCipher
 import com.hellfire.ass.tasks.AssistantTask
+import com.hellfire.ass.tasks.TaskTime
 import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.*
@@ -19,6 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
 import javax.crypto.KeyGenerator
+import org.json.JSONObject
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -87,5 +93,124 @@ class CaptureClarificationTest {
         assertEquals(15, ClarificationPolicy.delayMinutes(50))
         assertNull(ClarificationPolicy.missing("SYSTEM", "Payment invoice", false, false))
         assertNull(ClarificationPolicy.missing("MESSAGE", "Thanks for lunch", false, false))
+    }
+
+    @Test fun a_late_payment_candidate_is_updated_instead_of_silently_conflicting() = runBlocking {
+        val id = captured("android_sms", "Payment details for the invoice are unclear")
+        Clarifications.collect(app, db.events().find(id)!!, "FINANCE_CANDIDATE")
+        val question = db.clarifications().open().single()
+        assertEquals("PAYMENT_DETAILS", question.kind)
+        db.finances().addAccount(FinanceAccount("wallet", "Wallet"))
+        db.finances().candidate(FinanceCandidate("late-payment", id, provider = "MANUAL", reference = null,
+            kind = "INCOME", amount = 4000, fee = 50, merchant = null, evidence = "Synthetic", occurredAt = System.currentTimeMillis()))
+        Clarifications.answer(app, question.id, "PAYMENT", "wallet", "Income", "", "", "", "", false)
+        val candidate = db.finances().allCandidates().single()
+        assertEquals("late-payment", candidate.id)
+        assertEquals("INCOME", candidate.kind)
+        assertEquals(4000L, candidate.amount)
+        assertEquals(50L, candidate.fee)
+        assertEquals("wallet", candidate.accountId)
+        assertEquals("Income", candidate.category)
+        assertEquals(0, db.finances().entryCount())
+        assertTrue(db.clarifications().open().isEmpty())
+        Clarifications.collect(app, db.events().find(id)!!, "FINANCE_CANDIDATE")
+        assertTrue(db.clarifications().open().isEmpty())
+    }
+
+    @Test fun generic_questions_follow_the_derived_record_and_clear_when_handled_elsewhere() = runBlocking {
+        val id = captured("email_imap", "Payment for the invoice needs context")
+        Clarifications.collect(app, db.events().find(id)!!, "UNCLASSIFIED")
+        val generic = db.clarifications().open().single()
+        assertEquals("PURPOSE", generic.kind)
+        db.finances().addAccount(FinanceAccount("wallet", "Wallet"))
+        db.finances().candidate(FinanceCandidate("later", id, provider = "MANUAL", reference = null,
+            kind = "INCOME", amount = 4000, fee = 0, merchant = null, evidence = "Synthetic", occurredAt = System.currentTimeMillis()))
+        Clarifications.reconcile(app)
+        val specific = db.clarifications().open().single()
+        assertEquals("PAYMENT", specific.kind)
+        assertEquals("later", specific.targetId)
+        assertEquals("RESOLVED", db.clarifications().find(generic.id)!!.state)
+        db.finances().suggestReview("later", "wallet", "Income")
+        Clarifications.reconcile(app)
+        assertTrue(db.clarifications().open().isEmpty())
+        assertThrows(IllegalArgumentException::class.java) { runBlocking {
+            Clarifications.answer(app, generic.id, "PAYMENT", "wallet", "Food", "4000", "", "", "", false, paymentKind = "EXPENSE")
+        } }
+        assertEquals("Income", db.finances().findCandidate("later")!!.category)
+    }
+
+    @Test fun late_source_task_is_reused_and_replay_cannot_ask_the_answered_question_again() = runBlocking {
+        val id = captured("whatsapp_web", "I will send the invoice sometime")
+        Clarifications.collect(app, db.events().find(id)!!, "UNCLASSIFIED")
+        val generic = db.clarifications().open().single()
+        val now = System.currentTimeMillis()
+        db.tasks().insert(AssistantTask("later-task", id, "Send invoice", now + 3600_000, party = "UNKNOWN",
+            evidence = "Synthetic", createdAt = now, updatedAt = now))
+        val due = TaskTime.display(now + 7200_000)
+        Clarifications.answer(app, generic.id, "TASK", null, null, "", "Send corrected invoice", due, "OTHER", false)
+        val task = db.tasks().all().single()
+        assertEquals("later-task", task.id)
+        assertEquals("Send corrected invoice", task.title)
+        assertEquals("OTHER", task.party)
+        assertEquals("REVIEW", task.state)
+        assertTrue(db.tasks().active().isEmpty())
+        Clarifications.collect(app, db.events().find(id)!!, "UNCLASSIFIED")
+        assertTrue(db.clarifications().open().isEmpty())
+    }
+
+    @Test fun unparsed_payment_requires_explicit_amount_meaning() = runBlocking {
+        val id = captured("android_sms", "Payment for the invoice needs details")
+        Clarifications.collect(app, db.events().find(id)!!, "FINANCE_CANDIDATE")
+        val q = db.clarifications().open().single()
+        db.finances().addAccount(FinanceAccount("wallet", "Wallet"))
+        assertThrows(IllegalArgumentException::class.java) { runBlocking {
+            Clarifications.answer(app, q.id, "PAYMENT", "wallet", "Income", "4000", "", "", "", false)
+        } }
+        assertTrue(db.finances().allCandidates().isEmpty())
+        assertEquals("OPEN", db.clarifications().find(q.id)!!.state)
+        Clarifications.answer(app, q.id, "PAYMENT", "wallet", "Income", "4000", "", "", "", false, paymentKind = "INCOME")
+        assertEquals("INCOME", db.finances().allCandidates().single().kind)
+        assertEquals(0, db.finances().entryCount())
+    }
+
+    @Test fun cleared_sources_close_generic_questions_and_refuse_stale_answers() = runBlocking {
+        val id = captured("email_imap", "I will send the invoice sometime")
+        Clarifications.collect(app, db.events().find(id)!!, "UNCLASSIFIED")
+        val q = db.clarifications().open().single()
+        db.openHelper.writableDatabase.execSQL("UPDATE source_event SET contentAvailable=0 WHERE id=?", arrayOf(id))
+        Clarifications.reconcile(app)
+        assertTrue(db.clarifications().open().isEmpty())
+        assertThrows(IllegalArgumentException::class.java) { runBlocking {
+            Clarifications.answer(app, q.id, "MESSAGE", null, null, "", "", "", "", false)
+        } }
+        assertTrue(db.tasks().all().isEmpty())
+    }
+
+    @Test fun corroborated_notification_and_linked_message_produce_one_task_question() = runBlocking {
+        val at = System.currentTimeMillis()
+        val body = "I will send the invoice tomorrow"
+        db.people().save(PersonAlias("tel:712345678", "Asha", at, "person-asha"))
+        suspend fun source(key: String, kind: String, sender: String) = app.events.store(
+            NotificationSnapshot(key, if (kind == "android_notification") "com.whatsapp" else "fixture", at, at,
+                source = kind, fields = mapOf("text" to listOf(body), "sender_hint" to listOf(sender), "category" to listOf("msg"))), app.packageName)!!.id
+        val notification = source("notification", "android_notification", "Asha")
+        val relay = source("relay", "whatsapp_web", "+255712345678")
+        for ((id, taskId) in listOf(notification to "task-a", relay to "task-b")) {
+            db.tasks().insert(AssistantTask(taskId, id, "Send invoice", at + 86_400_000, party = "OTHER", evidence = body, createdAt = at, updatedAt = at))
+            Clarifications.collect(app, db.events().find(id)!!, "MESSAGE", at)
+        }
+        assertEquals(1, db.clarifications().open().size)
+        assertEquals("DUPLICATE", db.tasks().task("task-b")!!.state)
+        assertEquals("REVIEW", db.tasks().task("task-a")!!.state)
+    }
+
+    @Test fun backup_preserves_prompt_opt_out_and_integer_delay() {
+        val keys = BackupPlanner.settings.first { it.first == "capture" }.second
+        assertTrue("clarify_after_capture" in keys && "clarify_delay_minutes" in keys)
+        val settings = JSONObject().put("capture", JSONObject().put("clarify_after_capture", false).put("clarify_delay_minutes", 9))
+        ReflectionHelpers.callInstanceMethod<Unit>(PortableBackup(app), "applySettings", ClassParameter.from(JSONObject::class.java,
+            JSONObject().put("settings", settings)))
+        assertFalse(app.getSharedPreferences("capture", 0).getBoolean("clarify_after_capture", true))
+        assertEquals(9, app.getSharedPreferences("capture", 0).getInt("clarify_delay_minutes", 2))
     }
 }
