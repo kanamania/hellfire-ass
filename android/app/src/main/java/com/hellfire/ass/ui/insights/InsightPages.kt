@@ -107,6 +107,9 @@ fun WaitingPage() {
     PushedPage(stringResource(R.string.ui_waiting_on), breadcrumb = "Inbox") {
         val w = waiting
         if (w == null) { Note("Reading your recent messages…"); return@PushedPage }
+        var drafts by remember { mutableStateOf(com.hellfire.ass.communications.ReplyDrafts.enabled(app)) }
+        HfCard { SwitchRow(stringResource(R.string.reply_drafts_title), drafts, { drafts = it; com.hellfire.ass.communications.ReplyDrafts.setEnabled(app, it) },
+            subtitle = stringResource(R.string.reply_drafts_detail)) }
         SectionHeader("You owe a reply", trailing = w.iOwe.size.toString())
         rows(w.iOwe.sortedByDescending { it.at }, "Nobody is waiting on you.")
         SectionHeader("Waiting to hear back", trailing = w.theyOwe.size.toString())

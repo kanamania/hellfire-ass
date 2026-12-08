@@ -163,7 +163,7 @@ object BackupPlanner {
         "media" to setOf("charging", "language"),
         "player" to setOf("skip_ms"),
         "capture" to setOf("nightly_review", "gap_alerts", "overdue_minutes", "morning_brief", "brief_hour", "review_hour", "quiet_hours",
-            "auto_post", "auto_post_cap", "assist_screen", "clarify_after_capture", "clarify_delay_minutes"),
+            "auto_post", "auto_post_cap", "assist_screen", "clarify_after_capture", "clarify_delay_minutes", "reply_drafts"),
         "holidays" to setOf("confirmed"),
         "model-catalog" to setOf("installed-LANGUAGE", "installed-SPEECH", "installed-EMBEDDING"),
     )

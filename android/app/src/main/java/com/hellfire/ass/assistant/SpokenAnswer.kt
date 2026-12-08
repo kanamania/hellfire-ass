@@ -6,8 +6,8 @@ object SpokenAnswer {
     private val footer = Regex("^(Evidence IDs:|Only confirmed payments|Balances reflect|Keyword search covers|Sources and inferences|Meaning matches|Import a text-embedding|Exact phrases are matched|Local model interpretation)", RegexOption.IGNORE_CASE)
 
     /** The answer without footers or source IDs, at most three lines and about 320 characters. */
-    fun of(text: String, figureLabel: String? = null, figure: Long? = null): String {
-        if (figure != null) return "${figureLabel.orEmpty()}: ${com.hellfire.ass.finance.Money.display(figure)}".trimStart(':', ' ')
+    fun of(text: String, figureLabel: String? = null, figure: Long? = null, swahili: Boolean = false): String {
+        if (figure != null) return "${figureLabel.orEmpty()}: ${if (swahili && figure >= 0) SwahiliSpoken.amount(figure) else com.hellfire.ass.finance.Money.display(figure)}".trimStart(':', ' ')
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !footer.containsMatchIn(it) }
         val short = lines.take(3).joinToString(". ").replace(Regex("\\[[A-Za-z0-9:_-]{6,80}]"), "")
             .replace(Regex("\\.\\s*\\."), ".").replace(Regex("\\s+([.,!?])"), "$1")

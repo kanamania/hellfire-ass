@@ -14,6 +14,7 @@ import kotlinx.coroutines.*
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.R
+import com.hellfire.ass.communications.ReplyDrafts
 import com.hellfire.ass.security.AppLock
 import com.hellfire.ass.ui.UiLanguage
 
@@ -33,6 +34,11 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
     private var readbackCompleted = false
     private var speechSequence = 0L
     private var confirmUtteranceId: String? = null
+    /** Active "read my replies" pass; its steps are spoken and the next utterance is read as a triage command. */
+    private var triage: ReplyTriage? = null
+    private var voices = mapOf<String, android.speech.tts.Voice>()
+    private var ttsSettingsButton: Button? = null
+    private var swahiliMissing = false
     private val voice by lazy { LocalVoiceInput(sessionContext,
         onStatus = { voiceStatus?.text = it },
         onPartial = { input?.setText(it) },
@@ -98,6 +104,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         confirmUtteranceId = null
         queryJob?.cancel()
         voiceTurn = spoken
+        triage = null
         pending = null
         readbackCompleted = false
         confirmButton?.visibility = View.GONE
@@ -109,12 +116,13 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
             if (spoken) say(lastAnswer)
             return
         }
+        if (ReplyTriage.isStart(text)) { startTriage(); return }
         queryJob = scope.launch {
             answerView?.text = "Checking local evidence…"
             try {
                 val result = app.conversations.respond(text, "voice")
                 lastAnswer = result.text
-                lastSpokenAnswer = SpokenAnswer.of(result.text, result.figureLabel, result.figure)
+                lastSpokenAnswer = SpokenAnswer.of(result.text, result.figureLabel, result.figure, swahili = UiLanguage.code == "sw")
                 answerView?.text = result.text + if (result.sources.isNotEmpty()) "\n${result.sources.size} saved source(s) · open HellFire Ass to view them" else ""
                 pending = result.command
                 allowSpokenConfirmation = pending?.let { SpokenAnswer.canConfirmByVoice(it.summary, recognitionUncertain) } == true
@@ -168,8 +176,57 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         if (!speechReady) { voiceStatus?.text = strings(R.string.voice_output_unavailable); return }
         voice.cancel()
         val id = "hellfire-speech:${++speechSequence}"
-        confirmUtteranceId = id.takeIf { confirmAfter && pending != null && allowSpokenConfirmation }
-        speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+        confirmUtteranceId = id.takeIf { confirmAfter && ((pending != null && allowSpokenConfirmation) || triage != null) }
+        // Each sentence group is read with a voice for its own language where one is installed; the last chunk carries the id the listener waits for.
+        val chunks = SpeechChunks.split(text, UiLanguage.code)
+        chunks.forEachIndexed { i, chunk ->
+            voices[chunk.language]?.let { speech?.voice = it } ?: voices[UiLanguage.locale.language]?.let { speech?.voice = it }
+            speech?.speak(chunk.text, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, if (i == chunks.lastIndex) id else "$id:$i")
+        }
+    }
+
+    private fun startTriage() {
+        if (!speechReady) { voiceStatus?.text = strings(R.string.voice_output_unavailable); return }
+        queryJob = scope.launch {
+            try {
+                val machine = ReplyTriage(withContext(Dispatchers.IO) { ReplyDrafts.triageItems(app) })
+                triage = machine
+                present(machine.start())
+            } catch (e: CancellationException) { throw e }
+            catch (caught: Exception) { Diagnostics.warn(caught); answerView?.text = "Local evidence unavailable. Open HellFire Ass to check storage, dates and source access." }
+        }
+    }
+
+    private fun present(step: ReplyTriage.Step) {
+        val item = step.item
+        val text = listOfNotNull(when (step.prefix) {
+            ReplyTriage.Kind.STAGE -> strings(R.string.triage_staged); ReplyTriage.Kind.STAGE_FAILED -> strings(R.string.triage_stage_failed); else -> null },
+            when (step.kind) {
+                ReplyTriage.Kind.NONE -> strings(R.string.triage_none)
+                ReplyTriage.Kind.ITEM -> strings(R.string.triage_item, item?.name, item?.channel, item?.gist)
+                ReplyTriage.Kind.ITEM_READONLY -> strings(R.string.triage_item_readonly, item?.name, item?.channel, item?.gist)
+                ReplyTriage.Kind.DICTATE -> strings(R.string.triage_dictate)
+                ReplyTriage.Kind.READBACK -> strings(R.string.triage_readback, step.text)
+                ReplyTriage.Kind.UNCLEAR -> strings(R.string.triage_unclear)
+                ReplyTriage.Kind.DONE -> strings(R.string.triage_done)
+                ReplyTriage.Kind.STOPPED -> strings(R.string.triage_stopped)
+                else -> null
+            }).joinToString(" ")
+        if (!step.listens) triage = null
+        voiceTurn = true
+        lastAnswer = text; lastSpokenAnswer = text; answerView?.text = text
+        say(text, confirmAfter = step.listens)
+    }
+
+    private fun triageHeard(machine: ReplyTriage, result: VoiceRecognition) {
+        val step = machine.hear(result.text, result.confirmation())
+        if (step.kind != ReplyTriage.Kind.STAGE) { present(step); return }
+        val messageId = step.item?.messageId
+        queryJob = scope.launch {
+            val saved = messageId != null && runCatching { withContext(Dispatchers.IO + NonCancellable) { ReplyDrafts.stage(app, messageId, step.text) } }
+                .onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }.getOrDefault(false)
+            present(machine.staged(saved))
+        }
     }
 
     private fun canListen(): Boolean = sessionContext.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
@@ -182,11 +239,12 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         voice.start(UiLanguage.locale)
     }
 
-    private fun strings(id: Int): String = UiLanguage.context(sessionContext).getString(id)
+    private fun strings(id: Int, vararg args: Any?): String = UiLanguage.context(sessionContext).getString(id, *args)
 
     private fun handleVoiceResult(result: VoiceRecognition) {
         if (!showing) return
         input?.setText(result.text)
+        triage?.let { triageHeard(it, result); return }
         if (pending != null) {
             val confirmation = result.confirmation()
             when {
@@ -252,9 +310,10 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         speech = TextToSpeech(sessionContext) { status ->
             val engine = speech
             // Only a matching installed offline voice is eligible; no network or wrong-language fallback.
-            val voices = engine?.voices.orEmpty().filter { !it.isNetworkConnectionRequired }
-            val voice = voices.firstOrNull { it.locale.language == UiLanguage.locale.language }
-            speechReady = status == TextToSpeech.SUCCESS && voice != null
+            val offline = if (status == TextToSpeech.SUCCESS) engine?.voices.orEmpty().filter { !it.isNetworkConnectionRequired } else emptyList()
+            voices = listOf("sw", "en").mapNotNull { language -> offline.firstOrNull { it.locale.language == language }?.let { language to it } }.toMap()
+            val voice = voices[UiLanguage.locale.language] ?: voices.values.firstOrNull()
+            speechReady = voice != null
             if (speechReady) {
                 engine?.voice = voice
                 engine?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
@@ -267,7 +326,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
                     }
                     override fun onDone(utteranceId: String?) {
                         scope.launch {
-                            if (showing && pending != null && allowSpokenConfirmation && utteranceId == confirmUtteranceId) {
+                            if (showing && ((pending != null && allowSpokenConfirmation) || triage != null) && utteranceId == confirmUtteranceId) {
                                 readbackCompleted = true
                                 listen()
                             }
@@ -275,8 +334,22 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
                     }
                 })
             }
-            voiceStatus?.text = strings(if (speechReady) R.string.voice_output_ready else R.string.voice_output_unavailable)
+            val noSwahili = status == TextToSpeech.SUCCESS && voices["sw"] == null
+            voiceStatus?.text = strings(if (!speechReady) R.string.voice_output_unavailable else if (noSwahili) R.string.voice_no_swahili else R.string.voice_output_ready)
+            swahiliMissing = noSwahili
+            ttsSettingsButton?.visibility = if (noSwahili) View.VISIBLE else View.GONE
         }
+        ttsSettingsButton = Button(sessionContext).apply {
+            text = strings(R.string.voice_tts_settings); visibility = if (swahiliMissing) View.VISIBLE else View.GONE
+            setOnClickListener {
+                // The settings screen name differs between Android builds; fall back to the general settings screen.
+                val intent = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { sessionContext.startActivity(intent) }.onFailure {
+                    sessionContext.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                hide()
+            }
+        }
+        layout.addView(ttsSettingsButton)
         layout.addView(Button(sessionContext).apply {
             text = "Speak a question offline"
             setOnClickListener { listen() }
@@ -312,7 +385,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
     }
 
     override fun onHide() {
-        showing = false; screen = ""; pending = null; confirmUtteranceId = null; readbackCompleted = false
+        showing = false; screen = ""; pending = null; triage = null; confirmUtteranceId = null; readbackCompleted = false
         queryJob?.cancel(); voice.cancel(); speech?.stop(); super.onHide()
     }
     override fun onDestroy() {

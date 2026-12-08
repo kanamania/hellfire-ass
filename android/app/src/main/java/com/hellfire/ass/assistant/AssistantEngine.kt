@@ -31,7 +31,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         require(query.length <= 2000)
         val lower = query.trim().lowercase(Locale.ROOT)
         if (lower in setOf("hello", "hi", "hellfire", "habari", "hujambo", "time", "saa ngapi", "what time is it", "what time is it?"))
-            return@withContext Answer(LocalAssistant(clock).answer(query))
+            return@withContext Answer(LocalAssistant(clock, com.hellfire.ass.ui.UiLanguage.code == "sw").answer(query))
         val command = try { AssistantCommands.parse(query, clock.instant()) } catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Command not understood.") }
         if (command != null) return@withContext propose(command)
         if (!AskRouting.skipNews(lower)) app.news.ask(query, clock.millis())?.let { news ->
