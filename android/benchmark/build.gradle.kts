@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
 }
 
 // Dependency libraries also ship profiles; their presence does not prove app journeys were collected.
@@ -14,7 +13,7 @@ if (providers.gradleProperty("android.testInstrumentationRunnerArguments.class")
 
 android {
     namespace = "com.hellfire.ass.macrobenchmark"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         minSdk = 29
         targetSdk = 36
