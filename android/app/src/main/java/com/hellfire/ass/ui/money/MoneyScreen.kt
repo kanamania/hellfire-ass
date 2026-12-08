@@ -123,7 +123,7 @@ fun MoneyScreen() {
             }
             val byCategory = remember(entries) { posted(entries, accounts).groupBy { it.entry.category }
                 .mapValues { (_, v) -> v.sumOf(::spend) }.filterValues { it > 0 }.toList() }
-            if (byCategory.isNotEmpty()) ChartCard("Where it went", trailing = month.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH)) {
+            if (byCategory.isNotEmpty()) ChartCard("Where it went", trailing = month.month.getDisplayName(java.time.format.TextStyle.SHORT, UiLanguage.locale)) {
                 PieChart(byCategory, Fmt::compact, maxSlices = 5, centerLabel = Fmt.compact(byCategory.sumOf { it.second }),
                     onClick = { nav.push(Screen.ReportCategory, it) }, description = "This month's spending by category")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -163,7 +163,7 @@ fun MoneyScreen() {
 
             SectionHeader(stringResource(R.string.ui_recent), action = "See all", onAction = { nav.push(Screen.ReportMoney, "table") })
             if (entries.isEmpty()) HfCard(padding = PaddingValues(16.dp)) {
-                Text(if (accounts.isEmpty()) "Add an account, then confirm payments to see them here." else "No confirmed payments in ${month.month.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)} yet.",
+                Text(if (accounts.isEmpty()) "Add an account, then confirm payments to see them here." else "No confirmed payments in ${month.month.getDisplayName(java.time.format.TextStyle.FULL, UiLanguage.locale)} yet.",
                     style = Hf.type.body, color = Hf.colors.muted)
             } else HfCard(Modifier.offset(y = (-6).dp)) {
                 entries.filter { !it.id.endsWith(":credit") }.take(12).forEachIndexed { i, e ->
@@ -202,13 +202,13 @@ private fun MonthChip(month: YearMonth, onPick: (YearMonth) -> Unit) {
                 .clickable(role = Role.DropdownList) { open = true }.padding(start = 14.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(month.format(DateTimeFormatter.ofPattern(if (month.year == now.year) "MMMM" else "MMM yyyy", Locale.ENGLISH)),
+            Text(month.format(DateTimeFormatter.ofPattern(if (month.year == now.year) "MMMM" else "MMM yyyy", UiLanguage.locale)),
                 style = Hf.type.label, color = Hf.colors.onSurface)
             Icon(HfIcons.ChevronDown, null, Modifier.size(14.dp), tint = Hf.colors.muted)
         }
         DropdownMenu(open, { open = false }, containerColor = Hf.colors.surface) {
             (0 until 12).map { now.minusMonths(it.toLong()) }.forEach { m ->
-                DropdownMenuItem(text = { Text(m.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)), style = Hf.type.body) },
+                DropdownMenuItem(text = { Text(m.format(DateTimeFormatter.ofPattern("MMMM yyyy", UiLanguage.locale)), style = Hf.type.body) },
                     onClick = { onPick(m); open = false })
             }
         }

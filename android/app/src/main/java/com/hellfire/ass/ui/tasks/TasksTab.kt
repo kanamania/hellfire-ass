@@ -86,7 +86,7 @@ fun TasksTab() {
 
     Box(Modifier.fillMaxSize()) {
         ScrollPage(bottomInset = 92.dp) {
-            ScreenHeader(stringResource(R.string.ui_tasks)) { IconCircleButton(HfIcons.Bolt, "Templates", { nav.push(Screen.Templates) }) }
+            ScreenHeader(stringResource(R.string.ui_tasks)) { IconCircleButton(HfIcons.Bolt, stringResource(R.string.ui_templates), { nav.push(Screen.Templates) }) }
             SegmentedControl(listOf("Today", "Upcoming", "Done"), view, { view = it }, label = { when (it) { "Today" -> stringResource(R.string.ui_today); "Upcoming" -> stringResource(R.string.ui_upcoming); "Done" -> stringResource(R.string.ui_done); else -> it } })
             banner?.let { Banner(it, modifier = Modifier.clickableRow { banner = null }) }
             undo?.let { t ->
@@ -130,7 +130,7 @@ fun TasksTab() {
                     val later = active.filter { it.dueAt >= endToday }.sortedBy { it.dueAt }
                     if (later.isEmpty()) TaskList(emptyList(), now, {}, {}, "No upcoming tasks.")
                     later.groupBy { Fmt.zoned(it.dueAt).toLocalDate() }.forEach { (day, items) ->
-                        SectionHeader(if (day == today.plusDays(1)) "Tomorrow" else java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", java.util.Locale.ENGLISH).format(day))
+                        SectionHeader(if (day == today.plusDays(1)) "Tomorrow" else java.time.format.DateTimeFormatter.ofPattern("EEEE d MMM", UiLanguage.locale).format(day))
                         TaskList(items, now, { done(it) }, { nav.push(Screen.Task, it.id) }, "")
                     }
                 }

@@ -1,5 +1,6 @@
 package com.hellfire.ass.ui.reports
 
+import com.hellfire.ass.ui.UiLanguage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -51,7 +52,7 @@ fun MoneyCalendar(items: List<Posted>) {
         SegmentedControl(listOf("Week", "Month", "Year"), scope, { scope = it })
         val (first, last, title) = when (scope) {
             "Week" -> anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).let { m -> Triple(m, m.plusDays(6), "${Fmt.day(Fmt.startOf(m))} – ${Fmt.day(Fmt.startOf(m.plusDays(6)))} ${m.plusDays(6).year}") }
-            "Month" -> YearMonth.from(anchor).let { ym -> Triple(ym.atDay(1), ym.atEndOfMonth(), ym.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))) }
+            "Month" -> YearMonth.from(anchor).let { ym -> Triple(ym.atDay(1), ym.atEndOfMonth(), ym.format(DateTimeFormatter.ofPattern("MMMM yyyy", UiLanguage.locale))) }
             else -> Triple(LocalDate.of(anchor.year, 1, 1), LocalDate.of(anchor.year, 12, 31), anchor.year.toString())
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,7 +70,7 @@ fun MoneyCalendar(items: List<Posted>) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).clickableRow { nav.push(Screen.ReportCategory, "day:$d") }
                             .padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(Modifier.width(46.dp)) {
-                                Text(d.format(DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)), style = Hf.type.caption, color = if (d == today) Hf.colors.primary else Hf.colors.muted)
+                                Text(d.format(DateTimeFormatter.ofPattern("EEE", UiLanguage.locale)), style = Hf.type.caption, color = if (d == today) Hf.colors.primary else Hf.colors.muted)
                                 Text(d.dayOfMonth.toString(), style = Hf.type.figure.copy(fontSize = 17.sp), color = if (d == today) Hf.colors.primary else Hf.colors.onSurface)
                             }
                             Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(Hf.colors.track)) {
@@ -124,7 +125,7 @@ fun MoneyCalendar(items: List<Posted>) {
                                     .background(if (heat > 0f) Hf.colors.seriesOrange.copy(alpha = 0.10f + 0.40f * heat) else Hf.colors.subtle)
                                     .then(if (ym == YearMonth.from(today)) Modifier.border(1.5.dp, Hf.colors.primary, RoundedCornerShape(12.dp)) else Modifier)
                                     .clickableRow { nav.push(Screen.ReportCategory, "month:$ym") }.padding(10.dp)) {
-                                    Text(ym.format(DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH)), style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.onSurface)
+                                    Text(ym.format(DateTimeFormatter.ofPattern("MMM", UiLanguage.locale)), style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.onSurface)
                                     Text(if (t.spent > 0) Fmt.MINUS + Fmt.compact(t.spent) else "—", style = Hf.type.label.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface)
                                     Text(if (t.received > 0) "+" + Fmt.compact(t.received) else " ", style = Hf.type.caption.copy(fontWeight = FontWeight.Normal), color = Hf.colors.success)
                                 }

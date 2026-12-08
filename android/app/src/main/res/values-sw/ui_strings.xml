@@ -658,4 +658,149 @@
     <string name="drawer_copy" formatted="false">Nakili anwani</string>
     <string name="drawer_float" formatted="false">Fungua kichezaji kinachoelea</string>
     <string name="drawer_close_word" formatted="false">Funga</string>
+    <string name="ui_run_in_background_detail" formatted="false">Zuia simu kusitisha ukamataji usiku. Kwenye OPPO/ColorOS ruhusu pia kuanza kiotomatiki na shughuli za nyuma kwenye mipangilio ya simu; angalia kwenye simu.</string>
+    <string name="ui_private_recording" formatted="false">Rekodi ya faragha</string>
+    <string name="main_mic_ready" formatted="false">Kipaza sauti kimeruhusiwa. Gusa Anza kurekodi ukiwa tayari.</string>
+    <string name="main_mic_denied" formatted="false">Ruhusa ya kipaza sauti haikutolewa, kwa hiyo kurekodi hakuwezi kuanza.</string>
+    <string name="main_notifications_allowed" formatted="false">Arifa zimeruhusiwa.</string>
+    <string name="main_notifications_denied" formatted="false">Arifa hazikuruhusiwa.</string>
+    <string name="main_sms_consent_failed" formatted="false">Imeshindwa kuhifadhi idhini ya kunasa SMS. Kunasa SMS kunabaki kuzimwa.</string>
+    <string name="main_sms_enabled" formatted="false">Kunasa SMS kumewashwa. Historia iliyoidhinishwa itaingizwa kwenye simu hii.</string>
+    <string name="main_sms_not_granted" formatted="false">Ruhusa ya SMS haikutolewa. Android au kisakinishi kinaweza kuzuia ruhusa hii.</string>
+    <string name="main_sms_disabled" formatted="false">Kunasa SMS kumezimwa. Matukio yaliyonaswa awali yanabaki.</string>
+    <string name="main_sms_disable_unsaved" formatted="false">Kunasa SMS kumesimamishwa kwa kipindi hiki, lakini chaguo halikuweza kuhifadhiwa. Ondoa ruhusa ya SMS kwenye mipangilio ya programu kabla ya kuanza upya.</string>
+    <string name="main_session_unavailable" formatted="false">Kipindi cha msaidizi hakipatikani. Jaribu ishara ya msaidizi wa mfumo na uandike matokeo ya kifaa.</string>
+    <string name="main_select_assistant" formatted="false">Chagua HellFire Ass kama msaidizi wa kidijitali, kisha jaribu tena.</string>
+    <string name="main_locked_title" formatted="false">HellFire Ass imefungwa</string>
+    <string name="main_locked_body" formatted="false">Tumia alama ya kidole au PIN, mchoro au nenosiri la kifaa ili kufungua data yako ya faragha.</string>
+    <string name="main_unlock" formatted="false">Fungua HellFire Ass</string>
+    <string name="main_confirm_lock_change" formatted="false">Thibitisha mabadiliko ya kufunga programu</string>
+    <string name="main_biometric_description" formatted="false">Tumia alama ya kidole au kufunga skrini ya kifaa.</string>
+    <string name="main_set_device_lock" formatted="false">Weka PIN ya kifaa na usajili alama ya kidole kwenye Mipangilio ya Android kwanza.</string>
+    <string name="main_lock_enabled" formatted="false">Kufunga programu kumewashwa. HellFire hujifunga inapoondoka mbele.</string>
+    <string name="main_lock_disabled" formatted="false">Kufunga programu kumezimwa.</string>
+    <string name="main_lock_save_failed" formatted="false">Imeshindwa kuhifadhi kufunga programu. Jaribu tena.</string>
+    <string name="main_auth_cancelled" formatted="false">Uthibitisho umeghairiwa au haupatikani. Jaribu tena au tumia kufunga skrini ya kifaa.</string>
+    <string name="main_auth_failed_start" formatted="false">Uthibitisho haukuweza kuanza. Angalia kufunga skrini ya kifaa na usajili wa alama ya kidole.</string>
+    <string name="main_role_unavailable" formatted="false">Kichagua jukumu hakipatikani. Tumia mipangilio ya msaidizi wa kidijitali.</string>
+    <string name="main_settings_unavailable" formatted="false">Ukurasa huu wa mipangilio haupatikani kwenye kifaa hiki. Fungua Mipangilio ya Android mwenyewe.</string>
+    <string name="w_briefing">Muhtasari</string>
+    <string name="w_capture">Unasaji</string>
+    <string name="w_money_today">Fedha leo</string>
+    <string name="w_promises">Ahadi</string>
+    <string name="w_hellfire">HellFire</string>
+    <string name="w_record">Rekodi</string>
+    <string name="w_wallets">Pochi</string>
+    <string name="w_replies_waiting">Majibu yanayosubiri</string>
+    <string name="w_nightly_review">Ukaguzi wa usiku</string>
+    <string name="w_budget">Bajeti</string>
+    <string name="w_ask">Uliza</string>
+    <string name="w_cash">Taslimu</string>
+    <string name="w_note">Dokezo</string>
+    <string name="w_good_morning">Habari za asubuhi</string>
+    <string name="w_good_evening">Habari za jioni</string>
+    <string name="w_today">Leo</string>
+    <string name="w_nothing_scheduled">Hakuna ratiba</string>
+    <string name="w_more">+%1$d zaidi</string>
+    <string name="w_bills">Bili zinazokuja</string>
+    <string name="w_spent_today">Matumizi ya leo</string>
+    <string name="w_spent_yesterday">Matumizi ya jana</string>
+    <string name="w_spending_by_category">Matumizi kwa aina</string>
+    <string name="w_to_review_tonight">%1$d za kukagua usiku huu</string>
+    <string name="w_needs_review">Zinahitaji ukaguzi</string>
+    <string name="w_lipa_namba">Lipa Namba %1$s · %2$s</string>
+    <string name="w_name">Taja</string>
+    <string name="w_uncertain_cash">%1$d bila rejea · siku %2$d za taslimu za kukagua</string>
+    <string name="w_still_open">Bado wazi</string>
+    <string name="w_tomorrow">Kesho · %1$s</string>
+    <string name="w_start_review">Anza ukaguzi wa usiku</string>
+    <string name="w_as_of">kufikia %1$s</string>
+    <string name="w_working">inafanya kazi</string>
+    <string name="w_needs_attention">inahitaji uangalizi</string>
+    <string name="w_sources">vyanzo</string>
+    <string name="w_spent">Yaliyotumika</string>
+    <string name="w_in">Mapato %1$s</string>
+    <string name="w_spending_7d">Matumizi ya siku 7 zilizopita</string>
+    <string name="w_by_category">Kwa aina</string>
+    <string name="w_todays_by_category">Matumizi ya leo kwa aina</string>
+    <string name="w_confirmed_today">Yaliyothibitishwa leo</string>
+    <string name="w_plus_cash">+ Taslimu</string>
+    <string name="w_open_count">%1$d wazi</string>
+    <string name="w_i_owe">Ninadaiwa</string>
+    <string name="w_owed_to_me">Ninadai</string>
+    <string name="w_nothing_open">Hakuna kilicho wazi</string>
+    <string name="w_ask_hint">Uliza kuhusu pesa, kazi na ujumbe wako.</string>
+    <string name="w_you_asked">Uliuliza: %1$s</string>
+    <string name="w_answer_hidden">Jibu limefichwa · gusa kufungua</string>
+    <string name="w_ask_anything">Uliza chochote…</string>
+    <string name="w_recording">Inarekodi</string>
+    <string name="w_saved">Imehifadhiwa</string>
+    <string name="w_ready">Tayari</string>
+    <string name="w_since">tangu %1$s</string>
+    <string name="w_record_consent">Idhini huombwa mara moja kwa kipindi. Watu na mahali vilivyotengwa hukaguliwa kwanza. Kurekodi hakuanzi upya chenyewe.</string>
+    <string name="w_tap_stop">Gusa kusimamisha. Pia inaonekana kwenye upau wa arifa.</string>
+    <string name="w_saved_queued">Imehifadhiwa, nakala ya maandishi inasubiri.</string>
+    <string name="w_tap_start">Gusa kuanza. Sauti inabaki imefichwa kwenye simu.</string>
+    <string name="w_hide">Ficha</string>
+    <string name="w_tap_reveal">Gusa kuonyesha</string>
+    <string name="w_add_accounts">Ongeza akaunti kwenye Fedha kuona salio.</string>
+    <string name="w_more_accounts">+akaunti %1$d zaidi</string>
+    <string name="w_total_shown">Jumla inayoonyeshwa</string>
+    <string name="w_sms_note">Takwimu za SMS ni salio la mwisho lililoripotiwa. Akaunti nyingine hutumia rekodi zilizothibitishwa.</string>
+    <string name="w_last_balance">Salio la mwisho kutoka SMS</string>
+    <string name="w_as_of_day"> · kufikia %1$s</string>
+    <string name="w_none_yet"> · bado hakuna</string>
+    <string name="w_nothing_waiting">Hakuna kinachosubiri.</string>
+    <string name="w_more_in_inbox">+%1$d zaidi kwenye Kikasha</string>
+    <string name="w_replies_note">Majibu hufunguka kwenye programu ili uyaidhinishe. Hakuna kinachotumwa kutoka kwenye wijeti.</string>
+    <string name="w_no_reference">%1$d bila rejea · siku %2$d za taslimu</string>
+    <string name="w_review_now">Kagua sasa</string>
+    <string name="w_budget_title">Bajeti ya %1$s</string>
+    <string name="w_set_limit">Weka kikomo cha kila mwezi kwenye Fedha › Bajeti.</string>
+    <string name="w_percent_desc">Asilimia %1$d ya bajeti ya %2$s imetumika</string>
+    <string name="w_of">kati ya %1$s</string>
+    <string name="w_all_budgets">Bajeti zote za mwezi huu</string>
+    <string name="w_budget_used">Bajeti ya %1$s iliyotumika</string>
+    <string name="w_over_budget">Juu ya bajeti · siku %1$d zimebaki</string>
+    <string name="w_ahead">Mbele ya kasi · siku %1$d zimebaki</string>
+    <string name="w_on_pace">Kwa kasi sahihi · siku %1$d zimebaki</string>
+    <string name="w_open_to_load">Fungua HellFire ili kupakia hii.</string>
+    <string name="w_from_ledger">kutoka kwenye leja yako</string>
+    <string name="w_no_sms_yet">bado hakuna SMS</string>
+    <string name="w_overdue">imechelewa</string>
+    <string name="w_in_hours">baada ya saa %1$d</string>
+    <string name="w_chip_i_owe">Ninadaiwa</string>
+    <string name="w_chip_owed">ninadai</string>
+    <plurals name="w_replies_waiting_chip">
+        <item quantity="one">jibu %d linasubiri</item>
+        <item quantity="other">majibu %d yanasubiri</item>
+    </plurals>
+    <plurals name="w_promises_due">
+        <item quantity="one">ahadi %d inatakiwa</item>
+        <item quantity="other">ahadi %d zinatakiwa</item>
+    </plurals>
+    <plurals name="w_more_unknown">
+        <item quantity="one">muuzaji %d asiyejulikana zaidi</item>
+        <item quantity="other">wauzaji %d wasiojulikana zaidi</item>
+    </plurals>
+    <plurals name="w_unknown_merchant">
+        <item quantity="one">muuzaji %d asiyejulikana</item>
+        <item quantity="other">wauzaji %d wasiojulikana</item>
+    </plurals>
+    <string name="news_channel">Uchezaji wa muhtasari wa habari</string>
+    <string name="news_pause">Sitisha</string>
+    <string name="news_resume">Endelea</string>
+    <string name="news_next">Inayofuata</string>
+    <string name="news_stop">Simamisha</string>
+    <string name="news_notification_title">Muhtasari wa habari wa HellFire Ass</string>
+    <string name="news_story_of">Habari %1$d kati ya %2$d · %3$s</string>
+    <string name="ui_news_settings">Mipangilio ya habari</string>
+    <string name="ui_search_action">Tafuta</string>
+    <string name="ui_export_action">Hamisha</string>
+    <string name="ui_queue">Foleni</string>
+    <string name="ui_untitled">Bila jina</string>
+    <string name="ui_transcript_line">Mstari wa maandishi</string>
+    <string name="ui_timeline">Ratiba ya alama</string>
+    <string name="ui_waveform">Mawimbi ya sauti, gusa kuruka</string>
+    <string name="ui_drawer_handle">Fungua droo ya msaidizi</string>
 </resources>

@@ -658,6 +658,149 @@
     <string name="drawer_copy" formatted="false">Copy address</string>
     <string name="drawer_float" formatted="false">Open floating player</string>
     <string name="drawer_close_word" formatted="false">Close</string>
-    <!-- Not yet translated; shown in English in both languages, as before. -->
-    <string name="ui_run_in_background_detail" formatted="false" tools:ignore="MissingTranslation">Stop the phone pausing capture overnight. On OPPO/ColorOS also allow auto-launch and background activity in phone settings; check it on the phone.</string>
+    <string name="ui_run_in_background_detail" formatted="false">Stop the phone pausing capture overnight. On OPPO/ColorOS also allow auto-launch and background activity in phone settings; check it on the phone.</string>
+    <string name="ui_private_recording" formatted="false">Private recording</string>
+    <string name="main_mic_ready" formatted="false">Microphone allowed. Tap Start recording when ready.</string>
+    <string name="main_mic_denied" formatted="false">Microphone access was not granted, so recording cannot start.</string>
+    <string name="main_notifications_allowed" formatted="false">Notifications allowed.</string>
+    <string name="main_notifications_denied" formatted="false">Notifications were not allowed.</string>
+    <string name="main_sms_consent_failed" formatted="false">Could not save SMS capture consent. SMS capture remains disabled.</string>
+    <string name="main_sms_enabled" formatted="false">SMS capture enabled. Authorized history will be imported locally.</string>
+    <string name="main_sms_not_granted" formatted="false">SMS access was not granted. Android or the installer may restrict this permission.</string>
+    <string name="main_sms_disabled" formatted="false">SMS capture disabled. Previously captured events are retained.</string>
+    <string name="main_sms_disable_unsaved" formatted="false">SMS capture stopped for this session, but the preference could not be saved. Revoke SMS permission in app settings before restarting.</string>
+    <string name="main_session_unavailable" formatted="false">Assistant session unavailable. Try the system assistant gesture and record the device result.</string>
+    <string name="main_select_assistant" formatted="false">Select HellFire Ass as the digital assistant, then try again.</string>
+    <string name="main_locked_title" formatted="false">HellFire Ass is locked</string>
+    <string name="main_locked_body" formatted="false">Use your enrolled fingerprint or device PIN, pattern or password to open your private data.</string>
+    <string name="main_unlock" formatted="false">Unlock HellFire Ass</string>
+    <string name="main_confirm_lock_change" formatted="false">Confirm app lock change</string>
+    <string name="main_biometric_description" formatted="false">Use your enrolled fingerprint or device screen lock.</string>
+    <string name="main_set_device_lock" formatted="false">Set a device PIN and enroll a fingerprint in Android Settings first.</string>
+    <string name="main_lock_enabled" formatted="false">App lock enabled. HellFire locks when it leaves the foreground.</string>
+    <string name="main_lock_disabled" formatted="false">App lock disabled.</string>
+    <string name="main_lock_save_failed" formatted="false">Could not save app lock. Try again.</string>
+    <string name="main_auth_cancelled" formatted="false">Authentication was cancelled or unavailable. Try again or use the device screen lock.</string>
+    <string name="main_auth_failed_start" formatted="false">Authentication could not start. Check your device screen lock and fingerprint enrollment.</string>
+    <string name="main_role_unavailable" formatted="false">Role chooser unavailable. Use digital assistant settings.</string>
+    <string name="main_settings_unavailable" formatted="false">This settings page is unavailable on this device. Open Android Settings manually.</string>
+    <string name="w_briefing">Briefing</string>
+    <string name="w_capture">Capture</string>
+    <string name="w_money_today">Money today</string>
+    <string name="w_promises">Promises</string>
+    <string name="w_hellfire">HellFire</string>
+    <string name="w_record">Record</string>
+    <string name="w_wallets">Wallets</string>
+    <string name="w_replies_waiting">Replies waiting</string>
+    <string name="w_nightly_review">Nightly review</string>
+    <string name="w_budget">Budget</string>
+    <string name="w_ask">Ask</string>
+    <string name="w_cash">Cash</string>
+    <string name="w_note">Note</string>
+    <string name="w_good_morning">Good morning</string>
+    <string name="w_good_evening">Good evening</string>
+    <string name="w_today">Today</string>
+    <string name="w_nothing_scheduled">Nothing scheduled</string>
+    <string name="w_more">+%1$d more</string>
+    <string name="w_bills">Bills coming up</string>
+    <string name="w_spent_today">Spent today</string>
+    <string name="w_spent_yesterday">Spent yesterday</string>
+    <string name="w_spending_by_category">Spending by category</string>
+    <string name="w_to_review_tonight">%1$d to review tonight</string>
+    <string name="w_needs_review">Needs review</string>
+    <string name="w_lipa_namba">Lipa Namba %1$s · %2$s</string>
+    <string name="w_name">Name</string>
+    <string name="w_uncertain_cash">%1$d without a reference · %2$d cash days to check</string>
+    <string name="w_still_open">Still open</string>
+    <string name="w_tomorrow">Tomorrow · %1$s</string>
+    <string name="w_start_review">Start nightly review</string>
+    <string name="w_as_of">as of %1$s</string>
+    <string name="w_working">working</string>
+    <string name="w_needs_attention">needs attention</string>
+    <string name="w_sources">sources</string>
+    <string name="w_spent">Spent</string>
+    <string name="w_in">In %1$s</string>
+    <string name="w_spending_7d">Spending over the last 7 days</string>
+    <string name="w_by_category">By category</string>
+    <string name="w_todays_by_category">Today\'s spending by category</string>
+    <string name="w_confirmed_today">Confirmed today</string>
+    <string name="w_plus_cash">+ Cash</string>
+    <string name="w_open_count">%1$d open</string>
+    <string name="w_i_owe">I owe</string>
+    <string name="w_owed_to_me">Owed to me</string>
+    <string name="w_nothing_open">Nothing open</string>
+    <string name="w_ask_hint">Ask about your money, tasks and messages.</string>
+    <string name="w_you_asked">You asked: %1$s</string>
+    <string name="w_answer_hidden">Answer hidden · tap to open</string>
+    <string name="w_ask_anything">Ask anything…</string>
+    <string name="w_recording">Recording</string>
+    <string name="w_saved">Saved</string>
+    <string name="w_ready">Ready</string>
+    <string name="w_since">since %1$s</string>
+    <string name="w_record_consent">Consent is asked once per session. Excluded people and places are checked first. Recording never restarts on its own.</string>
+    <string name="w_tap_stop">Tap to stop. Also shown in the notification bar.</string>
+    <string name="w_saved_queued">Saved, transcript queued.</string>
+    <string name="w_tap_start">Tap to start. Audio stays encrypted on the phone.</string>
+    <string name="w_hide">Hide</string>
+    <string name="w_tap_reveal">Tap to reveal</string>
+    <string name="w_add_accounts">Add accounts in Money to see balances.</string>
+    <string name="w_more_accounts">+%1$d more accounts</string>
+    <string name="w_total_shown">Total shown</string>
+    <string name="w_sms_note">SMS figures are the last reported balance. Other accounts use confirmed ledger entries.</string>
+    <string name="w_last_balance">Last balance from SMS</string>
+    <string name="w_as_of_day"> · as of %1$s</string>
+    <string name="w_none_yet"> · none yet</string>
+    <string name="w_nothing_waiting">Nothing waiting.</string>
+    <string name="w_more_in_inbox">+%1$d more in Inbox</string>
+    <string name="w_replies_note">Replies open in the app for your approval. Nothing sends from the widget.</string>
+    <string name="w_no_reference">%1$d no reference · %2$d cash days</string>
+    <string name="w_review_now">Review now</string>
+    <string name="w_budget_title">%1$s budget</string>
+    <string name="w_set_limit">Set a monthly limit in Money › Budgets.</string>
+    <string name="w_percent_desc">%1$d percent of the %2$s budget used</string>
+    <string name="w_of">of %1$s</string>
+    <string name="w_all_budgets">All budgets this month</string>
+    <string name="w_budget_used">%1$s budget used</string>
+    <string name="w_over_budget">Over budget · %1$d days left</string>
+    <string name="w_ahead">Ahead of pace · %1$d days left</string>
+    <string name="w_on_pace">On pace · %1$d days left</string>
+    <string name="w_open_to_load">Open HellFire to load this.</string>
+    <string name="w_from_ledger">from your ledger</string>
+    <string name="w_no_sms_yet">no SMS yet</string>
+    <string name="w_overdue">overdue</string>
+    <string name="w_in_hours">in %1$dh</string>
+    <string name="w_chip_i_owe">I owe</string>
+    <string name="w_chip_owed">owed to me</string>
+    <plurals name="w_replies_waiting_chip">
+        <item quantity="one">%d reply waiting</item>
+        <item quantity="other">%d replies waiting</item>
+    </plurals>
+    <plurals name="w_promises_due">
+        <item quantity="one">%d promise due</item>
+        <item quantity="other">%d promises due</item>
+    </plurals>
+    <plurals name="w_more_unknown">
+        <item quantity="one">%d more unknown merchant</item>
+        <item quantity="other">%d more unknown merchants</item>
+    </plurals>
+    <plurals name="w_unknown_merchant">
+        <item quantity="one">%d unknown merchant</item>
+        <item quantity="other">%d unknown merchants</item>
+    </plurals>
+    <string name="news_channel">News briefing playback</string>
+    <string name="news_pause">Pause</string>
+    <string name="news_resume">Resume</string>
+    <string name="news_next">Next</string>
+    <string name="news_stop">Stop</string>
+    <string name="news_notification_title">HellFire Ass news briefing</string>
+    <string name="news_story_of">Story %1$d of %2$d · %3$s</string>
+    <string name="ui_news_settings">News settings</string>
+    <string name="ui_search_action">Search</string>
+    <string name="ui_export_action">Export</string>
+    <string name="ui_queue">Queue</string>
+    <string name="ui_untitled">Untitled</string>
+    <string name="ui_transcript_line">Transcript line</string>
+    <string name="ui_timeline">Timeline</string>
+    <string name="ui_waveform">Waveform, tap to seek</string>
+    <string name="ui_drawer_handle">Open assistant drawer</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.hellfire.ass.widgets
 
+import com.hellfire.ass.R
+import com.hellfire.ass.ui.UiLanguage
 import com.hellfire.ass.communications.Accounts
 
 import android.content.ComponentName
@@ -158,9 +160,9 @@ suspend fun loadWallets(app: HellFireApp): Pair<List<WalletRow>, Long?> {
     val accounts = app.database.finances().allAccounts()
     val rows = accounts.map { a ->
         when {
-            a.provider in setOf("CASH", "MANUAL") -> WalletRow(a.label, app.database.finances().balance(a.id), "from your ledger")
+            a.provider in setOf("CASH", "MANUAL") -> WalletRow(a.label, app.database.finances().balance(a.id), UiLanguage.context(app).getString(R.string.w_from_ledger))
             balances[a.provider] != null -> WalletRow(a.label, balances.getValue(a.provider).amount, null)
-            else -> WalletRow(a.label, null, "no SMS yet")
+            else -> WalletRow(a.label, null, UiLanguage.context(app).getString(R.string.w_no_sms_yet))
         }
     }
     return rows to balances.values.maxOfOrNull { it.observedAt }
