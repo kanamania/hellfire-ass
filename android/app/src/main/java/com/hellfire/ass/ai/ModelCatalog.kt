@@ -56,6 +56,7 @@ class CatalogDownloadWorker(context: Context, params: WorkerParameters) : Corout
                 val percent = done * 100 / model.release.size
                 if (percent != last) {
                     last = percent; setProgressAsync(workDataOf("percent" to percent.toInt(), "model" to model.name))
+                    runCatching { setForegroundAsync(ForegroundInfo(86, ModelUpdates.notification(app, "${model.name}: $percent%", done, model.release.size), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)) }
                     ModelCatalog.status(app, "${model.name}: $percent%")
                 }
             }, model.url)

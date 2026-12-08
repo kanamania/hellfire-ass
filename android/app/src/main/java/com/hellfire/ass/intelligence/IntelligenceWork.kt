@@ -1,5 +1,6 @@
 package com.hellfire.ass.intelligence
 
+import com.hellfire.ass.R
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -128,6 +129,10 @@ class IntelligenceWorker(context: Context, params: WorkerParameters) : Coroutine
                     if (item.storage == StorageMode.MANAGED.name) app.database.media().state(item.id, "INDEXED", null)
                 }
                 else {
+                    item.durationMs?.takeIf { it > 0 }?.let { total ->
+                        com.hellfire.ass.notifications.WorkProgress.show(app, com.hellfire.ass.notifications.WorkProgress.ANALYSIS,
+                            app.getString(R.string.work_analysing_media), ((if (next.phase == "audio") next.audioDoneMs else next.doneMs) * 100 / total).toInt())
+                    }
                     app.database.jobs().checkpoint(job.id, token, JobState.PROCESSING.name, (next.doneMs.coerceAtLeast(1)).toDouble() / 1000.0, next.encode(), now)
                     app.database.jobs().release(job.id, token, now)
                     pending = true
@@ -145,6 +150,6 @@ class IntelligenceWorker(context: Context, params: WorkerParameters) : Coroutine
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build())
         }
         Result.success()
-        } finally { engine.close() }
+        } finally { engine.close(); com.hellfire.ass.notifications.WorkProgress.clear(app, com.hellfire.ass.notifications.WorkProgress.ANALYSIS) }
     }
 }

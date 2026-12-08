@@ -339,8 +339,10 @@ fun WhatsAppPage() {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) ListDivider(16.dp)
                 val state = states.firstOrNull { it.adapter == Accounts.gatewayState(account.getString("id")) }
-                ListRow(Accounts.label(account), subtitle = listOf(when (Accounts.transport(account)) { "web" -> "WhatsApp Web · capture only"; "telegram" -> "Telegram · capture only"; else -> "Business API" },
-                    state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "waiting for first sync").joinToString(" · "),
+                ListRow(Accounts.label(account), subtitle = listOfNotNull(when (Accounts.transport(account)) { "web" -> "WhatsApp Web · capture only"; "telegram" -> "Telegram · capture only"; else -> "Business API" },
+                    state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "waiting for first sync",
+                    GatewayAdapter.savedDrops(app, account.getString("id")).let { (expired, full) ->
+                        listOfNotNull(expired.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_expired, it) }, full.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_full, it) }).joinToString(" · ").ifEmpty { null } }).joinToString(" · "),
                     icon = HfIcons.Chat, tone = Tone.Success, chevron = true, onClick = { startEdit(account) })
             }
         }

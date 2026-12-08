@@ -34,4 +34,9 @@
     <string name="ui_server_domain_applied">Kikoa cha seva %1$s kimehifadhiwa. Ufikiaji wa wavuti, kituo cha ulinzi wa wizi na vituo vya WhatsApp na Telegram sasa vinakitumia; akaunti na tokeni zimebaki.</string>
     <string name="ui_server_domain_note">Kikoa kimoja kinaendesha ufikiaji wa wavuti (https://kikoa), kituo cha ulinzi wa wizi (https://kikoa), kituo cha WhatsApp (/whatsapp) na kituo cha Telegram (/telegram). Tokeni na uunganishaji havibadilishwi. Bado unaweza kuweka anwani tofauti hapa chini.</string>
     <string name="ui_gateway_url_hint">Hujazwa kutoka kwenye kikoa cha seva kikiwekwa</string>
+    <string name="ui_relay_expired">Ujumbe %1$d uliisha muda kabla simu haijauchukua</string>
+    <string name="ui_relay_full">Ujumbe %1$d uliachwa kwa sababu foleni ya kituo ilikuwa imejaa</string>
+    <string name="work_progress_channel">Kazi ndefu zinazoendelea</string>
+    <string name="work_restoring_backup">Inarejesha nakala rudufu</string>
+    <string name="work_analysing_media">Inaandika na kuchambua rekodi</string>
 </resources>

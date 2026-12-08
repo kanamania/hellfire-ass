@@ -92,10 +92,21 @@ class GatewayAdapter(private val app: HellFireApp) {
         // batch, and replayed events are deduplicated by their relay identity.
         if (acknowledged.isNotEmpty()) request(config, "/device/events/ack", JSONObject().put("ids", org.json.JSONArray(acknowledged)))
         val capture = response.optJSONObject("capture_status")
+        val (expired, full) = drops(capture)
+        app.getSharedPreferences(DROPS, 0).edit().putInt(Accounts.gatewayState(config.getString("id")) + ":expired", expired)
+            .putInt(Accounts.gatewayState(config.getString("id")) + ":full", full).apply()
         app.database.communications().integration(IntegrationState(Accounts.gatewayState(config.getString("id")),
             if (GatewayEvents.linked(transport)) capture?.optString("state", "WORKER_UNAVAILABLE") ?: "WORKER_UNAVAILABLE" else "CONNECTED",
             System.currentTimeMillis(), capture?.optString("error")?.takeUnless { it.isBlank() || it == "null" }))
         return response.optBoolean("has_more", events.length() == 100)
+    }
+    companion object {
+        const val DROPS = "relay_drops"
+        /** Relay counters of messages lost before the phone collected them (expired after 7 days, queue full); older relays omit them. */
+        fun drops(capture: JSONObject?): Pair<Int, Int> =
+            (capture?.optInt("dropped_expired", 0) ?: 0).coerceAtLeast(0) to (capture?.optInt("dropped_full", 0) ?: 0).coerceAtLeast(0)
+        fun savedDrops(app: HellFireApp, id: String): Pair<Int, Int> = app.getSharedPreferences(DROPS, 0).let {
+            it.getInt(Accounts.gatewayState(id) + ":expired", 0) to it.getInt(Accounts.gatewayState(id) + ":full", 0) }
     }
     private data class Parsed(val snapshot: NotificationSnapshot, val safe: NormalizedNotification, val item: JSONObject?, val collection: String, val timestamp: Long, val thread: String)
 

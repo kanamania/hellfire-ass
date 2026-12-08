@@ -32,4 +32,9 @@
     <string name="ui_server_domain_applied">Server domain %1$s saved. Web access, the guard relay and the WhatsApp and Telegram relays now use it; accounts and tokens are kept.</string>
     <string name="ui_server_domain_note">One domain drives web access (https://domain), the theft guard relay (https://domain), the WhatsApp relay (/whatsapp) and the Telegram relay (/telegram). Tokens and pairing are not changed. You can still enter a different address below.</string>
     <string name="ui_gateway_url_hint">Filled from the server domain when one is set</string>
+    <string name="ui_relay_expired">%1$d messages expired before the phone collected them</string>
+    <string name="ui_relay_full">%1$d messages dropped because the relay queue was full</string>
+    <string name="work_progress_channel">Long-running work</string>
+    <string name="work_restoring_backup">Restoring backup</string>
+    <string name="work_analysing_media">Transcribing and analysing recordings</string>
 </resources>
