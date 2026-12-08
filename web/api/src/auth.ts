@@ -35,16 +35,19 @@ export async function verifyPassword(password: string, stored: string): Promise<
  * After FREE_FAILURES consecutive failures, logins are refused for 1 minute, doubling per further failure up to 1 hour.
  * In memory: a restart clears it. A success resets it.
  */
+/** Per-visitor login backoff, so one LAN host cannot lock the owner out from another. */
 export class LoginBackoff {
   static readonly FREE_FAILURES = 10;
-  private failures = 0;
-  private lockedUntil = 0;
-  locked(now = Date.now()): boolean { return now < this.lockedUntil; }
-  failed(now = Date.now()): void {
-    this.failures++;
-    if (this.failures >= LoginBackoff.FREE_FAILURES) this.lockedUntil = now + Math.min(60_000 * 2 ** (this.failures - LoginBackoff.FREE_FAILURES), 3_600_000);
+  private readonly visitors = new Map<string, { failures: number; lockedUntil: number }>();
+  locked(visitor: string, now = Date.now()): boolean { return now < (this.visitors.get(visitor)?.lockedUntil ?? 0); }
+  failed(visitor: string, now = Date.now()): void {
+    if (this.visitors.size >= 10_000 && !this.visitors.has(visitor)) this.visitors.clear();
+    const entry = this.visitors.get(visitor) ?? { failures: 0, lockedUntil: 0 };
+    entry.failures++;
+    if (entry.failures >= LoginBackoff.FREE_FAILURES) entry.lockedUntil = now + Math.min(60_000 * 2 ** (entry.failures - LoginBackoff.FREE_FAILURES), 3_600_000);
+    this.visitors.set(visitor, entry);
   }
-  succeeded(): void { this.failures = 0; this.lockedUntil = 0; }
+  succeeded(visitor: string): void { this.visitors.delete(visitor); }
 }
 
 /** Stateless owner session: `<expiry ms>.<hmac>`. Changing SESSION_SECRET signs everyone out. */

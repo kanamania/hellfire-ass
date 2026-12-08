@@ -128,15 +128,16 @@ export class ViewController {
   // Reached only from the Next.js server, which keeps the token in an HttpOnly cookie.
   @Post('auth/login') @HttpCode(200) @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async login(@Body() body: { password?: unknown }, @Req() request: Request) {
-    if (this.backoff.locked()) throw new HttpException('Too many failed logins; try again later', 429);
+    const header = request.headers['x-real-ip'];
+    const visitor = typeof header === 'string' ? header.slice(0, 64) : request.ip ?? 'unknown';
+    if (this.backoff.locked(visitor)) throw new HttpException('Too many failed logins; try again later', 429);
     const password = body?.password;
     if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, this.config.ownerPasswordHash))) {
-      this.backoff.failed();
-      const visitor = request.headers['x-real-ip'];
-      this.log.warn(`failed login from ${typeof visitor === 'string' ? visitor.slice(0, 64) : request.ip}`);
+      this.backoff.failed(visitor);
+      this.log.warn(`failed login from ${visitor}`);
       throw new UnauthorizedException();
     }
-    this.backoff.succeeded();
+    this.backoff.succeeded(visitor);
     return issueSession(this.config.sessionSecret);
   }
 

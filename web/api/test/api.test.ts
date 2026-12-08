@@ -382,19 +382,19 @@ describe('login', () => {
 });
 
 describe('login hardening', () => {
-  it('backs off globally after repeated failures, doubling, and resets on success', () => {
+  it('backs off per visitor after repeated failures, doubling, and resets on success', () => {
     const backoff = new LoginBackoff();
-    for (let i = 0; i < LoginBackoff.FREE_FAILURES - 1; i++) backoff.failed(0);
-    assert.equal(backoff.locked(0), false);
-    backoff.failed(0);
-    assert.equal(backoff.locked(59_999), true);
-    assert.equal(backoff.locked(60_000), false);
-    backoff.failed(60_000);
-    assert.equal(backoff.locked(60_000 + 119_999), true);
-    assert.equal(backoff.locked(60_000 + 120_000), false);
-    backoff.failed(0);
-    backoff.succeeded();
-    assert.equal(backoff.locked(0), false);
+    for (let i = 0; i < LoginBackoff.FREE_FAILURES - 1; i++) backoff.failed('10.0.0.9', 0);
+    assert.equal(backoff.locked('10.0.0.9', 0), false);
+    backoff.failed('10.0.0.9', 0);
+    assert.equal(backoff.locked('10.0.0.9', 59_999), true);
+    assert.equal(backoff.locked('10.0.0.2', 59_999), false);
+    assert.equal(backoff.locked('10.0.0.9', 60_000), false);
+    backoff.failed('10.0.0.9', 60_000);
+    assert.equal(backoff.locked('10.0.0.9', 60_000 + 119_999), true);
+    assert.equal(backoff.locked('10.0.0.9', 60_000 + 120_000), false);
+    backoff.succeeded('10.0.0.9');
+    assert.equal(backoff.locked('10.0.0.9', 0), false);
   });
   it('refuses short owner passwords', () => {
     assert.throws(() => hashPassword('short'), /at least 12/);
