@@ -31,7 +31,9 @@ data class Brief(val evening: Boolean, val day: LocalDate, val headline: String,
 /** Everything the brief is built from. [spent] and [received] cover today in the evening and yesterday in the morning. */
 data class BriefInputs(val evening: Boolean, val now: Long, val tasks: List<AssistantTask>, val spent: Long, val received: Long,
     val toConfirm: Int, val reviewsPending: Int, val waiting: WaitingOn, val debts: List<DebtBalance>, val forecast: BillForecast, val gaps: List<CaptureGap>, val calendar: CalendarAgenda = CalendarAgenda("NOT_CHECKED"),
-    val budgets: List<BudgetStatus> = emptyList(), val income: List<RecurringPayment> = emptyList())
+    val budgets: List<BudgetStatus> = emptyList(), val income: List<RecurringPayment> = emptyList(),
+    /** Quiet money checks (fees, payday envelope, unusual payments, bill estimates): headline and optional detail. */
+    val insights: List<Pair<String, String>> = emptyList())
 
 /** This month's spending against one category budget (confirmed payments only). */
 data class BudgetStatus(val category: String, val budget: Long, val spent: Long, val pace: com.hellfire.ass.widgets.Pace)
@@ -86,6 +88,7 @@ object Briefs {
             if (i.toConfirm > 0) add(BriefLine(if (i.toConfirm == 1) "1 payment to confirm" else "${i.toConfirm} payments to confirm", link = "hellfire://money/review"))
             if (i.evening && i.reviewsPending > 0) add(BriefLine("Any cash you spent and did not log?", "nightly review is waiting", "hellfire://money/cash"))
         }
+        val moneyChecks = i.insights.map { BriefLine(it.first, it.second.ifEmpty { null }, "hellfire://money") }
         val replies = i.waiting.iOwe.sortedByDescending { it.at }.take(5).map {
             BriefLine("Reply to ${it.name}", "${it.channel} · ${Fmt.age(it.at, i.now)} ago", "hellfire://waiting", warn = i.now - it.at > DAY)
         } + listOfNotNull(i.waiting.theyOwe.takeIf { it.isNotEmpty() }?.let { list ->
@@ -95,6 +98,7 @@ object Briefs {
 
         if (i.evening) {
             section("Today's money", money)
+            section("Money checks", moneyChecks)
             section("Still open", (overdue + today.filter { it.dueAt < i.now }).take(8).map { taskLine(it, i.now, withDay = it.dueAt < start) })
             section("Tomorrow", tomorrow.take(8).map { taskLine(it, i.now, false) })
             section("Replies", replies)
@@ -105,6 +109,7 @@ object Briefs {
                 BriefLine(it.title.take(90), listOfNotNull(it.amount?.let(Money::display), "due ${Fmt.day(it.dueAt)}").joinToString(" · "), "hellfire://task/${it.id}", warn = it.dueAt < i.now)
             } + listOfNotNull(cashFlowLine(i)))
             section("Money", money)
+            section("Money checks", moneyChecks)
             section("Replies", replies)
             val owed = i.debts.filter { it.balance > 0 }; val owing = i.debts.filter { it.balance < 0 }
             section("Debts", buildList {
@@ -154,7 +159,8 @@ object Briefs {
         val waiting = Waiting.compute(loadInteractions(app, now - Waiting.WINDOW), loadAliases(app), now, WaitingPrefs.dismissed(app), loadIdentities(app))
         return build(BriefInputs(evening, now, tasks, totals.expenses, totals.income, dao.reviewCount(), app.database.tasks().reviewsNow().size,
             waiting, Debts.balances(app.database.debts().all()), Recurring.forecast(tasks, balance, now), CaptureGaps.check(app, now), app.calendar.agenda(start, Fmt.startOf(day.plusDays(8))),
-            budgets(app, day), Recurring.detect(dao.entriesBetween(now - 130 * DAY, now + 1), now, "INCOME")))
+            budgets(app, day), Recurring.detect(dao.entriesBetween(now - 130 * DAY, now + 1), now, "INCOME"),
+            runCatching { MoneyInsights.load(app).let { MoneyInsights.briefLines(it, now, Recurring.detect(it.entries, now, "INCOME")) } }.getOrDefault(emptyList())))
     }
 
     private suspend fun budgets(app: HellFireApp, day: java.time.LocalDate): List<BudgetStatus> {

@@ -1,5 +1,6 @@
 package com.hellfire.ass.ui.reports
 
+import com.hellfire.ass.insights.MoneyInsights
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
@@ -287,6 +288,9 @@ fun AccountsReport() {
             message?.let { Banner(it) }
             KpiGrid(listOf(Triple("Total balance, end of range", Fmt.amount(figures.sumOf { it.closing }), "${Fmt.signed(figures.sumOf { it.closing - it.opening })} in this range"),
                 Triple("Fees paid", Fmt.amount(figures.sumOf { it.fees }), figures.filter { it.fees > 0 }.joinToString(" · ") { "${it.account.label} ${Fmt.compact(it.fees)}" }.ifEmpty { "None" })))
+            MoneyInsights.feeReport(entries, accounts, range.start, range.end).takeIf { it.count > 0 }?.let { r ->
+                Note(MoneyInsights.feeText(r, "", UiLanguage.code == "sw").substringAfter(": "))
+            }
             ChartCard("Balance per account") {
                 Note("Each line has its own scale, so small accounts stay readable.")
                 figures.forEach { f ->
