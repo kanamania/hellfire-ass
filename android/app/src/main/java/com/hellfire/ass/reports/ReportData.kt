@@ -2,6 +2,7 @@ package com.hellfire.ass.reports
 
 import com.hellfire.ass.finance.FinanceAccount
 import com.hellfire.ass.finance.LedgerEntry
+import com.hellfire.ass.finance.Money
 import com.hellfire.ass.tasks.AssistantTask
 import com.hellfire.ass.tasks.TaskTime
 import java.time.Instant
@@ -13,8 +14,12 @@ import java.util.Locale
 /** Half-open time range [start, end) in epoch millis, East Africa Time. */
 data class DateRange(val start: Long, val end: Long, val label: String) {
     val days: Long get() = ChronoUnit.DAYS.between(day(start), day(end - 1)) + 1
-    /** The range of equal length just before this one, for "vs previous" figures. */
-    fun previous(): DateRange = DateRange(start - (end - start), start, "previous")
+    /** The range just before this one, for "vs previous" figures: the previous calendar month for a whole month, else equal length. */
+    fun previous(): DateRange {
+        val first = day(start)
+        return if (first.dayOfMonth == 1 && day(end) == first.plusMonths(1)) DateRange(at(first.minusMonths(1)), start, "previous")
+        else DateRange(start - (end - start), start, "previous")
+    }
     operator fun contains(t: Long) = t >= start && t < end
 
     companion object {
@@ -184,11 +189,15 @@ fun unreadFinance(label: String?, state: String, hasCandidate: Boolean, hasLedge
 
 /** Lenient guess for an unread money message: direction words plus the first TSh amount. Shown as a guess; the owner decides. */
 fun guessMoney(text: String): Pair<String, Long>? {
-    val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\s*([0-9][0-9,]*)(?:\\.[0-9]{1,2})?").find(text)?.groupValues?.get(1)?.replace(",", "")?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+    val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\.?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)").find(text)?.groupValues?.get(1)
+        ?.let { runCatching { Money.tzsRounded(it) }.getOrNull() } ?: return null
+    // The earliest direction word decides, so "Umetuma TZS 5,000 kutoka M-PESA" is money sent.
+    val income = Regex("(?i)\\b(received|umepokea|imeingia|kutoka)\\b|\\bcredited\\b(?!\\s+to\\b)").find(text)?.range?.first
+    val expense = Regex("(?i)\\b(paid|sent|umelipa|umetuma|debited|kwenda)\\b|\\bcredited\\s+to\\b").find(text)?.range?.first
     val kind = when {
-        Regex("(?i)\\b(received|umepokea|imeingia|credited|kutoka)\\b").containsMatchIn(text) -> "INCOME"
-        Regex("(?i)\\b(paid|sent|umelipa|umetuma|debited|kwenda)\\b").containsMatchIn(text) -> "EXPENSE"
-        else -> return null
+        income == null && expense == null -> return null
+        expense == null || (income != null && income < expense) -> "INCOME"
+        else -> "EXPENSE"
     }
     return kind to amount
 }

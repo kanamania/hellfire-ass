@@ -67,6 +67,7 @@ class RedesignLogicTest {
         repo.reverse(main.id)
         val correction = db.finances().allEntries().first { it.reversesId == main.id }
         assertTrue(runCatching { repo.recategorize(correction.id, "Food") }.isFailure)
+        assertTrue(runCatching { repo.recategorize(main.id, "Food") }.isFailure) // already reversed: the reversal would stay in the old category
         assertEquals("Fees", db.finances().entry(fee.id)!!.category)
     }
 }

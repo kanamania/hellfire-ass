@@ -52,7 +52,7 @@ object Recurring {
 
     /** Money on hand plus recurring income expected in the window, minus the bills due in it. */
     fun cashFlowEnd(forecast: BillForecast, income: List<RecurringPayment>, now: Long, days: Int = 30): Long =
-        income.filter { it.nextAt in now until now + days * 86_400_000L }
+        income.filter { it.nextAt < now + days * 86_400_000L } // a salary already late still counts: it has not arrived yet
             .fold(forecast.balance) { sum, i -> Math.addExact(sum, i.amount) }.let { Math.subtractExact(it, forecast.total) }
 
     fun forecast(tasks: List<AssistantTask>, balance: Long, now: Long, days: Int = 30): BillForecast {
