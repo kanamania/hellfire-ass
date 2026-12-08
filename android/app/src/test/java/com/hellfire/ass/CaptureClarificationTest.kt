@@ -217,8 +217,7 @@ class CaptureClarificationTest {
         val keys = BackupPlanner.settings.first { it.first == "capture" }.second
         assertTrue("clarify_after_capture" in keys && "clarify_delay_minutes" in keys)
         val settings = JSONObject().put("capture", JSONObject().put("clarify_after_capture", false).put("clarify_delay_minutes", 9))
-        ReflectionHelpers.callInstanceMethod<Unit>(PortableBackup(app), "applySettings", ClassParameter.from(JSONObject::class.java,
-            JSONObject().put("settings", settings)))
+        PortableBackup(app).applySettings(JSONObject().put("settings", settings))
         assertFalse(app.getSharedPreferences("capture", 0).getBoolean("clarify_after_capture", true))
         assertEquals(9, app.getSharedPreferences("capture", 0).getInt("clarify_delay_minutes", 2))
     }
