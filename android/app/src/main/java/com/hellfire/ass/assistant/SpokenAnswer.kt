@@ -23,6 +23,10 @@ object SpokenAnswer {
         return when { yes.matches(text) -> true; no.matches(text) -> false; else -> null }
     }
 
+    private val publicQuery = setOf("", "hello", "hi", "hellfire", "habari", "hujambo", "help", "msaada", "time", "what time is it", "what time is it?", "saa ngapi")
+    /** Greetings, the time and help reveal nothing private, so they still work on a locked device. */
+    fun publicWhileLocked(query: String): Boolean = query.trim().lowercase(java.util.Locale.ROOT) in publicQuery
+
     /** A long or uncertain command needs on-screen review; never truncate away critical fields and then ask yes. */
     fun canConfirmByVoice(summary: String, recognitionUncertain: Boolean): Boolean =
         !recognitionUncertain && summary.isNotBlank() && summary.length <= 1200

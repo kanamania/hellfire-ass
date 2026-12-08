@@ -1,5 +1,6 @@
 package com.hellfire.ass.assistant
 
+import android.app.KeyguardManager
 import android.os.Bundle
 import android.content.Context
 import android.content.Intent
@@ -100,6 +101,14 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         pending = null
         readbackCompleted = false
         confirmButton?.visibility = View.GONE
+        // With AppLock off the keyguard is the only gate: answer nothing personal while the device is locked.
+        if (!SpokenAnswer.publicWhileLocked(text) && sessionContext.getSystemService(KeyguardManager::class.java).isDeviceLocked) {
+            lastAnswer = strings(R.string.voice_unlock_required)
+            lastSpokenAnswer = lastAnswer
+            answerView?.text = lastAnswer
+            if (spoken) say(lastAnswer)
+            return
+        }
         queryJob = scope.launch {
             answerView?.text = "Checking local evidence…"
             try {
@@ -133,7 +142,8 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         pending = null
         confirmButton?.visibility = View.GONE
         queryJob = scope.launch {
-            val outcome = withContext(Dispatchers.IO) { runConfirmedCommand { AssistantCommands.execute(app, command) } }
+            // Closing the panel or asking again must not cut a confirmed command off half-way.
+            val outcome = withContext(Dispatchers.IO + NonCancellable) { runConfirmedCommand { AssistantCommands.execute(app, command) } }
             lastAnswer = if (outcome.state == CommandState.SCHEDULING_PENDING) strings(R.string.assistant_scheduling_pending) else outcome.message
             answerView?.text = lastAnswer
             lastSpokenAnswer = SpokenAnswer.of(lastAnswer)

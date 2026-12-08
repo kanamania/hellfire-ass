@@ -12,6 +12,7 @@
     <string name="voice_uncertain_transcript">Sauti haikuwa wazi. Hakiki majina, kiasi na muda hapa chini, au rudia kabla ya kutuma.</string>
     <string name="voice_check_proposal">Sauti haikuwa wazi. Hakiki pendekezo lote na uthibitishe kwenye skrini, au ulirudie. Ndiyo ya sauti haitatekeleza pendekezo hili.</string>
     <string name="voice_confirm_prompt">Sema ndiyo kuthibitisha, au hapana kughairi.</string>
+    <string name="voice_unlock_required">Fungua simu yako ili uone majibu ya kibinafsi. Salamu, saa na msaada bado vinafanya kazi.</string>
     <string name="voice_confirmation_uncertain">Uthibitisho haukuwa wazi. Sema ndiyo au hapana pekee, au tumia skrini.</string>
     <string name="voice_finish">Maliza kuzungumza</string>
     <string name="voice_cancel">Ghairi maikrofoni</string>
