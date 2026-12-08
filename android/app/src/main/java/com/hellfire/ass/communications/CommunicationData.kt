@@ -28,6 +28,8 @@ data class IntegrationState(@PrimaryKey val adapter: String, val state: String, 
 
 @Dao
 interface CommunicationDao {
+    /** Owner deleted the source record: keep the row and its link, drop the text. */
+    @Query("UPDATE communication_message SET body = '', subject = '', sender = '', recipient = '' WHERE sourceId = :sourceId") suspend fun clearText(sourceId: String)
     @Query("SELECT * FROM communication_message WHERE :query = '' OR instr(lower(sender || ' ' || recipient || ' ' || subject || ' ' || body), lower(:query)) > 0 ORDER BY occurredAt DESC, id DESC LIMIT :limit")
     fun inbox(query: String, limit: Int): Flow<List<CommunicationMessage>>
 

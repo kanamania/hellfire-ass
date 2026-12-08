@@ -86,4 +86,25 @@ class CaptureRobustnessTest {
         assertEquals(listOf("good"), Accounts.mail(secrets) { invalid += it }.map { it.id })
         assertEquals(listOf("old"), invalid)
     }
+
+    @Test fun `a chat notification stores only the lines it has not stored before`() {
+        val first = com.hellfire.ass.notifications.AndroidNotificationAdapter.newMessages("chat", listOf(1L, 2L, 3L)) { it }
+        assertEquals(listOf(1L, 2L, 3L), first)
+        assertEquals(listOf(4L), com.hellfire.ass.notifications.AndroidNotificationAdapter.newMessages("chat", listOf(2L, 3L, 4L)) { it })
+        assertTrue(com.hellfire.ass.notifications.AndroidNotificationAdapter.newMessages("chat", listOf(2L, 3L, 4L)) { it }.isEmpty())
+    }
+
+    @Test fun `deleting a referenced record also clears text copied into derived rows`() = runBlocking {
+        val payload = cipher.encrypt("{\"fields\":{\"text\":[\"Synthetic secret\"]}}".toByteArray())
+        db.events().insertCaptured(com.hellfire.ass.data.SourceEvent("e1", source = "email_imap", externalId = "e1", packageName = "x", occurredAt = 1, receivedAt = 1,
+            kind = "INCOMING", payloadHash = "h", encryptedPayload = payload, contentAvailable = true, contentRedacted = false, securitySensitive = false), "Synthetic secret")
+        db.communications().message(com.hellfire.ass.communications.CommunicationMessage("m1", "EMAIL_IMAP", "a", "x", "e1", "t", "Sender", "Rcpt", "Subj", "Synthetic secret", 1, "INCOMING"))
+        db.tasks().insert(com.hellfire.ass.tasks.AssistantTask("t1", "e1", "Task", 1, party = "OWNER", evidence = "Synthetic secret", createdAt = 1, updatedAt = 1))
+        db.memory().insert(com.hellfire.ass.memory.MemoryItem("mem1", "e1", "subject", "Synthetic secret", "FACT", 80, 1, null))
+        assertFalse(com.hellfire.ass.data.Retention.deleteRecord(app, "e1"))
+        val message = db.communications().messages().first().single()
+        assertEquals("", message.body + message.subject + message.sender + message.recipient)
+        assertEquals("", db.tasks().task("t1")!!.evidence)
+        assertEquals("", db.memory().item("mem1")!!.text)
+    }
 }
