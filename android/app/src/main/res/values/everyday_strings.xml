@@ -46,4 +46,7 @@
     <string name="ed_draft_followup">Draft a follow-up</string>
     <string name="ed_promised_note">A promise is shown when its date passed and nothing more came from that person. Drafts are saved for you to send; nothing is sent.</string>
     <string name="ed_not_needed">Not needed</string>
+    <string name="external_request_channel">Requests from other assistants</string>
+    <string name="external_request_title">Another assistant asked HellFire for something</string>
+    <string name="external_request_text">Open HellFire to review it. Nothing is saved until you confirm.</string>
 </resources>

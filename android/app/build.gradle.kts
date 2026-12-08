@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
@@ -14,7 +13,7 @@ val ownerSigning = Properties().apply {
 
 android {
     namespace = "com.hellfire.ass"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "28.2.13676358"
     defaultConfig {
         applicationId = "com.hellfire.ass"
@@ -120,6 +119,8 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
+    implementation(libs.appfunctions)
+    ksp(libs.appfunctions.compiler)
     implementation(libs.coroutines.android)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
