@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weekly_channel">Mapitio ya wiki</string>
+    <string name="weekly_title">HellFire Ass · mapitio ya wiki</string>
+    <string name="vip_channel">Arifa za VIP</string>
+    <string name="vip_title">HellFire Ass · VIP</string>
+    <string name="vip_not_useful">Haifai</string>
+
+    <string name="ed_weekly">Mapitio ya wiki</string>
+    <string name="ed_weekly_detail">Arifa moja ya utulivu kwa wiki: kazi zilizokamilika na zilizochelewa, matumizi, bili zijazo na watu wa kujibu</string>
+    <string name="ed_weekly_day">Siku</string>
+    <string name="ed_weekly_hour">Saa</string>
+    <string name="ed_vip_amount">Malipo yanayoruhusiwa saa za utulivu</string>
+    <string name="ed_vip_amount_hint">Kuanzia kiasi hiki kwa TZS · 0 = zima</string>
+    <string name="ed_vip_amount_detail">Watu wa VIP huwekwa kwa kila mtu. Mengine yote husubiri muhtasari wako au \"Nilikosa nini\".</string>
+    <string name="ed_save">Hifadhi</string>
+    <string name="ed_suggest_review">Kwa kawaida unamaliza ukaguzi saa %1$s. Uhamishie saa %1$s?</string>
+    <string name="ed_suggest_brief">Kwa kawaida unaanza kazi saa %1$s. Muhtasari wa asubuhi uhamishiwe saa %2$s?</string>
+    <string name="ed_move">Hamisha</string>
+
+    <string name="ed_vip">VIP</string>
+    <string name="ed_vip_detail">Ujumbe wao unaweza kupita saa za utulivu. Mengine yote husubiri muhtasari wako.</string>
+    <string name="ed_cadence">Kuwasiliana</string>
+    <string name="ed_cadence_off">Zima</string>
+    <string name="ed_cadence_7">Kila wiki</string>
+    <string name="ed_cadence_14">Kila wiki 2</string>
+    <string name="ed_cadence_30">Kila mwezi</string>
+    <string name="ed_cadence_90">Kila miezi 3</string>
+    <string name="ed_cadence_note">Ikiwa hakuna ujumbe uliohifadhiwa na mtu huyu kwa muda huo, muhtasari wa asubuhi utakuambia. Simu hazihesabiwi. Upeo wa mara 2 kwa wiki.</string>
+
+    <string name="ed_away_title">Ulipokuwa mbali</string>
+    <string name="ed_away_dismiss">Funga</string>
+
+    <string name="ed_week">Wiki</string>
+    <string name="ed_move_slipped">Hamisha kazi %1$d zilizochelewa hadi Jumatatu…</string>
+    <string name="ed_batch_weekly">Hamisha kazi zilizochelewa hadi Jumatatu saa 09:00</string>
+    <string name="ed_batch_dump">Mawazo: kagua kila kipengele</string>
+    <string name="ed_batch_confirm">Thibitisha vilivyochaguliwa (%1$d)</string>
+    <string name="ed_batch_discard">Ondoa</string>
+    <string name="ed_batch_saved">%1$d vimehifadhiwa.</string>
+    <string name="ed_batch_failed">%1$d havikuweza kutekelezwa: %2$s</string>
+    <string name="ed_batch_discarded">Imeondolewa. Hakuna kilichohifadhiwa.</string>
+
+    <string name="ed_promised">Ahadi ulizopewa</string>
+    <string name="ed_promised_empty">Hakuna ahadi uliyopewa iliyochelewa.</string>
+    <string name="ed_draft_followup">Andaa ujumbe wa kufuatilia</string>
+    <string name="ed_promised_note">Ahadi huonekana tarehe yake ikipita bila jibu lolote kutoka kwa mtu huyo. Rasimu huhifadhiwa ili ukatume wewe; hakuna kinachotumwa.</string>
+    <string name="ed_not_needed">Haihitajiki</string>
+</resources>

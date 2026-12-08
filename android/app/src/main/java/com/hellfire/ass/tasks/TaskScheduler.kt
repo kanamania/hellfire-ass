@@ -98,7 +98,8 @@ object TaskScheduler {
         val now = System.currentTimeMillis()
         val taskAlert = app.database.tasks().nextAlert()
         val next = listOfNotNull(taskAlert, reviewTime(app, now),
-            briefTime(briefHour(app), app.getSharedPreferences("capture", 0).getString("brief_day", null), now)).minOrNull() ?: return
+            briefTime(briefHour(app), app.getSharedPreferences("capture", 0).getString("brief_day", null), now),
+            com.hellfire.ass.insights.WeeklyReview.nextAt(app, now)).minOrNull() ?: return
         val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
         try {
             val at = next.coerceAtLeast(now + 1000)
@@ -321,10 +322,17 @@ object TaskScheduler {
         if (briefHour != null && local.hour in briefHour until 12 && prefs.getString("brief_day", null) != day) {
             // Mark the day first: a brief that fails to load must not re-fire the alarm in a loop.
             prefs.edit().putString("brief_day", day).apply()
-            try { Briefs.notify(app, Briefs.load(app, now, evening = false)) }
+            try {
+                val brief = Briefs.load(app, now, evening = false)
+                Briefs.notify(app, brief)
+                com.hellfire.ass.insights.PeopleRules.recordNudges(app, brief.nudgeKeys, now)
+            }
             catch (e: CancellationException) { throw e }
             catch (caught: Exception) { Diagnostics.warn(caught); runCatching { app.database.events().failure("morning_brief", "BRIEF_FAILED") } }
         }
+        try { com.hellfire.ass.insights.WeeklyReview.fire(app, now) }
+        catch (e: CancellationException) { throw e }
+        catch (caught: Exception) { Diagnostics.warn(caught); runCatching { app.database.events().failure("weekly_review", "REVIEW_FAILED") } }
         arm(app)
     }
 }

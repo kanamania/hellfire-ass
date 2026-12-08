@@ -125,7 +125,7 @@ fun RouteContent(route: Route) {
         Screen.Reconcile -> ReconcilePage()
         Screen.Review -> ReviewPage()
         Screen.Share -> SharePage()
-        Screen.Brief -> BriefPage()
+        Screen.Brief -> BriefPage(route.arg)
         Screen.Waiting -> WaitingPage()
         Screen.People -> PeoplePage()
         Screen.Person -> PersonPage(route.arg)

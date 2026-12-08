@@ -77,6 +77,8 @@ class CaptureMaintenanceWorker(context: Context, params: WorkerParameters) : Cor
                 .onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }
             runCatching { (applicationContext as HellFireApp).let { app -> CaptureGaps.report(app, CaptureGaps.check(app)) } }
                 .onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }
+            runCatching { com.hellfire.ass.insights.VipAlerts.run(applicationContext as HellFireApp) }
+                .onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }
             runCatching { com.hellfire.ass.data.Retention.daily(applicationContext as HellFireApp) }
                 .onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }
             Result.success()

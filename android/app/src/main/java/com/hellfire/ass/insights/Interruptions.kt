@@ -16,7 +16,7 @@ import java.time.Instant
  */
 object Interruptions {
     /** Pure decision, for tests. */
-    fun allowed(sentToday: Int, dailyCap: Int, quiet: Boolean): Boolean = !quiet && sentToday < dailyCap
+    fun allowed(sentToday: Int, dailyCap: Int, quiet: Boolean, vip: Boolean = false): Boolean = (vip || !quiet) && sentToday < dailyCap
 
     private fun day(now: Long) = Instant.ofEpochMilli(now).atZone(TaskTime.zone).toLocalDate().toString()
 
@@ -28,10 +28,11 @@ object Interruptions {
         app.getSharedPreferences("interruption_feedback", 0).getString(kind, "").orEmpty().split(',')
             .mapNotNull { it.toLongOrNull() }.filter { now - it in 0..FEEDBACK_WINDOW }
 
-    fun allow(app: Context, kind: String, dailyCap: Int, now: Long = System.currentTimeMillis()): Boolean {
+    /** [vip]: the owner's VIP or amount rule passed, so quiet hours do not hold this one back; the daily cap still applies. */
+    fun allow(app: Context, kind: String, dailyCap: Int, now: Long = System.currentTimeMillis(), vip: Boolean = false): Boolean {
         val quiet = TaskAlerts.quietUntil(now, app.getSharedPreferences("capture", 0).getBoolean("quiet_hours", true)) != null
         val sent = app.getSharedPreferences("interruptions", 0).getInt("$kind:${day(now)}", 0)
-        return allowed(sent, cap(dailyCap, feedback(app, kind, now).size), quiet)
+        return allowed(sent, cap(dailyCap, feedback(app, kind, now).size), quiet, vip)
     }
 
     fun notUseful(app: Context, kind: String, now: Long = System.currentTimeMillis()) {
@@ -68,6 +69,6 @@ class NotUsefulReceiver : BroadcastReceiver() {
     }
     companion object {
         const val ACTION = "com.hellfire.ass.NOT_USEFUL"
-        val KINDS = setOf("capture_gap", "news_update")
+        val KINDS = setOf("capture_gap", "news_update", "vip_alert")
     }
 }

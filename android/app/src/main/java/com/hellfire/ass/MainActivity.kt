@@ -188,6 +188,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume(); refreshStatus()
+        com.hellfire.ass.insights.AppPresence.resumed(this, System.currentTimeMillis())
         val app = application as HellFireApp
         app.refreshSmsCapture()
         if (!schedulerRestored) {
@@ -264,6 +265,7 @@ class MainActivity : ComponentActivity() {
         lockSession.lock()
         locked = lockSession.requiresUnlock(lockEnabled)
         if (isLocalVoiceInteractionSupported) stopLocalVoiceInteraction()
+        com.hellfire.ass.insights.AppPresence.stopped(this, System.currentTimeMillis())
         super.onStop()
     }
 

@@ -51,6 +51,8 @@ sealed interface ChatItem {
     data class Reply(val answer: AssistantEngine.Answer, val via: String) : ChatItem
     data class Proposal(val command: OwnerCommand, val state: String = "OPEN") : ChatItem
     data class Status(val text: String) : ChatItem
+    /** Several proposals reviewed and confirmed together; each is an ordinary owner command. */
+    data class Batch(val commands: List<OwnerCommand>, val title: Int) : ChatItem
 }
 
 /** Selected route: null means "On this phone" (offline evidence answers and commands). */
@@ -123,6 +125,7 @@ fun AskTab() {
                 if (route == null || route.model?.model == "grounded-local") {
                     val answer = withContext(Dispatchers.IO) { app.conversations.respond(q, "ask") }
                     items += answer.command?.let { ChatItem.Proposal(it) } ?: ChatItem.Reply(answer, context.getString(R.string.ui_on_this_phone))
+                    if (answer.batch.isNotEmpty()) items += ChatItem.Batch(answer.batch, if (answer.batch.all { it is OwnerCommand.TaskAction }) R.string.ed_batch_weekly else R.string.ed_batch_dump)
                     rememberLast(app, q, answer.text)
                 } else {
                     val result = withContext(Dispatchers.IO) { app.ai.generate(route.task, q, route.model) }
@@ -193,6 +196,7 @@ fun AskTab() {
                         items[items.indexOf(item)] = item.copy(state = "DISCARDED")
                         items += ChatItem.Status(context.getString(R.string.assistant_proposal_discarded))
                     })
+                    is ChatItem.Batch -> BatchCard(item.commands, stringResource(item.title))
                     is ChatItem.Status -> Text(item.text, Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                 }
@@ -367,6 +371,51 @@ private fun RoutePicker(onDone: () -> Unit) {
                     AskSession.route?.model == m, { AskSession.route = AskRoute(task, m); onDone() })
             }
             if (!s.cloudEnabled) Note(stringResource(R.string.assistant_cloud_setup_detail))
+        }
+    }
+}
+
+/** A grouped review sheet: every item is shown and ticked, nothing is saved until the owner confirms the ticked ones. */
+@Composable
+internal fun BatchCard(commands: List<OwnerCommand>, title: String) {
+    val app = LocalEnv.current.app
+    var chosen by remember { mutableStateOf(commands.map { it.proposalId }.toSet()) }
+    var state by remember { mutableStateOf("OPEN") }
+    var result by remember { mutableStateOf("") }
+    Column(
+        Modifier.fillMaxWidth(0.92f).clip(RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).background(Hf.colors.surface)
+            .border(1.5.dp, if (state == "OPEN") Hf.colors.primary else Hf.colors.outline, RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).padding(16.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(title, Modifier.semantics { heading() }, style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
+        commands.forEach { c ->
+            val (heading, rows) = proposalRows(c)
+            CheckRow(heading + " · " + rows.joinToString(" · ") { it.second }.take(160), c.proposalId in chosen,
+                { on -> chosen = if (on) chosen + c.proposalId else chosen - c.proposalId }, Modifier.fillMaxWidth())
+        }
+        when (state) {
+            "OPEN" -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(stringResource(R.string.ed_batch_confirm, chosen.size), {
+                    val picked = commands.filter { it.proposalId in chosen }
+                    state = "APPLYING"
+                    app.captureScope.launch {
+                        val outcomes = picked.map { runConfirmedCommand { AssistantCommands.execute(app, it) } }
+                        withContext(Dispatchers.Main) {
+                            val failed = outcomes.filter { !it.applied }
+                            result = app.getString(R.string.ed_batch_saved, outcomes.size - failed.size) +
+                                if (failed.isEmpty()) "" else " " + app.getString(R.string.ed_batch_failed, failed.size, failed.first().message)
+                            state = "DONE"
+                        }
+                    }
+                }, Modifier.heightIn(min = 48.dp), enabled = chosen.isNotEmpty())
+                QuietButton(stringResource(R.string.ed_batch_discard), {
+                    app.captureScope.launch { commands.forEach { AssistantCommands.discard(app, it) } }
+                    result = app.getString(R.string.ed_batch_discarded); state = "DISCARDED"
+                }, Modifier.heightIn(min = 48.dp))
+            }
+            "APPLYING" -> StatusPill(stringResource(R.string.ui_applying), Tone.Neutral)
+            else -> Note(result, color = if (state == "DONE") Hf.colors.success else Hf.colors.muted)
         }
     }
 }

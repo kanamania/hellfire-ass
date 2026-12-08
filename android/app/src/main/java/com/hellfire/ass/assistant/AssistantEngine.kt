@@ -21,7 +21,9 @@ import com.hellfire.ass.ui.EventText
 class AssistantEngine(private val app: HellFireApp, private val clock: Clock = Clock.systemUTC()) {
     /** [figure]/[breakdown] are optional structured parts of spend answers, computed from approved ledger entries only. */
     data class Answer(val text: String, val sources: List<String> = emptyList(), val command: OwnerCommand? = null,
-        val figureLabel: String? = null, val figure: Long? = null, val breakdown: List<Pair<String, Long>> = emptyList(), val category: String? = null, val accountId: String? = null, val evidence: List<EvidencePassage> = emptyList())
+        val figureLabel: String? = null, val figure: Long? = null, val breakdown: List<Pair<String, Long>> = emptyList(), val category: String? = null, val accountId: String? = null, val evidence: List<EvidencePassage> = emptyList(),
+        /** Several proposals to review and confirm together (weekly review, brain dump); each is an ordinary owner command. */
+        val batch: List<OwnerCommand> = emptyList())
     private var lastFinance: FinanceQuestion? = null
     private var lastFinanceAt = 0L
     fun clearContext() { lastFinance = null }
@@ -34,6 +36,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             return@withContext Answer(LocalAssistant(clock).answer(query))
         val command = try { AssistantCommands.parse(query, clock.instant()) } catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Command not understood.") }
         if (command != null) return@withContext propose(command)
+        BrainDump.text(query)?.let { return@withContext brainDump(it) }
         if (!AskRouting.skipNews(lower)) app.news.ask(query, clock.millis())?.let { news ->
             return@withContext Answer(news.text, news.eventIds.map { "news:$it" })
         }
@@ -43,6 +46,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                 "Commands (applied only after you confirm): remind me to <task> <when>; remember <subject>: <note>; mark <task> done; snooze <task>; " +
                 "reschedule <task> to <when>; log cash <item> <amount> (or nimelipa bodaboda elfu tano); log income <item> <amount> (or nimepokea 50000 kutoka kwa Juma); " +
                 "use template <name>; email <address> about <subject>: <body>; whatsapp <number>: <body>.")
+            AskRouting.catchup(lower) -> catchup(lower)
+            AskRouting.weekly(lower) -> weekly()
             AskRouting.brief(lower) -> brief(lower.contains("evening") || lower.contains("jioni"))
             com.hellfire.ass.insights.MoneyInsights.route(lower) != null ->
                 Answer(com.hellfire.ass.insights.MoneyInsights.answer(com.hellfire.ass.insights.MoneyInsights.route(lower)!!, com.hellfire.ass.insights.MoneyInsights.load(app), lower, clock.millis()))
@@ -108,6 +113,28 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             else -> search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))
         }
     }
+    private suspend fun catchup(lower: String): Answer {
+        val now = clock.millis()
+        return Answer(com.hellfire.ass.insights.Catchup.load(app, com.hellfire.ass.insights.Catchup.since(lower, now), now).text())
+    }
+
+    private suspend fun weekly(): Answer {
+        val now = clock.millis()
+        val digest = com.hellfire.ass.insights.WeeklyReview.load(app, now)
+        val batch = com.hellfire.ass.insights.WeeklyReview.proposals(digest.slipped, now)
+        val sw = com.hellfire.ass.ui.UiLanguage.code == "sw"
+        return Answer(digest.text() + if (batch.isEmpty()) "" else if (sw) "\nKazi ${batch.size} zilizochelewa zinaweza kuhamishwa hadi Jumatatu 09:00. Kagua orodha kisha thibitisha."
+            else "\n${batch.size} slipped task(s) can move to Monday 09:00. Review the list, then confirm.", batch = batch)
+    }
+
+    private fun brainDump(text: String): Answer {
+        val result = BrainDump.parse(text, clock.millis())
+        val sw = com.hellfire.ass.ui.UiLanguage.code == "sw"
+        if (result.items.isEmpty() && result.needsDetail.isEmpty()) return Answer(if (sw) "Sikupata kitu cha kuhifadhi. Andika kila jambo na wakati au kiasi." else "I found nothing to save. Include a time or an amount for each item.")
+        val left = result.needsDetail.takeIf { it.isNotEmpty() }?.let { (if (sw) "\nHaikuongezwa (ongeza wakati au kiasi): " else "\nNot added (add a time or amount): ") + it.joinToString("; ") { c -> c.take(60) } }.orEmpty()
+        return Answer((if (sw) "Mawazo: vitu ${result.items.size} vya kukagua. Hakuna kilichohifadhiwa bado." else "Brain dump: ${result.items.size} item(s) to review. Nothing is saved yet.") + left, batch = result.items)
+    }
+
     suspend fun grounded(query: String): Answer = interpret(query, answer(query))
 
     /** Reuse selected evidence for a follow-up without routing the new wording as a fresh command. */

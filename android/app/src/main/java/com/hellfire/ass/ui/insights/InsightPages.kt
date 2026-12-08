@@ -33,6 +33,7 @@ import com.hellfire.ass.contacts.ContactLinks
 import com.hellfire.ass.contacts.PersonContact
 import com.hellfire.ass.finance.LedgerEntry
 import com.hellfire.ass.ui.money.ownerStatement
+import com.hellfire.ass.ui.money.ChipPicker
 
 /** Runs [block] off the main thread; a failure is logged and returns null so the screen can say so. */
 internal suspend fun <T> io(block: suspend () -> T): T? = try { withContext(Dispatchers.IO) { block() } }
@@ -40,39 +41,52 @@ internal suspend fun <T> io(block: suspend () -> T): T? = try { withContext(Disp
 
 internal fun channelIcon(channel: String) = when (channel) { "Email" -> HfIcons.Mail; "SMS" -> HfIcons.ChatLines; else -> HfIcons.Chat }
 
-/** Morning brief and evening wrap-up: one page built from what is saved on this phone. */
+/** Morning brief, evening wrap-up and weekly review: one page built from what is saved on this phone. */
 @Composable
-fun BriefPage() {
+fun BriefPage(start: String = "") {
     val app = LocalEnv.current.app
     val nav = LocalNav.current
-    var mode by rememberSaveable { mutableStateOf(if (Briefs.isEvening(System.currentTimeMillis())) "Evening" else "Morning") }
+    val weekLabel = stringResource(R.string.ed_week)
+    var mode by rememberSaveable { mutableStateOf(if (start == "week") "Week" else if (Briefs.isEvening(System.currentTimeMillis())) "Evening" else "Morning") }
     var brief by remember { mutableStateOf<Brief?>(null) }
+    var review by remember { mutableStateOf<Digest?>(null) }
+    var batch by remember { mutableStateOf<List<com.hellfire.ass.assistant.OwnerCommand>>(emptyList()) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(mode) {
-        brief = null; failed = false
-        brief = io { Briefs.load(app, evening = mode == "Evening") }
-        failed = brief == null
+        brief = null; review = null; batch = emptyList(); failed = false
+        if (mode == "Week") { review = io { WeeklyReview.load(app) }; failed = review == null }
+        else { brief = io { Briefs.load(app, evening = mode == "Evening") }; failed = brief == null }
     }
-    PushedPage(if (mode == "Evening") "Evening wrap-up" else "Morning brief", breadcrumb = "Home") {
-        SegmentedControl(listOf("Morning", "Evening"), mode, { mode = it })
-        DailyPlanningSection()
+    PushedPage(when (mode) { "Evening" -> "Evening wrap-up"; "Week" -> weekLabel; else -> "Morning brief" }, breadcrumb = "Home") {
+        SegmentedControl(listOf("Morning", "Evening", weekLabel), if (mode == "Week") weekLabel else mode, { mode = if (it == weekLabel) "Week" else it })
+        if (mode != "Week") DailyPlanningSection()
         val b = brief
+        val w = review
+        @Composable fun sections(list: List<BriefSection>) = list.forEach { section ->
+            ListCard(title = section.title) {
+                section.lines.forEachIndexed { i, line ->
+                    if (i > 0) ListDivider(16.dp)
+                    ListRow(line.text, subtitle = line.detail, chevron = line.link != null,
+                        trailing = if (line.warn) ({ StatusPill("Check", Tone.Warning) }) else null,
+                        onClick = line.link?.let { link -> { nav.open(Uri.parse(link)) } })
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+        }
         when {
             failed -> Banner("The brief could not be read. Check storage and try again.", Tone.Danger, null)
+            w != null -> {
+                Text(w.title + ": " + w.headline, style = Hf.type.reportTitle, color = Hf.colors.onSurface)
+                sections(w.sections)
+                if (w.slipped.isNotEmpty() && batch.isEmpty()) SecondaryButton(stringResource(R.string.ed_move_slipped, w.slipped.take(WeeklyReview.BATCH_LIMIT).size),
+                    { batch = WeeklyReview.proposals(w.slipped, System.currentTimeMillis()) }, Modifier.fillMaxWidth())
+                if (batch.isNotEmpty()) com.hellfire.ass.ui.ask.BatchCard(batch, stringResource(R.string.ed_batch_weekly))
+                Note("Built on this phone from your tasks, confirmed payments and saved messages. The day and time are in Settings › Reminders.")
+            }
             b == null -> Note("Reading what is saved on this phone…")
             else -> {
                 Text(b.headline, style = Hf.type.reportTitle, color = Hf.colors.onSurface)
-                b.sections.forEach { section ->
-                    ListCard(title = section.title) {
-                        section.lines.forEachIndexed { i, line ->
-                            if (i > 0) ListDivider(16.dp)
-                            ListRow(line.text, subtitle = line.detail, chevron = line.link != null,
-                                trailing = if (line.warn) ({ StatusPill("Check", Tone.Warning) }) else null,
-                                onClick = line.link?.let { link -> { nav.open(Uri.parse(link)) } })
-                        }
-                        Spacer(Modifier.height(6.dp))
-                    }
-                }
+                sections(b.sections)
                 Note("Built on this phone from payments you confirmed, your tasks and saved messages. The morning notification time is in Settings › Reminders.")
             }
         }
@@ -86,9 +100,20 @@ fun WaitingPage() {
     val nav = LocalNav.current
     var version by remember { mutableIntStateOf(0) }
     var waiting by remember { mutableStateOf<WaitingOn?>(null) }
+    var promises by remember { mutableStateOf<List<OverduePromise>>(emptyList()) }
+    var followUp by remember { mutableStateOf<com.hellfire.ass.assistant.AssistantEngine.Answer?>(null) }
+    var followUpState by remember { mutableStateOf("OPEN") }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(version) {
         val now = System.currentTimeMillis()
-        waiting = io { Waiting.compute(loadInteractions(app, now - Waiting.WINDOW), loadAliases(app), now, WaitingPrefs.dismissed(app), loadIdentities(app)) } ?: WaitingOn(emptyList(), emptyList())
+        val loaded = io {
+            val interactions = loadInteractions(app, now - Promises.WINDOW - 14 * 86_400_000L)
+            val aliases = loadAliases(app); val identities = loadIdentities(app); val dismissed = WaitingPrefs.dismissed(app)
+            Waiting.compute(interactions.filter { it.at > now - Waiting.WINDOW }, aliases, now, dismissed, identities) to
+                Promises.overdue(app.database.tasks().all(), interactions, aliases, identities, now, dismissed)
+        }
+        waiting = loaded?.first ?: WaitingOn(emptyList(), emptyList())
+        promises = loaded?.second.orEmpty()
     }
     @Composable fun rows(items: List<WaitingItem>, empty: String) {
         if (items.isEmpty()) { HfCard(padding = PaddingValues(16.dp)) { Text(empty, style = Hf.type.body, color = Hf.colors.muted) }; return }
@@ -111,6 +136,29 @@ fun WaitingPage() {
         rows(w.iOwe.sortedByDescending { it.at }, "Nobody is waiting on you.")
         SectionHeader("Waiting to hear back", trailing = w.theyOwe.size.toString())
         rows(w.theyOwe.sortedByDescending { it.at }, "Nothing you asked is unanswered.")
+        SectionHeader(stringResource(R.string.ed_promised), trailing = promises.size.toString())
+        if (promises.isEmpty()) HfCard(padding = PaddingValues(16.dp)) { Text(stringResource(R.string.ed_promised_empty), style = Hf.type.body, color = Hf.colors.muted) }
+        else ListCard {
+            promises.forEachIndexed { i, p ->
+                if (i > 0) ListDivider()
+                ListRow(p.name + ": " + p.task.title.take(80), subtitle = "${p.channel} · ${Fmt.dayTime(p.task.dueAt)}", icon = channelIcon(p.channel), tone = Tone.Neutral,
+                    trailing = { Column {
+                        QuietButton(stringResource(R.string.ed_draft_followup), { scope.launch { followUpState = "OPEN"; followUp = io { app.conversations.prepareReply(listOf(p.task.sourceId)) } } })
+                        QuietButton(stringResource(R.string.ed_not_needed), { Promises.dismiss(app, p.task); version++ })
+                    } }, onClick = { nav.push(Screen.Task, p.task.id) })
+            }
+        }
+        followUp?.let { answer ->
+            val command = answer.command
+            if (command == null) Note(answer.text)
+            else com.hellfire.ass.ui.ask.ProposalCard(com.hellfire.ass.ui.ask.ChatItem.Proposal(command, followUpState), onConfirm = {
+                followUpState = "APPLYING"
+                scope.launch { followUpState = io { com.hellfire.ass.assistant.runConfirmedCommand { com.hellfire.ass.assistant.AssistantCommands.execute(app, command) }.proposalState } ?: "FAILED" }
+            }, onEdit = { followUp = null }, onDiscard = {
+                scope.launch { io { com.hellfire.ass.assistant.AssistantCommands.discard(app, command) } }; followUpState = "DISCARDED"
+            })
+        }
+        Note(stringResource(R.string.ed_promised_note))
         ListCard { ListRow(stringResource(R.string.ui_people), subtitle = "Everything with one person in one place", icon = HfIcons.Chat, chevron = true, onClick = { nav.push(Screen.People) }) }
         Note("From the last 14 days. An unanswered request appears after 4 hours; \"waiting\" means you asked something a day ago and got no answer. " +
             "Groups, short codes and automated senders are left out. No reply needed clears that request. Tomorrow snoozes the thread; separate email threads stay independent.")
@@ -210,6 +258,15 @@ fun PersonPage(key: String) {
             v.debt?.let { "Money" to if (it.balance > 0) "Owes you TZS ${Fmt.amount(it.balance)}" else "You owe TZS ${Fmt.amount(-it.balance)}" },
         ))
         SavedContactStatus(key)
+        var rule by remember(key) { mutableStateOf(PeopleRules.rule(app, key)) }
+        HfCard {
+            SwitchRow(stringResource(R.string.ed_vip), rule.vip, { rule = rule.copy(vip = it); PeopleRules.set(app, key, rule) }, subtitle = stringResource(R.string.ed_vip_detail))
+            GroupLabel(stringResource(R.string.ed_cadence))
+            ChipPicker((listOf(0) + PeopleRules.cadenceChoices).map { it.toString() }, rule.cadenceDays.toString(), { d ->
+                stringResource(when (d) { "7" -> R.string.ed_cadence_7; "14" -> R.string.ed_cadence_14; "30" -> R.string.ed_cadence_30; "90" -> R.string.ed_cadence_90; else -> R.string.ed_cadence_off })
+            }) { picked -> rule = rule.copy(cadenceDays = picked.toInt()); PeopleRules.set(app, key, rule) }
+            Note(stringResource(R.string.ed_cadence_note))
+        }
         SectionCard(if (p.named) "Name" else "Give this person a name") {
             ContactPersonField(name, { name = it; picked = null }, stringResource(R.string.ui_name), onPick = { picked = it; name = it.displayName })
             Note("A contact joins all its numbers and email addresses into this person. Choose the correct saved person when names repeat.")

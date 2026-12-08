@@ -87,6 +87,21 @@ fun RemindersPage() {
     var gapAlerts by remember { mutableStateOf(prefs.getBoolean("gap_alerts", true)) }
     var repeat by remember { mutableStateOf(prefs.getInt("overdue_minutes", 10).toString()) }
     var status by remember { mutableStateOf<String?>(null) }
+    var weekly by remember { mutableStateOf(prefs.getBoolean("weekly_review", true)) }
+    var weeklyDay by remember { mutableIntStateOf(prefs.getInt("weekly_day", com.hellfire.ass.insights.WeeklySchedule.DEFAULT_DAY).coerceIn(1, 7)) }
+    var weeklyHour by remember { mutableIntStateOf(com.hellfire.ass.insights.WeeklySchedule.hour(prefs.getInt("weekly_hour", com.hellfire.ass.insights.WeeklySchedule.DEFAULT_HOUR))) }
+    var vipAmount by remember { mutableStateOf(com.hellfire.ass.insights.PeopleRules.vipAmount(app).takeIf { it > 0 }?.toString().orEmpty()) }
+    var suggestReview by remember { mutableStateOf<Int?>(null) }
+    var suggestBrief by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) {
+        val times = withContext(Dispatchers.IO) { runCatching {
+            app.database.tasks().reviewCompletions() to app.database.tasks().all().mapNotNull { it.completedAt }
+        }.getOrNull() }
+        if (times != null) {
+            suggestReview = com.hellfire.ass.insights.SuggestedTimes.review(times.first, TaskScheduler.reviewHour(app))
+            suggestBrief = com.hellfire.ass.insights.SuggestedTimes.brief(times.second, briefHour)
+        }
+    }
     PushedPage(stringResource(R.string.ui_reminders), breadcrumb = "Settings") {
         status?.let { Banner(it, Tone.Info, null) }
         val reminder = states.firstOrNull { it.adapter == "REMINDERS" }
@@ -150,6 +165,44 @@ fun RemindersPage() {
                 gapAlerts = enabled
                 prefs.edit().putBoolean("gap_alerts", enabled).apply()
             }, subtitle = "Tell me when notifications, SMS, email or WhatsApp stop being saved")
+        }
+        HfCard {
+            suggestReview?.let { hour ->
+                Note(stringResource(R.string.ed_suggest_review, "%02d:00".format(hour)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                SecondaryButton(stringResource(R.string.ed_move), {
+                    reviewHour = hour; prefs.edit().putInt("review_hour", hour).apply(); suggestReview = null
+                    scope.launch { runCatching { TaskScheduler.restore(app) } }
+                }, Modifier.padding(horizontal = 16.dp))
+            }
+            suggestBrief?.let { hour ->
+                Note(stringResource(R.string.ed_suggest_brief, "%02d:00".format(hour + 1), "%02d:00".format(hour)), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                SecondaryButton(stringResource(R.string.ed_move), {
+                    briefHour = hour; prefs.edit().putInt("brief_hour", hour).apply(); suggestBrief = null
+                    scope.launch { runCatching { TaskScheduler.restore(app) } }
+                }, Modifier.padding(horizontal = 16.dp))
+            }
+            SwitchRow(stringResource(R.string.ed_weekly), weekly, { enabled ->
+                weekly = enabled
+                prefs.edit().putBoolean("weekly_review", enabled).apply()
+                scope.launch { runCatching { TaskScheduler.restore(app) } }
+            }, subtitle = stringResource(R.string.ed_weekly_detail))
+            if (weekly) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GroupLabel(stringResource(R.string.ed_weekly_day))
+                ChipPicker((1..7).map { it.toString() }, weeklyDay.toString(), { java.time.DayOfWeek.of(it.toInt()).getDisplayName(java.time.format.TextStyle.SHORT, UiLanguage.locale) }) { picked ->
+                    weeklyDay = picked.toInt(); prefs.edit().putInt("weekly_day", weeklyDay).apply()
+                    scope.launch { runCatching { TaskScheduler.restore(app) } }
+                }
+                GroupLabel(stringResource(R.string.ed_weekly_hour))
+                ChipPicker((8..21).map { it.toString() }, weeklyHour.toString(), { "%02d:00".format(it.toInt()) }) { picked ->
+                    weeklyHour = picked.toInt(); prefs.edit().putInt("weekly_hour", weeklyHour).apply()
+                    scope.launch { runCatching { TaskScheduler.restore(app) } }
+                }
+            }
+        }
+        SectionCard(stringResource(R.string.ed_vip_amount)) {
+            HfTextField(vipAmount, { vipAmount = it.filter(Char::isDigit).take(12) }, stringResource(R.string.ed_vip_amount_hint), number = true)
+            Note(stringResource(R.string.ed_vip_amount_detail))
+            PrimaryButton(stringResource(R.string.ed_save), { com.hellfire.ass.insights.PeopleRules.setVipAmount(app, vipAmount.toLongOrNull() ?: 0L) }, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.ui_overdue_reminders)) {
             HfTextField(repeat, { repeat = it }, "Repeat every · 5–1440 minutes", number = true)

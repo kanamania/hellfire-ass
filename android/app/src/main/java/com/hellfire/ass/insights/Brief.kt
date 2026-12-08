@@ -21,7 +21,7 @@ import com.hellfire.ass.calendar.CalendarAgendaLogic
 /** [link] is a hellfire:// deep link the line opens. [warn] marks overdue, short or broken things. */
 data class BriefLine(val text: String, val detail: String? = null, val link: String? = null, val warn: Boolean = false)
 data class BriefSection(val title: String, val lines: List<BriefLine>)
-data class Brief(val evening: Boolean, val day: LocalDate, val headline: String, val sections: List<BriefSection>) {
+data class Brief(val evening: Boolean, val day: LocalDate, val headline: String, val sections: List<BriefSection>, val nudgeKeys: List<String> = emptyList()) {
     /** Plain text for Ask and the voice assistant. */
     fun text(): String = "${if (evening) "Evening wrap-up" else "Morning brief"} · $day\n$headline\n" + sections.joinToString("\n") { s ->
         "${s.title}:\n" + s.lines.joinToString("\n") { "- " + it.text + (it.detail?.let { d -> " ($d)" } ?: "") }
@@ -33,7 +33,11 @@ data class BriefInputs(val evening: Boolean, val now: Long, val tasks: List<Assi
     val toConfirm: Int, val reviewsPending: Int, val waiting: WaitingOn, val debts: List<DebtBalance>, val forecast: BillForecast, val gaps: List<CaptureGap>, val calendar: CalendarAgenda = CalendarAgenda("NOT_CHECKED"),
     val budgets: List<BudgetStatus> = emptyList(), val income: List<RecurringPayment> = emptyList(),
     /** Quiet money checks (fees, payday envelope, unusual payments, bill estimates): headline and optional detail. */
-    val insights: List<Pair<String, String>> = emptyList())
+    val insights: List<Pair<String, String>> = emptyList(),
+    /** Promises others made to the owner that passed their date unanswered. */
+    val promises: List<OverduePromise> = emptyList(),
+    /** Relationship nudges (person key to line) and birthday lines for the morning brief; already capped. */
+    val nudges: List<Pair<String, String>> = emptyList(), val birthdays: List<String> = emptyList(), val sw: Boolean = false)
 
 /** This month's spending against one category budget (confirmed payments only). */
 data class BudgetStatus(val category: String, val budget: Long, val spent: Long, val pace: com.hellfire.ass.widgets.Pace)
@@ -111,6 +115,8 @@ object Briefs {
             section("Money", money)
             section("Money checks", moneyChecks)
             section("Replies", replies)
+            section("Promised to you", i.promises.take(4).map { BriefLine(WeeklyReview.promiseText(it, i.sw), link = "hellfire://waiting", warn = true) })
+            section("People", i.birthdays.map { BriefLine(it, link = "hellfire://people") } + i.nudges.map { BriefLine(it.second, link = "hellfire://people") })
             val owed = i.debts.filter { it.balance > 0 }; val owing = i.debts.filter { it.balance < 0 }
             section("Debts", buildList {
                 if (owed.isNotEmpty()) add(BriefLine("Owed to you: ${Money.display(owed.sumOf { it.balance })}",
@@ -145,7 +151,7 @@ object Briefs {
         else listOfNotNull((overdue.size + today.size).takeIf { it > 0 }?.let { "$it due today" }, i.waiting.iOwe.size.takeIf { it > 0 }?.let { if (it == 1) "1 reply owed" else "$it replies owed" },
             billsSoon.size.takeIf { it > 0 }?.let { if (it == 1) "1 bill this week" else "$it bills this week" })
         val headline = (parts + listOfNotNull(i.gaps.size.takeIf { it > 0 }?.let { "capture needs attention" })).joinToString(" · ").ifEmpty { "Nothing urgent today" }
-        return Brief(i.evening, day, headline, sections)
+        return Brief(i.evening, day, headline, sections, i.nudges.map { it.first })
     }
 
     /** Reads everything from this phone. Decrypts recent SMS for the reply tracker; call off the main thread. */
@@ -156,14 +162,29 @@ object Briefs {
         val dao = app.database.finances()
         val balance = dao.allAccounts().fold(0L) { sum, a -> Math.addExact(sum, dao.balance(a.id)) }
         val tasks = app.database.tasks().open()
-        val waiting = Waiting.compute(loadInteractions(app, now - Waiting.WINDOW), loadAliases(app), now, WaitingPrefs.dismissed(app), loadIdentities(app))
+        val allTasks = app.database.tasks().all()
+        // Promises can be older than the reply window; look further back only when someone has promised something.
+        val interactions = loadInteractions(app, now - (if (allTasks.any { it.state == "ACTIVE" && it.party == "OTHER" }) 30 else 14) * DAY)
+        val aliases = loadAliases(app); val identities = loadIdentities(app)
+        val waiting = Waiting.compute(interactions.filter { it.at > now - Waiting.WINDOW }, aliases, now, WaitingPrefs.dismissed(app), identities)
+        val sw = com.hellfire.ass.ui.UiLanguage.code == "sw"
+        val promises = runCatching { Promises.overdue(allTasks, interactions, aliases, identities, now, WaitingPrefs.dismissed(app)) }.getOrDefault(emptyList())
+        val rules = PeopleRules.all(app)
+        val nudges = if (evening) emptyList() else runCatching {
+            val due = Cadence.overdue(rules, People.build(interactions, aliases, identities), aliases.entries.associate { People.personKey(it.key, aliases, identities) to it.value }, now)
+            Cadence.pick(due, PeopleRules.nudged(app, now).keys).map { it.key to Cadence.text(it, sw) }
+        }.getOrDefault(emptyList())
+        val birthdays = if (evening) emptyList() else runCatching {
+            Cadence.upcoming(com.hellfire.ass.contacts.PhoneContacts(app).birthdays(), day).map { Cadence.birthdayText(it.first, it.second, sw) }
+        }.getOrDefault(emptyList())
         return build(BriefInputs(evening, now, tasks, totals.expenses, totals.income, dao.reviewCount(), app.database.tasks().reviewsNow().size,
             waiting, Debts.balances(app.database.debts().all()), Recurring.forecast(tasks, balance, now), CaptureGaps.check(app, now), app.calendar.agenda(start, Fmt.startOf(day.plusDays(8))),
             budgets(app, day), Recurring.detect(dao.entriesBetween(now - 130 * DAY, now + 1), now, "INCOME"),
-            runCatching { MoneyInsights.load(app).let { MoneyInsights.briefLines(it, now, Recurring.detect(it.entries, now, "INCOME")) } }.getOrDefault(emptyList())))
+            runCatching { MoneyInsights.load(app).let { MoneyInsights.briefLines(it, now, Recurring.detect(it.entries, now, "INCOME")) } }.getOrDefault(emptyList()),
+            promises, nudges, birthdays, sw))
     }
 
-    private suspend fun budgets(app: HellFireApp, day: java.time.LocalDate): List<BudgetStatus> {
+    suspend fun budgets(app: HellFireApp, day: java.time.LocalDate): List<BudgetStatus> {
         val month = java.time.YearMonth.from(day)
         val from = month.atDay(1).atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()
         val to = month.plusMonths(1).atDay(1).atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()

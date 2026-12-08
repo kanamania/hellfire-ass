@@ -87,6 +87,22 @@ fun HomeScreen() {
         val gaps = brief?.sections?.firstOrNull { it.title == "Capture" }?.lines.orEmpty()
         if (gaps.isNotEmpty()) Banner(gaps.first().text + (if (gaps.size > 1) stringResource(R.string.assistant_more_gaps, gaps.size - 1) else "") + stringResource(R.string.assistant_tap_fix), Tone.Warning, HfIcons.Info,
             Modifier.clickableRow { nav.push(Screen.Recovery) })
+        var away by remember { mutableStateOf<com.hellfire.ass.insights.Digest?>(null) }
+        LaunchedEffect(Unit) {
+            com.hellfire.ass.insights.AppPresence.awaySince?.let { since ->
+                away = com.hellfire.ass.ui.insights.io { com.hellfire.ass.insights.Catchup.load(app, since) }?.takeIf { it.sections.isNotEmpty() }
+            }
+        }
+        away?.let { digest ->
+            ListCard(title = stringResource(R.string.ed_away_title)) {
+                ListRow(digest.headline)
+                digest.sections.flatMap { it.lines }.take(4).forEach { line ->
+                    ListDivider()
+                    ListRow(line.text, subtitle = line.detail, chevron = line.link != null, onClick = line.link?.let { link -> { nav.open(android.net.Uri.parse(link)) } })
+                }
+                QuietButton(stringResource(R.string.ed_away_dismiss), { com.hellfire.ass.insights.AppPresence.awaySince = null; away = null })
+            }
+        }
         ListCard {
             ListRow(if (brief?.evening ?: Briefs.isEvening(System.currentTimeMillis())) stringResource(R.string.ui_evening_wrap_up) else stringResource(R.string.ui_morning_brief),
                 subtitle = brief?.headline ?: stringResource(R.string.assistant_brief_subtitle), icon = HfIcons.Bell, tone = Tone.Primary, chevron = true,
