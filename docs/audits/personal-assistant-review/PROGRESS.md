@@ -66,8 +66,8 @@ P0 → P1 order. Skip items marked `OWNER DECISION`.
 
 A seven-reviewer review of `main @ ec220f7` (2026-12-08) found the items below. The owner asked for all of
 them to be fixed autonomously. Each group is one worktree branch, merged `--no-ff` to `main`.
-Constraints for this run: no Room schema change (the unmerged `feat/assistant-improvements` stack owns
-schema 24), the six unmerged stack branches are not touched, and no new dependencies.
+Constraints for this run: no new dependencies unless listed below. The stack merged on 2026-12-08 (schema 24); only
+FX8 (schema 25) and then FX7 (schema 26, if it needs a table) may change the schema, one after the other.
 
 Status values: OPEN, IN PROGRESS, DONE (commit), SKIPPED (reason), OWNER (needs the owner).
 
@@ -83,7 +83,7 @@ Status values: OPEN, IN PROGRESS, DONE (commit), SKIPPED (reason), OWNER (needs 
 | FX2 everyday loop | `feat/everyday-loop` | "What did I miss?" catch-up; weekly review with batch reschedule; VIP and focus rules for quiet hours; relationship cadence and birthdays (capped); suggested brief and review times; brain-dump capture into one review sheet; promised-to-me tracker if HF-087 binding exists | OPEN |
 | FX3 voice and language | `feat/voice-language` | Swahili spoken numbers and times; Swahili TTS availability and per-sentence language; Tanzania holiday layer (Eid/Maulid marked expected); reply drafts in the thread's language and the owner's style (approval kept); hands-free triage that stages drafts (send needs a tap) | OPEN |
 | FX4 platform | `feat/platform-surfaces` | Ongoing/progress notifications for recording, model download, restore and transcription; launcher shortcuts; Ask accuracy view (counts only); relay `dropped_expired`/`dropped_full` shown on the phone; local-model tool-calling only if the current litertlm supports it | OPEN |
-| STACK | `feat/assistant-improvements` (contains the five other stack branches) | Owner approved 2026-12-08: after C and F merge, commit its pending doc edits, run full tests and lint, review, merge `--no-ff` before A and M start; then remove its four worktrees and six branches | OPEN |
+| STACK | `feat/assistant-improvements` (contains the five other stack branches) | Owner approved 2026-12-08: after C and F merge, commit its pending doc edits, run full tests and lint, review, merge `--no-ff` before A and M start; then remove its four worktrees and six branches | DONE (merge ca0f89c; 0.12.0 code 12, schema 24; unit 724/0/5, lint 0 errors; tools 17, WhatsApp worker 7; stack worktrees and branches removed) |
 | FX5 embedder | `feat/multilingual-embedder` | EmbeddingGemma 300M as a catalog model (pinned hash, downloaded, not committed) for Swahili + English semantic search, with re-index; existing runtime only | OPEN |
 | FX6 NPU | `feat/npu-backend` | NPU (QNN/LiteRT) backend option and catalog entry for the OnePlus 16 chip with CPU/GPU fallback, plus the measurement screen/probe; device measurement stays NOT TESTED; no dependency bump without asking | OPEN |
 | FX7 reference finder | `feat/reference-finder` | Owner approved all four label groups: utility meters/accounts/control numbers; NIDA/TIN/passport/licence/plates/NSSF/NHIF; bank and wallet account numbers (card last-4 only); plot/title/policy/student/booking refs. Masked behind app lock, never sent to cloud AI, OTPs/PINs excluded. After STACK (needs schema 25 if a table is required) | OPEN |
