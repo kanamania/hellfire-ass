@@ -122,6 +122,7 @@ fun MoneyScreen() {
                 HfChip(stringResource(R.string.ui_debts), { nav.push(Screen.Debts) })
             }
             MoneyInsightsCard()
+            GoalsCard()
             val byCategory = remember(entries) { posted(entries, accounts).groupBy { it.entry.category }
                 .mapValues { (_, v) -> v.sumOf(::spend) }.filterValues { it > 0 }.toList() }
             if (byCategory.isNotEmpty()) ChartCard("Where it went", trailing = month.month.getDisplayName(java.time.format.TextStyle.SHORT, UiLanguage.locale)) {

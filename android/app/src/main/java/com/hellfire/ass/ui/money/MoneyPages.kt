@@ -16,6 +16,7 @@ import com.hellfire.ass.data.SourceEvent
 import com.hellfire.ass.finance.FinanceAccount
 import com.hellfire.ass.finance.FinanceCandidate
 import com.hellfire.ass.finance.LedgerEntry
+import com.hellfire.ass.finance.SavingsGoal
 import com.hellfire.ass.ui.*
 import com.hellfire.ass.ui.components.*
 import com.hellfire.ass.ui.theme.Hf
@@ -199,6 +200,8 @@ fun TransactionPage(id: String) {
     var pickedPerson by remember(id) { mutableStateOf<ContactChoice?>(null) }
     var personLoaded by remember(id) { mutableStateOf(false) }
     var debt by remember { mutableStateOf<DebtPrefill?>(null) }
+    var goals by remember { mutableStateOf<List<SavingsGoal>>(emptyList()) }
+    var goalId by remember(id) { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(entry) {
         val e = entry ?: return@LaunchedEffect
@@ -209,6 +212,8 @@ fun TransactionPage(id: String) {
             account = dao.account(e.accountId)
             fee = dao.group(e.groupId).filter { it.kind == "FEE" }.sumOf { -it.amount }
             reversed = dao.reversed(e.id)
+            goals = app.database.goals().active()
+            goalId = app.database.goals().goalOf(e.id)
             val sources = dao.sources(e.id)
             candidate = sources.firstNotNullOfOrNull { s -> dao.candidatesFor(s).firstOrNull { it.state == "APPROVED" } ?: dao.candidatesFor(s).firstOrNull() }
             source = sources.firstNotNullOfOrNull { app.database.events().find(it) }
@@ -250,6 +255,19 @@ fun TransactionPage(id: String) {
                 }
             }, enabled = personLoaded)
             e.personKey?.let { key -> QuietButton("Open person", { nav.push(Screen.Person, key) }) }
+        }
+        if (e.reversesId == null && e.kind != "FEE" && !reversed && goals.isNotEmpty()) SectionCard(stringResource(R.string.goal_tag_title)) {
+            Note(stringResource(R.string.goal_tag_note))
+            val names = goals.associate { it.id to it.name }
+            ChipPicker(goals.map { it.id }, goalId, { names[it].orEmpty() }) { chosen ->
+                scope.launch {
+                    message = try { withContext(Dispatchers.IO) { app.finances.tagGoal(id, chosen) }; goalId = chosen; app.getString(R.string.goal_tag_done) }
+                    catch (caught: Exception) { Diagnostics.warn(caught); app.getString(R.string.goal_tag_error) }
+                }
+            }
+            if (goalId != null) QuietButton(stringResource(R.string.goal_untag), { scope.launch {
+                withContext(Dispatchers.IO) { app.finances.untagGoal(id) }; goalId = null; message = app.getString(R.string.goal_tag_done)
+            } })
         }
         source?.let { s ->
             EvidenceCard("Source · ${EventText.sourceLabel(s)} · ${Fmt.dayTime(s.occurredAt)}", sourceText.ifBlank { "No readable text in the source." }.take(1200))
