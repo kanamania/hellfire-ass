@@ -1,5 +1,6 @@
 package com.hellfire.ass.ui
 
+import com.hellfire.ass.media.MediaVault
 import com.hellfire.ass.R
 
 import android.net.Uri
@@ -25,7 +26,7 @@ object SharedSaver {
     data class Result(val sourceId: String, val taskId: String?, val savedFiles: Int)
     fun key(requestId: String, action: String, text: String, subject: String, files: List<Uri>) = AiSkills.key(listOf(requestId, action, text, subject, files.joinToString()).joinToString("\u0001"))
     suspend fun save(app: HellFireApp, requestId: String, action: String, text: String, subject: String, files: List<Uri>): Result = lock.withLock {
-        require(files.size <= 20 && files.all { it.scheme == "content" })
+        require(files.size <= 20 && files.all(MediaVault::isExternalUri))
         require(text.length <= 60000 && subject.length <= 200 && (text.isNotBlank() || files.isNotEmpty()))
         require(action in setOf("Save note", "Create reminder", "Review expense"))
         val key = key(requestId, action, text, subject, files)
