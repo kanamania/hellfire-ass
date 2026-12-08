@@ -18,6 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -117,16 +123,26 @@ internal fun BookmarkThumb(app: HellFireApp, relative: String?) {
     val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, relative) {
         value = withContext(Dispatchers.IO) {
             FrameScrubber.thumbFile(app, relative)?.let { file ->
-                android.graphics.BitmapFactory.decodeFile(file.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap()
+                FrameScrubber.loadThumb(app, file, 2)?.asImageBitmap()
             }
         }
     }
     image?.let { androidx.compose.foundation.Image(it, null, Modifier.height(40.dp)) }
 }
 
+/** TalkBack description and a settable position for the tap-to-seek canvases. */
+private fun Modifier.seekSemantics(description: String, position: Long, duration: Long, onSeek: (Long) -> Unit): Modifier = semantics {
+    contentDescription = description
+    stateDescription = "${PlaybackLogic.formatTimestamp(position)} / ${PlaybackLogic.formatTimestamp(duration)}"
+    if (duration > 0) {
+        progressBarRangeInfo = ProgressBarRangeInfo(position.coerceIn(0, duration).toFloat(), 0f..duration.toFloat())
+        setProgress { target -> onSeek(target.toLong().coerceIn(0, duration)); true }
+    }
+}
+
 @Composable
 internal fun Timeline(drawn: List<TimelineMarker>, total: Int, ab: AbRange?, position: Long, duration: Long, onSeek: (Long) -> Unit) {
-    Canvas(Modifier.fillMaxWidth().height(36.dp).pointerInput(duration) {
+    Canvas(Modifier.fillMaxWidth().height(48.dp).seekSemantics(stringResource(R.string.ui_timeline), position, duration, onSeek).pointerInput(duration) {
         detectTapGestures { offset -> if (duration > 0) onSeek((offset.x / size.width * duration).toLong()) }
     }) {
         val width = size.width
@@ -154,7 +170,7 @@ internal fun Timeline(drawn: List<TimelineMarker>, total: Int, ab: AbRange?, pos
 
 @Composable
 internal fun Waveform(peaks: FloatArray, position: Long, duration: Long, onSeek: (Long) -> Unit) {
-    Canvas(Modifier.fillMaxWidth().height(64.dp).pointerInput(duration) {
+    Canvas(Modifier.fillMaxWidth().height(64.dp).seekSemantics(stringResource(R.string.ui_waveform), position, duration, onSeek).pointerInput(duration) {
         detectTapGestures { offset -> if (duration > 0) onSeek((offset.x / size.width * duration).toLong()) }
     }) {
         val step = size.width / peaks.size.coerceAtLeast(1)
