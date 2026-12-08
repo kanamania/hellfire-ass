@@ -159,7 +159,7 @@ object BackupPlanner {
     val intSettings = setOf("overdue_minutes", "brief_hour", "review_hour", "backup_keep", "clarify_delay_minutes", "weekly_day", "weekly_hour")
     val floatSettings = setOf("drawer_width", "drawer_handle")
     val settings = listOf(
-        "ui" to setOf("language", "backup_keep", "drawer_side", "drawer_width", "drawer_handle"),
+        "ui" to setOf("language", "backup_keep", "drawer_side", "drawer_width", "drawer_handle", "server_domain"),
         "media" to setOf("charging", "language"),
         "player" to setOf("skip_ms"),
         "capture" to setOf("nightly_review", "gap_alerts", "overdue_minutes", "morning_brief", "brief_hour", "review_hour", "quiet_hours",

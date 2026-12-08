@@ -52,4 +52,11 @@ class GatewayEventsTest {
         assertTrue(safe.securitySensitive)
         assertFalse(safe.snapshot.fields.values.flatten().any { "123456" in it })
     }
+
+    @Test fun `relay drop counters are read from capture_status and tolerate missing fields`() {
+        val capture = JSONObject("""{"state":"CONNECTED","dropped_expired":12,"dropped_full":3}""")
+        assertEquals(12 to 3, com.hellfire.ass.communications.GatewayAdapter.drops(capture))
+        assertEquals(0 to 0, com.hellfire.ass.communications.GatewayAdapter.drops(JSONObject("""{"state":"CONNECTED"}""")))
+        assertEquals(0 to 0, com.hellfire.ass.communications.GatewayAdapter.drops(null))
+    }
 }

@@ -102,10 +102,11 @@ fun BackupScreen(app: HellFireApp) {
             val secret = pending.take(); password = ""
             scope.launch {
                 busy = true
+                com.hellfire.ass.notifications.WorkProgress.show(app, com.hellfire.ass.notifications.WorkProgress.RESTORE, app.getString(R.string.work_restoring_backup))
                 try { val report = backup.restore(uris, secret); result = "Backup authenticated and restored (${report.restoredOriginals} originals).${missingNote(report)} Reconnect accounts, regrant Android permissions and reimport model files as needed. No message was sent." }
                 catch (e: CancellationException) { result = "Restore interrupted. Reopen the app to recover any pending import."; throw e }
                 catch (caught: Exception) { Diagnostics.warn(caught); result = "Restore failed: wrong passphrase, invalid/incomplete backup, missing older archives for an incremental backup, unavailable storage, or local data/access still present. Existing data is retained. Restore needs an empty database with SMS, notifications and account integrations disconnected." + (caught.message?.takeIf { it.contains("older archives") }?.let { " $it." } ?: "") }
-                finally { secret.fill('\u0000'); busy = false }
+                finally { secret.fill('\u0000'); busy = false; com.hellfire.ass.notifications.WorkProgress.clear(app, com.hellfire.ass.notifications.WorkProgress.RESTORE) }
             }
         } else pending.clear()
     }

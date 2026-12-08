@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hellfire.ass.communications.*
+import com.hellfire.ass.sync.ServerDomain
 import com.hellfire.ass.ui.*
 import com.hellfire.ass.ui.components.*
 import com.hellfire.ass.ui.money.ChipPicker
@@ -320,8 +321,9 @@ fun WhatsAppPage() {
     }
     fun startEdit(account: JSONObject?) {
         editing = account?.getString("id") ?: ""
-        label = account?.optString("label").orEmpty(); gateway = account?.optString("url").orEmpty(); token = ""
         transport = account?.let(Accounts::transport) ?: "web"
+        label = account?.optString("label").orEmpty(); token = ""
+        gateway = account?.optString("url") ?: ServerDomain.get(app).takeIf { it.isNotBlank() }?.let { ServerDomain.relay(it, transport) }.orEmpty()
     }
     LaunchedEffect(Unit) { reload() }
     val publicExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-pem-file")) { uri ->
@@ -337,8 +339,10 @@ fun WhatsAppPage() {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) ListDivider(16.dp)
                 val state = states.firstOrNull { it.adapter == Accounts.gatewayState(account.getString("id")) }
-                ListRow(Accounts.label(account), subtitle = listOf(when (Accounts.transport(account)) { "web" -> "WhatsApp Web · capture only"; "telegram" -> "Telegram · capture only"; else -> "Business API" },
-                    state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "waiting for first sync").joinToString(" · "),
+                ListRow(Accounts.label(account), subtitle = listOfNotNull(when (Accounts.transport(account)) { "web" -> "WhatsApp Web · capture only"; "telegram" -> "Telegram · capture only"; else -> "Business API" },
+                    state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "waiting for first sync",
+                    GatewayAdapter.savedDrops(app, account.getString("id")).let { (expired, full) ->
+                        listOfNotNull(expired.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_expired, it) }, full.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_full, it) }).joinToString(" · ").ifEmpty { null } }).joinToString(" · "),
                     icon = HfIcons.Chat, tone = Tone.Success, chevron = true, onClick = { startEdit(account) })
             }
         }
@@ -347,12 +351,16 @@ fun WhatsAppPage() {
         editing?.let { editingId ->
             SectionCard(if (editingId.isEmpty()) "New WhatsApp account" else "Edit ${label.ifBlank { "account" }}") {
                 GroupLabel("Connection type")
-                ChipPicker(listOf("web", "meta", "telegram"), transport, { when (it) { "web" -> "WhatsApp Web"; "telegram" -> "Telegram"; else -> "Business API" } }) { transport = it }
+                ChipPicker(listOf("web", "meta", "telegram"), transport, { when (it) { "web" -> "WhatsApp Web"; "telegram" -> "Telegram"; else -> "Business API" } }) { picked ->
+                    val derived = ServerDomain.get(app).takeIf { it.isNotBlank() }
+                    if (editingId.isEmpty() && derived != null && (gateway.isBlank() || gateway == ServerDomain.relay(derived, transport))) gateway = ServerDomain.relay(derived, picked).orEmpty()
+                    transport = picked
+                }
                 if (transport == "telegram") Note("Telegram capture runs on its own relay (hellfire-relay-telegram) with your api_id/api_hash from my.telegram.org. Capture only; sending is disabled. Pair at that relay's /pair page, then scan with Telegram › Settings › Devices › Link Desktop Device.")
                 else Note(if (transport == "web") "WhatsApp Web uses an unofficial linked session. Your server can read captured messages. Sending is disabled; attachments are metadata only. Pair at the gateway's /pair page with its device token, then scan with WhatsApp › Linked devices."
                     else "Business mode needs eligible Meta Coexistence onboarding and gateway credentials. Never paste the Meta app secret into this app.")
                 HfTextField(label, { label = it.take(40) }, "Name, e.g. Personal or Shop")
-                HfTextField(gateway, { gateway = it }, "Self-hosted gateway HTTPS URL")
+                HfTextField(gateway, { gateway = it }, "Self-hosted gateway HTTPS URL", supporting = stringResource(R.string.ui_gateway_url_hint))
                 HfTextField(token, { token = it }, if (editingId.isEmpty()) "Paired device token" else "New device token (leave blank to keep)", password = true)
                 SecondaryButton("Export device public key", { publicExport.launch("hellfire-device-public.pem") }, Modifier.fillMaxWidth())
                 PrimaryButton("Save and connect", {

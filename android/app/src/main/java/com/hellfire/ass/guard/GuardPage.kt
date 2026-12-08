@@ -21,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hellfire.ass.security.AppLock
+import com.hellfire.ass.sync.ServerDomain
 import com.hellfire.ass.security.confirmGuard
 import com.hellfire.ass.ui.*
 import com.hellfire.ass.ui.components.*
@@ -55,7 +56,7 @@ fun GuardPage() {
         withContext(Dispatchers.IO) {
             configured = app.secrets.read(GuardRelay.SECRETS) != null
             val saved = app.database.guard().config()
-            if (url.isEmpty()) url = saved?.relayUrl.orEmpty()
+            if (url.isEmpty()) url = saved?.relayUrl ?: ServerDomain.get(app).takeIf { it.isNotBlank() }?.let(ServerDomain::guard).orEmpty()
         }
     }
     fun allowed(permission: String): Boolean { refresh; return app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }

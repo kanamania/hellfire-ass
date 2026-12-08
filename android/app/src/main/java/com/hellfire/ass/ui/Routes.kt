@@ -46,6 +46,7 @@ import com.hellfire.ass.ui.reports.MoneyReport
 import com.hellfire.ass.ui.reports.ReportsHub
 import com.hellfire.ass.ui.reports.StatementReport
 import com.hellfire.ass.ui.reports.TasksReport
+import com.hellfire.ass.ui.settings.AskAccuracyPage
 import com.hellfire.ass.ui.settings.DevicePage
 import com.hellfire.ass.ui.settings.GuidedSetupPage
 import com.hellfire.ass.ui.settings.PermissionsPage
@@ -99,6 +100,7 @@ fun RouteContent(route: Route) {
         Screen.Device -> DevicePage()
         Screen.Performance -> PerfScreen()
         Screen.WebAccess -> WebAccessPage()
+        Screen.AskAccuracy -> AskAccuracyPage()
         Screen.Reminders -> RemindersPage()
         Screen.Email -> EmailPage()
         Screen.WhatsApp -> WhatsAppPage()
