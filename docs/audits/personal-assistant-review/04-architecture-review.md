@@ -293,6 +293,8 @@ Each step is backward compatible and shippable alone:
 - Optional E2E for command payloads: seal them to the phone's public key, reusing the relay's existing `seal()` approach (DECISIONS 2026-11-25).
 - Use the phone clock for LWW, or plain seq order, to avoid the D2 skew.
 
+**Network path (maturity ladder rung 6, update 2026-12-08):** the phone can now use domain URLs with normal system trust. One "Server domain" setting derives the web-sync, theft-guard and relay URLs, and `tools/server-setup.sh` renders the public nginx site for that domain with a Let's Encrypt certificate (`web/nginx/hellfire.public.conf.template`). Host config tests pass; live reach is NOT TESTED and waits for the owner's domain, DNS and router 80/443 forward. Rung 6 therefore stays "No" until a phone syncs through it.
+
 **Recommendation for library sync:** freeze it rather than extend it. If library editing in the browser is low-use, consider converting the browser edits (notes, bookmarks) into commands too. That would allow eventual removal of the 3-way merge (PE).
 
 ### D7. Intended clients

@@ -33,7 +33,7 @@ Highest rung reached: **3, reactive assistant (partial)**.
 | 3 Reactive assistant | Partly | Deterministic answers for money, tasks and calendar; routing defects (A1.3, A1.7) and time parsing (A1.1–A1.2) break everyday requests |
 | 4 Proactive assistant | Partly | Morning/evening briefs, escalating reminders, waiting-on, capture alerts; no coordinator, budget or feedback |
 | 5 Supervised agent | No | Typed proposals and approval gates exist; no multi-step or conditional actions |
-| 6 Multi-device system | No | Phone cannot reach the server; web is read-mostly |
+| 6 Multi-device system | No | Phone cannot reach the server; web is read-mostly. Update 2026-12-08: the phone can use a domain URL with system trust (server domain setting, `tools/server-setup.sh`); live setup pending the owner's domain, see 04 |
 
 ### Area ratings (0–4)
 

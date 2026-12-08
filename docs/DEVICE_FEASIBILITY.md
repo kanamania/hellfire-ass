@@ -1,15 +1,68 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-08 review fixes and features
+
+Version 0.12.0 (code 12), Room and backup schema 25 (backups restore 8 and 10–25). Covers the
+fixes from the 2026-12-08 seven-reviewer review of `ec220f7` and features FX1–FX6 and FX8. Host
+evidence only: PASS below means the code exists and its unit tests pass on this PC. Nothing ran on
+the OnePlus 16, with a live account, or against the owner's domain. FX7 (reference finder, schema 26)
+and App Functions are not part of this checkpoint.
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Android unit tests and lint | `./gradlew :app:testDebugUnitTest :app:lintDebug` | PASS (host): 827 tests, 0 failures, 6 skipped (credential/fixture-dependent, including the gated Gemma tokenizer parity test); lint 0 errors |
+| Web API | `cd web/api && npm test` | PASS (host): 37/37 |
+| Relay, WhatsApp worker, Telegram worker | `pytest -q`; `npm test` | PASS (host): relay 45, WhatsApp 7, Telegram 3 |
+| Tools | `tools/` Python tests; `tools/test_server_setup.py` | PASS (host): 17 and 3 |
+
+Fixes (all PASS on the host unless noted; the device or account check is the NOT TESTED part):
+
+| Item | Status | Evidence / what remains |
+|---|---|---|
+| Relay env split: worker-only env files, per-relay token and key, UMask, worker limits, spool counters | PASS (host) for relay/worker tests; units NOT TESTED | Units are in `server/systemd/` but not installed on this host; the owner migration is in README. `systemd-analyze verify` is the available check. Token rotation (S6) is an owner decision |
+| Relay spool drain every 10 s, `rejected/` pruning at 7 days, `status@broadcast` skipped | PASS (host tests) | Live relay behaviour NOT TESTED |
+| `capture_status` `dropped_expired` / `dropped_full` and phone relay-card text | PASS (host) for server and phone parsing; display on the phone NOT TESTED | |
+| Web hardening: `__Host-hf_session` cookie, Origin check, per-visitor login backoff, 12-character password, 24-hour command expiry, test DB name guard | PASS (host): API 37/37 | Units with `ProtectHome=tmpfs` were installed and restarted on this PC on 2026-12-08. A real-browser login through nginx was NOT TESTED |
+| nginx repo config (`server_tokens off`, `/login` limit, catch-all default servers, no session tickets) | PARTIAL | Repo file only. Installing it is an owner step (HSTS: trust the certificate first). Not reloaded here |
+| Capture robustness: bad relay event or bad email/account no longer blocks the batch (codes EVENT_UNREADABLE, EMAIL_MESSAGE_UNREADABLE, ACCOUNT_CONFIG_INVALID); notification drops counted | PASS (host) | Notifications still queue in memory only; a process kill can lose them. Bare unkeyed 9+ digit numbers are deliberately not redacted |
+| OTP redaction for spaced and 9+ digit keyed codes and raw relay JSON; MessagingStyle history not duplicated | PASS (host) | Real notification shapes on the phone NOT TESTED |
+| Record delete clears derived text and the web mirror row | PASS (host) | Delete on a real recording and a synced web copy NOT TESTED |
+| Backup allowlist for settings; SIM fingerprint not restored; migrations 9–11, 15–16, 17–18 run on rows | PASS (host) | Restore of a real archive NOT TESTED |
+| Calendar deep link no longer BROWSABLE; Drive archives kept while originals are blocked | PASS (host) | Link handling and a real Drive prune NOT TESTED on the device |
+| Finance parsing: twin payments kept apart, ledger dedupe key includes kind (legacy keys still dedupe), refunds reusing a reference, direction words, `Tsh.`/`TZS 5 000`, TID/Txn ID/Receipt No, foreign currency, previous calendar month | PASS (host, synthetic fixtures) | Real SMS formats NOT TESTED. Not handled: "transferred", "payment of … successful", "TZS 5.000,00", "1.5M". Per-account or negative balances need a schema change |
+| Auto-post needs a payee (Lipa namba); P2P and Selcom payments without one go to Review | PASS (host) | Real Selcom/DTB messages NOT TESTED |
+| Web-dismissed payments restorable from Money (OWNER_CANDIDATE_RESTORED) | PASS (host) | The Money card on the phone NOT TESTED |
+| Fees in spending (F7): Brief counts fees, Reports show them separately | OPEN (owner decision) | See DECISIONS.md |
+| Assistant: locked phone answers only greetings, time and help | PASS (host) | Behaviour with real lock state NOT TESTED |
+| Commitment alarms via `setAlarmClock` (no exact-alarm permission) | PASS (host) | Alarm firing on the OnePlus NOT TESTED |
+| Assistant phrases: "in N days/weeks", "baada ya siku/wiki N", "next week"/"wiki ijayo", month names, "next year"/"mwaka ujao"; Swahili "jioni" hours 1–5; security words and 4–8 digit codes rejected | PASS (host) | Spoken use through system voice NOT TESTED |
+| Media/UI: encrypted thumbnails, generic lock-screen titles, folder import skips empty or growing files, `content:` URIs only for share and drop, paged Inbox/Media/Everyday/Budgets loads (HF-023), Swahili widgets and services | PASS (host) | Legacy plaintext thumbnails remain until regenerated. Large-library paging, lock-screen titles, drag/drop and Swahili widgets on the phone NOT TESTED. Remaining Compose text literals are not translated |
+
+Features:
+
+| Item | Status | Evidence / what remains |
+|---|---|---|
+| FX1 money insights (fee report, unusual spend, double charge, payday envelope, cheaper route, Cash-out/Airtime, LUKU/DAWASA/school/TRA/TV bills, GePG references, group how-to) | PASS (host, synthetic fixtures) | GePG, LUKU, DAWASA, TRA and school-fee wording is unverified against real messages. Swahili wording needs an owner read. NOT TESTED on the phone. Bill notices do not create bills; groups have no create flow |
+| FX2 everyday loop: what did I miss, Home away card, weekly review with batch move, VIP and cadence, birthdays, brain dump, promised-to-you | PASS (host) | NOT TESTED: weekly alarm and `hellfire://brief/week` deep link, VIP alert during quiet hours, birthdays from real contacts, away card, voice "what did I miss" and brain dump, Person page controls |
+| FX3 Swahili spoken numbers and clock times; Swahili TTS check; hands-free reply triage | PASS (host) | NOT TESTED: Swahili voice availability and switching, triage latency and noise |
+| FX3 Tanzania holiday layer (2026–2027) | PASS (host) | Eid and Maulid dates are expected, not confirmed; table needs yearly maintenance. Confirm/move screen NOT TESTED |
+| FX3 reply drafts (default off, charging-only worker, no cloud) | PASS (host) | Draft worker on the device and quality in the thread language NOT TESTED |
+| FX4 server-domain setting deriving web, guard, WhatsApp and Telegram URLs | PASS (host) | Switching domain without re-pairing NOT TESTED |
+| FX4 launcher shortcuts; progress notifications (download, restore, analysis); Ask accuracy counts; local tool calls rewritten to commands | PASS (host) | NOT TESTED: shortcuts, notifications on the phone, tool-call emission and accuracy of the on-device model |
+| FX5 EmbeddingGemma 300M (ONNX, q4, 256 dims) with Kotlin tokenizer, switching and re-index, Swahili cases | PASS (host); tokenizer parity test is skipped unless `HELLFIRE_GEMMA_TOKENIZER` is set | NOT TESTED: load on arm64, latency, RAM and battery during re-index, Swahili recall |
+| FX6 backend picker Auto/CPU/GPU/NPU with recorded fallback and benchmark screen | PASS (host) for choice logic | GPU and CPU on the phone NOT TESTED. Benchmark is owner-run |
+| FX6 NPU | BLOCKED | LiteRT-LM 0.12.0 has `Backend.NPU(nativeLibraryDir)` but ships no Qualcomm dispatch/QNN libraries, and no litert-community bundle targets the phone's chip. Needs an owner decision: a LiteRT-LM bump (0.19.1 was seen cached), the QNN licence and a bundle compiled for the SoC |
+| FX8 savings goals (schema 25, goals card, tagging, Ask, Brief when behind) | PASS (host) | NOT TESTED: 24→25 upgrade on an installed database, the goal flow, Swahili wording, restore of a real pre-25 archive. Phone only, not mirrored to the web |
+| NET: public-domain nginx template and `tools/server-setup.sh` | PASS (host): `nginx -t` on the rendered config, stub routing, 3 script tests | Remote reach (public domain): NOT TESTED. Needs the owner's domain, DNS and router 80/443 forward |
+
 ## Active assistant improvements — 2026-12-07
 
-HF-080–HF-095 implementation is in progress. The owner requested deferring builds
-and compiling tests until the tasks are implemented. New code is **NOT TESTED**
-until the final verification stage; earlier PASS rows below describe earlier
-checkpoints only. Schema 24 will preserve capture clarification questions and
+HF-080–HF-095 are implemented and merged; host test results are in the 2026-12-08
+checkpoint above. Earlier PASS rows below describe earlier checkpoints only. Schema 24 preserves capture clarification questions and
 command execution metadata while passage vectors remain a rebuildable cache.
 Physical/OEM and live-account outcomes remain separate and unverified.
 
-Latest update: 2026-11-27 (0.11.0 checkpoint, below). Earlier
+Latest update: 2026-12-08 (checkpoint at the top). Earlier
 checkpoints keep the test counts and APK checksums that were true when they were
 written; the newest checkpoint has the current ones.
 
@@ -529,7 +582,7 @@ The owner asked to finish the four interrupted fix branches one at a time.
 Scene thumbnails are derived, disposable files in app-private no-backup cache; originals
 remain encrypted. Search uses stored OCR/labels/transcripts, not an assertion that the
 language model sees images. Analysis jobs run sequentially in bounded batches.
-System-wide overlay and QR decoding remain unimplemented. Video export supports static covers; blur and moving-target tracking remain unimplemented.
+A system-wide overlay remains unimplemented; QR decoding is implemented (bundled ML Kit, indexable text only, host-tested, device NOT TESTED). Video export supports static covers; blur and moving-target tracking remain unimplemented.
 All four review-fix branches have passed their host checks and are merged. CPU guard tests pass; final merged checks follow.
 
 ### OnePlus 16 verification checklist (still NOT TESTED)
