@@ -48,7 +48,7 @@ import com.hellfire.ass.finance.Money
 import com.hellfire.ass.reports.posted
 import com.hellfire.ass.tasks.TaskTime
 
-val Categories = listOf("Food", "Groceries", "Transport", "Fuel", "Utilities", "Rent", "Business", "Family", "Airtime", "Income", "Other")
+val Categories = listOf("Food", "Groceries", "Transport", "Fuel", "Utilities", "Rent", "Business", "Family", "Airtime", "Cash-out", "Income", "Other")
 
 /** Icon and tone for a ledger category or candidate kind. */
 fun categoryStyle(category: String, kind: String = ""): Pair<androidx.compose.ui.graphics.vector.ImageVector, Tone> = when {
@@ -121,6 +121,7 @@ fun MoneyScreen() {
                 HfChip(stringResource(R.string.ui_bills), { nav.push(Screen.Bills) })
                 HfChip(stringResource(R.string.ui_debts), { nav.push(Screen.Debts) })
             }
+            MoneyInsightsCard()
             val byCategory = remember(entries) { posted(entries, accounts).groupBy { it.entry.category }
                 .mapValues { (_, v) -> v.sumOf(::spend) }.filterValues { it > 0 }.toList() }
             if (byCategory.isNotEmpty()) ChartCard("Where it went", trailing = month.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH)) {

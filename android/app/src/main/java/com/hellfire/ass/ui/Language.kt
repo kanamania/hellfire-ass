@@ -47,7 +47,7 @@ fun categoryLabel(category: String): String = when (category) {
     "Transport" -> stringResource(R.string.ui_transport); "Fuel" -> stringResource(R.string.ui_fuel)
     "Utilities" -> stringResource(R.string.ui_utilities); "Rent" -> stringResource(R.string.ui_rent)
     "Business" -> stringResource(R.string.ui_business); "Family" -> stringResource(R.string.ui_family)
-    "Airtime" -> stringResource(R.string.ui_airtime); "Income" -> stringResource(R.string.ui_income)
+    "Airtime" -> stringResource(R.string.ui_airtime); "Cash-out" -> stringResource(R.string.ui_cash_out); "Income" -> stringResource(R.string.ui_income)
     "Fees" -> stringResource(R.string.ui_fees); "Own transfer" -> stringResource(R.string.ui_own_transfer)
     "Other" -> stringResource(R.string.ui_other)
     else -> category

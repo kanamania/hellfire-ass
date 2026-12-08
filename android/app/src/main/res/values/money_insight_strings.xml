@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cash_out">Cash-out</string>
+    <string name="mi_worth_a_look">Worth a look</string>
+    <string name="mi_dismiss">Looks fine</string>
+    <string name="mi_payday">Until payday</string>
+    <string name="mi_fees_month">Fees this month</string>
+    <string name="mi_bills_ahead">Bills ahead (estimates)</string>
+    <string name="mi_cheaper">Cheaper route, from your own fees</string>
+    <string name="mi_groups">Groups (VICOBA, kibati, mchango)</string>
+</resources>
