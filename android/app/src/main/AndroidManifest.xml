@@ -126,7 +126,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="hellfire" android:host="task" />
                 <data android:scheme="hellfire" android:host="source" />
             </intent-filter>

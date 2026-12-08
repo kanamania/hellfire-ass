@@ -15,6 +15,8 @@ data class MemoryRevision(@PrimaryKey val id: String, val memoryId: String, val 
 
 @Dao
 interface MemoryDao {
+    @Query("UPDATE memory_revision SET text = '' WHERE memoryId IN (SELECT id FROM memory_item WHERE sourceId = :sourceId)") suspend fun clearRevisionText(sourceId: String)
+    @Query("UPDATE memory_item SET text = '' WHERE sourceId = :sourceId") suspend fun clearText(sourceId: String)
     @Insert suspend fun insert(value: MemoryItem)
     @Insert suspend fun revision(value: MemoryRevision)
     @Query("SELECT * FROM memory_revision WHERE memoryId=:id ORDER BY changedAt DESC") fun revisions(id: String): Flow<List<MemoryRevision>>

@@ -69,17 +69,17 @@ object WebSync {
         Kind("account", "SELECT id, label, currency, createdAt FROM finance_account", "createdAt"),
         Kind("ledger", "SELECT id, accountId, kind, amount, category, description, occurredAt, createdAt, groupId, reversesId FROM ledger_entry", "occurredAt"),
         Kind("candidate", "SELECT c.id, c.provider, c.reference, c.kind, c.amount, c.fee, c.merchant, c.evidence, c.occurredAt, c.accountId, c.category " +
-            "FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId WHERE c.state = 'REVIEW' AND e.securitySensitive = 0", "occurredAt"),
+            "FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId WHERE c.state = 'REVIEW' AND c.evidence <> '' AND e.securitySensitive = 0", "occurredAt"),
         Kind("balance", "SELECT provider AS id, provider, amount, observedAt FROM provider_balance", "observedAt"),
         Kind("task", "SELECT t.id, t.title, t.dueAt, t.party, t.evidence, t.state, t.createdAt, t.updatedAt, t.completedAt, t.direction, t.amount, t.kind, t.repeatMonthly " +
-            "FROM assistant_task t JOIN source_event e ON e.id = t.sourceId WHERE e.securitySensitive = 0", "dueAt"),
+            "FROM assistant_task t JOIN source_event e ON e.id = t.sourceId WHERE t.evidence <> '' AND e.securitySensitive = 0", "dueAt"),
         Kind("message", "SELECT m.id, m.channel, m.threadKey, m.sender, m.recipient, m.subject, m.body, m.occurredAt, m.direction " +
-            "FROM communication_message m JOIN source_event e ON e.id = m.sourceId WHERE e.securitySensitive = 0", "occurredAt"),
+            "FROM communication_message m JOIN source_event e ON e.id = m.sourceId WHERE (m.body <> '' OR m.subject <> '' OR m.sender <> '' OR m.recipient <> '') AND e.securitySensitive = 0", "occurredAt"),
         Kind("draft", "SELECT id, channel, recipient, subject, body, createdAt, state, approvedAt, error FROM outbound_draft", "createdAt"),
         Kind("media", "SELECT id, name, mime, kind, size, importedAt, recordedAt, state, summary, summaryState, durationMs FROM media_item WHERE storage = 'MANAGED' AND syncEnabled = 0 AND state NOT IN ('DELETING', 'SYNC_REMOVED')", "importedAt"),
         Kind("transcript", "SELECT id, mediaId, startMs, endMs, speaker, text FROM transcript_segment WHERE mediaId IN (SELECT id FROM media_item WHERE storage = 'MANAGED' AND syncEnabled = 0 AND state NOT IN ('DELETING', 'SYNC_REMOVED'))", "startMs"),
         Kind("memory", "SELECT m.id, m.subject, m.text, m.kind, m.confidence, m.createdAt, m.confirmedAt " +
-            "FROM memory_item m JOIN source_event e ON e.id = m.sourceId WHERE m.state = 'ACTIVE' AND e.securitySensitive = 0", "createdAt"),
+            "FROM memory_item m JOIN source_event e ON e.id = m.sourceId WHERE m.state = 'ACTIVE' AND m.text <> '' AND e.securitySensitive = 0", "createdAt"),
         // SMS, plus notifications the classifier saw as messages or payments. payloadHash makes content changes visible to
         // the local hash; it is replaced by the decrypted text fields only when the row is uploaded.
         Kind("event", "SELECT e.id, e.source, e.packageName, e.occurredAt, e.kind, e.contentRedacted, p.label, e.payloadHash " +

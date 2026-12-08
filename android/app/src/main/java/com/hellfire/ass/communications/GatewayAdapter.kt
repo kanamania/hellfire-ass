@@ -15,7 +15,12 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.OAEPParameterSpec
 import javax.crypto.spec.PSource
 import javax.crypto.spec.SecretKeySpec
+import org.json.JSONArray
 import org.json.JSONObject
+import com.hellfire.ass.Diagnostics
+import com.hellfire.ass.events.NormalizedNotification
+import com.hellfire.ass.events.NotificationSnapshot
+import kotlinx.coroutines.CancellationException
 
 class GatewayAdapter(private val app: HellFireApp) {
     private val alias = "hellfire-relay-rsa-v1"
@@ -82,31 +87,7 @@ class GatewayAdapter(private val app: HellFireApp) {
         val response = request(config, "/device/events")
         require(response.optString("transport", "meta") == transport) { "GATEWAY_TRANSPORT_MISMATCH" }
         val events = response.getJSONArray("events")
-        val acknowledged = mutableListOf<String>()
-        for (index in 0 until events.length()) {
-            val envelope = events.getJSONObject(index)
-            val id = envelope.getString("id").also { require(it.matches(Regex("[a-f0-9]{64}"))) }
-            val event = unwrap(envelope.getJSONObject("box"))
-            val item = event.optJSONObject("item")
-            val collection = event.optString("collection")
-            val timestamp = item?.optString("timestamp")?.toLongOrNull()?.let { Math.multiplyExact(it, 1000) }
-                ?: Math.multiplyExact(envelope.getLong("created"), 1000)
-            val snapshot = GatewayEvents.snapshot(event, id, config.getString("id"), transport, timestamp, System.currentTimeMillis())
-            val safe = NotificationNormalizer.normalize(snapshot, app.packageName)!!
-            val stored = requireNotNull(app.events.store(snapshot, app.packageName))
-            if (item != null && collection in setOf("messages", "message_echoes")) {
-                val external = item.optString("id").ifBlank { id }
-                val identity = when (transport) { "telegram" -> "tg:${config.getString("id")}:$external"; "web" -> "wa-web:${config.getString("id")}:$external"; else -> "wa:$external" }
-                app.database.communications().message(CommunicationMessage(NotificationNormalizer.sha256(identity),
-                    channel, config.getString("id"), external, stored.id, GatewayEvents.thread(item, collection, transport),
-                    safe.snapshot.fields["sender_hint"]?.firstOrNull().orEmpty(), safe.snapshot.fields["recipient_hint"]?.firstOrNull().orEmpty(), "",
-                    safe.snapshot.fields["text"]?.firstOrNull().orEmpty(), timestamp, if (collection == "messages") "INCOMING" else "OUTGOING"))
-            } else if (transport == "meta" && item != null && collection == "statuses") {
-                val state = when (item.optString("status")) { "read" -> "READ"; "delivered" -> "DELIVERED"; "sent" -> "SENT_CONFIRMED"; else -> null }
-                if (state != null) app.database.communications().whatsappStatus(item.optString("id"), state)
-            }
-            acknowledged += id
-        }
+        val acknowledged = ingest(config, transport, channel, events, ::unwrap)
         // Acknowledge only after every event in the batch is durably captured; a crash before this replays the
         // batch, and replayed events are deduplicated by their relay identity.
         if (acknowledged.isNotEmpty()) request(config, "/device/events/ack", JSONObject().put("ids", org.json.JSONArray(acknowledged)))
@@ -115,6 +96,50 @@ class GatewayAdapter(private val app: HellFireApp) {
             if (GatewayEvents.linked(transport)) capture?.optString("state", "WORKER_UNAVAILABLE") ?: "WORKER_UNAVAILABLE" else "CONNECTED",
             System.currentTimeMillis(), capture?.optString("error")?.takeUnless { it.isBlank() || it == "null" }))
         return response.optBoolean("has_more", events.length() == 100)
+    }
+    private data class Parsed(val snapshot: NotificationSnapshot, val safe: NormalizedNotification, val item: JSONObject?, val collection: String, val timestamp: Long, val thread: String)
+
+    /**
+     * Stores each relay event and returns the ids to acknowledge. An event that cannot be read (bad box, missing field)
+     * is counted as a capture failure and acknowledged so it cannot block the events behind it; its text is never logged.
+     * Storage errors still propagate so the batch is retried.
+     */
+    internal suspend fun ingest(config: JSONObject, transport: String, channel: String, events: JSONArray, open: (JSONObject) -> JSONObject): List<String> {
+        val acknowledged = mutableListOf<String>()
+        for (index in 0 until events.length()) {
+            val envelope = events.getJSONObject(index)
+            val id = envelope.optString("id").takeIf { it.matches(Regex("[a-f0-9]{64}")) }
+            val parsed = try {
+                val event = open(envelope.getJSONObject("box"))
+                val item = event.optJSONObject("item")
+                val collection = event.optString("collection")
+                val timestamp = item?.optString("timestamp")?.toLongOrNull()?.let { Math.multiplyExact(it, 1000) }
+                    ?: Math.multiplyExact(envelope.getLong("created"), 1000)
+                val snapshot = GatewayEvents.snapshot(event, requireNotNull(id), config.getString("id"), transport, timestamp, System.currentTimeMillis())
+                val thread = if (item != null && collection in setOf("messages", "message_echoes")) GatewayEvents.thread(item, collection, transport) else ""
+                Parsed(snapshot, NotificationNormalizer.normalize(snapshot, app.packageName)!!, item, collection, timestamp, thread)
+            } catch (e: CancellationException) { throw e } catch (caught: Exception) {
+                Diagnostics.warn(caught)
+                app.database.events().failure(GatewayEvents.source(transport), "EVENT_UNREADABLE")
+                if (id != null) acknowledged += id
+                continue
+            }
+            val (snapshot, safe, item, collection, timestamp, thread) = parsed
+            val stored = requireNotNull(app.events.store(snapshot, app.packageName))
+            if (item != null && collection in setOf("messages", "message_echoes")) {
+                val external = item.optString("id").ifBlank { id!! }
+                val identity = when (transport) { "telegram" -> "tg:${config.getString("id")}:$external"; "web" -> "wa-web:${config.getString("id")}:$external"; else -> "wa:$external" }
+                app.database.communications().message(CommunicationMessage(NotificationNormalizer.sha256(identity),
+                    channel, config.getString("id"), external, stored.id, thread,
+                    safe.snapshot.fields["sender_hint"]?.firstOrNull().orEmpty(), safe.snapshot.fields["recipient_hint"]?.firstOrNull().orEmpty(), "",
+                    safe.snapshot.fields["text"]?.firstOrNull().orEmpty(), timestamp, if (collection == "messages") "INCOMING" else "OUTGOING"))
+            } else if (transport == "meta" && item != null && collection == "statuses") {
+                val state = when (item.optString("status")) { "read" -> "READ"; "delivered" -> "DELIVERED"; "sent" -> "SENT_CONFIRMED"; else -> null }
+                if (state != null) app.database.communications().whatsappStatus(item.optString("id"), state)
+            }
+            acknowledged += id!!
+        }
+        return acknowledged
     }
     fun send(config: JSONObject, draft: OutboundDraft): String {
         require(config.optString("transport", "meta") == "meta") { "Linked capture (WhatsApp Web, Telegram) cannot send messages" }

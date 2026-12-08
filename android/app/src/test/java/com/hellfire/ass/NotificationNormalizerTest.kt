@@ -118,4 +118,15 @@ class NotificationNormalizerTest {
         assertEquals("Explain this code review comment", com.hellfire.ass.ai.CloudPrivacy.redact("Explain this code review comment"))
         assertEquals("[SECURITY CONTENT REDACTED]", com.hellfire.ass.ai.CloudPrivacy.redact("My password is hunter2"))
     }
+
+    @Test fun `spaced and long codes after a code word are redacted`() {
+        assertEquals("Your code is [CODE REDACTED]", normalize(raw("text" to listOf("Your code is 123 456"))).snapshot.fields["text"]!!.single())
+        assertEquals("Your code is [CODE REDACTED]", normalize(raw("text" to listOf("Your code is 123456789"))).snapshot.fields["text"]!!.single())
+        assertEquals("PIN [CODE REDACTED]", normalize(raw("text" to listOf("PIN 12-34-56"))).snapshot.fields["text"]!!.single())
+    }
+    @Test fun `a code inside raw relay JSON is redacted`() {
+        val envelope = """{"item":{"text":{"body":"Your code is 123 456"}}}"""
+        val text = normalize(raw("event_envelope" to listOf(envelope))).snapshot.fields["event_envelope"]!!.single()
+        assertFalse(text, text.contains("123 456"))
+    }
 }

@@ -44,6 +44,12 @@ object Accounts {
         write(secrets, kind, next)
     }
 
+    /** Replaces only the stored secret of a mail account, so a concurrent edit of its other fields is not overwritten. */
+    @Synchronized
+    fun setMailPassword(secrets: SecretStore, id: String, password: String) {
+        find(secrets, MAIL, id)?.let { save(secrets, MAIL, it.put("password", password)) }
+    }
+
     @Synchronized
     fun remove(secrets: SecretStore, kind: String, id: String) {
         val next = list(secrets, kind).filter { it.getString("id") != id }
@@ -52,7 +58,10 @@ object Accounts {
 
     fun any(secrets: SecretStore): Boolean = list(secrets, MAIL).isNotEmpty() || list(secrets, GATEWAY).isNotEmpty()
 
-    fun mail(secrets: SecretStore): List<MailConfig> = list(secrets, MAIL).map(MailConfig::from)
+    /** Accounts that no longer validate are skipped (reported through [invalid]) so one bad account does not stop the others. */
+    fun mail(secrets: SecretStore, invalid: (String) -> Unit = {}): List<MailConfig> = list(secrets, MAIL).mapNotNull { account ->
+        try { MailConfig.from(account) } catch (e: Exception) { invalid(account.optString("id")); null }
+    }
     fun gateways(secrets: SecretStore): List<JSONObject> = list(secrets, GATEWAY)
     /** Gateways that can send (official Business transport). WhatsApp Web is capture-only. */
     fun sendingGateways(secrets: SecretStore): List<JSONObject> = gateways(secrets).filter { transport(it) == "meta" }

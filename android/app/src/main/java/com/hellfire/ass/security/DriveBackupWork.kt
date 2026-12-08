@@ -94,8 +94,9 @@ class DriveBackupWorker(context: Context, params: WorkerParameters) : CoroutineW
                     DriveBackupWork.failure(app, null)
                 }
                 // Only after a confirmed upload; only archives this app created, never the one just uploaded.
+                // Not while originals were blocked: an older archive may be the only copy of them.
                 val keep = config.optInt("keep", DriveBackupWork.DEFAULT_KEEP)
-                if (keep > 0) try {
+                if (keep > 0 && outcome.blocked.isEmpty()) try {
                     val drive = GoogleDriveBackup()
                     drive.list(token).filter { it.id != id }.sortedByDescending { it.createdAt }.drop(keep - 1).forEach { drive.delete(it.id, token) }
                 } catch (e: CancellationException) { throw e }
