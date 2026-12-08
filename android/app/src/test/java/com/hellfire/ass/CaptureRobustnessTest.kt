@@ -107,4 +107,41 @@ class CaptureRobustnessTest {
         assertEquals("", db.tasks().task("t1")!!.evidence)
         assertEquals("", db.memory().item("mem1")!!.text)
     }
+
+    @Test fun `backup settings round trip keeps each preference type and never carries the brief marker`() {
+        val backup = com.hellfire.ass.security.PortableBackup(app)
+        val capture = app.getSharedPreferences("capture", 0)
+        val ui = app.getSharedPreferences("ui", 0)
+        capture.edit().putBoolean("morning_brief", false).putInt("brief_hour", 9).putInt("review_hour", 20).putBoolean("quiet_hours", false)
+            .putBoolean("auto_post", true).putLong("auto_post_cap", 70_000L).putString("brief_day", "2026-12-08").apply()
+        ui.edit().putInt("backup_keep", 3).putString("drawer_side", "left").putFloat("drawer_width", 0.7f).apply()
+        app.getSharedPreferences("player", 0).edit().putLong("skip_ms", 30_000L).apply()
+        val manifest = JSONObject().put("settings", backup.settingsSnapshot())
+        assertFalse(manifest.toString().contains("brief_day"))
+        capture.edit().clear().apply(); ui.edit().clear().apply(); app.getSharedPreferences("player", 0).edit().clear().apply()
+        backup.applySettings(manifest)
+        assertFalse(capture.getBoolean("morning_brief", true)); assertEquals(9, capture.getInt("brief_hour", 0)); assertEquals(20, capture.getInt("review_hour", 0))
+        assertTrue(capture.getBoolean("auto_post", false)); assertEquals(70_000L, capture.getLong("auto_post_cap", 0))
+        assertEquals(3, ui.getInt("backup_keep", 0)); assertEquals("left", ui.getString("drawer_side", null)); assertEquals(0.7f, ui.getFloat("drawer_width", 0f), 0.001f)
+        assertEquals(30_000L, app.getSharedPreferences("player", 0).getLong("skip_ms", 0))
+        assertNull(capture.getString("brief_day", null))
+    }
+
+    @Test fun `a restored backup does not keep the old SIM fingerprint`() = runBlocking {
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL("INSERT INTO guard_state (id, sessionId, armed, active, trigger, sequence, pendingDisarm, needsResume, status, simFingerprint, createdAt, updatedAt) VALUES ('owner', 's', 1, 0, 'x', 0, 0, 0, 'ARMED', 'old-sim', 1, 1)")
+        com.hellfire.ass.security.BackupTables.revokeRestoredApprovals(sql)
+        assertNull(db.guard().state()!!.simFingerprint)
+    }
+
+    @Test fun `a refreshed Microsoft token changes only the stored password`() {
+        val secrets = SecretStore(RuntimeEnvironment.getApplication()) { cipher }
+        val account = MailConfig("ms", "owner@example.invalid", "old-token", "imap.example.invalid", "smtp.example.invalid", 587)
+        Accounts.save(secrets, Accounts.MAIL, account.json())
+        Accounts.save(secrets, Accounts.MAIL, account.copy(smtpPort = 465).json()) // an edit made while a refresh was in flight
+        Accounts.setMailPassword(secrets, "ms", "new-token")
+        val stored = Accounts.mail(secrets).single()
+        assertEquals("new-token", stored.password)
+        assertEquals(465, stored.smtpPort)
+    }
 }

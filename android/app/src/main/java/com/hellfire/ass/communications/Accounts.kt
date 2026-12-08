@@ -44,6 +44,12 @@ object Accounts {
         write(secrets, kind, next)
     }
 
+    /** Replaces only the stored secret of a mail account, so a concurrent edit of its other fields is not overwritten. */
+    @Synchronized
+    fun setMailPassword(secrets: SecretStore, id: String, password: String) {
+        find(secrets, MAIL, id)?.let { save(secrets, MAIL, it.put("password", password)) }
+    }
+
     @Synchronized
     fun remove(secrets: SecretStore, kind: String, id: String) {
         val next = list(secrets, kind).filter { it.getString("id") != id }

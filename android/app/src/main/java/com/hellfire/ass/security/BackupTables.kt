@@ -135,7 +135,7 @@ object BackupTables {
         db.execSQL("UPDATE calendar_change SET state='RESTORED', approvalId=NULL, approvedAt=NULL WHERE state IN ('PROPOSED','APPROVED','APPLYING','UNKNOWN')")
         db.execSQL("UPDATE calendar_link SET state='RESTORED'")
         // Device consent and relay sessions must never transfer through a backup.
-        db.execSQL("UPDATE guard_state SET armed=0,active=0,pendingDisarm=0,needsResume=0,status='RESTORED_DISARMED'")
+        db.execSQL("UPDATE guard_state SET armed=0,active=0,pendingDisarm=0,needsResume=0,status='RESTORED_DISARMED',simFingerprint=NULL")
         db.execSQL("UPDATE ai_skill SET state='PENDING' WHERE state='ACTIVE'")
         db.execSQL("UPDATE outbound_draft SET state='DRAFT' WHERE state='APPROVED'")
         db.execSQL("UPDATE outbound_draft SET state='UNKNOWN', error='RESTORED_DELIVERY_UNCONFIRMED' WHERE state='SENDING'")

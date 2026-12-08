@@ -102,8 +102,7 @@ class MailAdapter(private val app: HellFireApp) {
         fun credential(app: HellFireApp, config: MailConfig): String {
             if (!config.oauth) return config.password
             val tokens = MicrosoftOAuth.refresh(config.clientId, config.tenant, config.password)
-            if (tokens.refreshToken != config.password)
-                Accounts.find(app.secrets, Accounts.MAIL, config.id)?.let { Accounts.save(app.secrets, Accounts.MAIL, config.copy(password = tokens.refreshToken).json()) }
+            if (tokens.refreshToken != config.password) Accounts.setMailPassword(app.secrets, config.id, tokens.refreshToken)
             return tokens.accessToken
         }
         /** Messages per folder considered on the first sync of an inbox. Older mail is not imported. */
