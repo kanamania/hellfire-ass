@@ -78,7 +78,7 @@ verification stays last, and live-account tests remain separately authorized.
 | HF-020 | P1 | Indexes for hot queries (schema v22) | D-25 | S | DONE (c659cd6); host plans only, device timing NOT RUN |
 | HF-021 | P1 | Coalesce ongoing and progress notification re-posts | D-28 | S | DONE (3acab6e): every notification is still captured (first post, at most one update per 10 min, removal); volume on the phone NOT MEASURED |
 | HF-022 | P1 | Separate mail authentication failures from network failures | D-29 | S | DONE (88be2d4) |
-| HF-023 | P1 | Bounded queries for widgets, Inbox, Money, Ask categories; remembered Flows | A1.19, A1.21, D-26, D-27 | M | DONE (c659cd6, 06aa58b): widgets, brief, spend totals, review candidates and storage sizes use bounded SQL; 16 composition-time Flows are remembered. Report pages that are opened rarely still load full tables |
+| HF-023 | P1 | Bounded queries for widgets, Inbox, Money, Ask categories; remembered Flows | A1.19, A1.21, D-26, D-27 | M | DONE (c659cd6, 06aa58b): widgets, brief, spend totals, review candidates and storage sizes use bounded SQL; 16 composition-time Flows are remembered. Report pages that are opened rarely still load full tables. Inbox, Media, Everyday and Budgets paged in ab8d45e (host-tested; large-library behaviour NOT TESTED) |
 | HF-024 | P1 | Record release-build failures; alerts for brief failure and cloud key failure | D-30, D-10 | S | DONE (88be2d4: brief, search index, recording recovery, restore follow-ups, mail accounts recorded in Needs attention; D-10 fixed with HF-010); cloud-key alert in c708423 |
 | HF-025 | P1 | Ask search uses the full-text index, not the decrypt scan | A1.20 | S | DONE (c659cd6) |
 | HF-030 | P1 | Ledger: corrected re-post after reversal | D-17 | M | DONE (0ca9f5d) |
@@ -105,7 +105,7 @@ verification stays last, and live-account tests remain separately authorized.
 | HF-066 | P2 | Microsoft 365 mail via OAuth2 (XOAUTH2), owner approved 2026-11-27 | — | M | DONE (f0decce): device-code sign-in, owner's Azure client ID, no new library. Live Microsoft sign-in NOT TESTED |
 | HF-070 | P1 | OxygenOS background survival verification | — | — | DEVICE |
 | HF-071 | P2 | Emulator backup round trip and process death during recording | — | M | PARTLY DONE: `NativeBackupRoundTripTest` runs a full backup and restore through the app's SQLCipher database, Keystore vault and staging database on the API 35 fixture emulator (PASS). Open: forced process death during recording needs a test hook (the recording service is not exported and instrumentation dies with the app process) or the phone; host tests cover truncated-recording recovery |
-| HF-072 | P2 | UI coverage and baseline profiles | — | M | OPEN |
+| HF-072 | P2 | UI coverage and baseline profiles | — | M | OPEN; partly done: accessibility roles/semantics and Swahili for widgets, services and lock screen in ab8d45e. Baseline profiles and large-text/TalkBack checks remain |
 | HF-073 | P2 | Hosted CI run | — | S | DONE: owner approved 2026-11-27; `.github/workflows/checks.yml` runs on every push (emulator job fixed in 5e1b912) |
 | HF-074 | P3 | Adult classifier session reuse | D-31 | S | DONE (3d36074); no device timing |
 | HF-075 | P3 | Relay TLS proxy config, web CSP/HSTS, async scrypt, systemd hardening | — | M | DONE (b8b7936, 1ee0d20): relay TLS blocks shipped commented out (8080/8081 are taken by other services on this PC); hardened web units installed and running; the HSTS nginx file is not yet installed here; relay and worker units verified with `systemd-analyze verify` only |
@@ -120,22 +120,22 @@ are met. Detail and acceptance criteria follow under each new ID.
 
 | ID | Pri | Title | Depends on / extends | Cx | Status |
 |---|---|---|---|---|---|
-| HF-080 | P1 | Prompt soon after capture for missing categorization or clarification | HF-032, existing capture/review pipeline | M | IMPLEMENTED; final verification pending |
-| HF-081 | P1 | Apply person/date/thread/source filters to every retrieval path | HF-031 | M | IMPLEMENTED; final verification pending |
-| HF-082 | P1 | Claim-linked evidence and truthful citation states | HF-051 | M | IMPLEMENTED; final verification pending |
-| HF-083 | P1 | Explicitly local speech recognition across entry points | HF-013 | M | IMPLEMENTED; final verification pending |
-| HF-084 | P1 | Durable proposal identity and recoverable command execution | HF-014 | M | IMPLEMENTED; final verification pending |
-| HF-085 | P1 | Shared contextual conversation for Ask and voice | HF-003, HF-081–HF-084 | M | IMPLEMENTED; final verification pending |
-| HF-086 | P1 | Passage retrieval, bilingual embeddings and combined ranking | HF-081, HF-082 | M | IMPLEMENTED; final verification pending |
-| HF-087 | P2 | Temporal memory and commitment-specific resolution | HF-085, HF-086, HF-033 | M | IMPLEMENTED; final verification pending |
-| HF-088 | P2 | Practical daily planning and suggestion-level feedback | HF-032, HF-085, existing calendar/brief | M | IMPLEMENTED; final verification pending |
-| HF-089 | P2 | Bounded, supervised multi-step capabilities | HF-084–HF-087 | M | IMPLEMENTED; final verification pending |
-| HF-090 | P1 | Bilingual voice quality and responsive speech interaction | HF-083, HF-085 | M | IMPLEMENTED; final verification pending |
-| HF-091 | P2 | Dated cash-flow projection with explicit coverage and assumptions | HF-041 | M | IMPLEMENTED; final verification pending |
-| HF-092 | P2 | Focused Home/Ask flows, localized copy and precise outcome states | HF-072, HF-085 | M | IMPLEMENTED; final verification pending |
-| HF-093 | P1 | Held-out assistant-quality evaluations and release gates | HF-034; throughout implementation | M | IMPLEMENTED; final verification pending |
-| HF-094 | P2 | Review private web projections and personal-evidence cloud consent | HF-063, existing encrypted library | M | IMPLEMENTED; final verification pending |
-| HF-095 | P2 | Targeted WhatsApp dependency remediation and regression audit | Existing worker/relay checks | S | IMPLEMENTED; final verification pending |
+| HF-080 | P1 | Prompt soon after capture for missing categorization or clarification | HF-032, existing capture/review pipeline | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-081 | P1 | Apply person/date/thread/source filters to every retrieval path | HF-031 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-082 | P1 | Claim-linked evidence and truthful citation states | HF-051 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-083 | P1 | Explicitly local speech recognition across entry points | HF-013 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-084 | P1 | Durable proposal identity and recoverable command execution | HF-014 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-085 | P1 | Shared contextual conversation for Ask and voice | HF-003, HF-081–HF-084 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-086 | P1 | Passage retrieval, bilingual embeddings and combined ranking | HF-081, HF-082 | M | DONE (ca0f89c; multilingual embedder f79996e: EmbeddingGemma 300M, 256 dims; Swahili recall and device speed NOT TESTED) |
+| HF-087 | P2 | Temporal memory and commitment-specific resolution | HF-085, HF-086, HF-033 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-088 | P2 | Practical daily planning and suggestion-level feedback | HF-032, HF-085, existing calendar/brief | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-089 | P2 | Bounded, supervised multi-step capabilities | HF-084–HF-087 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-090 | P1 | Bilingual voice quality and responsive speech interaction | HF-083, HF-085 | M | DONE (ca0f89c; Swahili numbers/clock, TTS check and hands-free triage e94a2e0; device NOT TESTED) |
+| HF-091 | P2 | Dated cash-flow projection with explicit coverage and assumptions | HF-041 | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-092 | P2 | Focused Home/Ask flows, localized copy and precise outcome states | HF-072, HF-085 | M | DONE (ca0f89c; Swahili widgets/services/lock screen ab8d45e; device NOT TESTED) |
+| HF-093 | P1 | Held-out assistant-quality evaluations and release gates | HF-034; throughout implementation | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-094 | P2 | Review private web projections and personal-evidence cloud consent | HF-063, existing encrypted library | M | DONE (ca0f89c, host tests; device NOT TESTED) |
+| HF-095 | P2 | Targeted WhatsApp dependency remediation and regression audit | Existing worker/relay checks | S | DONE (ca0f89c, host tests; device NOT TESTED) |
 
 ### HF-080 Capture-time categorization and clarification (P1, M)
 
