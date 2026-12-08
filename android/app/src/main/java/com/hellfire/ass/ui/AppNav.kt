@@ -90,7 +90,7 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
             "home" -> tab(MainTab.Home)
             "review" -> { tab(MainTab.Home); push(Screen.Review) }
             "share" -> { tab(MainTab.Home); push(Screen.Share) }
-            "brief" -> { tab(MainTab.Home); push(Screen.Brief) }
+            "brief" -> { tab(MainTab.Home); push(Screen.Brief, parts.firstOrNull().orEmpty()) }
             "templates" -> { tab(MainTab.Home); push(Screen.Templates) }
             "people" -> { tab(MainTab.Home); push(Screen.People) }
             "waiting" -> { tab(MainTab.Inbox); push(Screen.Waiting) }
