@@ -51,7 +51,7 @@ object Briefs {
     /** A positive end balance can still hide a bill due before salary arrives. */
     private fun cashFlowLine(i: BriefInputs): BriefLine? {
         if (i.forecast.due.isEmpty()) return null
-        val expected = i.income.filter { it.nextAt in i.now until i.now + 30 * DAY }
+        val expected = i.income.filter { it.nextAt < i.now + 30 * DAY } // a salary already late has not arrived yet
         val projection = Recurring.cashFlow(i.forecast, expected, i.now)
         val incomeText = expected.fold(0L) { s, r -> Math.addExact(s, r.amount) }.takeIf { it > 0 }?.let { " + expected income ${Money.display(it)}" }.orEmpty()
         val assumptions = buildList {

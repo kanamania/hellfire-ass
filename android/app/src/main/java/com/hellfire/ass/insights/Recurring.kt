@@ -59,7 +59,7 @@ object Recurring {
 
     /** Money on hand plus recurring income expected in the window, minus the bills due in it. */
     fun cashFlowEnd(forecast: BillForecast, income: List<RecurringPayment>, now: Long, days: Int = 30): Long =
-        income.filter { it.nextAt in now until now + days * 86_400_000L }
+        income.filter { it.nextAt < now + days * 86_400_000L } // a salary already late still counts: it has not arrived yet
             .fold(forecast.balance) { sum, i -> Math.addExact(sum, i.amount) }.let { Math.subtractExact(it, forecast.total) }
 
     /** At identical timestamps bills precede uncertain income, so a possible temporary shortfall stays visible. */
@@ -67,12 +67,13 @@ object Recurring {
         require(days in 1..366)
         val until = Math.addExact(now, Math.multiplyExact(days.toLong(), 86_400_000L))
         data class Change(val at: Long, val label: String, val amount: Long, val income: Boolean)
-        val expected = income.filter { it.nextAt in now until until }.also { list -> require(list.all { it.amount > 0 }) }
+        val expected = income.filter { it.nextAt < until } // late income has not arrived yet
+            .also { list -> require(list.all { it.amount > 0 }) }
         val bills = forecast.due.filter { it.dueAt < until }
         val changes = (bills.mapNotNull { task -> task.amount?.let { amount ->
             require(amount > 0)
             Change(task.dueAt.coerceAtLeast(now), task.title, Math.negateExact(amount), false)
-        } } + expected.map { Change(it.nextAt, it.label, it.amount, true) })
+        } } + expected.map { Change(it.nextAt.coerceAtLeast(now), it.label, it.amount, true) })
             .sortedWith(compareBy<Change> { it.at }.thenBy { it.income }.thenBy { it.label })
         var balance = forecast.balance
         var minimum = balance

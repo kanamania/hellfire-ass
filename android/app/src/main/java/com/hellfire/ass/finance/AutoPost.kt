@@ -25,6 +25,7 @@ object AutoPost {
             c.state != "REVIEW" -> "not in review"
             !facts.fromSms -> "not an SMS"
             facts.senderProvider != c.provider -> "sender is not ${c.provider}'s own sender ID"
+            c.merchant == null -> "no payee to match the saved choice"
             c.reference == null -> "no transaction reference"
             c.kind !in setOf("EXPENSE", "INCOME") -> "kind ${c.kind} needs review"
             Math.addExact(c.amount, c.fee) > rule.cap -> "above the auto-post limit"
@@ -46,7 +47,7 @@ object AutoPost {
         val account = saved?.first?.takeIf { app.database.finances().account(it) != null }
         val facts = Facts(event.source == "android_sms", FinanceParser.senderProvider(sender), candidate, account, saved?.second)
         if (refusal(rule, facts) != null) return false
-        val result = app.finances.approve(candidate.id, account!!, candidate.kind, saved!!.second, candidate.merchant ?: candidate.evidence.take(80))
+        val result = app.finances.approve(candidate.id, account!!, candidate.kind, saved!!.second, "Lipa namba ${candidate.merchant}")
         if (!result.startsWith("Transaction posted")) return false
         app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), candidate.id, "AUTO_POLICY_POST", "POSTED", System.currentTimeMillis()))
         return true

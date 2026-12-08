@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.hellfire.ass.data.*
 import com.hellfire.ass.finance.*
+import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.ai.CandidateContracts
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -46,6 +47,17 @@ class FinanceTest {
         assertEquals("DUPLICATE_LINKED", db.finances().findCandidate("notification")!!.state)
         assertTrue(runCatching { db.events().deleteAll() }.isFailure)
     }
+    @Test fun `an entry posted under the pre-kind dedupe key still absorbs a same-kind copy but not a reversal`() = runBlocking {
+        db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
+        val legacy = NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF")
+        db.finances().post(LedgerEntry("old", "a", legacy, "EXPENSE", -15000, "Food", "Synthetic", 1, 1, "old"))
+        candidate("copy")
+        assertTrue(repo.approve("copy", "a", "EXPENSE", "Food", "Same purchase").startsWith("Duplicate reference linked"))
+        assertEquals(1, db.finances().entryCount())
+        candidate("refund")
+        assertFalse(repo.approve("refund", "a", "REFUND", "Refund", "Synthetic refund").startsWith("Duplicate"))
+        assertEquals(2, db.finances().entryCount())
+    }
     @Test fun `a second source of the same reference waits as evidence instead of a second review item`() = runBlocking {
         db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
         for (source in listOf("sms", "notification")) {
@@ -60,7 +72,7 @@ class FinanceTest {
         assertEquals(1, db.finances().reviewCount())
         repo.approve(first, "a", "EXPENSE", "Food", "Synthetic purchase")
         assertEquals("DUPLICATE_LINKED", db.finances().findCandidate(second)!!.state)
-        val entry = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHREF99"))!!
+        val entry = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHREF99"))!!
         assertEquals(setOf("sms", "notification"), db.finances().sources(entry.id).toSet())
         assertEquals(1, db.finances().entryCount())
     }
@@ -72,7 +84,7 @@ class FinanceTest {
         assertEquals(-15500, db.finances().balance("a"))
         assertEquals(15000, db.finances().balance("b"))
         assertEquals(3, db.finances().entryCount())
-        val original = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF"))!!
+        val original = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHETIC-REF"))!!
         repo.reverse(original.id)
         assertEquals(0, db.finances().balance("a"))
         assertEquals(0, db.finances().balance("b"))
@@ -143,7 +155,7 @@ class FinanceTest {
         candidate("refund", "REFUND", amount = 1000)
         repo.approve("refund", "a", "REFUND", "Food", "Refund")
         assertEquals(6300, repo.summary(0, 100).expenses)
-        val first = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE"))!!
+        val first = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|EXPENSE"))!!
         repo.reverse(first.id)
         assertEquals(-800, repo.summary(0, Long.MAX_VALUE).expenses)
         assertTrue(repo.summary(0, Long.MAX_VALUE).sourceIds.contains("expense"))
@@ -215,7 +227,7 @@ class FinanceTest {
         db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
         candidate("wrong", amount = 15000)
         repo.approve("wrong", "a", "EXPENSE", "Food", "Wrong amount", amount = 51000)
-        val posted = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF"))!!
+        val posted = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHETIC-REF"))!!
         assertTrue(repo.reverse(posted.id).contains("back in To confirm"))
         assertEquals("REVIEW", db.finances().findCandidate("wrong")!!.state)
         assertEquals(0, db.finances().balance("a"))

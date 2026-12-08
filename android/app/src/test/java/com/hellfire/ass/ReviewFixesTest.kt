@@ -124,6 +124,52 @@ class ReviewFixesTest {
         assertEquals(listOf(original.id, original.id), listOf("sms", "push").map { db.finances().candidatesFor(it).single().duplicateOf })
     }
 
+    @Test fun `two genuine equal payments each seen as SMS and notification stay two review items`() = runBlocking {
+        val repo = FinanceRepository(db)
+        source("sms1", "android_sms"); source("note1", "android_notification", "com.wallet")
+        source("sms2", "android_sms"); source("note2", "android_notification", "com.wallet")
+        repo.collect("sms1", 1_000, "MPESA", "M-PESA umelipa TSh 2,000 bodaboda")
+        repo.collect("note1", 2_000, "MPESA", "M-PESA umelipa TSh 2,000 bodaboda")
+        repo.collect("sms2", 180_000, "MPESA", "M-PESA umelipa TSh 2,000 bodaboda")
+        repo.collect("note2", 181_000, "MPESA", "M-PESA umelipa TSh 2,000 bodaboda")
+        assertEquals(listOf("sms1", "sms2"), db.finances().reviewCandidates().map { it.sourceId }.sorted())
+        assertEquals(db.finances().candidatesFor("sms2").single().id, db.finances().candidatesFor("note2").single().duplicateOf)
+    }
+
+    @Test fun `a reversal that repeats the original reference is its own review item and posts`() = runBlocking {
+        val repo = FinanceRepository(db)
+        db.finances().addAccount(FinanceAccount("a", "Wallet"))
+        source("pay", "android_sms"); source("rev", "android_sms"); source("rev2", "android_notification", "com.wallet")
+        repo.collect("pay", 1_000, "MPESA", "M-PESA umelipa TSh 5,000 kwa DUKA. Ref ABC12345")
+        repo.collect("rev", 900_000, "MPESA", "M-PESA reversed TSh 5,000 paid to DUKA. Ref ABC12345")
+        repo.collect("rev2", 901_000, "MPESA", "M-PESA reversed TSh 5,000 paid to DUKA. Ref ABC12345")
+        assertEquals("REVIEW", db.finances().candidatesFor("rev").single().state)
+        assertEquals("DUPLICATE", db.finances().candidatesFor("rev2").single().state)
+        repo.approve(db.finances().candidatesFor("pay").single().id, "a", "EXPENSE", "Shop", "Shop")
+        val posted = repo.approve(db.finances().candidatesFor("rev").single().id, "a", "REFUND", "Shop", "Shop refund")
+        assertTrue(posted, posted.startsWith("Transaction posted"))
+        assertEquals(0L, db.finances().balance("a"))
+    }
+
+    @Test fun `a dismissed payment and its copies can be restored to review`() = runBlocking {
+        val repo = FinanceRepository(db)
+        source("sms", "android_sms"); source("note", "android_notification")
+        repo.collect("sms", 1_000, "MPESA", "M-PESA umelipa TSh 9,000")
+        repo.collect("note", 1_000, "MPESA", "M-PESA umelipa TSh 9,000")
+        val id = db.finances().candidatesFor("sms").single().id
+        repo.reject(id)
+        assertTrue(db.finances().reviewCandidates().isEmpty())
+        repo.restore(id)
+        assertEquals(listOf(id), db.finances().reviewCandidates().map { it.id })
+        assertEquals("DUPLICATE", db.finances().candidatesFor("note").single().state)
+        assertTrue(runCatching { repo.restore(id) }.isFailure)
+    }
+
+    @Test fun `a refund candidate of a foreign-currency payment is not created from the balance figure`() {
+        assertNull(FinanceParser.parse("M-PESA", "You paid USD 12.50 to NETFLIX. Avail bal TZS 1,200,000. Ref NFX12345"))
+        assertEquals(4_000L, FinanceParser.parse("M-PESA", "Salio lako jipya ni TZS 90,000. Umelipa TZS 4,000 kwa DUKA. Ref ABC12345")!!.amount)
+    }
+
     @Test fun `two equal payments notified by the same app both stay in review`() = runBlocking {
         val repo = FinanceRepository(db)
         source("one", "android_notification", "com.wallet"); source("two", "android_notification", "com.wallet")

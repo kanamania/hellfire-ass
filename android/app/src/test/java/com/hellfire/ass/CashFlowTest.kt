@@ -85,4 +85,10 @@ class CashFlowTest {
             Recurring.cashFlow(Recurring.forecast(emptyList(), Long.MAX_VALUE, now), income, now)
         }
     }
+    @Test fun `a salary a few days late still counts as expected income`() {
+        val late = TaskTime.parse("2026-11-27 07:00")
+        val income = Recurring.detect(listOf(salary("2026-08-25"), salary("2026-09-25"), salary("2026-10-25")), late, "INCOME")
+        val bills = listOf(bill("Rent", 900_000, "2026-12-01 09:00"))
+        assertEquals(2_450_000 + 300_000 - 900_000, Recurring.cashFlowEnd(Recurring.forecast(bills, 300_000, late), income, late))
+    }
 }
