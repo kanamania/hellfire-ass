@@ -44,6 +44,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                 "reschedule <task> to <when>; log cash <item> <amount> (or nimelipa bodaboda elfu tano); log income <item> <amount> (or nimepokea 50000 kutoka kwa Juma); " +
                 "use template <name>; email <address> about <subject>: <body>; whatsapp <number>: <body>.")
             AskRouting.brief(lower) -> brief(lower.contains("evening") || lower.contains("jioni"))
+            com.hellfire.ass.insights.MoneyInsights.route(lower) != null ->
+                Answer(com.hellfire.ass.insights.MoneyInsights.answer(com.hellfire.ass.insights.MoneyInsights.route(lower)!!, com.hellfire.ass.insights.MoneyInsights.load(app), lower, clock.millis()))
             lower.contains(Regex("\\b(balance|balances|salio)\\b")) -> {
                 val accounts = app.database.finances().allAccounts()
                 Answer(if (accounts.isEmpty()) "No accounts saved." else accounts.map { "${it.label}: ${Money.display(app.database.finances().balance(it.id))}" }.joinToString("\n") + "\nBalances reflect approved ledger entries only; opening balances require evidence and review.")
@@ -60,7 +62,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                 val dao = app.database.finances()
                 val categories = dao.categories()
                 val selection = try { FinanceQuestion.parse(query, clock.instant(), dao.allAccounts(),
-                    (categories + listOf("Food", "Groceries", "Transport", "Fuel", "Utilities", "Rent", "Business", "Family", "Airtime", "Fees", "Other")).distinct(), financeContext(), app.database.contacts().all()) }
+                    (categories + listOf("Food", "Groceries", "Transport", "Fuel", "Utilities", "Rent", "Business", "Family", "Airtime", "Cash-out", "Fees", "Other")).distinct(), financeContext(), app.database.contacts().all()) }
                     catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Please clarify the period or filters.") }
                 val totals = app.finances.summary(selection.start, selection.end, selection.category, selection.accountId, selection.merchant, selection.personKey)
                 lastFinance = selection
