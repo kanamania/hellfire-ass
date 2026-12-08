@@ -1,21 +1,33 @@
-# HellFire web access — public site (https://hellfire.example.org, Let's Encrypt). hellfire.example.org is the placeholder for the
-# owner's domain; it appears only on the lines marked DOMAIN below and is replaced once at install time (see Install).
-# Install (owner checklist is in README → Web access → Public domain):
-#   sudo mkdir -p /var/www/certbot
-#   sed 's/hellfire\.example\.org/YOUR.DOMAIN/g' web/nginx/hellfire.public.conf | sudo tee /etc/nginx/sites-available/hellfire.public.conf >/dev/null
-#   First certificate: comment out the 443 server block, enable the site, `sudo nginx -t && sudo systemctl reload nginx`, run
-#   `sudo certbot certonly --webroot -w /var/www/certbot -d YOUR.DOMAIN`, restore the block, reload again.
-#   sudo ln -s /etc/nginx/sites-available/hellfire.public.conf /etc/nginx/sites-enabled/
+# HellFire web access — public site template. Not installed as-is: tools/server-setup.sh renders @HELLFIRE_DOMAIN@ from its
+# --domain argument (the only place the domain is set) and installs the result as /etc/nginx/sites-available/hellfire.public.conf.
+# The "# BEGIN TLS" .. "# END TLS" part is left out until the Let's Encrypt certificate exists (first run only).
 # This file relies on the catch-all default_server blocks in hellfire.local.conf (keep that site enabled); every name
 # defined here is prefixed hf_pub_ so the two files can be loaded together.
 #
-# What the phone uses (one name, no extra DNS records or certificate names):
-#   Web mirror + sync   https://hellfire.example.org                    (/api/sync/*, /api/library/*)
-#   Theft guard         https://hellfire.example.org                    (/device/theft/* goes to the WhatsApp relay)
-#   WhatsApp relay      https://hellfire.example.org/whatsapp           (127.0.0.1:8080)
-#   Telegram relay      https://hellfire.example.org/telegram           (127.0.0.1:8081)
+# What the phone uses (one name, no extra DNS records or certificate names), with <domain> = the --domain value:
+#   Web mirror + sync   https://<domain>                    (/api/sync/*, /api/library/*)
+#   Theft guard         https://<domain>                    (/device/theft/* goes to the WhatsApp relay)
+#   WhatsApp relay      https://<domain>/whatsapp           (127.0.0.1:8080)
+#   Telegram relay      https://<domain>/telegram           (127.0.0.1:8081)
 # Only the exact relay routes below are forwarded; /health, API docs and everything else on the relays return 404 here.
 
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @HELLFIRE_DOMAIN@;
+    server_tokens off;
+
+    # Let's Encrypt http-01 challenge (certbot --webroot -w /var/www/certbot).
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# BEGIN TLS
 # Sign-in guessing on the web site and pairing-page loads: 10 requests/minute (burst 5) per address.
 map $uri $hf_pub_login_key {
     default "";
@@ -41,30 +53,14 @@ map $relay $hf_pub_upstream {
 }
 
 server {
-    listen 80;
-    listen [::]:80;
-    server_name hellfire.example.org;       # DOMAIN
-    server_tokens off;
-
-    # Let's Encrypt http-01 challenge (certbot --webroot -w /var/www/certbot).
-    location /.well-known/acme-challenge/ {
-        root /var/www/certbot;
-        default_type text/plain;
-    }
-    location / {
-        return 301 https://$host$request_uri;
-    }
-}
-
-server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name hellfire.example.org;       # DOMAIN
+    server_name @HELLFIRE_DOMAIN@;
     server_tokens off;
 
-    ssl_certificate     /etc/letsencrypt/live/hellfire.example.org/fullchain.pem;   # DOMAIN
-    ssl_certificate_key /etc/letsencrypt/live/hellfire.example.org/privkey.pem;     # DOMAIN
+    ssl_certificate     /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/privkey.pem;  
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_session_tickets off;
     ssl_session_cache shared:hf_pub_ssl:1m;
@@ -127,3 +123,4 @@ server {
         proxy_set_header X-Forwarded-Host $host;
     }
 }
+# END TLS
