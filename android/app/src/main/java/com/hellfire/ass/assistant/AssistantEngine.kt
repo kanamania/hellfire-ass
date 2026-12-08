@@ -36,6 +36,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             return@withContext Answer(LocalAssistant(clock).answer(query))
         val command = try { AssistantCommands.parse(query, clock.instant()) } catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Command not understood.") }
         if (command != null) return@withContext propose(command)
+        BrainDump.text(query)?.let { return@withContext brainDump(it) }
         if (!AskRouting.skipNews(lower)) app.news.ask(query, clock.millis())?.let { news ->
             return@withContext Answer(news.text, news.eventIds.map { "news:$it" })
         }
@@ -124,6 +125,14 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         val sw = com.hellfire.ass.ui.UiLanguage.code == "sw"
         return Answer(digest.text() + if (batch.isEmpty()) "" else if (sw) "\nKazi ${batch.size} zilizochelewa zinaweza kuhamishwa hadi Jumatatu 09:00. Kagua orodha kisha thibitisha."
             else "\n${batch.size} slipped task(s) can move to Monday 09:00. Review the list, then confirm.", batch = batch)
+    }
+
+    private fun brainDump(text: String): Answer {
+        val result = BrainDump.parse(text, clock.millis())
+        val sw = com.hellfire.ass.ui.UiLanguage.code == "sw"
+        if (result.items.isEmpty() && result.needsDetail.isEmpty()) return Answer(if (sw) "Sikupata kitu cha kuhifadhi. Andika kila jambo na wakati au kiasi." else "I found nothing to save. Include a time or an amount for each item.")
+        val left = result.needsDetail.takeIf { it.isNotEmpty() }?.let { (if (sw) "\nHaikuongezwa (ongeza wakati au kiasi): " else "\nNot added (add a time or amount): ") + it.joinToString("; ") { c -> c.take(60) } }.orEmpty()
+        return Answer((if (sw) "Mawazo: vitu ${result.items.size} vya kukagua. Hakuna kilichohifadhiwa bado." else "Brain dump: ${result.items.size} item(s) to review. Nothing is saved yet.") + left, batch = result.items)
     }
 
     suspend fun grounded(query: String): Answer = interpret(query, answer(query))
