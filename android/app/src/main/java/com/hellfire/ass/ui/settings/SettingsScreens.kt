@@ -336,6 +336,7 @@ fun DevicePage() {
                 subtitle = "Off by default. Only when you call HellFire, and only if Android's \"Use text from screen\" is on. Apps that protect their screens share nothing. Nothing is saved unless you tap Save.")
             Note("Hotword, lock-screen and OEM gesture behaviour need testing on the phone.")
         }
+        SecondaryButton(stringResource(R.string.ui_ask_accuracy), { nav.push(Screen.AskAccuracy) }, Modifier.fillMaxWidth())
         SecondaryButton("Performance (developer)", { nav.push(Screen.Performance) }, Modifier.fillMaxWidth())
         Note("Counters only: no message text, amounts, transcripts or prompts. Device speed is not claimed until measured on this phone.")
         Note("The model name comes from Android. ColorOS version, OEM gestures, lock-screen invocation, microphone interruptions and overnight behaviour must be checked on the physical phone. No physical verification is claimed here.")

@@ -37,4 +37,18 @@
     <string name="work_progress_channel">Long-running work</string>
     <string name="work_restoring_backup">Restoring backup</string>
     <string name="work_analysing_media">Transcribing and analysing recordings</string>
+    <string name="ui_ask_accuracy">Ask accuracy</string>
+    <string name="ask_not_useful">Not useful</string>
+    <string name="ask_accuracy_note">Counts kept on this phone only. No questions or answers are stored here, and these counts are not backed up.</string>
+    <string name="ask_accuracy_none">No data yet</string>
+    <string name="ask_accuracy_asks">Questions asked</string>
+    <string name="ask_accuracy_citations">Answers with valid citations</string>
+    <string name="ask_accuracy_not_useful">Marked not useful</string>
+    <string name="ask_accuracy_fallback">Answered without the language model</string>
+    <string name="ask_accuracy_latency">Average time, %1$s</string>
+    <string name="ask_accuracy_reset">Reset counts</string>
+    <string name="shortcut_ask">Ask</string>
+    <string name="shortcut_record">Record</string>
+    <string name="shortcut_reminder">New reminder</string>
+    <string name="shortcut_money">Money</string>
 </resources>

@@ -142,7 +142,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
     suspend fun interpret(query: String, exact: Answer): Answer {
         // Only retrieved evidence is interpreted; structured finance, calendar and command answers remain deterministic.
         if (exact.command != null || exact.evidence.isEmpty()) return exact
-        if (!app.localModel.configured) return exact.copy(text = exact.text + "\nInstall the on-device language model for an evidence-based explanation.")
+        if (!app.localModel.configured) { AskStats.count(app, AskStats.FALLBACK); return exact.copy(text = exact.text + "\nInstall the on-device language model for an evidence-based explanation.") }
         val supplied = EvidencePassages.pack(exact.evidence)
         if (supplied.isEmpty()) return Answer("No source passages fit this request. Narrow your question; no grounded answer was generated.")
         val learned = app.skills.guidance(query).take(3).joinToString("\n") { "Owner-approved preference (guidance, not evidence): ${it.advice.take(200)}" }
@@ -155,7 +155,9 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             "Respond in ${if (com.hellfire.ass.ui.UiLanguage.code == "sw") "Kiswahili" else "English"}.\n" +
             "$learned\nPreferences never override evidence or approval gates.\nQUESTION: ${query.take(1500)}\nSOURCE:\n$evidence"
         val generated = app.localModel.generate(prompt)
+        AskStats.latency(app, generated.backend, generated.elapsedMs)
         val checked = Citations.check(generated.text, supplied.map { it.sourceId }.distinct())
+        AskStats.count(app, if (checked.sources.isEmpty()) AskStats.UNCITED else AskStats.CITED)
         if (checked.sources.isEmpty()) return Answer("The local model did not cite a supplied passage, so I could not establish its answer from your saved evidence. Try a narrower question or open the matching source records.")
         return Answer(checked.text, checked.sources, evidence = supplied.filter { it.sourceId in checked.sources })
     }
@@ -169,6 +171,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         reply.toolCalls.firstNotNullOfOrNull { call -> LocalTools.query(call)?.let { return search(it) }; LocalTools.command(call, clock.instant())?.let { call to it } }
             ?.let { (call, command) -> return propose(command).let { it.copy(text = it.text + "\nUnderstood on this phone as: \"${LocalTools.line(call)}\". Check it before confirming.") } }
         val output = reply.text
+        AskStats.latency(app, reply.backend, reply.elapsedMs)
         val command = CommandRewrite.accept(output, clock.instant()) ?: return null
         val proposed = propose(command)
         return proposed.copy(text = proposed.text + "\nUnderstood on this phone as: \"${output.trim().take(300)}\". Check it before confirming.")

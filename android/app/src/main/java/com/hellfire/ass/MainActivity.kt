@@ -188,6 +188,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume(); refreshStatus()
+        LauncherShortcuts.publish(this)
         com.hellfire.ass.insights.AppPresence.resumed(this, System.currentTimeMillis())
         val app = application as HellFireApp
         app.refreshSmsCapture()

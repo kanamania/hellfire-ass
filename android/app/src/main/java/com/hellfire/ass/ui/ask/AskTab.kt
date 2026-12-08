@@ -41,6 +41,7 @@ import kotlinx.coroutines.*
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.AskHistory
+import com.hellfire.ass.assistant.AskStats
 import com.hellfire.ass.assistant.runConfirmedCommand
 import com.hellfire.ass.assistant.LocalVoiceInput
 import com.hellfire.ass.ui.money.ChipPicker
@@ -121,6 +122,7 @@ fun AskTab() {
         items += ChatItem.Question(q); input = ""
         val route = AskSession.route
         running = scope.launch {
+            AskStats.count(app, AskStats.ASKS)
             try {
                 if (route == null || route.model?.model == "grounded-local") {
                     val answer = withContext(Dispatchers.IO) { app.conversations.respond(q, "ask") }
@@ -128,7 +130,10 @@ fun AskTab() {
                     if (answer.batch.isNotEmpty()) items += ChatItem.Batch(answer.batch, if (answer.batch.all { it is OwnerCommand.TaskAction }) R.string.ed_batch_weekly else R.string.ed_batch_dump)
                     rememberLast(app, q, answer.text)
                 } else {
+                    val started = android.os.SystemClock.elapsedRealtime()
                     val result = withContext(Dispatchers.IO) { app.ai.generate(route.task, q, route.model) }
+                    AskStats.latency(app, result.provider.name.lowercase(), android.os.SystemClock.elapsedRealtime() - started)
+                    if (result.attempts.isNotEmpty()) AskStats.count(app, AskStats.FALLBACK)
                     items += ChatItem.Reply(AssistantEngine.Answer(result.generation.text +
                         if (result.generation.truncated) "\n\n" + context.getString(R.string.assistant_output_truncated) else ""),
                         context.getString(R.string.assistant_provider_status, result.provider.label, result.generation.model, usd(result.estimatedMicroUsd)) +
@@ -267,6 +272,8 @@ private suspend fun rememberLast(app: HellFireApp, question: String, answer: Str
 @Composable
 private fun AnswerCard(item: ChatItem.Reply, onSources: (List<String>) -> Unit, onSeeAll: () -> Unit) {
     val a = item.answer
+    val app = LocalEnv.current.app
+    var marked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth(0.92f).clip(RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).background(Hf.colors.surface)
             .border(1.dp, Hf.colors.outline, RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).padding(16.dp)
@@ -287,6 +294,7 @@ private fun AnswerCard(item: ChatItem.Reply, onSources: (List<String>) -> Unit, 
         } else Text(a.text, style = Hf.type.body.copy(lineHeight = 21.sp), color = Hf.colors.onSurface)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(item.via, Modifier.weight(1f), style = Hf.type.caption.copy(fontWeight = FontWeight.Normal), color = Hf.colors.muted)
+            if (!marked) QuietButton(stringResource(R.string.ask_not_useful), { marked = true; AskStats.count(app, AskStats.NOT_USEFUL) })
             if (a.sources.isNotEmpty()) Text(stringResource(R.string.assistant_source_count, a.sources.size), Modifier.heightIn(min = 48.dp).clip(CircleShape).clickableRow { onSources(a.sources) }.padding(horizontal = 8.dp, vertical = 12.dp),
                 style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.primary)
         }

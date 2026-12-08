@@ -39,4 +39,18 @@
     <string name="work_progress_channel">Kazi ndefu zinazoendelea</string>
     <string name="work_restoring_backup">Inarejesha nakala rudufu</string>
     <string name="work_analysing_media">Inaandika na kuchambua rekodi</string>
+    <string name="ui_ask_accuracy">Usahihi wa Uliza</string>
+    <string name="ask_not_useful">Haifai</string>
+    <string name="ask_accuracy_note">Hesabu zinahifadhiwa kwenye simu hii pekee. Hakuna maswali wala majibu yanayohifadhiwa hapa, na hesabu hizi hazichelezwi.</string>
+    <string name="ask_accuracy_none">Bado hakuna data</string>
+    <string name="ask_accuracy_asks">Maswali yaliyoulizwa</string>
+    <string name="ask_accuracy_citations">Majibu yenye marejeo sahihi</string>
+    <string name="ask_accuracy_not_useful">Yaliyowekwa alama haifai</string>
+    <string name="ask_accuracy_fallback">Yaliyojibiwa bila modeli ya lugha</string>
+    <string name="ask_accuracy_latency">Muda wa wastani, %1$s</string>
+    <string name="ask_accuracy_reset">Weka hesabu upya</string>
+    <string name="shortcut_ask">Uliza</string>
+    <string name="shortcut_record">Rekodi</string>
+    <string name="shortcut_reminder">Ukumbusho mpya</string>
+    <string name="shortcut_money">Pesa</string>
 </resources>

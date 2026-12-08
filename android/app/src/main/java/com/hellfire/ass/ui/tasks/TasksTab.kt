@@ -75,6 +75,10 @@ fun TasksTab() {
     LaunchedEffect(proposals.map { it.sourceId }) {
         sources = withContext(Dispatchers.IO) { proposals.mapNotNull { t -> app.database.events().find(t.sourceId)?.let { t.sourceId to it } }.toMap() }
     }
+    LaunchedEffect(Unit) {
+        // Launcher shortcut "New reminder": the add sheet opens with the next full hour.
+        if (nav.consume("new")) editing = TaskDraft(null, "", java.time.ZonedDateTime.now(TaskTime.zone).plusHours(1).withMinute(0).withSecond(0).withNano(0).toInstant().toEpochMilli(), "OWNER")
+    }
     LaunchedEffect(undo) { if (undo != null) { delay(6000); undo = null } }
     val today = Fmt.today()
     val endToday = Fmt.startOf(today.plusDays(1)); val startToday = Fmt.startOf(today)

@@ -50,7 +50,7 @@ enum class MainTab(@androidx.annotation.StringRes val label: Int, val icon: Imag
 
 /** Screens pushed over the tabs: back arrow, no bottom bar. */
 enum class Screen {
-    Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, Performance, Guard,
+    Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, Performance, AskAccuracy, Guard,
     Accounts, Budgets, Transaction, Source, Task, Message, MediaItem,
     Reports, ReportMoney, ReportCategory, ReportAccounts, ReportStatement, ReportCapture, FixSms, ReportTasks, ReportMessages, ReportMedia, ReportAi,
     Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy,
@@ -110,7 +110,7 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
                     "story" -> parts.getOrNull(1)?.let { push(Screen.NewsStory, it) }
                     "settings" -> push(Screen.NewsSettings)
                 } }
-            "tasks" -> tab(MainTab.Tasks)
+            "tasks" -> tab(MainTab.Tasks, if (parts.firstOrNull() == "new") "new" else null)
             "source" -> { tab(MainTab.Home); parts.firstOrNull()?.let { push(Screen.Source, it) } }
             "task" -> { tab(MainTab.Tasks); parts.firstOrNull()?.let { push(Screen.Task, it) } }
             "library" -> {
