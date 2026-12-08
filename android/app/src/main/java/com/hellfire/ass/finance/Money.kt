@@ -152,8 +152,42 @@ object SwahiliAmount {
             units[tokens.getOrNull(index)]?.let { count += it; index++ }
             if (count == 0L) return null
             total = Math.addExact(total, Math.multiplyExact(multiplier, count))
+            // What follows a group and is not a multiplier is its remainder below 100: "mia tano hamsini" is 550, "elfu moja tano" is 1,005.
+            if (index < tokens.size && tokens[index] !in multipliers) {
+                var rest = 0L
+                tens[tokens.getOrNull(index)]?.let { rest += it; index++ }
+                units[tokens.getOrNull(index)]?.let { rest += it; index++ }
+                if (rest == 0L) return null
+                total = Math.addExact(total, rest)
+            }
         }
         return total
+    }
+}
+
+/** English amounts as spoken or typed in words: "three thousand five hundred", "twenty-five thousand", "one million two hundred thousand". */
+object EnglishAmount {
+    private val small = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+        "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen").withIndex().associate { it.value to it.index.toLong() }
+    private val tens = listOf("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety").withIndex().associate { it.value to (it.index + 2) * 10L }
+
+    /** [tokens] are lower-case words; "and" and hyphens are allowed inside. Null unless every token is part of one number. */
+    fun parse(tokens: List<String>): Long? {
+        val words = tokens.flatMap { it.split('-') }.filter { it != "and" }
+        if (words.isEmpty()) return null
+        var total = 0L
+        var current = 0L
+        for (word in words) when {
+            word in small && word != "zero" -> current += small.getValue(word)
+            word in tens -> current += tens.getValue(word)
+            word == "hundred" -> current = Math.multiplyExact(if (current == 0L) 1 else current, 100L)
+            word == "thousand" || word == "million" -> {
+                total = Math.addExact(total, Math.multiplyExact(if (current == 0L) 1 else current, if (word == "thousand") 1_000L else 1_000_000L))
+                current = 0
+            }
+            else -> return null
+        }
+        return Math.addExact(total, current).takeIf { it > 0 }
     }
 }
 
@@ -176,8 +210,9 @@ object CashParser {
             else {
                 val tokens = plain.split(Regex("\\s+"))
                 // The longest run of number words at the end that reads as an amount; earlier number words belong to the description ("soda mbili elfu tatu").
-                val start = tokens.indices.firstOrNull { from -> SwahiliAmount.parse(tokens.drop(from).map(String::lowercase)) != null } ?: error(missing)
-                tokens.take(start).joinToString(" ") to SwahiliAmount.parse(tokens.drop(start).map(String::lowercase))!!
+                fun words(from: Int) = tokens.drop(from).map { it.lowercase() }.let { SwahiliAmount.parse(it) ?: EnglishAmount.parse(it) }
+                val start = tokens.indices.firstOrNull { from -> words(from) != null } ?: error(missing)
+                tokens.take(start).joinToString(" ") to words(start)!!
             }
             require(description.isNotEmpty() && value > 0) { missing }
             description to value
