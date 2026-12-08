@@ -73,6 +73,7 @@ interface TaskDao {
     @Query("SELECT * FROM assistant_task WHERE state = 'ACTIVE' ORDER BY dueAt") suspend fun active(): List<AssistantTask>
     /** Active and proposed tasks: what briefs and widgets show. Done and rejected history is not loaded. */
     @Query("SELECT * FROM assistant_task WHERE state IN ('ACTIVE', 'REVIEW') ORDER BY dueAt") suspend fun open(): List<AssistantTask>
+    @Query("SELECT completedAt FROM daily_review WHERE completedAt IS NOT NULL ORDER BY completedAt DESC LIMIT 60") suspend fun reviewCompletions(): List<Long>
     @Query("SELECT * FROM daily_review WHERE state='PENDING' ORDER BY day") suspend fun reviewsNow(): List<DailyReview>
     @Query("SELECT * FROM assistant_task WHERE id = :id") fun observe(id: String): Flow<AssistantTask?>
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
+import com.hellfire.ass.insights.Cadence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,6 +60,25 @@ class PhoneContacts(private val context: Context) {
             } ?: error("Contacts provider is unavailable")
             ContactChoice(current.displayName, current.lookupKey, handles.distinct())
         } catch (_: SecurityException) { null }
+    }
+
+    /** Birthdays saved on contacts. Read on demand and never stored; empty without the contacts permission. */
+    suspend fun birthdays(): List<Cadence.Birthday> = withContext(Dispatchers.IO) {
+        if (!granted()) return@withContext emptyList()
+        try {
+            val found = mutableListOf<Cadence.Birthday>()
+            resolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data.DISPLAY_NAME_PRIMARY, ContactsContract.CommonDataKinds.Event.START_DATE),
+                "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.CommonDataKinds.Event.TYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE, ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY.toString()), null)?.use { rows ->
+                var read = 0
+                while (read++ < 2000 && rows.moveToNext()) {
+                    val (month, day) = Cadence.parseBirthday(rows.getString(1)) ?: continue
+                    val name = rows.getString(0).orEmpty()
+                    if (name.isNotBlank()) found += Cadence.Birthday(name, month, day)
+                }
+            }
+            found
+        } catch (_: SecurityException) { emptyList() }
     }
 
     suspend fun presence(lookupKey: String): ContactPresence = withContext(Dispatchers.IO) {

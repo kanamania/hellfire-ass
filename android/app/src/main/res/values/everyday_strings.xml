@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weekly_channel">Weekly review</string>
+    <string name="weekly_title">HellFire Ass · weekly review</string>
+    <string name="vip_channel">VIP alerts</string>
+    <string name="vip_title">HellFire Ass · VIP</string>
+    <string name="vip_not_useful">Not useful</string>
+
+    <string name="ed_weekly">Weekly review</string>
+    <string name="ed_weekly_detail">One quiet notification a week: tasks done and slipped, spending, bills ahead and people to reply to</string>
+    <string name="ed_weekly_day">Day</string>
+    <string name="ed_weekly_hour">Time</string>
+    <string name="ed_vip_amount">Payments that may pass quiet hours</string>
+    <string name="ed_vip_amount_hint">From this amount in TZS · 0 = off</string>
+    <string name="ed_vip_amount_detail">VIP people are set on each person. Everything else waits for your brief or What did I miss.</string>
+    <string name="ed_save">Save</string>
+    <string name="ed_suggest_review">You usually finish the review around %1$s. Move it to %1$s?</string>
+    <string name="ed_suggest_brief">You usually start on tasks around %1$s. Move the morning brief to %2$s?</string>
+    <string name="ed_move">Move</string>
+
+    <string name="ed_vip">VIP</string>
+    <string name="ed_vip_detail">Their messages may pass quiet hours. Everything else waits for your brief.</string>
+    <string name="ed_cadence">Stay in touch</string>
+    <string name="ed_cadence_off">Off</string>
+    <string name="ed_cadence_7">Every week</string>
+    <string name="ed_cadence_14">Every 2 weeks</string>
+    <string name="ed_cadence_30">Every month</string>
+    <string name="ed_cadence_90">Every 3 months</string>
+    <string name="ed_cadence_note">If nothing is saved with this person for that long, the morning brief says so. Calls are not tracked. At most 2 a week.</string>
+
+    <string name="ed_away_title">While you were away</string>
+    <string name="ed_away_dismiss">Dismiss</string>
+
+    <string name="ed_week">Week</string>
+    <string name="ed_move_slipped">Move %1$d slipped tasks to Monday…</string>
+    <string name="ed_batch_weekly">Move slipped tasks to Monday 09:00</string>
+    <string name="ed_batch_dump">Brain dump: check each item</string>
+    <string name="ed_batch_confirm">Confirm selected (%1$d)</string>
+    <string name="ed_batch_discard">Discard</string>
+    <string name="ed_batch_saved">%1$d saved.</string>
+    <string name="ed_batch_failed">%1$d could not be applied: %2$s</string>
+    <string name="ed_batch_discarded">Discarded. Nothing was saved.</string>
+
+    <string name="ed_promised">Promised to you</string>
+    <string name="ed_promised_empty">Nothing promised to you is overdue.</string>
+    <string name="ed_draft_followup">Draft a follow-up</string>
+    <string name="ed_promised_note">A promise is shown when its date passed and nothing more came from that person. Drafts are saved for you to send; nothing is sent.</string>
+    <string name="ed_not_needed">Not needed</string>
+</resources>
