@@ -69,14 +69,15 @@ class CashFlowTest {
         assertTrue(line.detail!!.contains("1 bill(s) have no amount"))
     }
 
-    @Test fun `overdue bill is charged now and income outside the window is excluded`() {
+    @Test fun `overdue bill and late income are charged and credited now, income outside the window is excluded`() {
         val bills = listOf(bill("Late bill", 500_000, "2026-11-19 09:00"))
-        val income = listOf(RecurringPayment("Old salary", "Income", 900_000, 3, now - 2, now - 1, false),
+        val income = listOf(RecurringPayment("Late salary", "Income", 900_000, 3, now - 2, now - 1, false),
             RecurringPayment("Later salary", "Income", 900_000, 3, now - 2, now + 30 * 86_400_000L, false))
         val p = Recurring.cashFlow(Recurring.forecast(bills, 100_000, now), income, now)
         assertEquals(now, p.firstShortfallAt!!)
-        assertEquals(1, p.points.size)
-        assertEquals(-400_000L, p.end)
+        assertEquals(2, p.points.size) // the late salary counts at now; the one 30 days out does not
+        assertEquals(400_000L, p.largestShortfall)
+        assertEquals(500_000L, p.end)
     }
 
     @Test fun `cash flow refuses integer overflow`() {
