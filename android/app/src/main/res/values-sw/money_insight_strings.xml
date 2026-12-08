@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_cash_out">Kutoa pesa</string>
+    <string name="mi_worth_a_look">Angalia hili</string>
+    <string name="mi_dismiss">Ni sawa</string>
+    <string name="mi_payday">Hadi mshahara</string>
+    <string name="mi_fees_month">Ada za mwezi huu</string>
+    <string name="mi_bills_ahead">Bili zijazo (makadirio)</string>
+    <string name="mi_cheaper">Njia nafuu, kutoka ada zako</string>
+    <string name="mi_groups">Vikundi (VICOBA, kibati, mchango)</string>
+</resources>

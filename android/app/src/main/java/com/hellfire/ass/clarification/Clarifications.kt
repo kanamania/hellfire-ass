@@ -33,7 +33,7 @@ object Clarifications {
                 ?: ReviewChoices.read(app, key)
             val alias = payment.merchant?.let { db.finances().merchant(payment.provider, it) }
             val account = payment.accountId ?: saved?.first?.takeIf { db.finances().account(it) != null }
-            val categoryChoice = payment.category ?: saved?.second ?: alias?.category
+            val categoryChoice = payment.category ?: saved?.second ?: alias?.category ?: com.hellfire.ass.finance.FinanceParser.categoryHint(payment.kind, payment.evidence)
             db.finances().suggestReview(payment.id, account, categoryChoice)
             if (ClarificationPolicy.missingPayment(account, categoryChoice) || (payment.merchant != null && alias == null))
                 add(app, event, "PAYMENT", payment.id, now)

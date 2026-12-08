@@ -12,7 +12,7 @@ object AskRouting {
 
     /** "nipe taarifa ya matumizi wiki hii" is a spending question, not news. */
     fun skipNews(lower: String): Boolean = !explicitNews.containsMatchIn(lower) &&
-        (FinanceQuestion.isQuestion(lower) || tasks(lower) || CalendarAgendaLogic.question.containsMatchIn(lower))
+        (FinanceQuestion.isQuestion(lower) || com.hellfire.ass.insights.MoneyInsights.route(lower) != null || tasks(lower) || CalendarAgendaLogic.question.containsMatchIn(lower))
     fun brief(lower: String): Boolean = brief.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower)
     fun tasks(lower: String): Boolean = tasks.containsMatchIn(lower) || agenda.containsMatchIn(lower)
     /** Task lists for a generic "what do I have" also show that window's appointments. */

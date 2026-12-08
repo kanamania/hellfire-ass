@@ -51,7 +51,7 @@ object FinanceParser {
     private val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\.?\\s*($NUMBER)|(?<![\\p{L}\\p{N}])($NUMBER)\\s*(?:TZS|TShs?|Tsh|/=)")
     // Plain "Ref"/"Kumbukumbu" words may be followed by "number"/"namba"; the other keywords also precede ordinary words ("Transaction charges"), so their id needs a digit.
     private val reference = Regex("(?i)\\b(?:(?:ref(?:erence)?|kumbukumbu|muamala)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?!(?:number|namba|nambari|no|na|id)\\b)" +
-        "|(?:tid|txn|trans(?:action)?|receipt|risiti)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?=[A-Z0-9-]*[0-9]))([A-Z0-9-]{5,40})\\b")
+        "|(?:tid|txn|trans(?:action)?|receipt|risiti|control|ctrl|namba\\s+ya\\s+malipo)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?=[A-Z0-9-]*[0-9]))([A-Z0-9-]{5,40})\\b")
     // M-Pesa style "QK12ABC3D4 Confirmed." where the transaction ID leads the message without a keyword.
     private val leadingId = Regex("^\\s*([A-Z0-9]{8,12})\\.?\\s+(?i:confirmed|imethibitishwa|imekamilika)")
     private fun reference(text: String): String? = reference.find(text)?.groupValues?.get(1)
@@ -72,6 +72,14 @@ object FinanceParser {
         val value = balanceRegex.find(text)?.groupValues?.get(1) ?: return null
         val amount = runCatching { java.math.BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact() }.getOrNull() ?: return null
         return if (amount >= 0) provider to amount else null
+    }
+    private val airtime = Regex("(?i)\\b(airtime|bundles?|vifurushi|kifurushi|vocha|muda wa maongezi)\\b")
+    private val cashOut = Regex("(?i)\\b(withdraw(?:al|n|ed)?|cash[- ]?out|kutoa pesa|umetoa|umetolewa)\\b")
+    /** A starting category for an outgoing payment from its wording; the owner still confirms it. */
+    fun categoryHint(kind: String, text: String): String? = if (kind != "EXPENSE") null else when {
+        airtime.containsMatchIn(text) -> "Airtime"
+        cashOut.containsMatchIn(text) -> "Cash-out"
+        else -> null
     }
     fun parse(sender: String, text: String): ParsedFinance? {
         val provider = provider(sender, text) ?: return null

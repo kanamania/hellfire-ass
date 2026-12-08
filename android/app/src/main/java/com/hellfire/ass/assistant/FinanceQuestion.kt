@@ -11,7 +11,7 @@ data class FinanceQuestion(val start: Long, val end: Long, val income: Boolean, 
     val scope: String get() = listOfNotNull(category, accountLabel, merchant?.let { "Merchant: $it" }, personLabel?.let { "Person: $it" }).joinToString(" · ").ifEmpty { "All accounts and categories" }
 
     companion object {
-        fun isQuestion(text: String) = Regex("\\b(spend|spent|spending|expenses|income|earned|earn|matumizi|mapato|budget|bajeti)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        fun isQuestion(text: String) = Regex("\\b(spend|spent|spending|expenses|income|earned|earn|matumizi|mapato|budget|bajeti|airtime|bundles?|vifurushi|kifurushi|vocha|muda wa maongezi|cash-?out|withdrawals?|kutoa pesa)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)
         fun followUp(text: String) = Regex("^(and|what about|how about|na|je)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text.trim())
 
         fun parse(text: String, now: Instant, accounts: List<FinanceAccount>, categories: List<String>, previous: FinanceQuestion? = null, people: List<PersonContact> = emptyList()): FinanceQuestion {
@@ -43,7 +43,9 @@ data class FinanceQuestion(val start: Long, val end: Long, val income: Boolean, 
                 val pattern = a.label.lowercase(Locale.ROOT).split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotBlank).joinToString("[\\s-]*", transform = Regex::escape)
                 rest = rest.replace(Regex("(?<![\\p{L}\\p{N}])$pattern(?![\\p{L}\\p{N}])"), " ")
             }
-            val aliases = mapOf("chakula" to "Food", "usafiri" to "Transport", "mafuta" to "Fuel", "kodi" to "Rent", "ada" to "Fees")
+            val aliases = mapOf("chakula" to "Food", "usafiri" to "Transport", "mafuta" to "Fuel", "kodi" to "Rent", "ada" to "Fees",
+                "bundle" to "Airtime", "bundles" to "Airtime", "kifurushi" to "Airtime", "vifurushi" to "Airtime", "vocha" to "Airtime", "muda wa maongezi" to "Airtime",
+                "cash-out" to "Cash-out", "cashout" to "Cash-out", "cash out" to "Cash-out", "withdrawal" to "Cash-out", "withdrawals" to "Cash-out", "kutoa pesa" to "Cash-out")
             val choices = (categories.associateBy { it.lowercase(Locale.ROOT) } + aliases).toList().sortedByDescending { it.first.length }
             val foundCategories = mutableSetOf<String>()
             for ((word, category) in choices) {
