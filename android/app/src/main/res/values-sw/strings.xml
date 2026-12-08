@@ -28,4 +28,10 @@
     <string name="widget_budget_desc">Matumizi kulingana na bajeti ya mwezi</string>
     <string name="save_selected_text">Hifadhi kwenye HellFire</string>
     <string name="tile_ask">Uliza HellFire</string>
+    <string name="ui_server_domain">Kikoa cha seva</string>
+    <string name="ui_server_domain_hint">Jina la mwenyeji tu, mfano hellfire.example.com</string>
+    <string name="ui_server_domain_apply">Tumia kikoa hiki</string>
+    <string name="ui_server_domain_applied">Kikoa cha seva %1$s kimehifadhiwa. Ufikiaji wa wavuti, kituo cha ulinzi wa wizi na vituo vya WhatsApp na Telegram sasa vinakitumia; akaunti na tokeni zimebaki.</string>
+    <string name="ui_server_domain_note">Kikoa kimoja kinaendesha ufikiaji wa wavuti (https://kikoa), kituo cha ulinzi wa wizi (https://kikoa), kituo cha WhatsApp (/whatsapp) na kituo cha Telegram (/telegram). Tokeni na uunganishaji havibadilishwi. Bado unaweza kuweka anwani tofauti hapa chini.</string>
+    <string name="ui_gateway_url_hint">Hujazwa kutoka kwenye kikoa cha seva kikiwekwa</string>
 </resources>

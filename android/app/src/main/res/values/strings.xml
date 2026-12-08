@@ -26,4 +26,10 @@
     <string name="widget_budget_desc">One category\'s spending against its limit</string>
     <string name="save_selected_text">Save to HellFire</string>
     <string name="tile_ask">Ask HellFire</string>
+    <string name="ui_server_domain">Server domain</string>
+    <string name="ui_server_domain_hint">Host name only, e.g. hellfire.example.com</string>
+    <string name="ui_server_domain_apply">Use this domain</string>
+    <string name="ui_server_domain_applied">Server domain %1$s saved. Web access, the guard relay and the WhatsApp and Telegram relays now use it; accounts and tokens are kept.</string>
+    <string name="ui_server_domain_note">One domain drives web access (https://domain), the theft guard relay (https://domain), the WhatsApp relay (/whatsapp) and the Telegram relay (/telegram). Tokens and pairing are not changed. You can still enter a different address below.</string>
+    <string name="ui_gateway_url_hint">Filled from the server domain when one is set</string>
 </resources>

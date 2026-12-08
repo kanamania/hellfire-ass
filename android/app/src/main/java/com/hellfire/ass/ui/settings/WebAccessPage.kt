@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkManager
+import com.hellfire.ass.sync.ServerDomain
 import com.hellfire.ass.sync.WebSync
 import com.hellfire.ass.sync.WebProjectionPolicy
 import com.hellfire.ass.ui.*
@@ -28,6 +29,7 @@ fun WebAccessPage() {
     val immediate by manager.getWorkInfosForUniqueWorkFlow(WebSync.NOW).collectAsStateWithLifecycle(emptyList())
     var server by remember { mutableStateOf<String?>(null) }
     var url by remember { mutableStateOf("") }
+    var domain by remember { mutableStateOf(ServerDomain.get(app)) }
     var token by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -47,7 +49,7 @@ fun WebAccessPage() {
             legacySelection = config != null && WebProjectionPolicy.read(config) == null
             selectionLoaded = true
         }
-        if (url.isBlank()) url = server.orEmpty()
+        if (url.isBlank()) url = server ?: domain.takeIf { it.isNotBlank() }?.let(ServerDomain::web).orEmpty()
     }
     fun act(work: suspend () -> String) {
         busy = true
@@ -77,6 +79,17 @@ fun WebAccessPage() {
                     "Selection saved. Excluded server copies await deletion; check for a successful sync."
                 }
             }, Modifier.fillMaxWidth(), enabled = !busy && selectionLoaded)
+        }
+        SectionCard(stringResource(R.string.ui_server_domain)) {
+            HfTextField(domain, { domain = it.trim() }, stringResource(R.string.ui_server_domain), supporting = stringResource(R.string.ui_server_domain_hint))
+            PrimaryButton(stringResource(R.string.ui_server_domain_apply), {
+                act {
+                    val saved = ServerDomain.apply(app, domain)
+                    domain = saved; url = ServerDomain.web(saved)
+                    app.getString(R.string.ui_server_domain_applied, saved)
+                }
+            }, Modifier.fillMaxWidth(), enabled = !busy && ServerDomain.parse(domain) != null)
+            Note(stringResource(R.string.ui_server_domain_note))
         }
         SectionCard(if (server == null) "Connect your server" else "Change server") {
             HfTextField(url, { url = it }, "Server address", supporting = "https:// address of your HellFire web site")
