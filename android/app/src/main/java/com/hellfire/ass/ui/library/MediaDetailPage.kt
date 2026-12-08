@@ -303,7 +303,7 @@ internal fun SceneThumbnail(path: String?) {
     LaunchedEffect(path) {
         bitmap = withContext(Dispatchers.IO) {
             path?.takeIf { it.startsWith("intelligence-thumbs/") && !it.contains("..") }?.let {
-                android.graphics.BitmapFactory.decodeFile(java.io.File(app.cacheDir, it).path)
+                com.hellfire.ass.player.FrameScrubber.loadThumb(app, java.io.File(app.cacheDir, it))
             }
         }
     }

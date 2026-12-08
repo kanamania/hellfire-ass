@@ -48,6 +48,7 @@ class HellFirePlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        PlaybackFlags.skipMs.value = getSharedPreferences("player", 0).getLong("skip_ms", 10_000L)
         val dataSource = DefaultDataSource.Factory(this, VaultDataSource.Factory(app))
         val exo = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))

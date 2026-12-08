@@ -149,10 +149,12 @@ class PlayerShareReviewTest {
         val context: android.content.Context = RuntimeEnvironment.getApplication()
         val app = HellFireApp()
         org.robolectric.util.ReflectionHelpers.callInstanceMethod<Unit>(app, "attach", org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.content.Context::class.java, context))
+        org.robolectric.util.ReflectionHelpers.setField(app, "cipher\$delegate", lazyOf(com.hellfire.ass.security.PayloadCipher(javax.crypto.KeyGenerator.getInstance("AES").apply { init(256) }.generateKey())))
         val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
         val ref = FrameScrubber.writeThumb(app, bitmap, "synthetic-item", "bookmark")!!
         val file = FrameScrubber.thumbFile(app, ref)!!
         assertTrue(file.path.startsWith(app.noBackupFilesDir.path))
+        assertNotEquals("thumbnail must not be a plain JPEG", 0xFF.toByte(), file.readBytes()[0])
         FrameScrubber.deleteForItem(app, "synthetic-item")
         assertFalse(file.exists()); bitmap.recycle()
     }
