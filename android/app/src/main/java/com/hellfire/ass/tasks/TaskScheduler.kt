@@ -102,12 +102,12 @@ object TaskScheduler {
         val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
         try {
             val at = next.coerceAtLeast(now + 1000)
-            // An owner commitment uses the alarm-clock API: exact through Doze and shown as the next alarm.
-            if (exact && next == taskAlert) alarm.setAlarmClock(AlarmManager.AlarmClockInfo(at, openTask(app, null)), pending(app))
+            // An owner commitment uses the alarm-clock API: exact through Doze, shown as the next alarm, and it needs no exact-alarm permission.
+            if (next == taskAlert) alarm.setAlarmClock(AlarmManager.AlarmClockInfo(at, openTask(app, null)), pending(app))
             else if (exact) alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(app))
             else alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.coerceAtLeast(now + 1000), pending(app))
             app.database.communications().integration(if (alarmsBlocked) IntegrationState("REMINDERS", "PERMISSION_MISSING", now, "ALARM_CHANNEL_BLOCKED")
-                else IntegrationState("REMINDERS", if (exact) "EXACT_ALLOWED" else "BEST_EFFORT", now))
+                else IntegrationState("REMINDERS", if (exact || next == taskAlert) "EXACT_ALLOWED" else "BEST_EFFORT", now))
         } catch (_: SecurityException) {
             alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.coerceAtLeast(now + 1000), pending(app))
             app.database.communications().integration(IntegrationState("REMINDERS", "BEST_EFFORT", now, "EXACT_ACCESS_REVOKED"))
