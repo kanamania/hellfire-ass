@@ -1,10 +1,12 @@
 package com.hellfire.ass.sync
 
+import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.communications.ActionAudit
 import com.hellfire.ass.tasks.TaskScheduler
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.CancellationException
 import java.util.UUID
 
 /**
@@ -42,8 +44,13 @@ object WebCommands {
         val page = try { call.send("GET", "/api/sync/commands?after=0", null) }
             catch (e: WebSync.Rejected) { if (e.status == 404) return 0 else throw e }
         val list = page.optJSONArray("commands") ?: return 0
-        val outcomes = (0 until list.length()).map { list.getJSONObject(it) }.map { o ->
-            apply(app, Command(o.getLong("seq"), o.getString("kind"), o.getString("target")))
+        // One command that cannot be read or applied is rejected on its own; it must not block the others or the mirror.
+        val outcomes = (0 until list.length()).mapNotNull { i ->
+            val o = list.optJSONObject(i) ?: return@mapNotNull null
+            val seq = o.optLong("seq", -1).takeIf { it >= 0 } ?: return@mapNotNull null
+            try { apply(app, Command(seq, o.getString("kind"), o.getString("target"))) }
+            catch (e: CancellationException) { throw e }
+            catch (caught: Exception) { Diagnostics.warn(caught); Outcome(seq, "REJECTED", "Could not be applied on the phone") }
         }
         if (outcomes.isNotEmpty()) call.send("POST", "/api/sync/commands/results", JSONObject().put("results", JSONArray(outcomes.map {
             JSONObject().put("seq", it.seq).put("status", it.status).apply { it.result?.let { r -> put("result", r) } }

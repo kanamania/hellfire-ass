@@ -65,4 +65,23 @@ class WebCommandsTest {
         // A server without commands is skipped.
         assertEquals(0, WebCommands.sync(app) { _, _, _ -> throw WebSync.Rejected(404) })
     }
+
+    @Test fun `one unreadable command is rejected without blocking the others`() = runBlocking {
+        AssistantCommands.execute(app, OwnerCommand.Remind("remind me to pay rent tomorrow", "pay rent", System.currentTimeMillis() + 86_400_000))
+        val task = db.tasks().all().single()
+        val posted = mutableListOf<JSONObject>()
+        val server = WebSync.Call { method, path, body ->
+            when {
+                method == "GET" -> JSONObject().put("commands", JSONArray(listOf(
+                    JSONObject().put("seq", 1).put("kind", "task.done"),
+                    JSONObject().put("seq", 2).put("kind", "task.done").put("target", task.id))))
+                path.endsWith("/results") -> JSONObject().also { posted += body!! }
+                else -> error("unexpected $path")
+            }
+        }
+        assertEquals(1, WebCommands.sync(app, server))
+        assertEquals("DONE", db.tasks().task(task.id)!!.state)
+        val results = posted.single().getJSONArray("results")
+        assertEquals(listOf("REJECTED", "APPLIED"), (0 until results.length()).map { results.getJSONObject(it).getString("status") })
+    }
 }
