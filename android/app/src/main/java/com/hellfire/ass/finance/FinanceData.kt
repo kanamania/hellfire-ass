@@ -56,18 +56,20 @@ interface FinanceDao {
     @Query("SELECT * FROM finance_candidate WHERE state = 'REVIEW' ORDER BY occurredAt DESC") fun candidates(): Flow<List<FinanceCandidate>>
     @Query("SELECT * FROM finance_candidate WHERE id = :id") suspend fun findCandidate(id: String): FinanceCandidate?
     @Query("SELECT * FROM finance_candidate WHERE state = 'APPROVED' AND sourceId IN (:sources)") suspend fun approvedCandidatesFor(sources: List<String>): List<FinanceCandidate>
-    @Query("SELECT EXISTS(SELECT 1 FROM finance_candidate WHERE provider = :provider AND reference = :reference)") suspend fun hasReference(provider: String, reference: String): Boolean
-    @Query("SELECT sourceId FROM finance_candidate WHERE provider = :provider AND reference = :reference AND state = 'DUPLICATE'") suspend fun duplicateSources(provider: String, reference: String): List<String>
-    @Query("UPDATE finance_candidate SET state = 'DUPLICATE_LINKED' WHERE provider = :provider AND reference = :reference AND state = 'DUPLICATE'") suspend fun linkDuplicates(provider: String, reference: String)
+    @Query("SELECT EXISTS(SELECT 1 FROM finance_candidate WHERE provider = :provider AND reference = :reference AND kind = :kind)") suspend fun hasReference(provider: String, reference: String, kind: String): Boolean
+    @Query("SELECT sourceId FROM finance_candidate WHERE provider = :provider AND reference = :reference AND kind = :kind AND state = 'DUPLICATE'") suspend fun duplicateSources(provider: String, reference: String, kind: String): List<String>
+    @Query("UPDATE finance_candidate SET state = 'DUPLICATE_LINKED' WHERE provider = :provider AND reference = :reference AND kind = :kind AND state = 'DUPLICATE'") suspend fun linkDuplicates(provider: String, reference: String, kind: String)
     @Query("UPDATE finance_candidate SET state = :state WHERE id = :id") suspend fun candidateState(id: String, state: String)
     /**
      * Same payment already seen on a different channel (source kind or app, e.g. SMS vs SMS-app notification vs wallet
-     * push) within the window. A copy that is itself a duplicate resolves to its original, which is returned.
+     * push) within the window. Two payments never merge when their references differ, and a channel already
+     * seen for an original cannot match it again (a second SMS is a second payment, not a copy of the first notification). A copy that is itself a duplicate resolves to its original, which is returned.
      */
-    @Query("SELECT o.* FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId JOIN finance_candidate o ON o.id = COALESCE(c.duplicateOf, c.id) WHERE c.provider = :provider AND c.kind = :kind AND c.amount = :amount AND c.occurredAt BETWEEN :from AND :to AND (e.source != :source OR e.packageName != :packageName) AND (c.state IN ('REVIEW', 'APPROVED') OR (c.state IN ('DUPLICATE', 'DUPLICATE_LINKED') AND c.duplicateOf IS NOT NULL)) AND o.state IN ('REVIEW', 'APPROVED') ORDER BY ABS(c.occurredAt - :at) LIMIT 1")
-    suspend fun crossSourceMatch(provider: String, kind: String, amount: Long, at: Long, from: Long, to: Long, source: String, packageName: String): FinanceCandidate?
+    @Query("SELECT o.* FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId JOIN finance_candidate o ON o.id = COALESCE(c.duplicateOf, c.id) WHERE c.provider = :provider AND c.kind = :kind AND c.amount = :amount AND c.occurredAt BETWEEN :from AND :to AND (e.source != :source OR e.packageName != :packageName) AND (c.state IN ('REVIEW', 'APPROVED') OR (c.state IN ('DUPLICATE', 'DUPLICATE_LINKED') AND c.duplicateOf IS NOT NULL)) AND (:reference IS NULL OR c.reference IS NULL OR c.reference = :reference) AND NOT EXISTS (SELECT 1 FROM finance_candidate x JOIN source_event xe ON xe.id = x.sourceId WHERE (x.id = o.id OR x.duplicateOf = o.id) AND xe.source = :source AND xe.packageName = :packageName) AND o.state IN ('REVIEW', 'APPROVED') ORDER BY ABS(c.occurredAt - :at) LIMIT 1")
+    suspend fun crossSourceMatch(provider: String, kind: String, amount: Long, at: Long, from: Long, to: Long, source: String, packageName: String, reference: String?): FinanceCandidate?
     @Query("SELECT * FROM finance_candidate WHERE duplicateOf = :id AND state = 'DUPLICATE'") suspend fun duplicatesOf(id: String): List<FinanceCandidate>
     @Query("UPDATE finance_candidate SET state = :state WHERE duplicateOf = :id AND state = 'DUPLICATE'") suspend fun resolveDuplicatesOf(id: String, state: String)
+    @Query("UPDATE finance_candidate SET state = 'DUPLICATE' WHERE duplicateOf = :id AND state = 'REJECTED'") suspend fun restoreDuplicatesOf(id: String)
     @Query("SELECT * FROM ledger_entry ORDER BY occurredAt DESC, createdAt DESC LIMIT 100") fun entries(): Flow<List<LedgerEntry>>
     @Query("SELECT * FROM ledger_entry WHERE dedupeKey = :key") suspend fun byKey(key: String): LedgerEntry?
     @Query("SELECT * FROM ledger_entry WHERE id = :id") suspend fun entry(id: String): LedgerEntry?

@@ -18,7 +18,7 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         val account = requireNotNull(dao.account(accountId))
         require(account.currency == "TZS" && candidate.amount > 0 && candidate.fee >= 0)
         Math.addExact(candidate.amount, candidate.fee)
-        var key = NotificationNormalizer.sha256("$accountId|${candidate.provider}|${candidate.reference ?: candidate.id}")
+        var key = NotificationNormalizer.sha256("$accountId|${candidate.provider}|${candidate.kind}|${candidate.reference ?: candidate.id}")
         var existing = dao.byKey(key)
         // A reversed posting no longer counts; the corrected post gets a key derived from the reversed one, so it still dedupes.
         while (existing != null && dao.reversed(existing.id)) {
@@ -113,7 +113,7 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
     suspend fun recategorize(id: String, category: String): Unit = db.withTransaction {
         require(category.isNotBlank() && category.length <= 60)
         val entry = requireNotNull(dao.entry(id))
-        require(entry.reversesId == null && entry.kind != "FEE") { "Only original payments can be recategorised" }
+        require(entry.reversesId == null && entry.kind != "FEE" && !dao.reversed(id)) { "Only original payments can be recategorised" }
         require(dao.setCategory(id, category) == 1)
         db.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_LEDGER_RECATEGORIZE", category, System.currentTimeMillis()))
     }
@@ -150,14 +150,22 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
     /** Other sources of the same provider reference stay as evidence, out of the review queue. */
     private suspend fun linkReferenceDuplicates(ledgerId: String, candidate: FinanceCandidate) {
         val reference = candidate.reference ?: return
-        dao.duplicateSources(candidate.provider, reference).forEach { dao.evidence(LedgerEvidence(ledgerId, it)) }
-        dao.linkDuplicates(candidate.provider, reference)
+        dao.duplicateSources(candidate.provider, reference, candidate.kind).forEach { dao.evidence(LedgerEvidence(ledgerId, it)) }
+        dao.linkDuplicates(candidate.provider, reference, candidate.kind)
     }
 
     /** "Not a payment": the candidate and the copies of it seen in other sources leave the review queue. */
     suspend fun reject(candidateId: String): Unit = db.withTransaction {
         dao.candidateState(candidateId, "REJECTED")
         dao.resolveDuplicatesOf(candidateId, "REJECTED")
+    }
+
+    /** Undo of [reject], e.g. for a payment dismissed from the web: back to review with its copies. */
+    suspend fun restore(candidateId: String): Unit = db.withTransaction {
+        require(dao.findCandidate(candidateId)?.state == "REJECTED") { "Only a dismissed payment can be restored" }
+        dao.candidateState(candidateId, "REVIEW")
+        dao.restoreDuplicatesOf(candidateId)
+        db.communications().audit(ActionAudit(UUID.randomUUID().toString(), candidateId, "OWNER_CANDIDATE_RESTORED", "RESTORED", System.currentTimeMillis()))
     }
 
     /** Copies of one payment seen in another source become evidence of the posted entry. */
@@ -172,12 +180,12 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         val id = NotificationNormalizer.sha256("finance:$sourceId:0")
         if (dao.findCandidate(id) != null) return@withTransaction
         if (suppress(sourceId, text)) return@withTransaction
-        val referenced = parsed.reference != null && dao.hasReference(parsed.provider, parsed.reference)
+        val referenced = parsed.reference != null && dao.hasReference(parsed.provider, parsed.reference, parsed.kind)
         // An SMS and the notifications about it rarely share a parsed reference. Only a different channel (source kind
         // or app) counts, so two genuine equal payments arriving as two SMS both stay in review.
         val event = db.events().find(sourceId)
         val match = if (referenced || event == null) null else dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
-            occurredAt, occurredAt - CROSS_SOURCE_WINDOW, occurredAt + CROSS_SOURCE_WINDOW, event.source, event.packageName)
+            occurredAt, occurredAt - CROSS_SOURCE_WINDOW, occurredAt + CROSS_SOURCE_WINDOW, event.source, event.packageName, parsed.reference)
         val candidate = FinanceCandidate(id, sourceId, provider = parsed.provider, reference = parsed.reference, kind = parsed.kind,
             amount = parsed.amount, fee = parsed.fee, merchant = parsed.merchant, evidence = parsed.evidence, occurredAt = occurredAt,
             state = if (referenced || match != null) "DUPLICATE" else "REVIEW", duplicateOf = match?.id)
