@@ -91,6 +91,7 @@ def same(left: str, right: str) -> bool:
 
 
 access_log = logging.getLogger("uvicorn.error")
+MONITOR_SECONDS = 10
 PEER_RATE = 120
 DEVICE_RATE = 1200
 
@@ -114,6 +115,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS seen(id TEXT PRIMARY KEY, created INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY, payload BLOB NOT NULL, nonce_hash TEXT NOT NULL,
                 created INTEGER NOT NULL, status TEXT NOT NULL, approved INTEGER, external_id TEXT, error TEXT);
+            CREATE TABLE IF NOT EXISTS counters(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS rate(ip TEXT NOT NULL, minute INTEGER NOT NULL, count INTEGER NOT NULL,
                 PRIMARY KEY(ip, minute));
         """)
@@ -125,6 +127,11 @@ class Store:
             self.db.execute("DELETE FROM rate WHERE minute < ?", (minute - 2,))
             self.db.execute("INSERT INTO rate VALUES(?, ?, 1) ON CONFLICT(ip,minute) DO UPDATE SET count = count + 1", (key, minute))
             return self.db.execute("SELECT count FROM rate WHERE ip=? AND minute=?", (key, minute)).fetchone()[0] <= limit
+
+    def dropped_expired(self) -> int:
+        with self.lock:
+            row = self.db.execute("SELECT value FROM counters WHERE name='dropped_expired'").fetchone()
+        return row[0] if row else 0
 
     def seal(self, payload: bytes) -> str:
         key, nonce = secrets.token_bytes(32), secrets.token_bytes(12)
@@ -141,7 +148,10 @@ class Store:
                     self.db.execute("INSERT INTO inbox VALUES(?,?,?)", (identity, self.seal(json.dumps(event).encode()), now))
                     inserted += 1
             # Encrypted backlog has bounded retention. Seen fingerprints outlive acknowledgments.
-            self.db.execute("DELETE FROM inbox WHERE created < ?", (now - 7 * 86400,))
+            expired = self.db.execute("DELETE FROM inbox WHERE created < ?", (now - 7 * 86400,)).rowcount
+            if expired:
+                self.db.execute("INSERT INTO counters VALUES('dropped_expired', ?) ON CONFLICT(name) DO UPDATE SET value = value + ?",
+                                (expired, expired))
             self.db.execute("DELETE FROM seen WHERE created < ?", (now - 30 * 86400,))
             self.db.execute("DELETE FROM drafts WHERE created < ?", (now - 86400,))
         return inserted
@@ -206,9 +216,19 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
                 except Exception:
                     guard.smtp_error = True
                 try:
-                    await asyncio.wait_for(stop.wait(), timeout=10)
+                    await asyncio.wait_for(stop.wait(), timeout=MONITOR_SECONDS)
                 except asyncio.TimeoutError:
                     pass
+                if stop.is_set():
+                    break
+                if settings.whatsapp_transport in LINKED:
+                    # The inbox, not the worker's spool, is the single retention point, so drain while the phone is offline.
+                    try:
+                        for _ in range(20):
+                            if not await asyncio.to_thread(drain_spool, settings.web_state_directory, store, settings.whatsapp_transport):
+                                break
+                    except Exception:
+                        pass
         task = asyncio.create_task(monitor()) if guard else None
         try:
             yield
@@ -337,6 +357,10 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
                   "events": batch, "has_more": len(rows) > len(batch) or pending_spool}
         if settings.whatsapp_transport in LINKED:
             result["capture_status"] = capture_status(settings.web_state_directory)
+            expired = store.dropped_expired()
+            if expired:
+                # Messages deleted unacknowledged after seven days; the phone was offline too long.
+                result["capture_status"]["dropped_expired"] = expired
         return result
 
     @app.post("/device/events/ack")
