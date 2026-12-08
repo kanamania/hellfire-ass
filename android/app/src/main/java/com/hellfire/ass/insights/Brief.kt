@@ -37,7 +37,9 @@ data class BriefInputs(val evening: Boolean, val now: Long, val tasks: List<Assi
     /** Promises others made to the owner that passed their date unanswered. */
     val promises: List<OverduePromise> = emptyList(),
     /** Relationship nudges (person key to line) and birthday lines for the morning brief; already capped. */
-    val nudges: List<Pair<String, String>> = emptyList(), val birthdays: List<String> = emptyList(), val sw: Boolean = false)
+    val nudges: List<Pair<String, String>> = emptyList(), val birthdays: List<String> = emptyList(), val sw: Boolean = false,
+    /** Moon-dependent holiday dates the owner confirmed or moved (see [com.hellfire.ass.calendar.HolidayPrefs]). */
+    val holidayDates: Map<String, LocalDate> = emptyMap())
 
 /** This month's spending against one category budget (confirmed payments only). */
 data class BudgetStatus(val category: String, val budget: Long, val spent: Long, val pace: com.hellfire.ass.widgets.Pace)
@@ -75,6 +77,20 @@ object Briefs {
         }
     }
 
+    /** Holidays in the next 14 days (Eid and Maulid marked expected) and a salary that lands on a non-working day. */
+    private fun holidayLines(i: BriefInputs, day: LocalDate): List<BriefLine> {
+        val holidays = com.hellfire.ass.calendar.Holidays.between(day, day.plusDays(14), i.holidayDates).map {
+            BriefLine("${it.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH)} ${it.date.dayOfMonth} ${it.date.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH)} · ${it.name}",
+                if (it.expected) "expected date, not confirmed; banks closed" else "banks closed")
+        }
+        val salary = i.income.mapNotNull { r ->
+            val date = Instant.ofEpochMilli(r.nextAt).atZone(TaskTime.zone).toLocalDate()
+            if (date < day || date > day.plusDays(7)) null
+            else com.hellfire.ass.calendar.Holidays.shiftHint(date, i.holidayDates)?.let { BriefLine("Expected income ${Fmt.day(r.nextAt)} $it", "it may arrive on the previous working day or the next one") }
+        }
+        return holidays + salary
+    }
+
     fun build(i: BriefInputs): Brief {
         val day = Instant.ofEpochMilli(i.now).atZone(TaskTime.zone).toLocalDate()
         val start = Fmt.startOf(day); val end = Fmt.startOf(day.plusDays(1)); val end2 = Fmt.startOf(day.plusDays(2))
@@ -110,7 +126,8 @@ object Briefs {
             section("Today", (overdue + today).take(8).map { taskLine(it, i.now, withDay = it.dueAt < start) }
                 .ifEmpty { listOf(BriefLine("Nothing due today.", link = "hellfire://tasks")) })
             section("Bills", billsSoon.take(6).map {
-                BriefLine(it.title.take(90), listOfNotNull(it.amount?.let(Money::display), "due ${Fmt.day(it.dueAt)}").joinToString(" · "), "hellfire://task/${it.id}", warn = it.dueAt < i.now)
+                val shift = com.hellfire.ass.calendar.Holidays.shiftHint(Instant.ofEpochMilli(it.dueAt).atZone(TaskTime.zone).toLocalDate(), i.holidayDates)
+                BriefLine(it.title.take(90), listOfNotNull(it.amount?.let(Money::display), "due ${Fmt.day(it.dueAt)}", shift).joinToString(" · "), "hellfire://task/${it.id}", warn = it.dueAt < i.now || shift != null)
             } + listOfNotNull(cashFlowLine(i)))
             section("Money", money)
             section("Money checks", moneyChecks)
@@ -144,6 +161,7 @@ object Briefs {
             BriefLine(CalendarAgendaLogic.whenText(it) + " · " + it.title,
                 if (it in conflicts) "OVERLAP" else null, it.sourceId?.let { id -> "hellfire://source/$id" }, it in conflicts)
         })
+        section("Public holidays", holidayLines(i, day))
         section("Capture", capture)
 
         val parts = if (i.evening) listOfNotNull("Spent ${Money.display(i.spent)} today",
@@ -181,7 +199,7 @@ object Briefs {
             waiting, Debts.balances(app.database.debts().all()), Recurring.forecast(tasks, balance, now), CaptureGaps.check(app, now), app.calendar.agenda(start, Fmt.startOf(day.plusDays(8))),
             budgets(app, day), Recurring.detect(dao.entriesBetween(now - 130 * DAY, now + 1), now, "INCOME"),
             runCatching { MoneyInsights.load(app).let { MoneyInsights.briefLines(it, now, Recurring.detect(it.entries, now, "INCOME")) } }.getOrDefault(emptyList()),
-            promises, nudges, birthdays, sw))
+            promises, nudges, birthdays, sw, com.hellfire.ass.calendar.HolidayPrefs.confirmed(app)))
     }
 
     suspend fun budgets(app: HellFireApp, day: java.time.LocalDate): List<BudgetStatus> {

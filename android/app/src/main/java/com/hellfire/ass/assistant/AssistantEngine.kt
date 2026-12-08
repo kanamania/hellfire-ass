@@ -33,7 +33,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         require(query.length <= 2000)
         val lower = query.trim().lowercase(Locale.ROOT)
         if (lower in setOf("hello", "hi", "hellfire", "habari", "hujambo", "time", "saa ngapi", "what time is it", "what time is it?"))
-            return@withContext Answer(LocalAssistant(clock).answer(query))
+            return@withContext Answer(LocalAssistant(clock, com.hellfire.ass.ui.UiLanguage.code == "sw").answer(query))
         val command = try { AssistantCommands.parse(query, clock.instant()) } catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Command not understood.") }
         if (command != null) return@withContext propose(command)
         BrainDump.text(query)?.let { return@withContext brainDump(it) }
@@ -106,7 +106,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                 val window = if ("upcoming" in lower || "next meeting" in lower || "next appointment" in lower) clock.millis() to today.plusDays(8).atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()
                     else QueryDates.range(lower, clock.instant())
                 if (window.second - window.first > 32 * 86_400_000L) Answer("Choose a calendar window of at most 32 days.")
-                else { val agenda = app.calendar.agenda(window.first, window.second); Answer(agenda.text(), agenda.events.mapNotNull { it.sourceId }.distinct()) }
+                else { val agenda = app.calendar.agenda(window.first, window.second)
+                    Answer(agenda.text() + com.hellfire.ass.calendar.Holidays.text(window.first, window.second, com.hellfire.ass.calendar.HolidayPrefs.confirmed(app)), agenda.events.mapNotNull { it.sourceId }.distinct()) }
             }
             CommandRewrite.looksLikeInstruction(lower) && app.localModel.configured -> rewrite(query)
                 ?: search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))
