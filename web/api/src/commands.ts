@@ -12,6 +12,8 @@ export const COMMAND_KINDS = ['task.done', 'task.snooze', 'candidate.dismiss'] a
 const KIND_SET = new Set<string>(COMMAND_KINDS);
 const RESULTS = new Set(['APPLIED', 'STALE', 'REJECTED']);
 const PULL_LIMIT = 200;
+/** A command the phone has not picked up within this window is stale: the owner's intent is out of date. */
+export const COMMAND_TTL_MS = 24 * 60 * 60 * 1000;
 
 function parseCommand(body: unknown): { kind: string; target: string } {
   const { kind, target } = (body ?? {}) as { kind?: unknown; target?: unknown };
@@ -31,8 +33,13 @@ export class CommandService {
     return { seq: Number(rows[0].seq), status: 'PENDING' };
   }
 
+  private async expire() {
+    await this.db.pool.query("UPDATE command SET status = 'STALE', result = 'Expired before the phone synced' WHERE status = 'PENDING' AND at < $1", [Date.now() - COMMAND_TTL_MS]);
+  }
+
   /** Recent commands and their outcome, for the site to show "waiting for the phone" or what happened. */
   async recent() {
+    await this.expire();
     const { rows } = await this.db.pool.query('SELECT seq, at, kind, target, status, result FROM command ORDER BY seq DESC LIMIT 100');
     return { commands: rows.map((row) => ({ ...row, seq: Number(row.seq), at: Number(row.at) })) };
   }
@@ -40,6 +47,7 @@ export class CommandService {
   async pending(after: unknown) {
     const cursor = after === undefined || after === '' ? 0 : typeof after === 'string' && /^\d{1,16}$/.test(after) ? Number(after) : null;
     if (cursor === null) throw new BadRequestException('invalid after');
+    await this.expire();
     const { rows } = await this.db.pool.query("SELECT seq, at, kind, target FROM command WHERE status = 'PENDING' AND seq > $1 ORDER BY seq LIMIT $2", [cursor, PULL_LIMIT]);
     return { commands: rows.map((row) => ({ ...row, seq: Number(row.seq), at: Number(row.at) })) };
   }

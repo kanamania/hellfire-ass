@@ -10,7 +10,10 @@ const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
 /** Format: scrypt:<salt base64>:<key base64>. No `$`, which Compose would interpolate in .env. */
+export const MIN_PASSWORD_LENGTH = 12;
+
 export function hashPassword(password: string): string {
+  if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`Use a password of at least ${MIN_PASSWORD_LENGTH} characters.`);
   const salt = randomBytes(16);
   const key = scryptSync(password, salt, 32, SCRYPT);
   return ['scrypt', salt.toString('base64'), key.toString('base64')].join(':');
@@ -25,6 +28,23 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const expected = Buffer.from(key, 'base64');
   const actual = await scryptAsync(password, Buffer.from(salt, 'base64'), expected.length, SCRYPT);
   return timingSafeEqual(actual, expected);
+}
+
+/**
+ * Global login backoff on top of the per-visitor throttle (a single owner password, so any source guessing counts).
+ * After FREE_FAILURES consecutive failures, logins are refused for 1 minute, doubling per further failure up to 1 hour.
+ * In memory: a restart clears it. A success resets it.
+ */
+export class LoginBackoff {
+  static readonly FREE_FAILURES = 10;
+  private failures = 0;
+  private lockedUntil = 0;
+  locked(now = Date.now()): boolean { return now < this.lockedUntil; }
+  failed(now = Date.now()): void {
+    this.failures++;
+    if (this.failures >= LoginBackoff.FREE_FAILURES) this.lockedUntil = now + Math.min(60_000 * 2 ** (this.failures - LoginBackoff.FREE_FAILURES), 3_600_000);
+  }
+  succeeded(): void { this.failures = 0; this.lockedUntil = 0; }
 }
 
 /** Stateless owner session: `<expiry ms>.<hmac>`. Changing SESSION_SECRET signs everyone out. */
@@ -97,5 +117,10 @@ export class VisitorThrottlerGuard extends ThrottlerGuard {
   protected override async getTracker(request: Record<string, any>): Promise<string> {
     const visitor = request.headers?.['x-real-ip'];
     return typeof visitor === 'string' && visitor ? visitor : request.ip;
+  }
+
+  /** Keep Retry-After (the library page backs off on it) but do not advertise the limits to unauthenticated callers. */
+  protected override setResponseHeader(response: Record<string, any>, name: string, value: string | number): void {
+    if (name.startsWith('Retry-After')) super.setResponseHeader(response, name, value);
   }
 }
