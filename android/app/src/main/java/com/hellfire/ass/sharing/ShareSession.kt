@@ -119,11 +119,13 @@ object ShareSession {
             val output = File(dir, neutralName(plan, index, items.size))
             val step = try {
                 app.media.withPlainCopy(item) { plain -> exportOne(context, plain, output, plan, index, approved, rects, mode, muteRangesMs) }
-            } catch (error: Exception) {
+            } catch (error: Throwable) {
+                if (error is Error && error !is OutOfMemoryError) throw error
                 Diagnostics.warn(error)
                 output.delete()
                 discard(app, exportIds, files)
                 val message = when (error) {
+                    is OutOfMemoryError -> "The file is too large to prepare on this phone. Nothing was shared."
                     is SecurityException -> "Media read permission is not granted. Nothing was shared."
                     is java.io.FileNotFoundException -> "The original could not be opened. Nothing was shared."
                     else -> "Export failed. The original was not changed. Nothing was shared."

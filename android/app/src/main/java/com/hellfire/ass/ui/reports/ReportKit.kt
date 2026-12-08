@@ -62,8 +62,8 @@ fun ReportScaffold(
     var view by remember { mutableStateOf(if (chart == null) "Table" else prefs.getString("view_$id", "Chart")!!) }
     var sheet by remember { mutableStateOf("") }
     PushedPage(title, breadcrumb = breadcrumb, actions = {
-        if (filterSheet != null) IconCircleButton(HfIcons.Filter, "Filter", { sheet = "filter" })
-        if (export != null) IconCircleButton(HfIcons.Export, "Export", { sheet = "export" })
+        if (filterSheet != null) IconCircleButton(HfIcons.Filter, stringResource(R.string.ui_filter), { sheet = "filter" })
+        if (export != null) IconCircleButton(HfIcons.Export, stringResource(R.string.ui_export_action), { sheet = "export" })
     }) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             HfChip(ReportRange.range.label, { sheet = "range" }, style = ChipStyle.Selected)

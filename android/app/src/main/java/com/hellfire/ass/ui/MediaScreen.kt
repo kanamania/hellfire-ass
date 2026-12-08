@@ -30,7 +30,6 @@ import java.io.FileNotFoundException
 @Composable
 fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: () -> Unit, initialSelected: String? = null) {
     val nav = LocalNav.current
-    val items by remember { app.database.media().items() }.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -41,6 +40,9 @@ fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: (
     var exporting by remember { mutableStateOf<MediaItem?>(null) }
     var playback by remember { mutableStateOf<Job?>(null) }
     var itemPages by remember { mutableIntStateOf(0) }
+    val totalItems by remember { app.database.media().count() }.collectAsStateWithLifecycle(initialValue = 0)
+    val items by remember(itemPages) { app.database.media().recent(visibleWindow(Int.MAX_VALUE, itemPages)) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val selectedItem by remember(selected) { selected?.let { app.database.media().observe(it) } ?: kotlinx.coroutines.flow.flowOf(null) }.collectAsStateWithLifecycle(initialValue = null)
     var segmentPages by remember { mutableIntStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -166,12 +168,11 @@ fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: (
     SectionCard(if (initialSelected == null) "Originals" else null) {
     if (playback != null) OutlinedButton(onClick = { playback?.cancel() }) { Text(stringResource(R.string.ui_stop_playback)) }
     if (initialSelected == null) {
-        Text("${items.size} originals kept encrypted", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-        val shownItems = visibleWindow(items.size, itemPages)
-        items.take(shownItems).forEach { item -> ListRow(item.name, subtitle = item.kind.lowercase().replace('_', ' ') + " · " + mediaStatus(item.state, item.error), chevron = true, onClick = { selected = item.id }) }
-        if (shownItems < items.size) TextButton(onClick = { itemPages++ }) { Text("Show more originals") }
+        Text("$totalItems originals kept encrypted", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+        items.forEach { item -> ListRow(item.name, subtitle = item.kind.lowercase().replace('_', ' ') + " · " + mediaStatus(item.state, item.error), chevron = true, onClick = { selected = item.id }) }
+        if (items.size < totalItems) TextButton(onClick = { itemPages++ }) { Text("Show more originals") }
     }
-    items.firstOrNull { it.id == selected }?.let { item -> key(item.id) {
+    selectedItem?.let { item -> key(item.id) {
         val segments by remember(item.id) { app.database.media().segments(item.id) }.collectAsStateWithLifecycle(initialValue = emptyList())
         var name by remember { mutableStateOf(item.name) }
         var date by remember { mutableStateOf(item.recordedAt?.let(TaskTime::display).orEmpty()) }

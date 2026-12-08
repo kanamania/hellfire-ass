@@ -39,6 +39,11 @@ import com.hellfire.ass.player.FrameScrubber
  *    no-backup storage, deleted when the block returns (and swept by [recover] after a crash).
  */
 class MediaVault(private val app: HellFireApp) {
+    companion object {
+        /** Only provider-granted content: URIs are accepted from outside the app (share, drag and drop); file: and others are refused. */
+        fun isExternalUri(uri: Uri) = uri.scheme == "content"
+    }
+
     private val lock = Mutex()
     suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }
     val directory get() = File(app.filesDir, "media").apply { mkdirs() }
@@ -51,6 +56,7 @@ class MediaVault(private val app: HellFireApp) {
     /** Copy a content/file URI into managed storage. [kind] is the legacy purpose (defaults to the ContentKind name). */
     suspend fun capture(uri: Uri, origin: CaptureOrigin, syncEnabled: Boolean = defaultSync(origin), kind: String? = null,
         contentKind: ContentKind? = null): MediaItem = withContext(Dispatchers.IO) {
+        require(isExternalUri(uri)) { "Only content: URIs can be imported." }
         var name = "Selected media"
         app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) name = it.getString(0).orEmpty().take(200).ifBlank { name }

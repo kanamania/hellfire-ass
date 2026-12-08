@@ -2,6 +2,7 @@
 
 package com.hellfire.ass.ui.drawer
 
+import com.hellfire.ass.media.MediaVault
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
@@ -18,6 +19,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -85,12 +89,14 @@ fun DrawerHost() {
             override fun onDrop(event: DragAndDropEvent): Boolean = acceptDrop(event)
         }
     }
+    val handleDescription = stringResource(R.string.ui_drawer_handle)
     BackHandler(DrawerController.expanded) { DrawerController.collapse() }
     Box(Modifier.fillMaxSize()) {
         val align = if (side == "left") Alignment.CenterStart else Alignment.CenterEnd
         Box(
             Modifier.align(align).offset(y = handleY.dp).padding(vertical = 8.dp)
-                .size(width = 28.dp, height = 72.dp)
+                .size(width = 48.dp, height = 72.dp)
+                .semantics(mergeDescendants = true) { contentDescription = handleDescription; role = androidx.compose.ui.semantics.Role.Button }
                 .background(Hf.colors.primary, RoundedCornerShape(if (side == "left") 0.dp else 14.dp, if (side == "left") 14.dp else 0.dp, if (side == "left") 14.dp else 0.dp, if (side == "left") 0.dp else 14.dp))
                 .dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropTarget)
                 .pointerInput(side) {
@@ -220,7 +226,7 @@ private fun pasteExplicit(context: android.content.Context): String? {
 }
 
 private fun clipPart(item: ClipData.Item, context: android.content.Context): DropPart? {
-    item.uri?.let { return DropPart.UriPart(it, name = it.lastPathSegment ?: "Dropped file", mime = context.contentResolver.getType(it).orEmpty()) }
+    item.uri?.let { if (!MediaVault.isExternalUri(it)) return null; return DropPart.UriPart(it, name = it.lastPathSegment ?: "Dropped file", mime = context.contentResolver.getType(it).orEmpty()) }
     val text = item.text?.toString()?.takeIf { it.isNotBlank() } ?: return null
     return DropPart.Text(text.take(60_000))
 }

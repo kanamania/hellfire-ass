@@ -62,7 +62,8 @@ fun RecoveryPage() {
     val queues by remember { app.database.events().queueSummary() }.collectAsStateWithLifecycle(emptyList())
     val audits by remember { app.database.events().audits() }.collectAsStateWithLifecycle(emptyList())
     val connections by remember { app.database.communications().integrations() }.collectAsStateWithLifecycle(emptyList())
-    val media by remember { app.database.media().items() }.collectAsStateWithLifecycle(emptyList())
+    val failedMedia by remember { app.database.media().failedCount() }.collectAsStateWithLifecycle(0)
+    val attentionMedia by remember { app.database.media().needsAttention(20) }.collectAsStateWithLifecycle(emptyList())
     var refresh by remember { mutableIntStateOf(0) }
     val snapshot = remember(refresh) { Triple(ModelUpdates.state(app).status, WebSync.readStatus(app), DriveBackupWork.readStatus(app)) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -90,8 +91,8 @@ fun RecoveryPage() {
         }
         SectionCard(stringResource(R.string.ui_models_and_recordings)) {
             Note(snapshot.first.ifEmpty { stringResource(R.string.ui_no_model_download_status_recorded) })
-            Note("${media.count { it.state.contains("FAIL") }} " + stringResource(R.string.ui_recordings_need_attention))
-            media.filter { it.state.contains("FAIL") || it.state == "QUEUED" || it.state == "WAITING" }.take(20).forEach { item ->
+            Note("$failedMedia " + stringResource(R.string.ui_recordings_need_attention))
+            attentionMedia.forEach { item ->
                 ListRow(item.name, subtitle = mediaStatus(item.state, item.error), chevron = true, onClick = { nav.push(Screen.MediaItem, item.id) })
             }
             SecondaryButton(stringResource(R.string.ui_choose_models), { nav.push(Screen.LocalModels) })

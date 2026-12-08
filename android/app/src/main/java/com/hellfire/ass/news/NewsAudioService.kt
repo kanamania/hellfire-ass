@@ -35,7 +35,7 @@ class NewsAudioService : Service() {
         }
         try {
             getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel(CHANNEL, "News briefing playback", NotificationManager.IMPORTANCE_LOW))
+                .createNotificationChannel(NotificationChannel(CHANNEL, text(R.string.news_channel), NotificationManager.IMPORTANCE_LOW))
             startForeground(NOTIFICATION_ID, notification(NewsAudio.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } catch (caught: Exception) {
             Diagnostics.warn(caught)
@@ -52,6 +52,7 @@ class NewsAudioService : Service() {
 
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
 
+    private fun text(id: Int, vararg args: Any) = com.hellfire.ass.ui.UiLanguage.context(this).getString(id, *args)
     private fun action(action: String, code: Int) =
         PendingIntent.getService(this, code, Intent(this, NewsAudioService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
 
@@ -59,19 +60,19 @@ class NewsAudioService : Service() {
         val link = s.briefingId?.let { "hellfire://news/briefing/" + Uri.encode(it) } ?: "hellfire://news"
         val open = PendingIntent.getActivity(this, 60, Intent(this, MainActivity::class.java).setData(Uri.parse(link)),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val toggle = if (s.playing) Notification.Action.Builder(null, "Pause", action(ACTION_PAUSE, 61)).build()
-            else Notification.Action.Builder(null, "Resume", action(ACTION_RESUME, 62)).build()
+        val toggle = if (s.playing) Notification.Action.Builder(null, text(R.string.news_pause), action(ACTION_PAUSE, 61)).build()
+            else Notification.Action.Builder(null, text(R.string.news_resume), action(ACTION_RESUME, 62)).build()
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_hellfire)
-            .setContentTitle("HellFire Ass news briefing")
-            .setContentText(if (s.count > 0) "Story ${s.index + 1} of ${s.count} · ${s.title}" else s.title)
+            .setContentTitle(text(R.string.news_notification_title))
+            .setContentText(if (s.count > 0) text(R.string.news_story_of, s.index + 1, s.count, s.title) else s.title)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
             .setOngoing(s.playing)
             .setOnlyAlertOnce(true)
             .addAction(toggle)
-            .addAction(Notification.Action.Builder(null, "Next", action(ACTION_NEXT, 63)).build())
-            .addAction(Notification.Action.Builder(null, "Stop", action(ACTION_STOP, 64)).build())
+            .addAction(Notification.Action.Builder(null, text(R.string.news_next), action(ACTION_NEXT, 63)).build())
+            .addAction(Notification.Action.Builder(null, text(R.string.news_stop), action(ACTION_STOP, 64)).build())
             .setStyle(Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2))
             .build()
     }

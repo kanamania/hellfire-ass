@@ -206,7 +206,7 @@ fun CategoryReport(arg: String) {
     var sort by remember { mutableStateOf<Pair<Int, Boolean>?>(0 to false) }
     val (entries, accounts) = ledger ?: (emptyList<LedgerEntry>() to emptyList())
     val all = posted(entries, accounts)
-    val dayFmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM yyyy", java.util.Locale.ENGLISH)
+    val dayFmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM yyyy", UiLanguage.locale)
     val (title, crumb, items, spendingOnly) = when {
         arg.startsWith("day:") -> java.time.LocalDate.parse(arg.removePrefix("day:")).let { d ->
             val r = DateRange.of(d, d)

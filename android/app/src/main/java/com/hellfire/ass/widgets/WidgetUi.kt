@@ -1,5 +1,7 @@
 package com.hellfire.ass.widgets
 
+import com.hellfire.ass.R
+import com.hellfire.ass.ui.UiLanguage
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -127,7 +129,7 @@ fun Gap(h: Int = 6) = Spacer(GlanceModifier.height(h.dp))
 fun Unavailable(title: String, link: String) = WidgetCard(link) {
     Head(title)
     Gap()
-    Meta("Open HellFire to load this.", maxLines = 2)
+    Meta(UiLanguage.context(LocalContext.current).getString(R.string.w_open_to_load), maxLines = 2)
 }
 
 // ---------------- Bitmaps (Glance cannot draw shapes) ----------------

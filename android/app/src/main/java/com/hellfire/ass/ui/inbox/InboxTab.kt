@@ -53,9 +53,9 @@ fun InboxTab() {
     val messages by remember(query, limit) { db.communications().inbox(query, limit) }.collectAsStateWithLifecycle(emptyList())
     val drafts by remember { db.communications().drafts() }.collectAsStateWithLifecycle(emptyList())
     val events by remember(query, limit) { db.events().inbox(query, limit) }.collectAsStateWithLifecycle(emptyList())
-    val media by remember { db.media().items() }.collectAsStateWithLifecycle(emptyList())
+    val media by remember(query, limit) { db.media().inbox(query, limit) }.collectAsStateWithLifecycle(emptyList())
     val candidates by remember { db.finances().candidates() }.collectAsStateWithLifecycle(emptyList())
-    val tasks by remember { db.tasks().tasks() }.collectAsStateWithLifecycle(emptyList())
+    val taskReviewIds by remember { db.tasks().reviewSourceIds() }.collectAsStateWithLifecycle(emptyList())
     LaunchedEffect(query) { limit = 100 }
     var items by remember { mutableStateOf<List<InboxItem>>(emptyList()) }
     var sending by remember { mutableStateOf<OutboundDraft?>(null) }
@@ -65,12 +65,12 @@ fun InboxTab() {
     LaunchedEffect(drafts) { accountLabels = withContext(Dispatchers.IO) { runCatching { Accounts.labels(app.secrets) }.getOrDefault(emptyMap()) } }
     val focusDraft = remember { nav.consumePrefix("draft:") }
 
-    LaunchedEffect(messages, events, media, candidates, tasks, accountLabels) {
+    LaunchedEffect(messages, events, media, candidates, taskReviewIds, accountLabels) {
         items = withContext(Dispatchers.IO) {
             // With more than one account, each message names the inbox or WhatsApp account it belongs to.
             fun via(accountId: String) = accountLabels[accountId]?.takeIf { accountLabels.size > 1 }?.let { " · $it" }.orEmpty()
             val review = candidates.map { it.sourceId }.toSet()
-            val taskReview = tasks.filter { it.state == "REVIEW" }.map { it.sourceId }.toSet()
+            val taskReview = taskReviewIds.toSet()
             val sourceIds = messages.map { it.sourceId } + events.map { it.event.id } + media.mapNotNull { it.sourceId }
             val evidenceGroups = sourceIds.chunked(500).flatMap { db.finances().evidenceGroups(it) }.associate { it.sourceId to it.groupId }
             val posted = sourceIds.chunked(500).flatMap { db.finances().evidenced(it) }.toSet()
@@ -102,7 +102,7 @@ fun InboxTab() {
                     when { e.securitySensitive -> "Security code hidden"; !e.contentAvailable -> "Content not shared by Android"; else -> EventText.body(f).take(200) },
                     e.occurredAt, e.id, t, tone, Route(Screen.Source, e.id), evidenceGroups[e.id]?.let { "payment:$it" } ?: ("${channel.name}:" + (f["sender_hint"]?.firstOrNull() ?: f["title"]?.firstOrNull() ?: e.packageName)))
             }
-            val fromMedia = media.filter { query.isBlank() || it.name.contains(query, true) || it.summary.contains(query, true) }.map { m ->
+            val fromMedia = media.map { m ->
                 InboxItem("media:${m.id}", if (m.kind == "CALL_RECORDING") Channel.CALL else Channel.OTHER, m.name,
                     when (m.kind) { "CALL_RECORDING" -> "Call recording"; "IN_PERSON_AUDIO" -> "Conversation"; "VOICE_NOTE" -> "Voice note"; else -> m.kind.lowercase() } +
                         " · " + when (m.state) { "RETAINED" -> "kept encrypted"; "QUEUED", "PROCESSING" -> "analysing"; "DONE", "INDEXED" -> "analysed"; else -> m.state.lowercase() },
@@ -116,9 +116,9 @@ fun InboxTab() {
     val pending = drafts.filter { it.state == "DRAFT" }.let { list -> focusDraft?.let { id -> list.sortedByDescending { it.id == id } } ?: list }
     ScrollPage(gap = 14.dp) {
         ScreenHeader(stringResource(R.string.ui_inbox)) {
-            IconCircleButton(HfIcons.Alarm, "Waiting on", { nav.push(Screen.Waiting) })
-            IconCircleButton(HfIcons.Search, "Search", { search = if (search == null) "" else null })
-            IconCircleButton(HfIcons.Plus, "New message", { editing = ReplyDraft() })
+            IconCircleButton(HfIcons.Alarm, stringResource(R.string.ui_waiting_on), { nav.push(Screen.Waiting) })
+            IconCircleButton(HfIcons.Search, stringResource(R.string.ui_search_action), { search = if (search == null) "" else null })
+            IconCircleButton(HfIcons.Plus, stringResource(R.string.ui_new_message), { editing = ReplyDraft() })
         }
         ListRow(stringResource(R.string.drawer_inbox), subtitle = stringResource(R.string.drawer_saved), chevron = true) {
             nav.push(LibraryRoutes.universalInbox())

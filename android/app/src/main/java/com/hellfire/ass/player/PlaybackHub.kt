@@ -27,7 +27,8 @@ object PlaybackHub {
     private var future: ListenableFuture<MediaController>? = null
 
     fun connect(context: Context): ListenableFuture<MediaController> {
-        future?.let { if (!it.isCancelled) return it }
+        // A finished controller that lost its service connection is replaced, not reused.
+        future?.let { f -> if (!f.isCancelled && (!f.isDone || runCatching { f.get().isConnected }.getOrDefault(false))) return f }
         val app = context.applicationContext
         val token = SessionToken(app, ComponentName(app, HellFirePlaybackService::class.java))
         return MediaController.Builder(app, token).buildAsync().also { future = it }
@@ -115,7 +116,7 @@ object PlaybackHub {
         val builder = androidx.media3.common.MediaItem.Builder()
             .setMediaId(item.id)
             .setUri(playbackUri(item))
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(item.name).setArtist("HellFire Ass").build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(PlaybackLogic.sessionTitle(item, UiLanguage.context(app).getString(R.string.ui_private_recording))).setArtist("HellFire Ass").build())
         if (item.storage == StorageMode.MANAGED.name && app.media.file(item.id).isFile) {
             val pcm = runCatching { app.media.reader(item).use { it.pcm } }.getOrDefault(false)
             if (pcm) builder.setMimeType(androidx.media3.common.MimeTypes.AUDIO_WAV)

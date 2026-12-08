@@ -33,6 +33,10 @@ enum class RepeatMode { OFF, ONE, ALL }
 data class Outgoing(val itemId: String, val positionMs: Long, val completed: Boolean)
 
 object PlaybackLogic {
+    /** Title for the media session and lock-screen notification; call and conversation recordings are named after people or numbers. */
+    fun sessionTitle(item: com.hellfire.ass.media.MediaItem, generic: String): String =
+        if (item.kind == "CALL_RECORDING" || item.kind == "IN_PERSON_AUDIO" || item.origin == "CALL_FOLDER") generic else item.name
+
     const val NEAR_END_MS = 1_500L
     const val TIMELINE_DRAW_LIMIT = 2_000
     const val TICK_MS = 300L

@@ -50,6 +50,9 @@ import com.hellfire.ass.ui.components.SecondaryButton
 import com.hellfire.ass.ui.components.SectionCard
 import com.hellfire.ass.ui.theme.Hf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -85,6 +88,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
     var locked by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var scrub by remember { mutableStateOf<Long?>(null) }
+    var scrubJob by remember { mutableStateOf<Job?>(null) }
     var thumb by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var waveform by remember { mutableStateOf<WaveformResult?>(null) }
     var kinds by remember { mutableStateOf(setOf(MarkerKind.BOOKMARK, MarkerKind.AI, MarkerKind.CHAPTER, MarkerKind.SCENE)) }
@@ -104,7 +108,6 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
     var inPip by remember { mutableStateOf(activity?.isInPictureInPictureMode == true) }
     val aspect by PlaybackFlags.videoAspect.collectAsState()
     val listState = rememberLazyListState()
-    val skip = remember { context.getSharedPreferences("player", 0).getLong("skip_ms", 10_000L) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         val media = item
         if (media != null && MediaReadAccess.granted(granted)) scope.launch { open(app, controller, media, startMs) { started = true } }
@@ -113,7 +116,6 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
     /** Live position for actions; the published flow can lag by one tick. */
     fun now(): Long = controller?.currentPosition?.coerceAtLeast(0) ?: position
 
-    LaunchedEffect(Unit) { PlaybackFlags.skipMs.value = skip }
     LaunchedEffect(itemId) {
         controller = runCatching { PlaybackHub.controller(context) }.onFailure { connectError = context.getString(R.string.ui_playback_session_could_not_start) }.getOrNull()
         edits = PlayerStore.transcriptEdits(app, itemId)
@@ -182,15 +184,27 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
             controllerInsets.show(WindowInsetsCompat.Type.systemBars())
         }
     }
-    val lines = PlayerStore.lines(transcript, edits)
-    val shownLines = PlaybackLogic.filterTranscript(lines, query)
-    val active = PlaybackLogic.segmentIndexAt(lines, scrub ?: position)
-    val visibleBookmarks = bookmarks.filter { !it.hidden }
-    val freeSegments = segments.filter { segment -> bookmarks.none { it.segmentId == segment.id } }
-    val activeRow = PlaybackLogic.transcriptListIndex(visibleBookmarks.size + freeSegments.size + 1, shownLines, lines.getOrNull(active)?.id)
-    LaunchedEffect(activeRow) { activeRow?.let { listState.animateScrollToItem(it) } }
-    val markers = PlaybackLogic.timeline(bookmarks, segments, kinds)
-    val drawn = PlaybackLogic.drawMarkers(markers)
+    // The position ticks every 300 ms; only the active-line lookup depends on it, the rest is remembered.
+    val lines = remember(transcript, edits) { PlayerStore.lines(transcript, edits) }
+    val shownLines = remember(lines, query) { PlaybackLogic.filterTranscript(lines, query) }
+    val activeId by remember(lines) { derivedStateOf { lines.getOrNull(PlaybackLogic.segmentIndexAt(lines, scrub ?: position))?.id } }
+    val visibleBookmarks = remember(bookmarks) { bookmarks.filter { !it.hidden } }
+    val freeSegments = remember(bookmarks, segments) { val covered = bookmarks.mapNotNull { it.segmentId }.toSet(); segments.filter { it.id !in covered } }
+    val activeRow by remember(shownLines, visibleBookmarks, freeSegments) { derivedStateOf { PlaybackLogic.transcriptListIndex(visibleBookmarks.size + freeSegments.size + 1, shownLines, activeId) } }
+    // Follow the playing line, but leave the list alone for a while after the owner scrolls it.
+    var pauseFollowUntil by remember { mutableLongStateOf(0L) }
+    var followScrolling by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { if (it && !followScrolling) pauseFollowUntil = System.currentTimeMillis() + 10_000 }
+    }
+    LaunchedEffect(activeRow) {
+        val row = activeRow ?: return@LaunchedEffect
+        if (System.currentTimeMillis() < pauseFollowUntil) return@LaunchedEffect
+        followScrolling = true
+        try { listState.animateScrollToItem(row) } finally { followScrolling = false }
+    }
+    val markers = remember(bookmarks, segments, kinds) { PlaybackLogic.timeline(bookmarks, segments, kinds) }
+    val drawn = remember(markers) { PlaybackLogic.drawMarkers(markers) }
     val ab by PlaybackFlags.ab.collectAsState()
     fun shareClip(startMs: Long, endMs: Long) = nav.push(LibraryRoutes.shareWithAi(itemId, startMs, endMs))
 
@@ -235,8 +249,10 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
             Slider(shown, {
                 scrub = it.toLong()
                 val media = item
-                if (media != null) scope.launch { thumb = FrameScrubber.frame(app, media, it.toLong()) }
+                // One frame job at a time, video only; a newer drag position replaces the pending one.
+                if (media != null && video) { scrubJob?.cancel(); scrubJob = scope.launch { thumb = FrameScrubber.frame(app, media, it.toLong()) } }
             }, Modifier.fillMaxWidth(), valueRange = 0f..span, onValueChangeFinished = {
+                scrubJob?.cancel()
                 scrub?.let { controller?.seekTo(it) }
                 scrub = null
             })
@@ -286,10 +302,10 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
             VolumeBrightness(activity)
             TrackRow(controller, tracks, scope, app, itemId)
             if (queue.size > 1) {
-                Text("Queue", style = Hf.type.caption, color = Hf.colors.muted)
+                Text(stringResource(R.string.ui_queue), style = Hf.type.caption, color = Hf.colors.muted)
                 queue.forEachIndexed { index, name ->
-                    val label = "${index + 1}. ${name.ifBlank { "Untitled" }}"
-                    Text(if (index == queueIndex) "· $label" else label, Modifier.fillMaxWidth().clickable { controller?.seekTo(index, C.TIME_UNSET) },
+                    val label = "${index + 1}. ${name.ifBlank { stringResource(R.string.ui_untitled) }}"
+                    Text(if (index == queueIndex) "· $label" else label, Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { controller?.seekTo(index, C.TIME_UNSET) }.wrapContentHeight(Alignment.CenterVertically),
                         color = if (index == queueIndex) Hf.colors.primary else Hf.colors.onSurface, maxLines = 1)
                 }
             }
@@ -370,7 +386,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
             })
             searchNote?.let { Note(it) }
             for (hit in hits) {
-                Text("${PlaybackLogic.formatTimestamp(hit.startMs)} ${hit.text}", Modifier.clickable { controller?.seekTo(hit.startMs) }, color = Hf.colors.onSurface)
+                Text("${PlaybackLogic.formatTimestamp(hit.startMs)} ${hit.text}", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { controller?.seekTo(hit.startMs) }, color = Hf.colors.onSurface)
             }
             SecondaryButton(stringResource(R.string.ui_bookmark), {
                 title = ""
@@ -382,7 +398,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             BookmarkThumb(app, bookmark.thumbnailPath)
-                            Text("${PlaybackLogic.formatTimestamp(bookmark.startMs)} ${bookmark.title.ifBlank { stringResource(R.string.ui_bookmark) }} · ${bookmark.origin}", Modifier.clickable { controller?.seekTo(bookmark.startMs) }, color = Hf.colors.onSurface)
+                            Text("${PlaybackLogic.formatTimestamp(bookmark.startMs)} ${bookmark.title.ifBlank { stringResource(R.string.ui_bookmark) }} · ${bookmark.origin}", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { controller?.seekTo(bookmark.startMs) }.wrapContentHeight(Alignment.CenterVertically), color = Hf.colors.onSurface)
                         }
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
                             TextButton({ controller?.seekTo(bookmark.startMs) }) { Text(stringResource(R.string.ui_seek)) }
@@ -395,7 +411,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     }
                 }
                 items(freeSegments, key = { "seg-${it.id}" }) { segment ->
-                    Text("${segment.kind} ${PlaybackLogic.formatTimestamp(segment.startMs)} ${segment.title.ifBlank { segment.description }}", Modifier.clickable { controller?.seekTo(segment.startMs) }, color = Hf.colors.onSurface)
+                    Text("${segment.kind} ${PlaybackLogic.formatTimestamp(segment.startMs)} ${segment.title.ifBlank { segment.description }}", Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { controller?.seekTo(segment.startMs) }.wrapContentHeight(Alignment.CenterVertically), color = Hf.colors.onSurface)
                     Row {
                         TextButton({
                             scope.launch {
@@ -408,8 +424,8 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                 }
                 item { Text(stringResource(R.string.ui_transcript), style = Hf.type.cardTitle, color = Hf.colors.onSurface) }
                 items(shownLines, key = { it.id }) { line ->
-                    val on = line.id == lines.getOrNull(active)?.id
-                    Column(Modifier.background(if (on) Hf.colors.primaryContainer else Color.Transparent).clickable { controller?.seekTo(line.startMs) }.padding(4.dp)) {
+                    val on = line.id == activeId
+                    Column(Modifier.background(if (on) Hf.colors.primaryContainer else Color.Transparent).heightIn(min = 48.dp).clickable(role = Role.Button) { controller?.seekTo(line.startMs) }.padding(4.dp)) {
                         Text("${line.speaker} ${PlaybackLogic.formatTimestamp(line.startMs)}", style = Hf.type.caption, color = Hf.colors.muted)
                         Text(line.text, color = Hf.colors.onSurface)
                         Row {
@@ -450,7 +466,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     HfTextField(title, { title = it }, stringResource(R.string.ui_title))
                     HfTextField(note, { note = it }, stringResource(R.string.ui_notes))
                     for (category in categories.take(12)) {
-                        Text(category.name, Modifier.clickable { editor = draft.copy(categoryId = category.id) }, color = if (draft.categoryId == category.id) Hf.colors.primary else Hf.colors.onSurface)
+                        Text(category.name, Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { editor = draft.copy(categoryId = category.id) }.wrapContentHeight(Alignment.CenterVertically), color = if (draft.categoryId == category.id) Hf.colors.primary else Hf.colors.onSurface)
                     }
                 }
             },

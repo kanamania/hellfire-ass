@@ -126,9 +126,9 @@ object ImageOrientation {
             ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.preScale(-1f, 1f)
             ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
             ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.preScale(1f, -1f)
-            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.postRotate(90f); matrix.preScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
             ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postRotate(270f); matrix.preScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(270f); matrix.postScale(-1f, 1f) }
             ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
             else -> return source
         }
@@ -198,13 +198,18 @@ object ImageSanitizer {
         val inputBytes = input.readBytes()
         val originalHits = ImagePrivacyScan.scan(inputBytes)
         if (!recognized(inputBytes)) return fail(output, "The file is not a supported image. Nothing was shared.", originalHits)
-        val decoded = decode(input) ?: return fail(output, "Could not decode the image. Nothing was shared.", originalHits)
-        val oriented = ImageOrientation.bake(decoded.first, decoded.second)
-        val redacted = if (rects.isEmpty()) oriented else ImageRedaction.apply(oriented, rects, mode)
-        val encoded = encode(redacted, mime) ?: return fail(output, "Could not re-encode the image. Nothing was shared.", originalHits)
-        if (redacted !== decoded.first && redacted !== oriented) redacted.recycle()
-        if (oriented !== decoded.first) oriented.recycle()
-        decoded.first.recycle()
+        val encoded = try {
+            val decoded = decode(input) ?: return fail(output, "Could not decode the image. Nothing was shared.", originalHits)
+            val oriented = ImageOrientation.bake(decoded.first, decoded.second)
+            if (oriented !== decoded.first) decoded.first.recycle()
+            val redacted = if (rects.isEmpty()) oriented else ImageRedaction.apply(oriented, rects, mode)
+            if (redacted !== oriented) oriented.recycle()
+            val result = encode(redacted, mime)
+            redacted.recycle()
+            result ?: return fail(output, "Could not re-encode the image. Nothing was shared.", originalHits)
+        } catch (_: OutOfMemoryError) {
+            return fail(output, "The image is too large to prepare on this phone. Nothing was shared.", originalHits)
+        }
         output.parentFile?.mkdirs()
         output.writeBytes(encoded.bytes)
         val scan = ImagePrivacyScan.identifying(ImagePrivacyScan.scan(encoded.bytes))
@@ -250,9 +255,11 @@ object ImageSanitizer {
         return bitmap to orientation
     }
 
+    // A 4096 px side is about 64 MB as ARGB; larger photos are sampled down so a share never holds several 190 MB bitmaps.
+    const val MAX_SIDE = 4096
     private fun sampleSize(width: Int, height: Int): Int {
         var sample = 1
-        while (width / sample > 8192 || height / sample > 8192) sample *= 2
+        while (width / sample > MAX_SIDE || height / sample > MAX_SIDE) sample *= 2
         return sample
     }
 

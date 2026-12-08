@@ -42,7 +42,7 @@ fun NewsScreen() {
     var busy by remember { mutableStateOf(false) }
 
     PushedPage("News", breadcrumb = stringResource(R.string.ui_home), actions = {
-        IconCircleButton(HfIcons.Settings, "News settings", { nav.push(Screen.NewsSettings) })
+        IconCircleButton(HfIcons.Settings, stringResource(R.string.ui_news_settings), { nav.push(Screen.NewsSettings) })
     }) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             SegmentedControl(listOf("Morning", "Evening", "Breaking", "Saved", "Archive"), tab, { tab = it }, compact = true,

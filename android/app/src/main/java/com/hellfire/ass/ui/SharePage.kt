@@ -1,5 +1,6 @@
 package com.hellfire.ass.ui
 
+import com.hellfire.ass.media.MediaVault
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
@@ -41,7 +42,7 @@ object SharedContent {
         val files = if (intent.action == Intent.ACTION_SEND_MULTIPLE) intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
             else listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
         require(files.size <= 20) { "Share at most 20 files at a time." }
-        require(files.all { it.scheme == "content" }) { "Only content shared through Android's file provider is accepted." }
+        require(files.all(MediaVault::isExternalUri)) { "Only content shared through Android's file provider is accepted." }
         return files.distinct()
     }
 }

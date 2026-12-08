@@ -12,6 +12,8 @@ import com.hellfire.ass.security.AppLockSession
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.hellfire.ass.ui.UiLanguage
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import android.app.AlarmManager
@@ -61,23 +63,32 @@ class MainActivity : ComponentActivity() {
     private var lockMessage by mutableStateOf("")
     private var permissions by mutableStateOf(PermissionStatus())
     private var message by mutableStateOf<String?>(null)
+    private var schedulerRestored = false
     private var deepLink by mutableStateOf<Uri?>(null)
-    private val requestPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+    private fun t(id: Int) = UiLanguage.context(this).getString(id)
+    private val requestPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         refreshStatus()
-        message = "Permission status refreshed. Tap Start recording when ready."
+        val microphone = result[Manifest.permission.RECORD_AUDIO]
+        val notifications = result[Manifest.permission.POST_NOTIFICATIONS]
+        message = when {
+            microphone == true -> t(R.string.main_mic_ready)
+            microphone == false -> t(R.string.main_mic_denied)
+            notifications == true -> t(R.string.main_notifications_allowed)
+            else -> t(R.string.main_notifications_denied)
+        }
     }
     private val requestSms = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val app = application as HellFireApp
         if (!SmsCaptureSettings.setEnabled(app, SmsCaptureSettings.canRead(app))) {
             SmsCaptureSettings.setEnabled(app, false)
-            message = "Could not save SMS capture consent. SMS capture remains disabled."
+            message = t(R.string.main_sms_consent_failed)
             refreshStatus()
             return@registerForActivityResult
         }
         app.refreshSmsCapture()
         refreshStatus()
-        message = if (permissions.smsRead) "SMS capture enabled. Authorized history will be imported locally."
-            else "SMS access was not granted. Android or the installer may restrict this permission."
+        message = if (permissions.smsRead) t(R.string.main_sms_enabled)
+            else t(R.string.main_sms_not_granted)
     }
     private val requestRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refreshStatus() }
     private val pipScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
@@ -123,14 +134,14 @@ class MainActivity : ComponentActivity() {
                             WorkManager.getInstance(this).cancelUniqueWork(SmsSyncWorker.WORK_NAME)
                             (application as HellFireApp).refreshSmsCapture()
                             refreshStatus()
-                            message = if (saved) "SMS capture disabled. Previously captured events are retained."
-                                else "SMS capture stopped for this session, but the preference could not be saved. Revoke SMS permission in app settings before restarting."
+                            message = if (saved) t(R.string.main_sms_disabled)
+                                else t(R.string.main_sms_disable_unsaved)
                         },
                         onSession = {
                             if (permissions.voiceServiceActive) {
                                 try { startLocalVoiceInteraction(Bundle()) }
-                                catch (caught: Exception) { Diagnostics.warn(caught); message = "Assistant session unavailable. Try the system assistant gesture and record the device result." }
-                            } else message = "Select HellFire Ass as the digital assistant, then try again."
+                                catch (caught: Exception) { Diagnostics.warn(caught); message = t(R.string.main_session_unavailable) }
+                            } else message = t(R.string.main_select_assistant)
                         },
                     ),
                     initialTab = MainTab.Home,
@@ -143,9 +154,9 @@ class MainActivity : ComponentActivity() {
                 HellFireTheme {
                     Surface(Modifier.fillMaxSize()) {
                         Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text("HellFire Ass is locked", style = MaterialTheme.typography.headlineMedium)
-                            Text("Use your enrolled fingerprint or device PIN, pattern or password to open your private data.")
-                            PrimaryButton("Unlock HellFire Ass", { authenticate() })
+                            Text(stringResource(R.string.main_locked_title), style = MaterialTheme.typography.headlineMedium)
+                            Text(stringResource(R.string.main_locked_body))
+                            PrimaryButton(stringResource(R.string.main_unlock), { authenticate() })
                             Text(lockMessage)
                         }
                     }
@@ -179,21 +190,24 @@ class MainActivity : ComponentActivity() {
         super.onResume(); refreshStatus()
         val app = application as HellFireApp
         app.refreshSmsCapture()
-        app.captureScope.launch { runCatching { TaskScheduler.restore(app) } }
+        if (!schedulerRestored) {
+            schedulerRestored = true
+            app.captureScope.launch { runCatching { TaskScheduler.restore(app) }; runCatching { com.hellfire.ass.sharing.ShareSession.cleanup(app) } }
+        }
     }
     @Suppress("DEPRECATION")
     private fun authenticate(enable: Boolean? = null) {
         if (authentication != null) return
         if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) {
-            lockMessage = "Set a device PIN and enroll a fingerprint in Android Settings first."
+            lockMessage = t(R.string.main_set_device_lock)
             message = lockMessage
             return
         }
         val signal = CancellationSignal()
         authentication = signal
         val builder = BiometricPrompt.Builder(this)
-            .setTitle(if (enable == null) "Unlock HellFire Ass" else "Confirm app lock change")
-            .setDescription("Use your enrolled fingerprint or device screen lock.")
+            .setTitle(if (enable == null) t(R.string.main_unlock) else t(R.string.main_confirm_lock_change))
+            .setDescription(t(R.string.main_biometric_description))
         if (Build.VERSION.SDK_INT >= 30) builder.setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL)
         else builder.setDeviceCredentialAllowed(true)
         try {
@@ -209,19 +223,19 @@ class MainActivity : ComponentActivity() {
                         lockSession.authenticate()
                         locked = lockSession.requiresUnlock(lockEnabled)
                         lockMessage = ""
-                        message = if (lockEnabled) "App lock enabled. HellFire locks when it leaves the foreground." else "App lock disabled."
-                    } catch (caught: Exception) { Diagnostics.warn(caught); lockMessage = "Could not save app lock. Try again."; message = lockMessage }
+                        message = if (lockEnabled) t(R.string.main_lock_enabled) else t(R.string.main_lock_disabled)
+                    } catch (caught: Exception) { Diagnostics.warn(caught); lockMessage = t(R.string.main_lock_save_failed); message = lockMessage }
                 }
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     if (authentication !== signal) return
                     authentication = null
-                    lockMessage = "Authentication was cancelled or unavailable. Try again or use the device screen lock."
+                    lockMessage = t(R.string.main_auth_cancelled)
                     message = lockMessage
                 }
             })
         } catch (caught: Exception) { Diagnostics.warn(caught);
             authentication = null
-            lockMessage = "Authentication could not start. Check your device screen lock and fingerprint enrollment."
+            lockMessage = t(R.string.main_auth_failed_start)
             message = lockMessage
         }
     }
@@ -284,7 +298,7 @@ class MainActivity : ComponentActivity() {
         val roles = getSystemService(RoleManager::class.java)
         if (roles.isRoleAvailable(RoleManager.ROLE_ASSISTANT) && !roles.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
             try { requestRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT)); return }
-            catch (caught: Exception) { Diagnostics.warn(caught); message = "Role chooser unavailable. Use digital assistant settings." }
+            catch (caught: Exception) { Diagnostics.warn(caught); message = t(R.string.main_role_unavailable) }
         }
         openSettings(Settings.ACTION_VOICE_INPUT_SETTINGS)
     }
@@ -296,7 +310,7 @@ class MainActivity : ComponentActivity() {
                 if (action == Settings.ACTION_APP_NOTIFICATION_SETTINGS) putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
             })
         } catch (caught: Exception) { Diagnostics.warn(caught);
-            message = "This settings page is unavailable on this device. Open Android Settings manually."
+            message = t(R.string.main_settings_unavailable)
         }
     }
 }

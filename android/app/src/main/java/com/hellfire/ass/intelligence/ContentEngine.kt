@@ -374,7 +374,7 @@ class ContentEngine(private val app: HellFireApp) {
     private fun saveThumb(id: String, bitmap: Bitmap): String {
         val dir = File(app.cacheDir, "intelligence-thumbs").apply { mkdirs() }
         val file = File(dir, "$id.jpg")
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 70, it) }
+        com.hellfire.ass.player.FrameScrubber.saveEncrypted(app, bitmap, file)
         return "intelligence-thumbs/$id.jpg"
     }
 
