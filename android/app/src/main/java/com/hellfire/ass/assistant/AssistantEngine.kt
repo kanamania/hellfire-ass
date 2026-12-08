@@ -341,13 +341,14 @@ object QueryDates {
     private fun has(query: String, vararg words: String) = words.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(query) }
     fun range(query: String, now: Instant): Pair<Long, Long> {
         val today = now.atZone(TaskTime.zone).toLocalDate()
-        val explicit = Regex("\\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\\b").findAll(query).map { LocalDate.parse(it.value) }.toList()
+        val explicit = Regex("\\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\\b").findAll(query).map { runCatching { LocalDate.parse(it.value) }.getOrElse { _ -> throw IllegalArgumentException("${it.value} is not a valid date. Use yyyy-MM-dd.") } }.toList()
         val days = Regex("\\b(?:last|past) ([0-9]+) days\\b").find(query)?.groupValues?.get(1)?.toLong()?.also { require(it in 1..3660) { "Choose between 1 and 3660 days." } }
         require(explicit.size <= 2) { "Choose one date or a start and end date." }
         val start = when {
             explicit.isNotEmpty() -> explicit.first()
             days != null -> today.minusDays(days - 1)
             has(query, "last year", "mwaka uliopita") -> today.withDayOfYear(1).minusYears(1)
+            has(query, "next year", "mwaka ujao") -> today.withDayOfYear(1).plusYears(1)
             has(query, "year", "mwaka") -> today.withDayOfYear(1)
             has(query, "yesterday", "jana") -> today.minusDays(1)
             has(query, "day after tomorrow", "keshokutwa", "kesho kutwa") -> today.plusDays(2)

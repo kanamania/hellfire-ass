@@ -48,6 +48,8 @@ object SwahiliTime {
     fun western(hour: Int, period: String): Int = when (period) {
         "usiku", "alfajiri" -> if (hour <= 5) hour + 18 else hour - 6
         "asubuhi" -> if (hour >= 11) hour - 6 else hour + 6
+        // "saa moja jioni" is 19:00; saa 1-5 in the afternoon or evening counts from 18:00, not 06:00.
+        "mchana", "alasiri", "jioni" -> if (hour <= 5) hour + 18 else hour + 6
         else -> hour + 6
     } % 24
 }
@@ -86,9 +88,20 @@ object TaskExtractor {
         Regex("\\balasiri\\b") to LocalTime.of(15, 0),
         Regex("\\bmchana\\b") to LocalTime.of(13, 0),
         Regex("\\basubuhi\\b") to LocalTime.of(8, 0))
-    private val todayWords = Regex("\\b(today|leo|tonight|this\\s+(?:morning|afternoon|evening))\\b")
+    private val todayWords = Regex("\\b(today|tonight|this\\s+(?:morning|afternoon|evening))\\b")
+    /** Lower-case "leo" is today; a capitalised "Leo" inside a sentence is a name (at a sentence start it is still today). */
+    private val leoToday = Regex("(?:\\bleo\\b|(?:^|[.!?]\\s+)Leo\\b)")
     private val dayOfMonth = Regex("\\b(?:on\\s+)?(?:the\\s+)?([1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)\\b|\\btarehe\\s+([1-9]|[12][0-9]|3[01])\\b")
     private val weekday = Regex("\\b(next\\s+)?($WEEKDAYS)\\b")
+    private val months = listOf("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
+    private val swahiliMonths = listOf("januari", "februari", "machi", "aprili", "mei", "juni", "julai", "agosti", "septemba", "oktoba", "novemba", "desemba")
+    private const val MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december|januari|februari|machi|aprili|mei|juni|julai|agosti|septemba|oktoba|novemba|desemba"
+    private const val MONTH_DATE = "(?:(?:tarehe\\s+)?(?:[1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:$MONTHS)|(?:$MONTHS)\\s+(?:[1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?)(?:,?\\s+20[0-9]{2})?"
+    private val monthDate = Regex("\\b(?:tarehe\\s+)?(?:(?:([1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?\\s+(?:of\\s+)?($MONTHS))|(?:($MONTHS)\\s+([1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)?))\\b(?:,?\\s+(20[0-9]{2}))?")
+    private val inDays = Regex("\\bin\\s+($COUNT)\\s+(days?|weeks?)\\b")
+    private val inDaysSwahili = Regex("\\bbaada\\s+ya\\s+(siku|wiki)\\s+($SW_COUNT)\\b")
+    private val nextWeek = Regex("\\b(?:next\\s+week|wiki\\s+ijayo)\\b")
+    private val nextYear = Regex("\\b(?:next\\s+year|mwaka\\s+ujao)\\b")
 
     /** Phrases that only say when; [com.hellfire.ass.assistant.AssistantCommands.stripWhen] removes them from titles. */
     internal val whenPhrases: List<Regex> = listOf(
@@ -98,15 +111,19 @@ object TaskExtractor {
         "\\b(?:at\\s+|saa\\s+)?(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?:\\s+(?:$PERIODS))?\\b",
         "\\bsaa\\s+(?:$SW_HOURS|1[0-2]|[1-9])(?:\\s+(?:na\\s+)?(?:nusu|robo))?(?:\\s+(?:$PERIODS))?\\b",
         "\\b(?:on\\s+)?20[0-9]{2}-[0-9]{2}-[0-9]{2}\\b",
+        "\\b(?:in\\s+(?:$COUNT)\\s+(?:days?|weeks?))\\b",
+        "\\bbaada\\s+ya\\s+(?:siku|wiki)\\s+(?:$SW_COUNT)\\b",
+        "\\b(?:on\\s+|by\\s+)?$MONTH_DATE\\b",
+        "\\b(?:next\\s+(?:week|year)|wiki\\s+ijayo|mwaka\\s+ujao)\\b",
         "\\b(?:the\\s+)?(?:day after tomorrow|keshokutwa|kesho kutwa)\\b",
-        "\\b(?:today|tomorrow|leo|kesho|tonight)\\b",
+        "\\b(?:today|tomorrow|kesho|tonight)\\b",
         "\\b(?:this|in the)\\s+(?:morning|afternoon|evening)\\b",
         "\\b(?:at\\s+)?(?:noon|midday)\\b",
         "\\b(?:$PERIODS)\\b",
         "\\b(?:on\\s+|by\\s+)?(?:the\\s+)?(?:[1-9]|[12][0-9]|3[01])(?:st|nd|rd|th)\\b",
         "\\b(?:on\\s+|by\\s+)?tarehe\\s+(?:[1-9]|[12][0-9]|3[01])\\b",
         "\\b(?:on\\s+|by\\s+|next\\s+|this\\s+)?(?:$WEEKDAYS)\\b",
-    ).map { Regex("(?i)$it") }
+    ).map { Regex("(?i)$it") } + Regex("\\bleo\\b")
 
     private fun count(word: String): Long = word.toLongOrNull() ?: counts.getValue(word).toLong()
 
@@ -139,6 +156,19 @@ object TaskExtractor {
         return dayParts.firstOrNull { it.first.containsMatchIn(lower) }?.second
     }
 
+    /** "in 3 days", "baada ya siku tatu", "5 December", "December 5 2027": a date stated by count or by month name. */
+    private fun relativeDate(lower: String, source: LocalDate): LocalDate? {
+        inDays.find(lower)?.let { m -> return source.plusDays(count(m.groupValues[1]) * if (m.groupValues[2].startsWith("w")) 7 else 1) }
+        inDaysSwahili.find(lower)?.let { m -> return source.plusDays(count(m.groupValues[2]) * if (m.groupValues[1] == "wiki") 7 else 1) }
+        val m = monthDate.find(lower) ?: return null
+        val day = (m.groupValues[1].ifEmpty { m.groupValues[4] }).toInt()
+        val name = m.groupValues[2].ifEmpty { m.groupValues[3] }
+        val month = months.indexOf(name).takeIf { it >= 0 }?.plus(1) ?: (swahiliMonths.indexOf(name) + 1)
+        val year = m.groupValues[5].toIntOrNull() ?: if (nextYear.containsMatchIn(lower)) source.year + 1 else source.year
+        val date = runCatching { LocalDate.of(year, month, day) }.getOrNull() ?: return null
+        return if (m.groupValues[5].isEmpty() && !nextYear.containsMatchIn(lower) && date.isBefore(source)) date.plusYears(1) else date
+    }
+
     private fun nextDayOfMonth(day: Int, from: LocalDate): LocalDate? =
         (0L..12L).map { from.withDayOfMonth(1).plusMonths(it) }.firstNotNullOfOrNull { month ->
             if (day <= month.lengthOfMonth()) month.withDayOfMonth(day).takeIf { !it.isBefore(from) } else null
@@ -166,8 +196,8 @@ object TaskExtractor {
         var date: LocalDate? = when {
             Regex("\\b(day after tomorrow|keshokutwa|kesho kutwa)\\b").containsMatchIn(lower) -> source.toLocalDate().plusDays(2)
             Regex("\\b(tomorrow|kesho)\\b").containsMatchIn(lower) -> source.toLocalDate().plusDays(1)
-            todayWords.containsMatchIn(lower) -> source.toLocalDate()
-            else -> null
+            todayWords.containsMatchIn(lower) || leoToday.containsMatchIn(text) -> source.toLocalDate()
+            else -> relativeDate(lower, source.toLocalDate())
         }
         if (date == null) Regex("\\b(20[0-9]{2}-[0-9]{2}-[0-9]{2})\\b").find(text)?.value?.let { explicit ->
             date = runCatching { LocalDate.parse(explicit) }.getOrNull() ?: return null
@@ -183,6 +213,8 @@ object TaskExtractor {
                 else source.toLocalDate().with(TemporalAdjusters.nextOrSame(day))
             if (owner && m.groupValues[1].isEmpty()) rollDays = 7
         }
+        if (date == null && nextWeek.containsMatchIn(lower)) date = source.toLocalDate().with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        if (date == null && nextYear.containsMatchIn(lower)) date = source.toLocalDate().plusYears(1)
         if (date == null && owner && time != null) { date = source.toLocalDate(); rollDays = 1 }
         val day = date ?: return null
         var due = day.atTime(time ?: LocalTime.of(9, 0)).atZone(TaskTime.zone)
