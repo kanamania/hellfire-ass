@@ -25,6 +25,16 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
             key = NotificationNormalizer.sha256("$key|after:${existing.id}")
             existing = dao.byKey(key)
         }
+        if (existing == null && candidate.reference != null) {
+            // Entries posted before the kind joined the key still absorb a same-kind copy; a reversal stays separate.
+            var legacy = NotificationNormalizer.sha256("$accountId|${candidate.provider}|${candidate.reference}")
+            var old = dao.byKey(legacy)
+            while (old != null && dao.reversed(old.id)) {
+                legacy = NotificationNormalizer.sha256("$legacy|after:${old.id}")
+                old = dao.byKey(legacy)
+            }
+            if (old != null && old.kind == kind) existing = old
+        }
         if (existing != null) {
             if (personKey != null) ContactLinks(db).ledger(existing.id, personKey)
             dao.evidence(LedgerEvidence(existing.id, candidate.sourceId))

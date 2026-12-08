@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.hellfire.ass.data.*
 import com.hellfire.ass.finance.*
+import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.ai.CandidateContracts
 import kotlinx.coroutines.runBlocking
 import org.junit.*
@@ -45,6 +46,17 @@ class FinanceTest {
         assertEquals(1, db.finances().entryCount())
         assertEquals("DUPLICATE_LINKED", db.finances().findCandidate("notification")!!.state)
         assertTrue(runCatching { db.events().deleteAll() }.isFailure)
+    }
+    @Test fun `an entry posted under the pre-kind dedupe key still absorbs a same-kind copy but not a reversal`() = runBlocking {
+        db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
+        val legacy = NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF")
+        db.finances().post(LedgerEntry("old", "a", legacy, "EXPENSE", -15000, "Food", "Synthetic", 1, 1, "old"))
+        candidate("copy")
+        assertTrue(repo.approve("copy", "a", "EXPENSE", "Food", "Same purchase").startsWith("Duplicate reference linked"))
+        assertEquals(1, db.finances().entryCount())
+        candidate("refund")
+        assertFalse(repo.approve("refund", "a", "REFUND", "Refund", "Synthetic refund").startsWith("Duplicate"))
+        assertEquals(2, db.finances().entryCount())
     }
     @Test fun `a second source of the same reference waits as evidence instead of a second review item`() = runBlocking {
         db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
