@@ -255,8 +255,8 @@ data class LabelledEvent(@Embedded val event: SourceEvent, val label: String?, v
     NewsSource::class, NewsArticle::class, NewsEvent::class,
     NewsEventVersion::class, NewsBriefing::class, NewsEventState::class,
     NewsProgress::class, NewsPreference::class, NewsFeedback::class,
-    NewsRun::class, GuardConfig::class, GuardState::class, GuardEvidence::class, CalendarLink::class, CalendarChange::class, CaptureQuestion::class, CommandExecution::class, SemanticPassage::class],
-    version = 24, exportSchema = true)
+    NewsRun::class, GuardConfig::class, GuardState::class, GuardEvidence::class, CalendarLink::class, CalendarChange::class, CaptureQuestion::class, CommandExecution::class, SemanticPassage::class, SavingsGoal::class, GoalEntry::class],
+    version = 25, exportSchema = true)
 abstract class EventDatabase : RoomDatabase() {
     abstract fun clarifications(): ClarificationDao
     abstract fun ownerCommands(): CommandExecutionDao
@@ -264,6 +264,7 @@ abstract class EventDatabase : RoomDatabase() {
     abstract fun guard(): GuardDao
     abstract fun events(): EventDao
     abstract fun finances(): FinanceDao
+    abstract fun goals(): GoalDao
     abstract fun communications(): CommunicationDao
     abstract fun tasks(): TaskDao
     abstract fun media(): MediaDao
@@ -418,7 +419,10 @@ abstract class EventDatabase : RoomDatabase() {
                 MemoryTemporalSchema.migrate(db)
             }
         }
-        val ALL_MIGRATIONS get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24)
+        val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) { GoalSchema.migrate(db) }
+        }
+        val ALL_MIGRATIONS get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25)
         fun open(context: Context): EventDatabase = Room.databaseBuilder(
             context.applicationContext, EventDatabase::class.java, "hellfire.db"
         ).openHelperFactory(EncryptedDatabase.factory(context)).addMigrations(*ALL_MIGRATIONS).enableMultiInstanceInvalidation().build()

@@ -128,6 +128,29 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         db.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_LEDGER_RECATEGORIZE", category, System.currentTimeMillis()))
     }
 
+    /** Creates a goal, or changes the name, target, date or account of an existing one. Never touches the ledger. */
+    suspend fun saveGoal(goal: SavingsGoal): Unit = db.withTransaction {
+        require(goal.name.isNotBlank() && goal.name.length <= 60 && goal.target in 1..1_000_000_000_000L)
+        goal.accountId?.let { require(dao.account(it)?.currency == "TZS") { "Unknown account" } }
+        db.goals().save(goal)
+    }
+
+    suspend fun archiveGoal(id: String, archived: Boolean): Unit = db.withTransaction {
+        db.goals().archive(id, if (archived) System.currentTimeMillis() else null)
+    }
+
+    /** Counts a confirmed payment towards a goal (moving it if it counted for another). Only original, unreversed, non-fee entries can be tagged. */
+    suspend fun tagGoal(ledgerId: String, goalId: String): Unit = db.withTransaction {
+        val entry = requireNotNull(dao.entry(ledgerId))
+        val goal = requireNotNull(db.goals().find(goalId))
+        require(goal.archivedAt == null) { "This goal is archived" }
+        require(entry.reversesId == null && entry.kind != "FEE" && !dao.reversed(ledgerId)) { "Only original payments can count towards a goal" }
+        require(goal.accountId == null || goal.accountId == entry.accountId) { "This goal counts only its own account" }
+        db.goals().tag(GoalEntry(ledgerId, goalId, System.currentTimeMillis()))
+    }
+
+    suspend fun untagGoal(ledgerId: String): Unit = db.withTransaction { db.goals().untag(ledgerId) }
+
     suspend fun selected(start: Long, end: Long, category: String? = null, accountId: String? = null, merchant: String? = null, personKey: String? = null): List<LedgerEntry> {
         require(start >= 0 && end > start)
         return dao.period(start, end).map { entry ->

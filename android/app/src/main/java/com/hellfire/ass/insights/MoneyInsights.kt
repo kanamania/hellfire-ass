@@ -5,6 +5,8 @@ import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.FinanceQuestion
 import com.hellfire.ass.assistant.QueryDates
 import com.hellfire.ass.finance.FinanceAccount
+import com.hellfire.ass.finance.GoalProgress
+import com.hellfire.ass.finance.SavingsGoals
 import com.hellfire.ass.finance.LedgerEntry
 import com.hellfire.ass.finance.Money
 import com.hellfire.ass.tasks.AssistantTask
@@ -16,7 +18,7 @@ import java.time.YearMonth
 
 /** What the money insights read: confirmed ledger entries, accounts with balances, bills, debts. Nothing here writes. */
 data class MoneyData(val entries: List<LedgerEntry>, val accounts: List<FinanceAccount>, val balances: Map<String, Long>,
-    val tasks: List<AssistantTask>, val debts: List<DebtBalance>, val dismissed: Set<String> = emptySet())
+    val tasks: List<AssistantTask>, val debts: List<DebtBalance>, val dismissed: Set<String> = emptySet(), val goals: List<GoalProgress> = emptyList())
 
 data class FeeLine(val provider: String, val kind: String, val count: Int, val total: Long)
 data class FeeReport(val total: Long, val count: Int, val lines: List<FeeLine>)
@@ -35,7 +37,7 @@ object MoneyInsights {
 
     // ---------- Ask routing ----------
 
-    enum class Ask { FEES, CHEAPER, UNUSUAL, ENVELOPE, LUKU, GROUPS }
+    enum class Ask { FEES, CHEAPER, UNUSUAL, ENVELOPE, LUKU, GROUPS, GOALS }
 
     private val cheaper = Regex("\\b(cheaper|cheapest|cheap way|nafuu|rahisi zaidi|gharama ndogo)\\b")
     private val unusual = Regex("\\b(unusual|suspicious|double[- ]charg\\w*|charged twice|duplicate charges?|(?:isiyo|yasiyo|zisizo) (?:ya|za) kawaida|mara mbili)\\b")
@@ -43,6 +45,7 @@ object MoneyInsights {
     private val luku = Regex("\\b(luku|umeme|electricity|tanesco)\\b")
     private val lukuWhen = Regex("\\b(run out|runs out|last|lini|itaisha|kuisha|ukiisha|when|next top-?up)\\b")
     private val groups = Regex("\\b(vicoba|kibati|mchango|michango|upatu|kikundi|vikundi|sacco|group contributions?)\\b")
+    private val goals = Regex("\\b(goals?|savings? (?:goals?|target)|malengo|lengo|akiba)\\b")
     private val feeWords = Regex("\\b(fees?|ada|makato|tozo|charges)\\b")
     private val notFees = Regex("\\bschool fees?\\b|\\bada ya shule\\b")
 
@@ -53,6 +56,7 @@ object MoneyInsights {
         envelope.containsMatchIn(lower) -> Ask.ENVELOPE
         luku.containsMatchIn(lower) && lukuWhen.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.LUKU
         groups.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.GROUPS
+        goals.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.GOALS
         feeWords.containsMatchIn(lower) && !notFees.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.FEES
         else -> null
     }
@@ -271,13 +275,14 @@ object MoneyInsights {
         Ask.LUKU -> cycles(data.entries, now).firstOrNull { it.kind == BillKind.LUKU.name }?.let { cycleText(it, sw) }
             ?: (if (sw) "Sina manunuzi ya LUKU ya kutosha kukadiria (yanahitajika angalau 3)." else "Not enough LUKU top-ups yet to estimate (at least 3 are needed).")
         Ask.GROUPS -> groupText(groups(data.tasks, data.debts), sw)
+        Ask.GOALS -> SavingsGoals.answer(data.goals, lower, now, sw)
     }
 
     suspend fun load(app: HellFireApp): MoneyData {
         val dao = app.database.finances()
         val accounts = dao.allAccounts()
         return MoneyData(dao.allEntries(), accounts, accounts.associate { it.id to dao.balance(it.id) }, app.database.tasks().open(),
-            Debts.balances(app.database.debts().all()), dismissed(app))
+            Debts.balances(app.database.debts().all()), dismissed(app), SavingsGoals.load(app.database.goals()))
     }
 
     /** Quiet one-liners for the brief; nothing here interrupts. */
@@ -294,5 +299,6 @@ object MoneyInsights {
         }
         flags(data.entries, now, data.dismissed).take(2).forEach { add((if (sw) "Angalia: " else "Worth a look: ") + flagText(it, sw) to "") }
         cycles(data.entries, now).filter { it.nextAt in now - 3 * DAY..now + 7 * DAY }.forEach { add(cycleText(it, sw) to "") }
+        addAll(SavingsGoals.briefLines(data.goals, now, sw))
     }
 }

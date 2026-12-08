@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_title">Malengo ya akiba</string>
+    <string name="goal_empty">Bado hakuna lengo. Weka alama kwenye malipo yaliyothibitishwa kutoka ukurasa wa malipo. Malengo hayahamishi pesa.</string>
+    <string name="goal_add">Ongeza lengo</string>
+    <string name="goal_archive">Weka kwenye kumbukumbu</string>
+    <string name="goal_name">Jina la lengo</string>
+    <string name="goal_target">Kiasi cha lengo (TZS)</string>
+    <string name="goal_date">Tarehe ya lengo (yyyy-mm-dd, si lazima)</string>
+    <string name="goal_account">Hesabu akaunti hii tu (si lazima)</string>
+    <string name="goal_invalid">Angalia jina, kiasi na tarehe.</string>
+    <string name="goal_tag_title">Lengo la akiba</string>
+    <string name="goal_tag_note">Hesabu malipo haya kwenye lengo. Leja haibadiliki; ukirekebisha malipo kwa kurudisha, yanaondoka kwenye lengo.</string>
+    <string name="goal_untag">Ondoa kwenye lengo</string>
+    <string name="goal_tag_done">Lengo limesasishwa.</string>
+    <string name="goal_tag_error">Malipo haya hayakuweza kuhesabiwa kwenye lengo hilo.</string>
+</resources>

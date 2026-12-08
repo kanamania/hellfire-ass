@@ -73,4 +73,21 @@ class MigrationWithRowsTest {
             db.openHelper.readableDatabase.query("SELECT text FROM transcript_segment WHERE id = 'seg1'").use { assertTrue(it.moveToFirst()); assertEquals("Synthetic words", it.getString(0)) }
         } finally { db.close(); context.deleteDatabase(name) }
     }
+
+    @Test fun `migration 24 to 25 adds goals beside real ledger rows and tags count`() = runBlocking<Unit> {
+        val name = "synthetic-24.db"
+        MigrationFixture.create(context, name, 24) { old ->
+            old.execSQL("INSERT INTO finance_account VALUES ('acc','Synthetic savings','MANUAL','TZS',1)")
+            old.execSQL("INSERT INTO ledger_entry VALUES ('l1','acc','k1','INCOME',40000,'Income','Synthetic deposit',10,10,'l1',NULL,NULL)")
+        }
+        val db = migrate(name)
+        try {
+            assertEquals(40_000L, db.finances().balance("acc"))
+            db.goals().save(com.hellfire.ass.finance.SavingsGoal("g1", "Synthetic phone", 100_000, null, "acc", 1))
+            db.goals().tag(com.hellfire.ass.finance.GoalEntry("l1", "g1", 2))
+            assertEquals(40_000L, db.goals().saved("g1"))
+            db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { assertFalse(it.moveToFirst()) }
+            assertThrows(Exception::class.java) { db.openHelper.writableDatabase.execSQL("DELETE FROM ledger_entry WHERE id = 'l1'") }
+        } finally { db.close(); context.deleteDatabase(name) }
+    }
 }

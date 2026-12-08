@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_title">Savings goals</string>
+    <string name="goal_empty">No goals yet. Tag confirmed payments to a goal from the payment page. Goals never move money.</string>
+    <string name="goal_add">Add a goal</string>
+    <string name="goal_archive">Archive</string>
+    <string name="goal_name">Goal name</string>
+    <string name="goal_target">Target (TZS)</string>
+    <string name="goal_date">Target date (yyyy-mm-dd, optional)</string>
+    <string name="goal_account">Count only this account (optional)</string>
+    <string name="goal_invalid">Check the name, target and date.</string>
+    <string name="goal_tag_title">Savings goal</string>
+    <string name="goal_tag_note">Count this payment towards a goal. The ledger does not change; reversing the payment removes it from the goal.</string>
+    <string name="goal_untag">Remove from goal</string>
+    <string name="goal_tag_done">Goal updated.</string>
+    <string name="goal_tag_error">This payment could not be counted for that goal.</string>
+</resources>
