@@ -573,7 +573,7 @@ class PortableBackup(
 
     private fun keep() = app.getSharedPreferences("ui", 0).getInt("backup_keep", BackupPlanner.DEFAULT_KEEP).coerceAtLeast(0)
 
-    private fun settingsSnapshot(): JSONObject {
+    internal fun settingsSnapshot(): JSONObject {
         val root = JSONObject()
         for ((name, keys) in BackupPlanner.settings) {
             val prefs = app.getSharedPreferences(name, 0)
@@ -583,13 +583,14 @@ class PortableBackup(
                 is Boolean -> obj.put(key, value)
                 is Int -> obj.put(key, value)
                 is Long -> obj.put(key, value)
+                is Float -> obj.put(key, value.toDouble())
             }
             if (obj.length() > 0) root.put(name, obj)
         }
         return root
     }
 
-    private fun applySettings(manifest: JSONObject?) {
+    internal fun applySettings(manifest: JSONObject?) {
         val settings = manifest?.optJSONObject("settings") ?: return
         for ((name, keys) in BackupPlanner.settings) {
             val obj = settings.optJSONObject(name) ?: continue
@@ -597,7 +598,11 @@ class PortableBackup(
             for (key in keys) if (obj.has(key) && !obj.isNull(key)) when (val value = obj.get(key)) {
                 is Boolean -> edit.putBoolean(key, value)
                 is String -> edit.putString(key, value)
-                is Number -> if (key == "overdue_minutes") edit.putInt(key, value.toInt()) else edit.putLong(key, value.toLong())
+                is Number -> when (key) {
+                    in BackupPlanner.intSettings -> edit.putInt(key, value.toInt())
+                    in BackupPlanner.floatSettings -> edit.putFloat(key, value.toFloat())
+                    else -> edit.putLong(key, value.toLong())
+                }
             }
             edit.apply()
         }
