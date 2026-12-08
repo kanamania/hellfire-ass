@@ -2,15 +2,14 @@
 
 ## 2026-12-08 review fixes and features
 
-Version 0.12.0 (code 12), Room and backup schema 25 (backups restore 8 and 10–25). Covers the
-fixes from the 2026-12-08 seven-reviewer review of `ec220f7` and features FX1–FX6 and FX8. Host
+Version 0.13.0 (code 13), Room and backup schema 26 (backups restore 8 and 10–26). Covers the
+fixes from the 2026-12-08 seven-reviewer review of `ec220f7`, features FX1–FX8 and App Functions. Host
 evidence only: PASS below means the code exists and its unit tests pass on this PC. Nothing ran on
-the OnePlus 16, with a live account, or against the owner's domain. FX7 (reference finder, schema 26)
-and App Functions are not part of this checkpoint.
+the OnePlus 16, with a live account, or against the owner's domain.
 
 | Check | Command / evidence | Status |
 |---|---|---|
-| Android unit tests and lint | `./gradlew :app:testDebugUnitTest :app:lintDebug` | PASS (host): 827 tests, 0 failures, 6 skipped (credential/fixture-dependent, including the gated Gemma tokenizer parity test); lint 0 errors |
+| Android unit tests and lint | `./gradlew :app:testDebugUnitTest :app:lintDebug` | PASS (host): 857 tests, 0 failures, 6 skipped (credential/fixture-dependent, including the gated Gemma tokenizer parity test); lint 0 errors |
 | Web API | `cd web/api && npm test` | PASS (host): 37/37 |
 | Relay, WhatsApp worker, Telegram worker | `pytest -q`; `npm test` | PASS (host): relay 45, WhatsApp 7, Telegram 3 |
 | Tools | `tools/` Python tests; `tools/test_server_setup.py` | PASS (host): 17 and 3 |
@@ -53,6 +52,9 @@ Features:
 | FX6 backend picker Auto/CPU/GPU/NPU with recorded fallback and benchmark screen | PASS (host) for choice logic | GPU and CPU on the phone NOT TESTED. Benchmark is owner-run |
 | FX6 NPU | BLOCKED | LiteRT-LM 0.12.0 has `Backend.NPU(nativeLibraryDir)` but ships no Qualcomm dispatch/QNN libraries, and no litert-community bundle targets the phone's chip. Needs an owner decision: a LiteRT-LM bump (0.19.1 was seen cached), the QNN licence and a bundle compiled for the SoC |
 | FX8 savings goals (schema 25, goals card, tagging, Ask, Brief when behind) | PASS (host) | NOT TESTED: 24→25 upgrade on an installed database, the goal flow, Swahili wording, restore of a real pre-25 archive. Phone only, not mirrored to the web |
+| FX7 reference finder (schema 26, encrypted values, masked Ask answers, Reveal behind biometric/PIN, never to cloud AI or web) | PASS (host) | NOT TESTED: Reveal prompt with fingerprint and PIN-only on API 29 and 30+, refusal without a screen lock, charging backfill, real Tanzanian message wording (all fixtures synthetic). 4–8 digit numbers redacted at capture cannot be found |
+| Toolchain: AGP 9.1.1, Gradle 9.3.1, compileSdk 37, KSP 2.3.15 (required by androidx.appfunctions 1.0.0) | PASS (host): unit, lint, `assembleDebug` and `assembleRelease` | Benchmark and profile variants not rebuilt; hosted CI with platform 37 NOT TESTED |
+| App Functions (Android 16+): propose reminder/note/cash (notification that pre-fills Ask), read-only limited search; refused while locked | PASS (host): `ExternalRequestsTest` | NOT TESTED: `adb shell cmd app_function list-app-functions` / `execute-app-function` on an Android 16 phone; real callers need the privileged `EXECUTE_APP_FUNCTIONS` permission. Install and run on API 29–35 unchanged NOT TESTED |
 | NET: public-domain nginx template and `tools/server-setup.sh` | PASS (host): `nginx -t` on the rendered config, stub routing, 3 script tests | Remote reach (public domain): NOT TESTED. Needs the owner's domain, DNS and router 80/443 forward |
 
 ## Active assistant improvements — 2026-12-07

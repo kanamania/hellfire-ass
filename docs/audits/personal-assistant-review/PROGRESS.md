@@ -89,8 +89,18 @@ Status values: OPEN, IN PROGRESS, DONE (commit), SKIPPED (reason), OWNER (needs 
 | FX7 reference finder | `feat/reference-finder` | Owner approved all four label groups: utility meters/accounts/control numbers; NIDA/TIN/passport/licence/plates/NSSF/NHIF; bank and wallet account numbers (card last-4 only); plot/title/policy/student/booking refs. Masked behind app lock, never sent to cloud AI, OTPs/PINs excluded. After STACK (needs schema 25 if a table is required) | DONE (merged; schema 26 reference_item, value encrypted with the device cipher, in the encrypted backup; main 846/0/6, lint clean). Limits: 4–8 digit numbers already redacted at capture are never found; raw event text mirrored/sent by owner opt-in can still contain numbers |
 | FX8 savings goals | `feat/savings-goals` | Goals with progress from tagged ledger entries; schema 25; after STACK | DONE (merged; schema 25: savings_goal + goal_entry, ledger untouched; main 827/0/6, lint clean). Phone-only (not mirrored); no unarchive button; a re-posted payment must be re-tagged |
 | NET network path | `feat/public-domain` | Owner chose a real domain + public CA: nginx server block for the domain with Let's Encrypt, phone uses the domain URL with normal system trust; no hardcoded domain (owner, 2026-12-08): server configs rendered from one domain parameter, SSH setup script (host + domain args, idempotent, --dry-run); phone follow-up NET-app: one editable server-domain setting that derives web-sync and relay URLs; live step needs the domain and router 80/443 forward from the owner | DONE server side (template `web/nginx/hellfire.public.conf.template`, `tools/server-setup.sh`, tests 3/3). OPEN: NET-app phone "server domain" setting (queued with FX4); live run needs the owner's domain + router 80/443 |
-| APPFN App Functions | `chore/app-functions` | Last, on its own branch after everything else: verify the compileSdk/AGP requirement in official docs, bump, add App Functions for core actions (proposals only); revert if the build cannot be made green | OPEN |
-| D docs/hygiene | `docs/refresh` (merged bd81948) + final pass | QR decoding drift; README test counts; `.gitignore` additions; final checks and doc updates | OPEN |
+| APPFN App Functions | `chore/app-functions` | Last, on its own branch after everything else: verify the compileSdk/AGP requirement in official docs, bump, add App Functions for core actions (proposals only); revert if the build cannot be made green | DONE (merged; AGP 9.1.1, Gradle 9.3.1, compileSdk 37, KSP 2.3.15, androidx.appfunctions 1.0.0; four functions that only prepare proposals; Android 16 call path NOT TESTED) |
+| D docs/hygiene | `docs/refresh` (merged bd81948) + final pass | QR decoding drift; README test counts; `.gitignore` additions; final checks and doc updates | DONE (README, START_HERE, DEVICE_FEASIBILITY checkpoint, DECISIONS, backlog status; version 0.13.0 code 13; final checks below). `.claude`, `.kilo`, `.next` were already ignored (git status clean), so `.gitignore` is unchanged |
 
 Owner follow-ups that this run cannot do: install the updated nginx config after trusting the certificate;
 live device, account and relay checks.
+
+**Final checks on `main` (2026-12-08, host only):** Android unit 857 tests, 0 failures, 6 skipped; lint 0 errors;
+`assembleDebug` → `HellFire-Ass-0.13.0-code13-debug.apk`; web API 37/37; frontend typecheck OK; relay 45; WhatsApp
+worker 7; Telegram worker 3; tools 17 (including `test_server_setup.py` 3). Nothing ran on the phone, with a live
+account or on the owner's domain.
+
+**Run finished 2026-12-08.** The resume cron job was deleted. Open items: owner decisions (F7 fees in spending,
+S6 token rotation, NPU via a LiteRT-LM bump + QNN licence + SoC bundle), the owner's domain and router forward for
+`tools/server-setup.sh`, installing the updated nginx config after trusting the certificate, and every device check
+listed in DEVICE_FEASIBILITY.md.

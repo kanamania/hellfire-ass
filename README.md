@@ -13,7 +13,7 @@ and no gateway was deployed.
 
 ## Current status — 2026-12-08
 
-- **Latest verified checks on `main` (host only):** Android unit tests 827 run, 0
+- **Latest verified checks on `main` (host only):** Android unit tests 857 run, 0
   failures, 6 skipped (credential/fixture-dependent, including the gated Gemma tokenizer
   parity test); lint 0 errors; web API 37/37; relay 45; WhatsApp worker 7; Telegram
   worker 3; tools Python 17 and `tools/test_server_setup.py` 3. Nothing ran on the phone,
@@ -21,10 +21,10 @@ and no gateway was deployed.
   [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md).
 - **Review fixes and features (2026-12-08):** the seven-reviewer review of `ec220f7` was
   fixed in groups (server, web, capture, finance, assistant, media/UI) and the owner-approved
-  features FX1-FX6 and FX8 were added. The list is under
+  features FX1-FX8 and App Functions were added (version 0.13.0, code 13). The list is under
   [New in 2026-12-08](#new-in-2026-12-08) below; setup changes are in
   [Web access](#web-access) and [Linked WhatsApp Web capture](#linked-whatsapp-web-capture).
-  Still open: the reference finder (FX7), App Functions, owner decisions in DECISIONS.md.
+  Still open: owner decisions in DECISIONS.md and every device/live-account check.
 
 - **Assistant improvements:** capture-time categorization/clarification questions
   (Settings › Reminders; on by default, two-minute best-effort delay), private grouped
@@ -58,7 +58,7 @@ and no gateway was deployed.
   the 2026-11-16 review findings, **multiple email inboxes and WhatsApp accounts**, and
   **Gemma 4 E2B downloaded on first launch with on-device update checks**, and the
   **daily brief, waiting-on, people, debts, bills, expiry reminders, capture alerts and
-  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.12.0** (code 12), Room schema **25**, backup schema **25** (restores 8 and 10–25).
+  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.13.0** (code 13), Room schema **26**, backup schema **26** (restores 8 and 10–26).
 - **News and media:** scheduled/readable/spoken news, source controls, saved stories and news Ask; device library, media playback, local analysis/search, capture drawer, sanitized sharing, encrypted library sync and backup coverage. See the setup notes below.
 - **Web access:** an optional web copy (NestJS API, Postgres, Next.js site in `web/`)
   synced from the phone. The site can ask the phone for a few reversible changes, which the
@@ -148,6 +148,17 @@ NOT TESTED. Ask phrases are matched in English and Swahili.
   target, on track or behind; create, edit, archive); tag a transaction to a goal on its page; Ask
   "how is my <goal> goal" / "lengo la akiba"; the Brief mentions a goal only when it is behind.
   Phone only (not copied to the web); archived goals cannot be un-archived yet.
+- **Reference finder (FX7, schema 26):** keeps the owner's utility, ID, bank/wallet and property
+  or policy numbers found in captured messages, with the person and source. Settings › Reference
+  numbers lists them masked (last 4) with Reveal, source, relabel, delete and an on/off switch.
+  Ask "what's my LUKU meter number" / "namba ya mita ya LUKU" answers masked with a citation.
+  Reveal always asks for a biometric or device PIN and is refused without a screen lock. OTPs,
+  PINs and codes are never stored; cards keep only the last 4 digits. Values are encrypted with the
+  device key, included in the encrypted backup, never sent to cloud AI or the web copy.
+- **App Functions (Android 16+):** a system assistant can call `proposeReminder`,
+  `proposeMemoryNote`, `proposeCashEntry` (each only posts a notification that pre-fills Ask; the
+  owner still confirms) and a read-only, limited `searchOwnData`. All refuse while the phone is
+  locked; search also refuses while app lock is on.
 - **Fixes worth knowing:** locked phone (app lock off) answers only greetings, time and help until
   unlocked; commitment alarms use `setAlarmClock` (no exact-alarm permission); new phrases "in 3
   days", "baada ya siku 3", "next week" / "wiki ijayo" (Monday 09:00), month names ("5 December",
@@ -161,7 +172,7 @@ NOT TESTED. Ask phrases are matched in English and Swahili.
 
 ## Build and verify
 
-Required: JDK 17/21, Android SDK platform 36, Build Tools 35.0.0, NDK
+Required: JDK 17/21, Android SDK platform 37.0 (`sdkmanager "platforms;android-37.0"`), Build Tools 36.0.0, NDK
 **28.2.13676358**, CMake **3.22.1**, and platform-tools. Set `ANDROID_HOME`, or
 `sdk.dir` in ignored `android/local.properties`. The first build downloads Gradle,
 dependencies and the checksummed whisper.cpp source archive, never model weights.
@@ -174,15 +185,14 @@ cd android
 **Build naming (owner requirement, 2026-11-18):** Use versioned names for prepared
 and delivered build artifacts: `HellFire-Ass-<versionName>-code<versionCode>-<variant>.apk`.
 Gradle names the debug and release APKs this way itself, from the version in
-`android/app/build.gradle.kts`: currently `HellFire-Ass-0.12.0-code12-debug.apk`, and
-`HellFire-Ass-0.12.0-code12-release.apk` (or `-release-unsigned.apk` without the private
+`android/app/build.gradle.kts`: currently `HellFire-Ass-0.13.0-code13-debug.apk`, and
+`HellFire-Ass-0.13.0-code13-release.apk` (or `-release-unsigned.apk` without the private
 signing file). Bump `versionCode` for every build handed over, so no two different
 builds share a name. Test-only variants (emulator, deviceTest, benchmark, profile) keep
 Gradle's default names for the tools in `tools/`.
 
-Gradle output: `android/app/build/outputs/apk/debug/HellFire-Ass-0.12.0-code12-debug.apk`.
-It is built for **arm64-v8a only** (since 2026-11-16), Android API 29+, target/compile
-API 36. Confirm the phone ABI before installation (`adb shell getprop ro.product.cpu.abilist`);
+Gradle output: `android/app/build/outputs/apk/debug/HellFire-Ass-0.13.0-code13-debug.apk`.
+It is built for **arm64-v8a only** (since 2026-11-16), Android API 29+, target API 36, compile API 37. Confirm the phone ABI before installation (`adb shell getprop ro.product.cpu.abilist`);
 32-bit-only phones and x86_64 PC emulators cannot run it. Size: about 171 MB
 (163 MiB): native libraries ≈99 MB (ONNX Runtime 34 MB, LiteRT-LM 15 MB, ML Kit OCR
 22 MB, MediaPipe 8 MB, whisper 5 MB, barcode decoding 5 MB), plus unshrunk
@@ -190,8 +200,8 @@ debug code and resources. Native libraries
 stay uncompressed in the APK and are not extracted, so installed size is close to the
 APK size plus Android's compiled code and app data. This is a debug artifact, without private release signing.
 
-Pinned stack: Gradle 8.13 (checksummed wrapper), AGP 8.13.2, Kotlin/Compose compiler
-2.2.21, KSP 2.2.21-2.0.4, Compose BOM 2025.10.00, Room 2.8.4, coroutines 1.10.2,
+Pinned stack: Gradle 9.3.1 (checksummed wrapper), AGP 9.1.1 (built-in Kotlin), Kotlin/Compose compiler
+2.2.21, KSP 2.3.15, androidx.appfunctions 1.0.0, Compose BOM 2025.10.00, Room 2.8.4, coroutines 1.10.2,
 WorkManager 2.10.5, LiteRT-LM 0.12.0, bundled ML Kit Latin OCR 16.0.1, SQLCipher
 Android 4.20.0, JavaMail Android/activation 1.6.8, Glance 1.1.1, Play services auth
 22.0.0, ML Kit image labeling 17.0.9, MediaPipe tasks-text 0.10.26, ONNX Runtime

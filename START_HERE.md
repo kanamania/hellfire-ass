@@ -1,7 +1,7 @@
 # Start HellFire Ass with Codex
 
-Current software baseline: version 0.12.0 (code 12), Room/backup schema 25 (2026-12-08).
-Latest host checks: Android unit 827 tests, 0 failures, 6 skipped; lint 0 errors. See the
+Current software baseline: version 0.13.0 (code 13), Room/backup schema 26 (2026-12-08).
+Latest host checks: Android unit 857 tests, 0 failures, 6 skipped; lint 0 errors. See the
 "2026-12-08 review fixes and features" checkpoint at the top of
 [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for what is verified and what is NOT TESTED.
 The owner authorized all phases and keeps physical device testing for last.
@@ -19,7 +19,7 @@ playback, redaction, restore or sync worked end to end.
 The local web copy is installed under systemd at https://hellfire.local. Phone
 reachability and certificate trust remain separate device checks. Contacts use
 Android's local synced provider; person links are not sent to the web copy.
-Backups accept schema 8 and 10–25. QR codes in images are decoded on the device
+Backups accept schema 8 and 10–26. QR codes in images are decoded on the device
 (bundled ML Kit, indexable text only; links are never opened). A system-wide drawer
 overlay is not implemented; the drawer is in-app plus Android Share. The web login page
 no longer says the site is read-only, because it can queue a few reversible requests.
