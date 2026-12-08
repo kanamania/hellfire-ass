@@ -252,7 +252,11 @@ fun ShareWithAiPage(route: Route) {
                         suggestions = withContext(Dispatchers.IO) {
                             val item = app.database.library().item(itemId) ?: return@withContext emptyList()
                             app.media.withPlainCopy(item) { file ->
-                                val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return@withPlainCopy emptyList()
+                                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeFile(file.absolutePath, it) }
+                                var sample = 1
+                                while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) sample *= 2
+                                val bitmap = try { BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) } catch (_: OutOfMemoryError) { null }
+                                    ?: return@withPlainCopy emptyList()
                                 val orientation = runCatching { androidx.exifinterface.media.ExifInterface(file.path).getAttributeInt(androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION, 1) }.getOrDefault(1)
                                 val oriented = ImageOrientation.bake(bitmap, orientation)
                                 try { ShareSession.textBoxes(oriented) } finally { if (oriented !== bitmap) oriented.recycle(); bitmap.recycle() }
