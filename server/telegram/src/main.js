@@ -10,7 +10,7 @@ const key = Buffer.from(process.env.STORE_KEY_BASE64 || '', 'base64');
 const apiId = Number(process.env.TELEGRAM_API_ID);
 const apiHash = process.env.TELEGRAM_API_HASH || '';
 const publish = state => atomicJson(join(directory, 'status.json'), {
-  ...state, updated_at: Math.floor(Date.now() / 1000), transport: 'telegram', capture_only: true,
+  ...state, updated_at: Math.floor(Date.now() / 1000), transport: 'telegram', capture_only: true, dropped_full: spool.dropped,
 });
 if (!Number.isSafeInteger(apiId) || apiId <= 0 || !/^[a-f0-9]{32}$/.test(apiHash)) {
   // The owner's own api_id/api_hash from https://my.telegram.org are required; never invent defaults.

@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <main className="login card">
       <h1>HellFire <span style={{ color: 'var(--primary)' }}>Ass</span></h1>
-      <p className="muted">A read-only copy of what your phone has synced.</p>
+      <p className="muted">What your phone has synced, plus a few actions it checks before applying.</p>
       <form action={action}>
         <label className="muted small" htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus />

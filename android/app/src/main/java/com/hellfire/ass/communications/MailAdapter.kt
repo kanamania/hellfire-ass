@@ -9,6 +9,8 @@ import java.util.Properties
 import javax.mail.*
 import javax.mail.internet.*
 import org.json.JSONObject
+import com.hellfire.ass.Diagnostics
+import kotlinx.coroutines.CancellationException
 
 /**
  * IMAP/SMTP only; insecure sockets and Gmail API are never substituted. [auth] is PASSWORD (app password) or
@@ -39,6 +41,11 @@ data class MailConfig(val id: String, val address: String, val password: String,
 }
 
 object MailMime {
+    /** Address header as text; a malformed address list falls back to the raw header value instead of throwing. */
+    fun addresses(message: MimeMessage, from: Boolean): String = runCatching {
+        (if (from) message.from else message.allRecipients)?.joinToString { it.toString() }.orEmpty()
+    }.getOrElse { message.getHeader(if (from) "From" else "To", ", ").orEmpty() }
+
     fun attachments(part: Part, path: String = ""): List<String> = attachments(part, path, 0, intArrayOf(100))
     private fun attachments(part: Part, path: String, depth: Int, budget: IntArray): List<String> {
         require(depth <= 12 && --budget[0] >= 0) { "MIME structure exceeds local processing limits" }
@@ -95,8 +102,7 @@ class MailAdapter(private val app: HellFireApp) {
         fun credential(app: HellFireApp, config: MailConfig): String {
             if (!config.oauth) return config.password
             val tokens = MicrosoftOAuth.refresh(config.clientId, config.tenant, config.password)
-            if (tokens.refreshToken != config.password)
-                Accounts.find(app.secrets, Accounts.MAIL, config.id)?.let { Accounts.save(app.secrets, Accounts.MAIL, config.copy(password = tokens.refreshToken).json()) }
+            if (tokens.refreshToken != config.password) Accounts.setMailPassword(app.secrets, config.id, tokens.refreshToken)
             return tokens.accessToken
         }
         /** Messages per folder considered on the first sync of an inbox. Older mail is not imported. */
@@ -146,13 +152,20 @@ class MailAdapter(private val app: HellFireApp) {
                     more = more || messages.size > BATCH
                     for ((message, uid) in messages.take(BATCH)) {
                         require(uid > 0)
-                        val messageId = message.getHeader("Message-ID")?.firstOrNull()?.trim()?.takeIf { it.length <= 500 }
-                            ?: "${folder.fullName}:$validity:$uid"
-                        val occurred = message.receivedDate?.time ?: message.sentDate?.time ?: System.currentTimeMillis()
+                        // A message whose headers cannot be read is counted and skipped; it must not block the mail behind it.
+                        val read = try {
+                            Triple(message.getHeader("Message-ID")?.firstOrNull()?.trim()?.takeIf { it.length <= 500 } ?: "${folder.fullName}:$validity:$uid",
+                                message.receivedDate?.time ?: message.sentDate?.time ?: System.currentTimeMillis(),
+                                listOf(MailMime.addresses(message as MimeMessage, true), MailMime.addresses(message, false), runCatching { message.subject.orEmpty() }.getOrDefault("")))
+                        } catch (e: CancellationException) { throw e } catch (caught: Exception) {
+                            Diagnostics.warn(caught)
+                            app.database.events().failure("email_imap", "EMAIL_MESSAGE_UNREADABLE")
+                            app.database.communications().cursor(MailCursor(config.id, folder.fullName, validity, uid))
+                            continue
+                        }
+                        val (messageId, occurred, headers) = read
                         val body = runCatching { MailMime.text(message) }.getOrDefault("")
-                        val sender = message.from?.joinToString { it.toString() }.orEmpty()
-                        val recipient = message.allRecipients?.joinToString { it.toString() }.orEmpty()
-                        val subject = message.subject.orEmpty()
+                        val (sender, recipient, subject) = headers
                         val snapshot = NotificationSnapshot("imap:${config.id}:${folder.fullName}:$validity:$uid", "imap.mail",
                             occurred, System.currentTimeMillis(), kind = if (folder == sent) "OUTGOING" else "INCOMING", source = "email_imap",
                             provenance = mapOf("account_id" to config.id, "folder" to folder.fullName, "uid_validity" to validity.toString(), "uid" to uid.toString()),

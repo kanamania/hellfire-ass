@@ -27,6 +27,7 @@ class AppModule {
 export async function createApp(config: Config): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.with(config), { logger: ['error', 'warn'] });
   // Phone batches are capped at 500 rows; transcripts and message bodies make them larger than the 100 kB default.
+  app.disable('x-powered-by');
   app.useBodyParser('json', { limit: '4mb' });
   app.enableShutdownHooks();
   return app;

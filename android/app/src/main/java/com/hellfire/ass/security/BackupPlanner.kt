@@ -155,10 +155,15 @@ object BackupPlanner {
         .put("keyStored", false)
 
     /** Allowlisted non-secret preferences. Passphrases, tokens and account secrets are never names here. */
+    /** SharedPreferences value types that JSON cannot tell apart; the rest of the numbers are Long. */
+    val intSettings = setOf("overdue_minutes", "brief_hour", "review_hour", "backup_keep", "clarify_delay_minutes")
+    val floatSettings = setOf("drawer_width", "drawer_handle")
     val settings = listOf(
-        "ui" to setOf("language"),
+        "ui" to setOf("language", "backup_keep", "drawer_side", "drawer_width", "drawer_handle"),
         "media" to setOf("charging", "language"),
-        "capture" to setOf("nightly_review", "gap_alerts", "brief_day", "overdue_minutes", "clarify_after_capture", "clarify_delay_minutes"),
+        "player" to setOf("skip_ms"),
+        "capture" to setOf("nightly_review", "gap_alerts", "overdue_minutes", "morning_brief", "brief_hour", "review_hour", "quiet_hours",
+            "auto_post", "auto_post_cap", "assist_screen", "clarify_after_capture", "clarify_delay_minutes"),
         "model-catalog" to setOf("installed-LANGUAGE", "installed-SPEECH", "installed-EMBEDDING"),
     )
 }

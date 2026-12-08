@@ -97,3 +97,15 @@ test('oversized bodies are explicitly marked truncated and invalid keys fail clo
   assert.equal(event.item.text_truncated, true);
   assert.throws(() => new CaptureSpool(dir, Buffer.alloc(2)), /STORE_KEY_REQUIRED/);
 });
+
+test('status broadcasts are not captured and a full spool counts dropped events', t => {
+  const { dir, spool } = fixture(t, 1);
+  const client = new EventEmitter();
+  attachCapture(client, spool, () => {}, async () => 'qr');
+  client.emit('message_create', message({ id: { _serialized: 'status' }, from: 'status@broadcast' }));
+  client.emit('message_create', message({ id: { _serialized: 'own-status' }, fromMe: true, to: 'status@broadcast' }));
+  assert.equal(readdirSync(dir).length, 0);
+  client.emit('message_create', message());
+  client.emit('message_create', message({ id: { _serialized: 'second' } }));
+  assert.equal(spool.dropped, 1);
+});

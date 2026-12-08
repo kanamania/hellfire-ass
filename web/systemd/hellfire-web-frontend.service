@@ -15,7 +15,10 @@ RestartSec=5
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ProtectHome=read-only
+# Home is an empty tmpfs; only the node install and this app directory are visible (web/.env is read by systemd, not mounted).
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/dev/.nvm/versions/node/v24.13.0 /home/dev/Projects/hellfire-ass/web/frontend
+BindPaths=/home/dev/Projects/hellfire-ass/web/frontend/.next/cache
 ReadWritePaths=/home/dev/Projects/hellfire-ass/web/frontend/.next/cache
 PrivateDevices=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

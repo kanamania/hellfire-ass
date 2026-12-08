@@ -38,6 +38,9 @@ def capture_status(directory: str, pairing: bool = False) -> dict:
         if state not in STATES:
             return status
         status.update(state=state, updated_at=updated)
+        dropped = value.get("dropped_full")
+        if type(dropped) is int and dropped > 0:
+            status["dropped_full"] = dropped
         if value.get("error"):
             status["error"] = value["error"] if value["error"] in ERRORS else "CAPTURE_REQUIRES_ATTENTION"
         if pairing and state == "PAIRING_REQUIRED":
@@ -62,11 +65,30 @@ def rejected_count(directory: str) -> int:
         return 0
 
 
+REJECTED_DAYS = 7
+
+
 def quarantine(path: Path) -> None:
     """Keep an unreadable event for inspection without letting it block every later event."""
-    target = path.parent.parent / "rejected"
-    target.mkdir(mode=0o700, exist_ok=True)
-    path.replace(target / path.name)
+    try:
+        target = path.parent.parent / "rejected"
+        target.mkdir(mode=0o700, exist_ok=True)
+        path.replace(target / path.name)
+    except OSError:
+        pass  # Already moved or removed by a concurrent drain.
+
+
+def prune_rejected(directory: str) -> None:
+    cutoff = time.time() - REJECTED_DAYS * 86400
+    try:
+        for path in (Path(directory) / "rejected").glob("*.json"):
+            try:
+                if path.stat().st_mtime < cutoff:
+                    path.unlink()
+            except FileNotFoundError:
+                pass
+    except OSError:
+        pass
 
 
 def drain_spool(directory: str, store, transport: str = "web") -> bool:
@@ -74,12 +96,12 @@ def drain_spool(directory: str, store, transport: str = "web") -> bool:
     outbox = Path(directory) / "outbox"
     if not outbox.exists():
         return False
+    prune_rejected(directory)
     # Bounded batch; the worker bounds the spool to 10,000 events and seven days.
     paths = sorted(path for path in outbox.glob("*.json") if re.fullmatch(r"[a-f0-9]{64}", path.stem))
+    accepted = []
     for path in paths[:100]:
         identity = path.stem
-        if not re.fullmatch(r"[a-f0-9]{64}", identity):
-            continue
         try:
             box = read_json(path, MAX_FILE_BYTES)
             if box["version"] != 1:
@@ -105,10 +127,10 @@ def drain_spool(directory: str, store, transport: str = "web") -> bool:
         except (ValueError, KeyError, TypeError, AttributeError, InvalidTag):
             quarantine(path)
             continue
-        try:
-            store.ingest([(identity, event)])
-            # Commit the phone-encrypted envelope first. Replay after a crash is harmless.
+        accepted.append((identity, event, path))
+    if accepted:
+        # One transaction for the batch. Commit the phone-encrypted envelopes first; replay after a crash is harmless.
+        store.ingest([(identity, event) for identity, event, _ in accepted])
+        for _, _, path in accepted:
             path.unlink(missing_ok=True)
-        except FileNotFoundError:
-            continue
     return len(paths) > 100

@@ -36,7 +36,7 @@ class HellFireNotificationListener : NotificationListenerService() {
                     catch (e: CancellationException) { throw e }
                     catch (caught: Exception) { Diagnostics.warn(caught);
                         NotificationCaptureStatus.error.value = "Notification storage failed. Check local storage."
-                        runCatching { app.database.events().failure("android_notification", "NOTIFICATION_STORAGE_FAILED") }
+                        runCatching { app.database.events().failure("android_notification", "NOTIFICATION_STORAGE_FAILED", 1) }
                     }
                 }
                 val dropped = pendingDrops.getAndSet(0)
@@ -92,6 +92,8 @@ class HellFireNotificationListener : NotificationListenerService() {
                 NotificationCaptureStatus.error.value = "Capture queue full; some notifications were not saved."
             }
         } catch (caught: Exception) { Diagnostics.warn(caught);
+            pendingDrops.incrementAndGet()
+            NotificationCaptureStatus.dropped.value += 1
             NotificationCaptureStatus.error.value = "A notification could not be read. Android may restrict its fields."
         }
     }

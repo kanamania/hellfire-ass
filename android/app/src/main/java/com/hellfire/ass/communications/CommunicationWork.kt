@@ -63,7 +63,9 @@ class CommunicationSyncWorker(context: Context, params: WorkerParameters) : Coro
         var more = false
         val dao = app.database.communications()
         // Each inbox and each WhatsApp relay syncs independently; one failing account does not stop the others.
-        val mail = try { Accounts.mail(app.secrets) } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught); retry = true; emptyList() }
+        val invalid = mutableListOf<String>()
+        val mail = try { Accounts.mail(app.secrets) { invalid += it } } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught); retry = true; emptyList() }
+        for (id in invalid.filter { it.isNotEmpty() }) dao.integration(IntegrationState(Accounts.mailState(id), "FAILED", System.currentTimeMillis(), "ACCOUNT_CONFIG_INVALID"))
         for (config in mail) {
             try { more = MailAdapter(app).sync(config) || more }
             catch (e: CancellationException) { throw e }
