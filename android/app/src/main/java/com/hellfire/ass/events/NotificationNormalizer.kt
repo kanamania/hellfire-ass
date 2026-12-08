@@ -40,7 +40,7 @@ object NotificationNormalizer {
             "nenosiri|nywila|msimbo|nambari ya siri)\\b"
     )
     // Everyday words ("code review", "Usitoe PIN yako") only lose the code value that follows them.
-    private val keyedCode = Regex("(?i)\\b(?:code|pin|token|verify)\\b[\\s:#=-]{0,3}(?:(?:is|ni|yako ni|wako ni)\\s+)?([\\p{L}\\p{N}-]{4,40})")
+    private val keyedCode = Regex("(?i)\\b(?:code|pin|token|verify)\\b[\\s:#=-]{0,3}(?:(?:is|ni|yako ni|wako ni)\\s+)?([0-9]{2,4}(?:[ -][0-9]{2,4}){1,3}(?![\\p{L}\\p{N}])|[\\p{L}\\p{N}-]{4,40})")
     // Owner decision 2026-11-27: a purchased LUKU electricity token (20 digits, often in groups of four) is kept so the
     // owner can find it again. It only loads units on that meter; it is not a login or payment code.
     private val lukuContext = Regex("(?i)\\b(?:luku|tanesco|umeme|electricity|prepaid\\s+meter)\\b")
