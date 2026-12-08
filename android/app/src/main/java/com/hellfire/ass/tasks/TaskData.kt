@@ -31,6 +31,10 @@ data class DailyReview(@PrimaryKey val day: String, val state: String = "PENDING
 
 @Dao
 interface TaskDao {
+    @Query("SELECT * FROM assistant_task WHERE sourceId=:sourceId")
+    suspend fun fromSource(sourceId: String): List<AssistantTask>
+    @Query("UPDATE assistant_task SET title=:title, dueAt=:due, party=:party, updatedAt=:now WHERE id=:id AND state='REVIEW'")
+    suspend fun suggest(id: String, title: String, due: Long, party: String, now: Long): Int
     @Query("UPDATE assistant_task SET evidence = '' WHERE sourceId = :sourceId") suspend fun clearEvidence(sourceId: String)
     @Query("UPDATE assistant_task SET state = 'ACTIVE', nextAlertAt = :next, updatedAt = :now, completedAt = NULL, lastAlertAt = NULL, alertCount = 0 WHERE id = :id AND state = 'REJECTED'")
     suspend fun reactivateRepeat(id: String, next: Long?, now: Long)

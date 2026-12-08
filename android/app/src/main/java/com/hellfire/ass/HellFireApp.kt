@@ -65,6 +65,7 @@ class HellFireApp : Application() {
     val speakers by speakersInstance
     val skills by lazy { AiSkills(database) }
     val assistant by lazy { AssistantEngine(this) }
+    val conversations by lazy { com.hellfire.ass.assistant.AssistantConversation(this) }
     val finances by lazy { FinanceRepository(database) { id, text -> skills.ignoredFor(this, "IGNORE_FINANCE", id, text) } }
     val templates by lazy { TemplateRunner(database, finances, packageName) { events.capture(it, packageName) } }
     val cipher by lazy { PayloadCipher.deviceCipher() }
@@ -121,7 +122,12 @@ class HellFireApp : Application() {
             try {
                 storageStatus.value = "STARTING"
                 database.openHelper.writableDatabase
-                if (!recoveredDrafts) { database.communications().recoverAfterProcessStart(); calendar.recover(); recoveredDrafts = true }
+                if (!recoveredDrafts) {
+                    database.communications().recoverAfterProcessStart()
+                    calendar.recover()
+                    com.hellfire.ass.assistant.AssistantCommands.recover(this@HellFireApp)
+                    recoveredDrafts = true
+                }
                 storageStatus.value = "READY"
                 PerfLog.record("startup_ready_ms", android.os.SystemClock.elapsedRealtime() - processStarted)
                 runCatching {
@@ -130,6 +136,8 @@ class HellFireApp : Application() {
                 }
                 try {
                     CaptureWork.recover(this@HellFireApp)
+                    com.hellfire.ass.clarification.Clarifications.reconcile(this@HellFireApp)
+                    com.hellfire.ass.clarification.ClarificationWork.schedule(this@HellFireApp)
                     TaskScheduler.restore(this@HellFireApp)
                     MediaWork.recover(this@HellFireApp)
                     IntelligenceWork.recover(this@HellFireApp)

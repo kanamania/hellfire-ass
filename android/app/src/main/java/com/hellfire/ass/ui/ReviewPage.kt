@@ -30,9 +30,11 @@ fun ReviewPage() {
     val accounts by remember { app.database.finances().accounts() }.collectAsStateWithLifecycle(emptyList())
     val aliases by remember { app.database.finances().aliases() }.collectAsStateWithLifecycle(emptyList())
     val nightly by remember { app.database.tasks().reviews() }.collectAsStateWithLifecycle(emptyList())
-    val proposed = tasks.filter { it.state == "REVIEW" }
+    val questions by remember { app.database.clarifications().observe() }.collectAsStateWithLifecycle(emptyList())
+    val readyPayments = payments.filterNot { p -> questions.any { it.kind == "PAYMENT" && it.targetId == p.id } }
+    val proposed = tasks.filter { it.state == "REVIEW" && questions.none { q -> q.kind == "TASK" && q.targetId == it.id } }
     val pendingDrafts = drafts.filter { it.state == "DRAFT" }
-    val total = payments.size + proposed.size + pendingDrafts.size + skillCount
+    val total = readyPayments.size + proposed.size + pendingDrafts.size + skillCount + questions.size
     var reviewed by rememberSaveable { mutableIntStateOf(0) }
     var paymentId by rememberSaveable { mutableStateOf<String?>(null) }
     val payment = payments.firstOrNull { it.id == paymentId }
@@ -45,9 +47,11 @@ fun ReviewPage() {
         Text("$total left · ${reviewed} reviewed this visit", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         message?.let { Banner(it) }
         Note(stringResource(R.string.ui_payments_tasks_and_replies_in_one_place))
+        CaptureClarificationSection()
+        SupervisedPlanSection()
         when {
-            payments.isNotEmpty() && (proposed.minOfOrNull { it.dueAt } ?: Long.MAX_VALUE) > System.currentTimeMillis() + 86_400_000L -> {
-                val next = payments.minBy { it.occurredAt }
+            readyPayments.isNotEmpty() && (proposed.minOfOrNull { it.dueAt } ?: Long.MAX_VALUE) > System.currentTimeMillis() + 86_400_000L -> {
+                val next = readyPayments.minBy { it.occurredAt }
                 SectionCard(stringResource(R.string.ui_next_payment)) {
                     Text(candidateTitle(next, aliases.firstOrNull { it.provider == next.provider && it.number == next.merchant }), style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                     EvidenceCard("Source message", next.evidence.take(800))
@@ -72,7 +76,7 @@ fun ReviewPage() {
                 Note(stringResource(R.string.ui_learned_from_your_corrections) + " · $skillCount")
                 PrimaryButton(stringResource(R.string.ui_review_ai_skills), { nav.push(Screen.Skills) })
             }
-            else -> SectionCard(stringResource(R.string.ui_youre_caught_up)) { Note(stringResource(R.string.ui_there_are_no_payments_task_proposals_or)) }
+            questions.isEmpty() -> SectionCard(stringResource(R.string.ui_youre_caught_up)) { Note(stringResource(R.string.ui_there_are_no_payments_task_proposals_or)) }
         }
         if (payments.size > 1) SecondaryButton(stringResource(R.string.ui_set_account_category_for_pending), { batch = true })
         if (nightly.isNotEmpty()) SectionCard(stringResource(R.string.ui_cash_check_in)) {

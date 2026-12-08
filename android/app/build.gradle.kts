@@ -21,8 +21,8 @@ android {
         minSdk = 29
         targetSdk = 36
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
-        versionCode = 11
-        versionName = "0.11.0"
+        versionCode = 12
+        versionName = "0.12.0"
         testInstrumentationRunner = "com.hellfire.ass.PredeviceRunner"
         buildConfigField("boolean", "EMULATOR_BUILD", "false")
     }

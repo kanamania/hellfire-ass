@@ -1,0 +1,32 @@
+<resources>
+    <string name="clarify_voice">Jibu kwa sauti</string>
+    <string name="clarify_merchant">Jina la mfanyabiashara · chagua Baadaye kama hujui</string>
+    <string name="clarify_channel">Vipengee vinavyohitaji maelezo</string>
+    <string name="clarify_notification_title">HellFire inahitaji maelezo kidogo</string>
+    <string name="clarify_notification_body">Vipengee %1$d vinahitaji kundi au ufafanuzi. Vikague kwa faragha ndani ya HellFire.</string>
+    <string name="clarify_open">Kagua maelezo</string>
+    <string name="clarify_later">Baadaye · dakika 30</string>
+    <string name="clarify_title">Maelezo machache wakati unakumbuka</string>
+    <string name="clarify_payment">Malipo haya ni ya akaunti na kundi gani?</string>
+    <string name="clarify_task">Nani anawajibika, na muda wa mwisho ni lini?</string>
+    <string name="clarify_purpose">HellFire ieleweje kipengee hiki?</string>
+    <string name="clarify_save">Hifadhi maelezo kwa ukaguzi</string>
+    <string name="clarify_dismiss">Hakihusiki</string>
+    <string name="clarify_boundary">Kuhifadhi maelezo hakuingizi fedha kwenye leja, kuwasha kikumbusho au kutuma ujumbe.</string>
+    <string name="clarify_setting">Uliza muda mfupi baada ya kunasa</string>
+    <string name="clarify_setting_detail">Unganisha makundi yanayokosekana na ahadi zisizo wazi kwenye arifa ya ukaguzi. Android inaweza kuchelewesha arifa.</string>
+    <string name="clarify_delay">Muda kabla ya kuuliza · dakika</string>
+    <string name="clarify_remember">Kumbuka akaunti na kundi kwa mtumaji au mfanyabiashara huyu</string>
+    <string name="clarify_note">Madhumuni au ufafanuzi</string>
+    <string name="clarify_type">Aina ya kipengee</string>
+    <string name="clarify_message">Ujumbe</string>
+    <string name="clarify_type_payment">Malipo</string>
+    <string name="clarify_type_task">Kazi</string>
+    <string name="clarify_party">Mhusika</string>
+    <string name="clarify_owner">Mimi</string>
+    <string name="clarify_other">Mtu mwingine</string>
+    <string name="clarify_task_title">Jina la kazi</string>
+    <string name="clarify_no_account">Ongeza akaunti kwenye Fedha kabla ya kuhifadhi maelezo ya malipo.</string>
+    <string name="clarify_saved">Maelezo yamehifadhiwa kwa ukaguzi.</string>
+    <string name="clarify_pending">Maswali %1$d ya ufafanuzi bado yanahitaji majibu.</string>
+</resources>

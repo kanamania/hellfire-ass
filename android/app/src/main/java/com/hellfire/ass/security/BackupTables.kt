@@ -12,7 +12,7 @@ import com.hellfire.ass.news.NewsSchema
 /** Fixed table/column allowlists; archives cannot supply executable SQL. */
 object BackupTables {
     /** Backup schema written by this version. Schema 8 archives (before the v10 database) still restore. Full-text indexes and embeddings are rebuilt, not backed up. */
-    const val SCHEMA = 23
+    const val SCHEMA = 24
     private val schema8 = listOf("source_event", "event_processing", "capture_audit", "notification_policy", "finance_account",
         "finance_candidate", "ledger_entry", "ledger_evidence", "merchant_alias", "communication_message", "outbound_draft",
         "action_audit", "assistant_task", "daily_review", "media_item", "transcript_segment", "speech_span", "memory_item")
@@ -28,7 +28,8 @@ object BackupTables {
         "sync_conflict", "backup_manifest", "backup_item")
     private val schema19 = schema18 + NewsSchema.tables
     private val schema20 = schema19 + GuardSchema.tables
-    val tables = schema20 + CalendarSchema.tables
+    private val schema23 = schema20 + CalendarSchema.tables
+    val tables = schema23 + listOf("capture_question", "owner_command_execution")
     fun tablesFor(schema: Int): List<String> = when (schema) {
         8 -> schema8
         10 -> schema10
@@ -40,11 +41,13 @@ object BackupTables {
         19 -> schema19
         20 -> schema20
         // Schema 22 only added indexes and 23 one optional task column, so schema 21 and 22 archives hold the same tables.
-        21, 22, SCHEMA -> tables
+        21, 22, 23 -> schema23
+        SCHEMA -> tables
         else -> throw IllegalArgumentException("Backup schema requires a matching app version")
     }
     /** Columns added after schema 8. Older archives may omit exactly these; they restore as the column default (NULL, NONE, TASK, 0). */
-    val addedColumns = mapOf("assistant_task" to setOf("completedAt", "direction", "amount", "kind", "repeatMonthly", "personKey", "repeatRule", "alertProfile", "snoozeMinutes", "condition"), "ledger_entry" to setOf("personKey"), "media_item" to setOf("durationMs", "storage", "contentKind",
+    val addedColumns = mapOf("memory_item" to setOf("validFrom", "validUntil", "supersededBy"),
+        "assistant_task" to setOf("completedAt", "direction", "amount", "kind", "repeatMonthly", "personKey", "repeatRule", "alertProfile", "snoozeMinutes", "condition"), "ledger_entry" to setOf("personKey"), "media_item" to setOf("durationMs", "storage", "contentKind",
         "externalUri", "availability", "origin", "favorite", "modifiedAt", "width", "height", "originalMetadata", "syncEnabled"),
         "person_alias" to setOf("personKey"), "debt_entry" to setOf("personKey"),
         "finance_candidate" to setOf("accountId", "category", "duplicateOf"))
@@ -132,6 +135,9 @@ object BackupTables {
         return count
     }
     fun revokeRestoredApprovals(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE memory_item SET validFrom=CASE WHEN kind='OWNER_CORRECTION' THEN COALESCE(confirmedAt,createdAt) ELSE createdAt END WHERE validFrom=0")
+        db.execSQL("UPDATE owner_command_execution SET state='DISCARDED', schedulePending=0 WHERE state='PROPOSED'")
+        db.execSQL("UPDATE capture_question SET notifiedAt=NULL WHERE state='OPEN'")
         db.execSQL("UPDATE calendar_change SET state='RESTORED', approvalId=NULL, approvedAt=NULL WHERE state IN ('PROPOSED','APPROVED','APPLYING','UNKNOWN')")
         db.execSQL("UPDATE calendar_link SET state='RESTORED'")
         // Device consent and relay sessions must never transfer through a backup.

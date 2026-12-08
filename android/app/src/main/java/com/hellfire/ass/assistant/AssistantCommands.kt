@@ -24,33 +24,41 @@ import com.hellfire.ass.templates.TemplateItems
 /** An owner-spoken or typed instruction. Nothing is applied until the owner confirms it; sends still need Messages approval. */
 sealed interface OwnerCommand {
     val utterance: String
+    val proposalId: String
+    val proposedAt: Long
     val summary: String
-    data class Remind(override val utterance: String, val title: String, val dueAt: Long, val condition: String? = null) : OwnerCommand {
+    data class Remind(override val utterance: String, val title: String, val dueAt: Long, val condition: String? = null,
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "Reminder: $title · due ${TaskTime.display(dueAt)} EAT" +
             (condition?.let { ", " + TaskConditions.describe(it) } ?: "") + ". Alarms start after you confirm."
     }
-    data class Remember(override val utterance: String, val subject: String, val text: String) : OwnerCommand {
+    data class Remember(override val utterance: String, val subject: String, val text: String,
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "Save memory note · $subject: $text"
     }
     data class TaskAction(override val utterance: String, val query: String, val action: String, val dueAt: Long? = null,
-        val taskId: String? = null, val title: String? = null) : OwnerCommand {
+        val taskId: String? = null, val title: String? = null,
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = when (action) {
             "DONE" -> "Mark task done: ${title ?: query}"
             "SNOOZE" -> "Snooze task: ${title ?: query}"
             else -> "Reschedule task: ${title ?: query} → ${dueAt?.let(TaskTime::display) ?: "no time given"} EAT"
         }
     }
-    data class Draft(override val utterance: String, val channel: String, val recipient: String, val subject: String, val body: String) : OwnerCommand {
+    data class Draft(override val utterance: String, val channel: String, val recipient: String, val subject: String, val body: String, val accountId: String? = null, val replyToMessageId: String? = null,
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "${if (channel == "EMAIL_IMAP") "Email" else "WhatsApp"} draft to $recipient" +
             (if (subject.isNotEmpty()) " · $subject" else "") + "\n$body\nConfirming saves a draft only; sending needs separate approval in Messages."
     }
     /** [kind] is EXPENSE or INCOME. Either way the items wait in Money › To confirm. */
-    data class Cash(override val utterance: String, val items: List<Pair<String, Long>>, val occurredAt: Long, val kind: String = "EXPENSE") : OwnerCommand {
+    data class Cash(override val utterance: String, val items: List<Pair<String, Long>>, val occurredAt: Long, val kind: String = "EXPENSE",
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "${if (kind == "INCOME") "Income" else "Cash expenses"} for Finance review:\n" + items.joinToString("\n") { "${it.first}: ${Money.display(it.second)}" }
     }
     /** Use a saved template by name. [templateId] and [lines] are filled in when the name matches exactly one template. */
     data class UseTemplate(override val utterance: String, val query: String, val templateId: String? = null, val name: String? = null,
-        val lines: List<String> = emptyList()) : OwnerCommand {
+        val lines: List<String> = emptyList(), val templateSnapshot: String? = null,
+        override val proposalId: String = UUID.randomUUID().toString(), override val proposedAt: Long = System.currentTimeMillis()) : OwnerCommand {
         override val summary get() = "Use template ${name ?: query}:\n" + lines.joinToString("\n")
     }
 }
@@ -151,29 +159,64 @@ object AssistantCommands {
             .replace(Regex("(?i)\\s+(?:at|on|by|ifikapo|saa)$"), "")
             .trimEnd(',', '.', ';').trim()
 
-    /** Applies a confirmed command. Callers must only invoke this after explicit owner confirmation. */
-    /**
-     * Proposals applied in this process, by identity: a second tap on the same proposal card is a no-op, while asking
-     * again (a new proposal, e.g. a second snooze) still works.
-     */
-    private val applied = ArrayDeque<OwnerCommand>()
-    private fun claim(command: OwnerCommand): Boolean = synchronized(applied) {
-        if (applied.any { it === command }) return false
-        applied.addLast(command)
-        if (applied.size > 200) applied.removeFirst()
-        true
+    /** Retain the resolved proposal before showing its confirmation. This never applies or approves it. */
+    suspend fun prepare(app: HellFireApp, command: OwnerCommand) {
+        require(command.proposalId.matches(Regex("[A-Za-z0-9:_-]{1,100}"))) { "Invalid proposal identity" }
+        val fingerprint = CommandIdentity.fingerprint(command)
+        app.database.ownerCommands().insert(CommandExecution(command.proposalId, fingerprint, command.proposedAt))
+        val saved = requireNotNull(app.database.ownerCommands().find(command.proposalId))
+        require(saved.fingerprint == fingerprint && saved.proposedAt == command.proposedAt) { "This proposal changed. Ask again before confirming." }
     }
 
+    suspend fun discard(app: HellFireApp, command: OwnerCommand) {
+        app.database.ownerCommands().discard(command.proposalId)
+    }
+
+    /** Only an explicit owner confirmation calls this; recovery never invokes the mutation again. */
     suspend fun execute(app: HellFireApp, command: OwnerCommand): String {
-        if (!claim(command)) return "Already applied."
-        return try { apply(app, command) } catch (e: Throwable) {
-            synchronized(applied) { applied.removeAll { it === command } }
-            throw e
+        var duplicate = false
+        val record = app.database.withTransaction {
+            prepare(app, command)
+            val saved = requireNotNull(app.database.ownerCommands().find(command.proposalId))
+            if (saved.state == "APPLIED") {
+                duplicate = true
+                saved
+            } else {
+                require(saved.state == "PROPOSED") { "This proposal was discarded. Ask again to apply it." }
+                val now = System.currentTimeMillis()
+                require(CommandIdentity.fresh(saved.proposedAt, now)) { "This proposal is more than ten minutes old. Ask again to review the current details." }
+                val result = apply(app, command, now)
+                val needsSchedule = command is OwnerCommand.Remind || command is OwnerCommand.TaskAction || command is OwnerCommand.UseTemplate
+                val taskId = when (command) {
+                    is OwnerCommand.Remind -> NotificationNormalizer.sha256("task:${requireNotNull(NotificationNormalizer.normalize(ownerSnapshot(command, now), app.packageName)).id}")
+                    is OwnerCommand.TaskAction -> command.taskId
+                    else -> null
+                }
+                check(app.database.ownerCommands().applied(command.proposalId, now, result, needsSchedule, taskId) == 1)
+                app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), command.proposalId, "OWNER_COMMAND_APPROVED", "APPLIED", now))
+                requireNotNull(app.database.ownerCommands().find(command.proposalId))
+            }
+        }
+        if (record.schedulePending) reconcileApprovedCommand { reconcile(app, record) }
+        return if (duplicate) "Already applied." else requireNotNull(record.result)
+    }
+
+    /** Run at startup/maintenance: only already-approved database changes can have a pending alarm reconciliation. */
+    suspend fun recover(app: HellFireApp) {
+        while (true) {
+            val pending = app.database.ownerCommands().pendingSchedules()
+            if (pending.isEmpty()) return
+            pending.forEach { reconcile(app, it) }
         }
     }
 
-    private suspend fun apply(app: HellFireApp, command: OwnerCommand): String {
-        val now = System.currentTimeMillis()
+    private suspend fun reconcile(app: HellFireApp, execution: CommandExecution) {
+        execution.taskId?.let { app.getSystemService(android.app.NotificationManager::class.java).cancel(it, 71) }
+        TaskScheduler.restore(app)
+        app.database.ownerCommands().scheduled(execution.id)
+    }
+
+    private suspend fun apply(app: HellFireApp, command: OwnerCommand, now: Long): String {
         return when (command) {
             is OwnerCommand.Remind -> {
                 // A proposal confirmed late must not start with an immediate overdue alarm.
@@ -186,16 +229,16 @@ object AssistantCommands {
                         "ARRIVE:${place.id}|${place.label}"
                     }
                 }
-                val sourceId = ownerSource(app, command.utterance, now)
+                val sourceId = ownerSource(app, command, now)
                 val id = NotificationNormalizer.sha256("task:$sourceId")
+                val boundCondition = TaskConditions.bindForApproval(app, condition, id, now)
                 app.database.tasks().insert(AssistantTask(id, sourceId, command.title, command.dueAt, party = "OWNER",
-                    evidence = command.utterance, createdAt = now, updatedAt = now, condition = condition))
-                TaskScheduler.activate(app, id, command.title, command.dueAt, "OWNER")
-                if (TaskConditions.arrival(condition)) com.hellfire.ass.tasks.Geofences.sync(app)
-                "Reminder active for ${TaskTime.display(command.dueAt)} EAT. Manage it in Tasks."
+                    evidence = command.utterance, createdAt = now, updatedAt = now, condition = boundCondition))
+                check(app.database.tasks().activate(id, command.title, command.dueAt, "OWNER", TaskTime.firstAlert(command.dueAt, now), now) == 1)
+                "Reminder active for ${TaskTime.display(command.dueAt)} EAT. Manage it in Tasks." + (boundCondition?.let { "\n" + TaskConditions.describe(it) } ?: "")
             }
             is OwnerCommand.Remember -> {
-                val sourceId = ownerSource(app, command.utterance, now, allowRedaction = false)
+                val sourceId = ownerSource(app, command, now, allowRedaction = false)
                 app.database.memory().insert(MemoryItem(UUID.randomUUID().toString(), sourceId, command.subject, command.text, "OWNER_NOTE", 100, now, now))
                 "Memory note saved with its source."
             }
@@ -206,11 +249,26 @@ object AssistantCommands {
                         val task = requireNotNull(app.database.tasks().task(id))
                         val dueAt = requireNotNull(command.dueAt) { "Reschedule needs a new time" }
                         require(dueAt > now) { "That time has already passed. Ask again with a new time." }
-                        TaskScheduler.activate(app, id, task.title, dueAt, task.party)
+                        require(task.state == "ACTIVE") { "This task is no longer active. Review it in Tasks." }
+                        require(task.updatedAt <= command.proposedAt) { "This task changed after the proposal. Ask again to review its current details." }
+                        check(app.database.tasks().activate(id, task.title, dueAt, task.party, TaskTime.firstAlert(dueAt, now), now) == 1)
                         "Task moved to ${TaskTime.display(dueAt)} EAT."
                     }
                     else -> {
-                        TaskScheduler.action(app, id, command.action)
+                        val task = requireNotNull(app.database.tasks().task(id)) { "This task no longer exists." }
+                        require(task.state == "ACTIVE") { "This task is no longer active. Review it in Tasks." }
+                        require(task.updatedAt <= command.proposedAt) { "This task changed after the proposal. Ask again to review its current details." }
+                        when (command.action) {
+                            "DONE" -> {
+                                app.database.tasks().close(id, "DONE", now)
+                                TaskScheduler.retainNext(app.database.tasks(), task, now)?.let { next ->
+                                    app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), next.id, "OWNER_TASK_REPEAT", task.id, now))
+                                }
+                            }
+                            "SNOOZE" -> app.database.tasks().snooze(id, Math.addExact(now, task.snoozeMinutes * 60_000L), now)
+                            else -> throw IllegalArgumentException("Unsupported task action")
+                        }
+                        app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_TASK_${command.action}", command.action, now))
                         if (command.action == "DONE") "Task marked done."
                         else "Task snoozed for ${app.database.tasks().task(id)?.snoozeMinutes ?: 10} minutes."
                     }
@@ -219,8 +277,8 @@ object AssistantCommands {
             is OwnerCommand.Draft -> {
                 // With several accounts the first one sends; the draft names it and the owner can change it before approving.
                 val email = command.channel == "EMAIL_IMAP"
-                val config = requireNotNull(if (email) Accounts.list(app.secrets, Accounts.MAIL).firstOrNull()
-                    else Accounts.sendingGateways(app.secrets).firstOrNull()) {
+                val config = requireNotNull(if (email) Accounts.list(app.secrets, Accounts.MAIL).let { all -> if (command.accountId == null) all.firstOrNull() else all.firstOrNull { it.getString("id") == command.accountId } }
+                    else Accounts.sendingGateways(app.secrets).let { all -> if (command.accountId == null) all.firstOrNull() else all.firstOrNull { it.getString("id") == command.accountId } }) {
                     if (email) "Set up an email account in Settings › Email first."
                     else "WhatsApp sending needs a Business API connection in Settings › WhatsApp. WhatsApp Web is capture-only."
                 }
@@ -228,14 +286,16 @@ object AssistantCommands {
                 val from = if (email) config.getString("address") else Accounts.label(config)
                 val id = UUID.randomUUID().toString()
                 app.database.withTransaction {
-                    app.database.communications().draft(OutboundDraft(id, command.channel, config.getString("id"), command.recipient, command.subject, command.body, now))
+                    app.database.communications().draft(OutboundDraft(id, command.channel, config.getString("id"), command.recipient, command.subject, command.body, now, replyToMessageId = command.replyToMessageId))
                     app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), id, "OWNER_COMMAND_DRAFT", "DRAFT", now))
                 }
                 "Draft saved from $from. Review and approve it in Inbox to send; nothing was sent."
             }
             is OwnerCommand.Cash -> {
+                require(command.kind in setOf("EXPENSE", "INCOME") && command.items.size in 1..40 &&
+                    command.items.all { (description, amount) -> description.isNotBlank() && description.length <= 300 && amount in 1..1_000_000_000_000L }) { "Review the cash item descriptions and whole-shilling amounts." }
                 app.database.withTransaction {
-                    val sourceId = ownerSource(app, command.utterance, command.occurredAt)
+                    val sourceId = ownerSource(app, command, command.occurredAt)
                     command.items.forEachIndexed { index, (description, amount) ->
                         app.database.finances().candidate(FinanceCandidate(UUID.randomUUID().toString(), sourceId, index, "MANUAL", null,
                             command.kind, amount, 0, null, description, command.occurredAt))
@@ -246,18 +306,21 @@ object AssistantCommands {
             is OwnerCommand.UseTemplate -> {
                 val saved = requireNotNull(command.templateId?.let { app.database.templates().find(it) }) { "That template no longer exists." }
                 // Run exactly what the owner was shown; an edit in between needs a fresh look.
-                require(TemplateItems.decode(saved.items).map(TemplateItems::describe) == command.lines) { "Template ${saved.name} changed since you asked. Ask again to see its current lines." }
+                require(command.templateSnapshot != null && saved.items == command.templateSnapshot &&
+                    TemplateItems.decode(saved.items).map(TemplateItems::describe) == command.lines) { "Template ${saved.name} changed or has no reviewed snapshot. Ask again to see its current lines." }
                 val result = app.templates.run(saved, TemplateItems.decode(saved.items), now)
-                if (result.tasks > 0) TaskScheduler.restore(app)
                 "Template ${saved.name}: ${result.message}."
             }
         }
     }
 
+    private fun ownerSnapshot(command: OwnerCommand, at: Long) = NotificationSnapshot(
+        "owner-command:${command.proposalId}", "owner.command", at, command.proposedAt,
+        source = "owner_command", fields = mapOf("text" to listOf(command.utterance)))
+
     /** Memory notes must survive unredacted (as on the memory screen); other commands only reject authentication content. */
-    private suspend fun ownerSource(app: HellFireApp, utterance: String, at: Long, allowRedaction: Boolean = true): String {
-        val snapshot = NotificationSnapshot(UUID.randomUUID().toString(), "owner.command", at, System.currentTimeMillis(),
-            source = "owner_command", fields = mapOf("text" to listOf(utterance)))
+    private suspend fun ownerSource(app: HellFireApp, command: OwnerCommand, at: Long, allowRedaction: Boolean = true): String {
+        val snapshot = ownerSnapshot(command, at)
         val safe = requireNotNull(NotificationNormalizer.normalize(snapshot, app.packageName))
         require(!safe.securitySensitive && (allowRedaction || !safe.contentRedacted)) { "Remove authentication codes or long numbers from the command" }
         app.events.capture(snapshot, app.packageName)

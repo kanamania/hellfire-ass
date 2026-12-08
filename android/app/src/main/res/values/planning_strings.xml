@@ -1,0 +1,22 @@
+<resources>
+    <string name="planning_title">Make time for your tasks</string>
+    <string name="planning_scope">Up to three suggested work slots today or tomorrow, 09:00–18:00 EAT, for confirmed tasks due within seven days. No calendar event or reminder changes until you approve it.</string>
+    <string name="planning_failed">The task or calendar could not be verified. Refresh the plan, check calendar permissions, and review again.</string>
+    <string name="planning_reading">Checking saved tasks and calendar availability…</string>
+    <string name="planning_calendar_incomplete">Calendar availability is incomplete. Allow calendar access and refresh before using suggested slots.</string>
+    <string name="planning_none">No new slots to suggest. Existing tasks and reminders remain available in Tasks.</string>
+    <string name="planning_reason">A %1$d-minute gap before the deadline at %2$s. Duration and priority are editable estimates.</string>
+    <string name="planning_review_slot">Review calendar slot</string>
+    <string name="planning_edit_estimate">Edit duration and priority</string>
+    <string name="planning_later">Dismiss for today</string>
+    <string name="planning_not_useful">Not useful for this task</string>
+    <string name="planning_remaining">%1$d other tasks remain; check Tasks for deadlines that may need attention.</string>
+    <string name="planning_refresh">Refresh suggestions</string>
+    <string name="planning_calendar_approval">Choose a calendar, edit the proposed time if needed, then review and approve. The task deadline and HellFire reminder stay unchanged. The selected calendar account may sync an approved event.</string>
+    <string name="planning_duration">Estimated minutes · 15–240</string>
+    <string name="planning_low">Low priority</string>
+    <string name="planning_normal">Normal priority</string>
+    <string name="planning_high">High priority</string>
+    <string name="planning_duration_error">Enter a whole duration from 15 to 240 minutes.</string>
+    <string name="planning_save_preference">Save estimate</string>
+</resources>

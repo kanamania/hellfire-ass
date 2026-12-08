@@ -3,7 +3,7 @@
 One deduplicated backlog, ordered by priority and then by dependency. Defect IDs (A1.n,
 N-n, D-nn) refer to `02-verified-defects.md`. `A/` = `android/app/src/main/java/com/hellfire/ass/`.
 
-**Status values:** `OPEN`, `DONE (<commit>)`, `OWNER DECISION` (changes a locked requirement
+**Status values:** `IMPLEMENTED` (code integrated, final verification pending), `OPEN`, `DONE (<commit>)`, `OWNER DECISION` (changes a locked requirement
 or adds a provider/dependency; not started without the owner), `DEVICE` (needs the phone).
 
 **Priorities:**
@@ -26,6 +26,11 @@ email is captured when categorization or clarification is still needed**. The ai
 is to resolve decisions while their context is fresh and reduce evening closing
 work. This update records planned work; none of HF-080–HF-095 is implemented by
 this documentation change.
+
+**Implementation update — 2026-12-07:** software changes for all sixteen items are
+integrated on the implementation branch. Final builds and tests are now running
+after implementation, as the owner requested. Model/owner-corpus accuracy and
+physical-device outcomes remain separate acceptance evidence.
 
 HF-080 is the highest product priority for the next release, alongside the trust
 fixes HF-081–HF-084. Then implement shared conversation context and better
@@ -115,22 +120,22 @@ are met. Detail and acceptance criteria follow under each new ID.
 
 | ID | Pri | Title | Depends on / extends | Cx | Status |
 |---|---|---|---|---|---|
-| HF-080 | P1 | Prompt soon after capture for missing categorization or clarification | HF-032, existing capture/review pipeline | M | OPEN |
-| HF-081 | P1 | Apply person/date/thread/source filters to every retrieval path | HF-031 | M | OPEN |
-| HF-082 | P1 | Claim-linked evidence and truthful citation states | HF-051 | M | OPEN |
-| HF-083 | P1 | Explicitly local speech recognition across entry points | HF-013 | M | OPEN |
-| HF-084 | P1 | Durable proposal identity and recoverable command execution | HF-014 | M | OPEN |
-| HF-085 | P1 | Shared contextual conversation for Ask and voice | HF-003, HF-081–HF-084 | M | OPEN |
-| HF-086 | P1 | Passage retrieval, bilingual embeddings and combined ranking | HF-081, HF-082 | M | OPEN |
-| HF-087 | P2 | Temporal memory and commitment-specific resolution | HF-085, HF-086, HF-033 | M | OPEN |
-| HF-088 | P2 | Practical daily planning and suggestion-level feedback | HF-032, HF-085, existing calendar/brief | M | OPEN |
-| HF-089 | P2 | Bounded, supervised multi-step capabilities | HF-084–HF-087 | M | OPEN |
-| HF-090 | P1 | Bilingual voice quality and responsive speech interaction | HF-083, HF-085 | M | OPEN |
-| HF-091 | P2 | Dated cash-flow projection with explicit coverage and assumptions | HF-041 | M | OPEN |
-| HF-092 | P2 | Focused Home/Ask flows, localized copy and precise outcome states | HF-072, HF-085 | M | OPEN |
-| HF-093 | P1 | Held-out assistant-quality evaluations and release gates | HF-034; throughout implementation | M | OPEN |
-| HF-094 | P2 | Review private web projections and personal-evidence cloud consent | HF-063, existing encrypted library | M | OPEN |
-| HF-095 | P2 | Targeted WhatsApp dependency remediation and regression audit | Existing worker/relay checks | S | OPEN |
+| HF-080 | P1 | Prompt soon after capture for missing categorization or clarification | HF-032, existing capture/review pipeline | M | IMPLEMENTED; final verification pending |
+| HF-081 | P1 | Apply person/date/thread/source filters to every retrieval path | HF-031 | M | IMPLEMENTED; final verification pending |
+| HF-082 | P1 | Claim-linked evidence and truthful citation states | HF-051 | M | IMPLEMENTED; final verification pending |
+| HF-083 | P1 | Explicitly local speech recognition across entry points | HF-013 | M | IMPLEMENTED; final verification pending |
+| HF-084 | P1 | Durable proposal identity and recoverable command execution | HF-014 | M | IMPLEMENTED; final verification pending |
+| HF-085 | P1 | Shared contextual conversation for Ask and voice | HF-003, HF-081–HF-084 | M | IMPLEMENTED; final verification pending |
+| HF-086 | P1 | Passage retrieval, bilingual embeddings and combined ranking | HF-081, HF-082 | M | IMPLEMENTED; final verification pending |
+| HF-087 | P2 | Temporal memory and commitment-specific resolution | HF-085, HF-086, HF-033 | M | IMPLEMENTED; final verification pending |
+| HF-088 | P2 | Practical daily planning and suggestion-level feedback | HF-032, HF-085, existing calendar/brief | M | IMPLEMENTED; final verification pending |
+| HF-089 | P2 | Bounded, supervised multi-step capabilities | HF-084–HF-087 | M | IMPLEMENTED; final verification pending |
+| HF-090 | P1 | Bilingual voice quality and responsive speech interaction | HF-083, HF-085 | M | IMPLEMENTED; final verification pending |
+| HF-091 | P2 | Dated cash-flow projection with explicit coverage and assumptions | HF-041 | M | IMPLEMENTED; final verification pending |
+| HF-092 | P2 | Focused Home/Ask flows, localized copy and precise outcome states | HF-072, HF-085 | M | IMPLEMENTED; final verification pending |
+| HF-093 | P1 | Held-out assistant-quality evaluations and release gates | HF-034; throughout implementation | M | IMPLEMENTED; final verification pending |
+| HF-094 | P2 | Review private web projections and personal-evidence cloud consent | HF-063, existing encrypted library | M | IMPLEMENTED; final verification pending |
+| HF-095 | P2 | Targeted WhatsApp dependency remediation and regression audit | Existing worker/relay checks | S | IMPLEMENTED; final verification pending |
 
 ### HF-080 Capture-time categorization and clarification (P1, M)
 

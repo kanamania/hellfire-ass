@@ -12,6 +12,7 @@ class EventProcessor(private val dao: EventDao,
     private val collectFinance: suspend (String, Long, String, String) -> Unit = { _, _, _, _ -> },
     private val collectTask: suspend (String, Long, String, Boolean) -> Unit = { _, _, _, _ -> },
     private val collectMissedCall: suspend (String, Long, String) -> Unit = { _, _, _ -> },
+    private val clarify: suspend (com.hellfire.ass.data.SourceEvent, String) -> Unit = { _, _ -> },
     private val cipher: () -> PayloadCipher) {
     suspend fun drain() {
         while (true) {
@@ -39,9 +40,9 @@ class EventProcessor(private val dao: EventDao,
                                     (0 until array.length()).map { array.optString(it) }
                                 }.orEmpty() }.joinToString("\n")
                             val label = RuleClassifier.classify(text, fields.optJSONArray("category")?.optString(0), event.source)
-                            if (event.source !in setOf("owner_share", "owner_memory", "owner_skill_use") && label == "FINANCE_CANDIDATE") collectFinance(event.id, event.occurredAt,
+                            if (event.source !in setOf("owner_share", "owner_memory", "owner_clarification", "owner_command", "owner_skill_use") && label == "FINANCE_CANDIDATE") collectFinance(event.id, event.occurredAt,
                                 fields.optJSONArray("sender_hint")?.join(" ").orEmpty() + " " + event.packageName, text.replace("\"", ""))
-                            if (event.source !in setOf("owner_share", "owner_memory", "owner_skill_use") && label != "PROMOTION_CANDIDATE" && label != "SYSTEM" &&
+                            if (event.source !in setOf("owner_share", "owner_memory", "owner_clarification", "owner_command", "owner_skill_use") && label != "PROMOTION_CANDIDATE" && label != "SYSTEM" &&
                                 payload.optJSONObject("provenance")?.optString("recorded_time_known") != "false" && event.source != "media_summary")
                                 collectTask(event.id, event.occurredAt, text, event.kind == "OUTGOING")
                             if (event.source == "android_notification" && event.kind != "OUTGOING")
@@ -50,6 +51,7 @@ class EventProcessor(private val dao: EventDao,
                             label
                         }
                     }
+                    clarify(event, label)
                     dao.finish(event.id, "DONE", label, null, System.currentTimeMillis())
                 } catch (e: CancellationException) { throw e }
                 catch (caught: Exception) { Diagnostics.warn(caught);

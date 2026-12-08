@@ -88,24 +88,38 @@ fun MemoryPage(arg: String) {
         memories.forEach { m -> key(m.id, m.confirmedAt) {
             var correction by rememberPrivateDraft("memory-edit-${m.id}", m.text)
             val history by remember(m.id) { app.database.memory().revisions(m.id) }.collectAsStateWithLifecycle(emptyList())
+            val versions by remember(m.id) { app.database.memory().versions(m.id) }.collectAsStateWithLifecycle(emptyList())
             var expandedHistory by rememberSaveable { mutableStateOf(false) }
             SectionCard(m.subject) {
-                Text("${when (m.kind) { "OWNER_NOTE" -> "Your note"; "SOURCE_EXCERPT" -> "Quote"; else -> "Guess" }} · ${m.confidence}% · ${m.confirmedAt?.let(Fmt::dayTime) ?: "not confirmed"}",
+                Text("${when (m.kind) { "OWNER_NOTE" -> "Your note"; "OWNER_CORRECTION" -> context.getString(R.string.memory_owner_correction); "SOURCE_EXCERPT" -> "Quote"; else -> "Guess" }} · ${m.confidence}% · ${m.confirmedAt?.let(Fmt::dayTime) ?: "not confirmed"}",
                     style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-                if (history.isNotEmpty()) {
-                    QuietButton(stringResource(R.string.ui_earlier_versions) + " (${history.size})", { expandedHistory = !expandedHistory })
-                    if (expandedHistory) history.forEach { Note("${Fmt.full(it.changedAt)} · ${it.text}") }
+                Note(stringResource(R.string.memory_valid_since, Fmt.full(m.validFrom)))
+                val earlier = versions.filter { it.id != m.id }
+                if (earlier.isNotEmpty() || history.isNotEmpty()) {
+                    QuietButton(stringResource(R.string.ui_earlier_versions) + " (${earlier.size + history.size})", { expandedHistory = !expandedHistory })
+                    if (expandedHistory) {
+                        earlier.forEach { old ->
+                            EvidenceCard(stringResource(R.string.memory_previous_period, Fmt.full(old.validFrom), old.validUntil?.let(Fmt::full).orEmpty()), old.text)
+                            QuietButton(stringResource(R.string.ui_source), { nav.push(Screen.Source, old.sourceId) })
+                        }
+                        history.forEach { Note("${Fmt.full(it.changedAt)} · ${it.text}") }
+                    }
                 }
                 HfTextField(correction, { correction = it }, stringResource(R.string.ui_text), singleLine = false, enabled = !busy)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryButton(stringResource(R.string.ui_save_correction), { run {
                         require(correction.isNotBlank() && correction.length <= 4000)
-                        val safe = NotificationNormalizer.normalize(NotificationSnapshot("correction", "owner.memory", 0, 0, fields = mapOf("text" to listOf(correction))), app.packageName)!!
+                        val now = System.currentTimeMillis()
+                        val snapshot = NotificationSnapshot(UUID.randomUUID().toString(), "owner.memory", now, now,
+                            source = "owner_memory", kind = "CORRECTION", fields = mapOf("title" to listOf(m.subject), "text" to listOf(correction)),
+                            provenance = mapOf("corrects_memory_id" to m.id, "previous_source_id" to m.sourceId))
+                        val safe = NotificationNormalizer.normalize(snapshot, app.packageName)!!
                         require(!safe.securitySensitive && !safe.contentRedacted) { "Remove authentication content" }
                         app.database.withTransaction {
-                        app.database.memory().revise(m.id, m.subject, correction, System.currentTimeMillis())
-                        if (m.subject.trim().length >= 2) app.skills.suggest("Remember: ${m.subject}", "GUIDANCE", m.subject, correction, "You corrected this memory. Review whether the correction should guide future related answers.", m.sourceId)
-                        app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), m.id, "OWNER_MEMORY_CORRECTION", "CONFIRMED", System.currentTimeMillis()))
+                        app.events.capture(snapshot, app.packageName)
+                        val changed = app.database.memory().revise(m.id, m.subject, correction, now, safe.id)
+                        if (m.subject.trim().length >= 2) app.skills.suggest("Remember: ${m.subject}", "GUIDANCE", m.subject, correction, "You corrected this memory. Review whether the correction should guide future related answers.", safe.id)
+                        app.database.communications().audit(ActionAudit(UUID.randomUUID().toString(), changed.id, "OWNER_MEMORY_CORRECTION", "CONFIRMED", now))
                         }
                         PrivateDrafts.write(app, "memory-edit-${m.id}", "")
                         context.getString(R.string.ui_correction_saved_the_original_source)

@@ -64,11 +64,13 @@ jobs:
         run: |
           npm ci --omit=optional --ignore-scripts
           npm test
+          npm run audit:production
       - name: Telegram capture worker tests
         working-directory: server/telegram
         run: |
           npm ci --ignore-scripts
           npm test
+          npm audit --omit=dev --audit-level=moderate
       - name: Web API tests
         working-directory: web/api
         env:
@@ -76,6 +78,7 @@ jobs:
         run: |
           npm ci
           npm test
+          npm audit --omit=dev --audit-level=moderate
       - name: Web frontend
         env:
           API_URL: http://127.0.0.1:43911

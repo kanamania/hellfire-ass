@@ -29,7 +29,62 @@ class CashFlowTest {
         assertFalse(covered.warn)
         assertEquals("Next 30 days: TZS 300,000 + expected income TZS 2,450,000 − bills TZS 900,000 = TZS 1,850,000", covered.text)
         val short = brief(300_000, bills, emptyList()).sections.first { it.title == "Bills" }.lines.last()
-        assertTrue(short.warn); assertEquals("balances leave you TZS 600,000 short", short.detail)
+        assertTrue(short.warn)
+        assertTrue(short.text.contains("shortfall from 1 Dec, 09:00"))
+        assertTrue(short.text.contains("TZS 600,000"))
+        assertTrue(short.detail!!.contains("excludes unlogged cash"))
+    }
+
+    @Test fun `bill before salary warns even when the ending balance is positive`() {
+        val income = listOf(RecurringPayment("Salary", "Income", 1_000_000, 3, now - 1, TaskTime.parse("2026-11-25 08:00"), false))
+        val bills = listOf(bill("Rent", 500_000, "2026-11-23 09:00"))
+        val projection = Recurring.cashFlow(Recurring.forecast(bills, 100_000, now), income, now)
+        assertEquals(600_000L, projection.end)
+        assertEquals(-400_000L, projection.minimum)
+        assertEquals(TaskTime.parse("2026-11-23 09:00"), projection.firstShortfallAt!!)
+        assertEquals(400_000L, projection.largestShortfall)
+        assertTrue(brief(100_000, bills, income).sections.first { it.title == "Bills" }.lines.last().warn)
+    }
+
+    @Test fun `same timestamp does not assume income clears before a bill`() {
+        val at = TaskTime.parse("2026-11-25 08:00")
+        val income = listOf(RecurringPayment("Salary", "Income", 900_000, 3, now - 1, at, false))
+        val bills = listOf(bill("Rent", 500_000, "2026-11-25 08:00"))
+        val p = Recurring.cashFlow(Recurring.forecast(bills, 100_000, now), income, now)
+        assertEquals(at, p.firstShortfallAt!!)
+        assertFalse(p.points.first().expectedIncome)
+        assertEquals(500_000L, p.end)
+    }
+
+    @Test fun `unpriced bills and variable income remain visible assumptions`() {
+        val unknown = bill("School", 1, "2026-11-24 09:00").copy(amount = null)
+        val income = listOf(RecurringPayment("Sales", "Income", 900_000, 3, now - 1, now + 1000, true))
+        val p = Recurring.cashFlow(Recurring.forecast(listOf(unknown), 100_000, now), income, now)
+        assertEquals(1, p.unpricedBills)
+        assertEquals(1, p.variableIncome)
+        assertEquals(100_000L, p.withoutIncomeEnd)
+        val line = brief(100_000, listOf(unknown), income).sections.first { it.title == "Bills" }.lines.last()
+        assertTrue(line.warn)
+        assertTrue(line.detail!!.contains("not guaranteed"))
+        assertTrue(line.detail!!.contains("1 bill(s) have no amount"))
+    }
+
+    @Test fun `overdue bill and late income are charged and credited now, income outside the window is excluded`() {
+        val bills = listOf(bill("Late bill", 500_000, "2026-11-19 09:00"))
+        val income = listOf(RecurringPayment("Late salary", "Income", 900_000, 3, now - 2, now - 1, false),
+            RecurringPayment("Later salary", "Income", 900_000, 3, now - 2, now + 30 * 86_400_000L, false))
+        val p = Recurring.cashFlow(Recurring.forecast(bills, 100_000, now), income, now)
+        assertEquals(now, p.firstShortfallAt!!)
+        assertEquals(2, p.points.size) // the late salary counts at now; the one 30 days out does not
+        assertEquals(400_000L, p.largestShortfall)
+        assertEquals(500_000L, p.end)
+    }
+
+    @Test fun `cash flow refuses integer overflow`() {
+        val income = listOf(RecurringPayment("Income", "Income", 1, 3, now - 1, now + 1, false))
+        assertThrows(ArithmeticException::class.java) {
+            Recurring.cashFlow(Recurring.forecast(emptyList(), Long.MAX_VALUE, now), income, now)
+        }
     }
     @Test fun `a salary a few days late still counts as expected income`() {
         val late = TaskTime.parse("2026-11-27 07:00")

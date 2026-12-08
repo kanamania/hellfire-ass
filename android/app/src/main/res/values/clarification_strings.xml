@@ -1,0 +1,32 @@
+<resources>
+    <string name="clarify_voice">Answer by voice</string>
+    <string name="clarify_merchant">Merchant name · use Later if unknown</string>
+    <string name="clarify_channel">Captured items needing details</string>
+    <string name="clarify_notification_title">HellFire needs a little context</string>
+    <string name="clarify_notification_body">%1$d captured items need categorization or clarification. Review privately in HellFire.</string>
+    <string name="clarify_open">Review details</string>
+    <string name="clarify_later">Later · 30 min</string>
+    <string name="clarify_title">A few details while they are fresh</string>
+    <string name="clarify_payment">Which account and category fit this payment?</string>
+    <string name="clarify_task">Who is responsible, and when is this due?</string>
+    <string name="clarify_purpose">How should HellFire understand this item?</string>
+    <string name="clarify_save">Save details for review</string>
+    <string name="clarify_dismiss">Not relevant</string>
+    <string name="clarify_boundary">Saving details does not post money, activate a reminder or send a message.</string>
+    <string name="clarify_setting">Ask soon after capture</string>
+    <string name="clarify_setting_detail">Group missing categories and unclear commitments into a quiet review prompt. Android may delay delivery.</string>
+    <string name="clarify_delay">Prompt delay · minutes</string>
+    <string name="clarify_remember">Remember this account and category for this sender or merchant</string>
+    <string name="clarify_note">Purpose or clarification</string>
+    <string name="clarify_type">Item type</string>
+    <string name="clarify_message">Message</string>
+    <string name="clarify_type_payment">Payment</string>
+    <string name="clarify_type_task">Task</string>
+    <string name="clarify_party">Responsible person</string>
+    <string name="clarify_owner">Me</string>
+    <string name="clarify_other">Other person</string>
+    <string name="clarify_task_title">Task title</string>
+    <string name="clarify_no_account">Add an account in Money before saving payment details.</string>
+    <string name="clarify_saved">Details saved for review.</string>
+    <string name="clarify_pending">%1$d clarification questions still need an answer.</string>
+</resources>

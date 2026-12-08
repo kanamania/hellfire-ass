@@ -181,6 +181,7 @@
             </intent-filter>
         </service>
         <receiver android:name=".player.PipActionReceiver" android:exported="false" />
+        <receiver android:name=".clarification.ClarificationLaterReceiver" android:exported="false" />
         <activity android:name=".widgets.RecordActivity" android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <receiver android:name=".widgets.BriefingReceiver" android:exported="false" android:label="@string/widget_briefing_label">

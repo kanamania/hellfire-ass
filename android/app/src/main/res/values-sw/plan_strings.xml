@@ -1,0 +1,24 @@
+<resources>
+    <string name="plan_no_correction">Nimekagua — hakuna marekebisho yanayohitajika</string>
+    <string name="plan_start">Pitia hili pamoja na HellFire</string>
+    <string name="plan_followup">Fuatilia</string>
+    <string name="plan_meeting">Jiandae kwa kikao</string>
+    <string name="plan_receipt">Kagua risiti na malipo</string>
+    <string name="plan_title">Mipango inayoendelea</string>
+    <string name="plan_boundary">Kila hatua inahitaji ukaguzi wako. Rasimu hazitumwi; mabadiliko ya fedha ni kwenye Fedha na kalenda inahitaji idhini tofauti.</string>
+    <string name="plan_reviewed">Nimekagua hatua hii</string>
+    <string name="plan_no_tasks">Hakuna ahadi zilizo wazi zilizounganishwa. Kagua vyanzo kuona kama HellFire ilikosa makubaliano.</string>
+    <string name="plan_prepare_draft">Andaa rasimu kwa ukaguzi</string>
+    <string name="plan_prepare_reminder">Kagua kikumbusho kinachopendekezwa</string>
+    <string name="plan_collect_notes">Kusanya dondoo za vyanzo</string>
+    <string name="plan_notes">Maelezo ya maandalizi</string>
+    <string name="plan_prepare_notes">Kagua maelezo kabla ya kuhifadhi</string>
+    <string name="plan_match_caution">Weka kiasi cha risiti. Matokeo ni ya siku moja kabla au baada ya muda wa chanzo; si uthibitisho wa malipo.</string>
+    <string name="plan_find_payment">Tafuta malipo yaliyothibitishwa</string>
+    <string name="plan_correction_caution">Kagua muamala. Marekebisho yanasubiri hadi urejeshaji na uingizaji sahihi viandikwe, au uchague wazi kwamba hakuna marekebisho yanayohitajika.</string>
+    <string name="plan_review_correction">Kagua marekebisho kwenye Fedha</string>
+    <string name="plan_check_result">Angalia matokeo yaliyoandikwa</string>
+    <string name="plan_proposal">Hatua inayopendekezwa</string>
+    <string name="plan_confirm_step">Thibitisha hatua hii</string>
+    <string name="plan_cancel">Ghairi hatua zilizobaki</string>
+</resources>

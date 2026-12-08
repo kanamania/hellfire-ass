@@ -64,6 +64,7 @@ fun TaskPage(id: String) {
                 "DONE" -> SecondaryButton(stringResource(R.string.ui_not_done_yet), { act("Task is active again.") { TaskScheduler.reopen(app, t.id) } })
             }
         }
+        t.condition?.let { Note(stringResource(R.string.assistant_condition) + ": " + com.hellfire.ass.tasks.TaskConditions.describe(it)) }
         TaskCalendarControls(t)
         QuietButton(stringResource(R.string.ui_show_source), { nav.push(Screen.Source, t.sourceId) })
     }
@@ -96,6 +97,22 @@ fun RemindersPage() {
             SecondaryButton(stringResource(R.string.ui_allow_reminder_notifications), env.actions.onNotifications, Modifier.fillMaxWidth())
             if (Build.VERSION.SDK_INT >= 31) SecondaryButton(stringResource(R.string.ui_manage_exact_alarm_access), { env.actions.onSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM) }, Modifier.fillMaxWidth())
             Note("Without exact access reminders use best-effort Android alarms. Doze, Do Not Disturb, battery restrictions and force-stop can still delay or block delivery.")
+        }
+        HfCard {
+            var clarify by remember { mutableStateOf(com.hellfire.ass.clarification.Clarifications.enabled(app)) }
+            var delayMinutes by remember { mutableIntStateOf(com.hellfire.ass.clarification.Clarifications.delayMinutes(app)) }
+            SwitchRow(stringResource(R.string.clarify_setting), clarify, { enabled ->
+                clarify = enabled
+                prefs.edit().putBoolean("clarify_after_capture", enabled).apply()
+                if (enabled) scope.launch { com.hellfire.ass.clarification.ClarificationWork.schedule(app, replace = true) }
+            }, subtitle = stringResource(R.string.clarify_setting_detail))
+            if (clarify) {
+                GroupLabel(stringResource(R.string.clarify_delay))
+                ChipPicker(listOf("1", "2", "5", "10", "15"), delayMinutes.toString()) { picked ->
+                    delayMinutes = picked.toInt()
+                    prefs.edit().putInt("clarify_delay_minutes", delayMinutes).apply()
+                }
+            }
         }
         HfCard {
             SwitchRow(stringResource(R.string.ui_nightly_cash_review), nightly, { enabled ->

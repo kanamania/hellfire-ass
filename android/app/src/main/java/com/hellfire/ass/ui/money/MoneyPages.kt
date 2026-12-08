@@ -343,7 +343,10 @@ fun SourcePage(id: String) {
             "Linked records" to if (linked.isEmpty()) "None" else linked.size.toString()))
         if (linked.isNotEmpty()) ListCard { linked.forEachIndexed { i, (label, open) -> if (i > 0) ListDivider(16.dp); ListRow(label, chevron = true, onClick = open) } }
         replyKey?.let { key -> NotificationReply(e.id, key, sender) }
-        if (!e.securitySensitive && e.contentAvailable) SourceActions(e.id, text)
+        if (!e.securitySensitive && e.contentAvailable) {
+            SourceActions(e.id, text)
+            com.hellfire.ass.ui.SourcePlanActions(e.id)
+        }
         if (raw == null) QuietButton("Show raw record", { raw = "loading" })
         else {
             LaunchedEffect(Unit) { raw = withContext(Dispatchers.IO) { AssistantEngine(app).source(id) } }

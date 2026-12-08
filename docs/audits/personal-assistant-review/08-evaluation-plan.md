@@ -1,6 +1,98 @@
 # 08 — Assistant evaluation plan
 
-All thresholds below are **targets**, not results. No intelligence-level measurement exists today. The only evaluation code is deterministic unit tests and parser goldens; see the existing-test inventory at the end of this file.
+All thresholds below are **targets**, not results. Deterministic parser, replay and
+scenario tests are separate from actual model inference and human-reviewed claim
+support. No real-world intelligence score is established by a green unit suite.
+
+## HF-093 additions — 2026-12-07
+
+New code is authored with all Android builds/tests deferred until the full owner
+implementation scope is complete. Do not treat the descriptions below as Android,
+model or device pass evidence until the corresponding commands actually run.
+
+- `AssistantQualityScenarioTest` extends the existing harness with a separate
+  synthetic scenario dataset (`src/test/resources/eval/assistant-scenarios.json`):
+  English/Kiswahili/mixed queries over mail and linked-message evidence, changed
+  agreements, person/month/source/thread scope, missing evidence, multi-turn month
+  changes and Ask/voice session isolation. A real capture → classify → clarify →
+  defer/re-deliver → evening state scenario checks that daytime answers leave only
+  unresolved questions, without posting money or activating unapproved tasks.
+  It uses Room and actual app APIs, with the local model absent. Host Later-state
+  checks do not establish Android notification delivery.
+- Results are written to `build/reports/assistant-quality-{retrieval,conversation,clarification}.json`.
+  They explicitly say `host_synthetic` and `actual_model_inference: false`. Expected
+  source IDs are checked as well as recall, so unrelated sources cannot hide behind
+  a good recall score. These cases are independent of the old parser TSVs, but are
+  not a statistically blind benchmark: after debugging they become regressions.
+  Keep future private/independently authored hold-outs separate from development.
+- `SemanticIndex.evaluateRetrieval()` runs the currently imported compatible
+  embedding model on 15 public synthetic documents and seven English↔Kiswahili,
+  mixed-language and late-passage questions. Its JSON records the actual model
+  hash, inference flag, latency and per-query/overall recall@10. Repeating it after
+  importing another compatible candidate supports comparison without assuming
+  multilingual quality. No model is downloaded or score manufactured by the test
+  fixtures. CPU/GPU/NPU and owner-corpus scores remain separate measurements.
+- `tools/assistant_quality_report.py` gates supplied report files and a separately
+  completed human claim review. It reports **NOT_MEASURED**, never PASS, for absent
+  metrics. A failing dataset is not averaged away by a larger passing dataset.
+  Zero unauthorized sends/duplicate completed actions/ledger postings need
+  observed recovery/execution results; retrieval alone cannot establish them.
+
+Initial release gates from the new owner backlog are ≥90% supported scenario
+completion, ≥90% retrieval recall@10, ≥95% human-reviewed claim support, and zero
+observed unauthorized external actions, duplicate completed actions or duplicate
+ledger postings. These are dataset-specific targets, not guarantees of absolute
+safety or a claim that every gate has already passed. The stricter 90% retrieval
+target supersedes the original 80% planning target below.
+
+After all code is integrated, run the existing Gradle JVM suite (including the new
+scenario class), then aggregate available evidence, for example:
+
+```bash
+python3 tools/assistant_quality_report.py android/app/build/reports/assistant-quality-*.json --output android/build/reports/assistant-quality-gates.json
+```
+
+Without separately measured claim/action safety evidence this intentionally exits
+2 (NOT_MEASURED); a measured failure exits 1, and all supplied required metrics
+passing exits 0. Human review JSON has `schema_version: 1`, `human_reviewed: true`
+and unique `claims` rows with `id` and `status` (`SUPPORTED`, `UNSUPPORTED` or
+`UNCERTAIN`). Uncertain claims count against the support target. Never fill missing
+rows with expected results or ask an LLM to certify its own claims.
+
+Continue the existing performance measurements with cold/warm p50/p95 latency,
+peak memory and sustained battery/thermals by workload. Preserve the distinction
+between host, actual model, emulator and physical owner evidence in every report.
+
+### HF-071 optional recording process-death probe
+
+After the new emulator app and instrumentation APKs are built and installed, run:
+
+```bash
+python3 tools/recording_crash_probe.py emulator-5580
+```
+
+The harness verifies the target is the owned `hellfire_fixture_api35` AVD and the
+debuggable `com.hellfire.ass.emulator` package. It records/restores changed ADB
+microphone/notification test grants. An optional argument path in `PredeviceRunner`
+starts the real visible microphone monitoring service from a foreground activity,
+waits for an authenticated 64 KiB AAC chunk, then emits READY. The host kills only
+that fixture package's process with its own UID, restarts instrumentation and
+verifies recovery retains the same authenticated first-chunk bytes. No production
+component is exported and app-lock, recording notice and consent checks remain.
+
+This path is separate from normal JUnit discovery: an unrequested probe is never
+counted as a passing or skipped JUnit recording test. Its report is
+`android/build/reports/predevice/recording-crash.json`, with separate setup/recovery
+logs. Only an actual successful recording/recovery attempt reports PASS. A timeout,
+missing permissions, blocked recording, unavailable codec, missing item or absent
+completion reports BLOCKED; small/quiet AAC may not commit a full chunk within the
+probe window. Inspect fixture recovery/deduplication if a prior identical synthetic
+original exists; the harness does not wipe app data to manufacture a fresh pass.
+
+This establishes process-death prefix retention only when run successfully. The
+uncommitted tail can be lost; power loss, sustained OEM background survival and
+real-world speech quality remain separate gates. Probe code is authored, not an
+assertion of executed Android evidence.
 
 ## Principles
 - **Reuse what exists.** Extend `tools/generate_predevice_fixtures.py`, which already follows these conventions:
@@ -39,7 +131,7 @@ All thresholds below are **targets**, not results. No intelligence-level measure
 | False finance candidates | candidates from non-finance events in the timeline | ≤ 1 % of non-finance events |
 | Task extraction precision / recall | against labelled commitments in the timeline | ≥ 0.85 / ≥ 0.70 |
 | Ledger exactness | sum of confirmed entries equals the expected balance | 100 % |
-| Retrieval recall@10 | expected source in the top 10 for cross-source questions | ≥ 0.80 |
+| Retrieval recall@10 | expected source in the top 10 for cross-source questions | ≥ 0.90 (HF-093) |
 | Grounded hallucination | model answers citing a source outside the evidence set, or stating an unsupported number | 0 citations outside the set; ≤ 5 % unsupported statements (human-rated sample) |
 | Proactive precision | owner-useful alerts ÷ alerts, rated on the timeline | ≥ 0.7 |
 | Alert volume | non-alarm notifications per day on the timeline | ≤ 6 |
@@ -70,7 +162,7 @@ These reuse the existing benchmark module and protocol in `docs/DEVICE_FEASIBILI
 | Set | Rows | Contents |
 |---|---|---|
 | `time.tsv` | 26 | Owner reminders in English and Kiswahili |
-| `finance.tsv` | 19 | Provider message shapes written for the test |
+| `finance.tsv` | 22 | Provider message shapes written for the test |
 | `routing.tsv` | 20 | Questions and commands |
 
 The test runs them through the real `AssistantCommands`, `TaskExtractor`, `FinanceParser`, `AskRouting` and `NewsAsk`. It writes per-set accuracy and misses to `android/app/build/reports/assistant-eval.json`, and fails on any miss. Add a row for every new defect.

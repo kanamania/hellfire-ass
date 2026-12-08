@@ -48,18 +48,24 @@ object Briefs {
         listOfNotNull(if (t.dueAt < now) "overdue" else null, t.amount?.let(Money::display)).joinToString(" · ").ifEmpty { null },
         "hellfire://task/${t.id}", warn = t.dueAt < now)
 
-    /** Bills against money on hand and, when HellFire has seen it arrive monthly, expected income such as a salary. */
+    /** A positive end balance can still hide a bill due before salary arrives. */
     private fun cashFlowLine(i: BriefInputs): BriefLine? {
-        if (i.forecast.total <= 0) return null
-        val expected = i.income.filter { it.nextAt < i.now + 30 * DAY }
-        val end = Recurring.cashFlowEnd(i.forecast, expected, i.now)
+        if (i.forecast.due.isEmpty()) return null
+        val expected = i.income.filter { it.nextAt < i.now + 30 * DAY } // a salary already late has not arrived yet
+        val projection = Recurring.cashFlow(i.forecast, expected, i.now)
         val incomeText = expected.fold(0L) { s, r -> Math.addExact(s, r.amount) }.takeIf { it > 0 }?.let { " + expected income ${Money.display(it)}" }.orEmpty()
+        val assumptions = buildList {
+            add("confirmed account balances only; excludes unlogged cash and everyday spending")
+            if (expected.isNotEmpty()) add("expected income is not guaranteed; without it the ending balance is ${Money.display(projection.withoutIncomeEnd)}")
+            if (projection.variableIncome > 0) add("${projection.variableIncome} income estimate(s) varied previously")
+            if (projection.unpricedBills > 0) add("${projection.unpricedBills} bill(s) have no amount and are excluded")
+        }.joinToString("; ")
         return when {
-            end < 0 -> BriefLine("Bills in the next 30 days come to ${Money.display(i.forecast.total)}",
-                "balances${incomeText.replace(" + expected income", " and expected income")} leave you ${Money.display(-end)} short", "hellfire://bills", warn = true)
-            expected.isNotEmpty() -> BriefLine("Next 30 days: ${Money.display(i.forecast.balance)}$incomeText − bills ${Money.display(i.forecast.total)} = ${Money.display(end)}",
-                "income seen monthly: " + expected.joinToString { it.label.take(30) }, "hellfire://bills")
-            else -> null
+            projection.firstShortfallAt != null -> BriefLine(
+                "Cash-flow shortfall from ${Fmt.dayTime(projection.firstShortfallAt)} · up to ${Money.display(projection.largestShortfall)}",
+                "30-day ending balance ${Money.display(projection.end)}. $assumptions", "hellfire://bills", warn = true)
+            else -> BriefLine("Next 30 days: ${Money.display(i.forecast.balance)}$incomeText − bills ${Money.display(i.forecast.total)} = ${Money.display(projection.end)}",
+                assumptions, "hellfire://bills", warn = projection.unpricedBills > 0)
         }
     }
 
