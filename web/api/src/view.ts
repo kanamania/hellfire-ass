@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Inject, Injectable, NotFoundException, Param, Post, Query, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, HttpException, Inject, Logger, Injectable, NotFoundException, Param, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import type { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { CONFIG, type Config } from './config.js';
-import { issueSession, SessionGuard, verifyPassword } from './auth.js';
+import { issueSession, LoginBackoff, SessionGuard, verifyPassword } from './auth.js';
 import { Db } from './db.js';
 import { KINDS } from './sync.js';
 
@@ -120,14 +121,23 @@ export class ViewService {
 
 @Controller('api')
 export class ViewController {
+  private readonly backoff = new LoginBackoff();
+  private readonly log = new Logger('login');
   constructor(private readonly view: ViewService, private readonly db: Db, @Inject(CONFIG) private readonly config: Config) {}
 
   // Reached only from the Next.js server, which keeps the token in an HttpOnly cookie.
   @Post('auth/login') @HttpCode(200) @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  async login(@Body() body: { password?: unknown }) {
+  async login(@Body() body: { password?: unknown }, @Req() request: Request) {
+    const header = request.headers['x-real-ip'];
+    const visitor = typeof header === 'string' ? header.slice(0, 64) : request.ip ?? 'unknown';
+    if (this.backoff.locked(visitor)) throw new HttpException('Too many failed logins; try again later', 429);
     const password = body?.password;
-    if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, this.config.ownerPasswordHash)))
+    if (typeof password !== 'string' || password.length > 1024 || !(await verifyPassword(password, this.config.ownerPasswordHash))) {
+      this.backoff.failed(visitor);
+      this.log.warn(`failed login from ${visitor}`);
       throw new UnauthorizedException();
+    }
+    this.backoff.succeeded(visitor);
     return issueSession(this.config.sessionSecret);
   }
 

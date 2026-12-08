@@ -6,11 +6,15 @@ import pg from 'pg';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createApp } from '../src/app.js';
-import { hashPassword, issueSession, validSession, verifyPassword } from '../src/auth.js';
+import { hashPassword, issueSession, LoginBackoff, validSession, verifyPassword } from '../src/auth.js';
 import type { Config } from '../src/config.js';
 
 // Defaults to the host's dedicated test database (local PostgreSQL over the Unix socket); the tests drop its tables.
 const databaseUrl = process.env.TEST_DATABASE_URL || 'postgresql:///hellfire_test?host=/run/postgresql';
+
+// The tests drop tables: refuse to run against anything that is not clearly a test database.
+const databaseName = decodeURIComponent(new URL(databaseUrl).pathname.slice(1));
+if (!/_test$/.test(databaseName)) throw new Error(`TEST_DATABASE_URL must name a database ending in _test, got "${databaseName}"`);
 
 const config: Config = {
   databaseUrl,
@@ -377,6 +381,31 @@ describe('login', () => {
   });
 });
 
+describe('login hardening', () => {
+  it('backs off per visitor after repeated failures, doubling, and resets on success', () => {
+    const backoff = new LoginBackoff();
+    for (let i = 0; i < LoginBackoff.FREE_FAILURES - 1; i++) backoff.failed('10.0.0.9', 0);
+    assert.equal(backoff.locked('10.0.0.9', 0), false);
+    backoff.failed('10.0.0.9', 0);
+    assert.equal(backoff.locked('10.0.0.9', 59_999), true);
+    assert.equal(backoff.locked('10.0.0.2', 59_999), false);
+    assert.equal(backoff.locked('10.0.0.9', 60_000), false);
+    backoff.failed('10.0.0.9', 60_000);
+    assert.equal(backoff.locked('10.0.0.9', 60_000 + 119_999), true);
+    assert.equal(backoff.locked('10.0.0.9', 60_000 + 120_000), false);
+    backoff.succeeded('10.0.0.9');
+    assert.equal(backoff.locked('10.0.0.9', 0), false);
+  });
+  it('refuses short owner passwords', () => {
+    assert.throws(() => hashPassword('short'), /at least 12/);
+  });
+  it('does not advertise the framework or rate limits', async () => {
+    const response = await fetch(base + '/api/sync/state');
+    assert.equal(response.headers.get('x-powered-by'), null);
+    assert.equal([...response.headers.keys()].some((name) => name.startsWith('x-ratelimit')), false);
+  });
+});
+
 describe('news', () => {
   let dataset = '';
   beforeEach(async () => { dataset = (await phone('/api/sync/reset', {})).body.dataset; });
@@ -517,6 +546,20 @@ describe('news', () => {
 });
 
 describe('web commands', () => {
+  it('expires commands the phone did not pick up within a day', async () => {
+    const fresh = (await owner('/api/commands', { kind: 'task.done', target: 'task-fresh1' })).body;
+    const old = (await owner('/api/commands', { kind: 'task.snooze', target: 'task-old001' })).body;
+    const admin = new pg.Client({ connectionString: databaseUrl });
+    await admin.connect();
+    await admin.query('UPDATE command SET at = $2 WHERE seq = $1', [old.seq, Date.now() - 25 * 60 * 60 * 1000]);
+    await admin.end();
+    const pending = (await phone('/api/sync/commands?after=0')).body.commands;
+    assert.deepEqual(pending.map((c: { seq: number }) => c.seq), [fresh.seq]);
+    const recent = (await owner('/api/commands')).body.commands;
+    assert.equal(recent.find((c: { seq: number }) => c.seq === old.seq).status, 'STALE');
+    assert.equal((await phone('/api/sync/commands/results', { results: [{ seq: old.seq, status: 'APPLIED' }] })).body.updated, 0);
+    await phone('/api/sync/reset', {});
+  });
   it('lets the owner ask, the phone pull, apply and report; only reversible kinds; reset clears them', async () => {
     assert.equal((await owner('/api/commands', { kind: 'ledger.post', target: 'cand-123456' })).status, 400);
     assert.equal((await owner('/api/commands', { kind: 'task.done', target: 'bad target!' })).status, 400);

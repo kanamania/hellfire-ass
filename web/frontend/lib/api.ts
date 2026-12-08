@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 
-export const SESSION_COOKIE = 'hf_session';
+export const SESSION_COOKIE = '__Host-hf_session';
 export const API_URL = process.env.API_URL ?? 'http://127.0.0.1:3911';
 
 export interface Row<T = Record<string, any>> { kind: string; id: string; at: number; data: T }
