@@ -1,7 +1,6 @@
 package com.hellfire.ass.player
 
 import com.hellfire.ass.HellFireApp
-import com.hellfire.ass.library.CollectionKind
 import com.hellfire.ass.library.MediaBookmark
 import com.hellfire.ass.library.MediaSegment
 import com.hellfire.ass.library.Origin
@@ -16,12 +15,8 @@ object PlayerStore {
     private const val EDIT_ANALYZER = "transcript_user_edit"
 
     suspend fun queue(app: HellFireApp, item: MediaItem): List<MediaItem> {
-        val playlists = app.database.library().collections(listOf(CollectionKind.PLAYLIST.name)).first()
-        for (playlist in playlists) {
-            val members = app.database.library().members(playlist.id).first()
-            if (members.any { it.id == item.id }) return members
-        }
-        return listOf(item)
+        val members = app.database.library().playableQueue(item.id)
+        return if (members.any { it.id == item.id }) members else listOf(item)
     }
 
     suspend fun saveBookmark(app: HellFireApp, bookmark: MediaBookmark) {

@@ -201,6 +201,9 @@ interface LibraryDao {
     fun members(collectionId: String): Flow<List<MediaItem>>
     @Query("SELECT m.* FROM collection_member c JOIN media_item m ON m.id = c.itemId WHERE c.collectionId = :collectionId ORDER BY c.position, c.addedAt")
     suspend fun membersNow(collectionId: String): List<MediaItem>
+    /** Playable, available members of the first playlist (by name) that contains [itemId], in play order; one query. */
+    @Query("SELECT m.* FROM collection_member c JOIN media_item m ON m.id = c.itemId WHERE c.collectionId = (SELECT cm.collectionId FROM collection_member cm JOIN media_collection mc ON mc.id = cm.collectionId WHERE cm.itemId = :itemId AND mc.kind = 'PLAYLIST' ORDER BY mc.name COLLATE NOCASE LIMIT 1) AND m.state NOT IN ('DELETING', 'SYNC_REMOVED') AND m.availability NOT IN ('MISSING', 'PERMISSION_REVOKED') AND (m.contentKind IN ('AUDIO', 'VIDEO') OR m.mime LIKE 'audio/%' OR m.mime LIKE 'video/%') ORDER BY c.position, c.addedAt")
+    suspend fun playableQueue(itemId: String): List<MediaItem>
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM collection_member WHERE collectionId = :collectionId") suspend fun nextPosition(collectionId: String): Long
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertMember(member: CollectionMember): Long
     @Transaction suspend fun addToCollection(collectionId: String, itemId: String, now: Long) {
