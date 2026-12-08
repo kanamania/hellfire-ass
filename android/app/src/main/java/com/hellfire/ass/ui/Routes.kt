@@ -82,6 +82,7 @@ fun RouteContent(route: Route) {
     val a = env.actions
     when (route.screen) {
         Screen.Skills -> SkillsPage()
+        Screen.References -> com.hellfire.ass.ui.settings.ReferencesPage()
         Screen.Recovery -> RecoveryPage()
         Screen.GuidedSetup -> GuidedSetupPage()
         Screen.Privacy -> PrivacyPage()

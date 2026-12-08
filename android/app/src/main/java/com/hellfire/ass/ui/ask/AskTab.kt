@@ -38,6 +38,7 @@ import com.hellfire.ass.ui.components.*
 import com.hellfire.ass.ui.theme.Hf
 import com.hellfire.ass.ui.theme.HfIcons
 import kotlinx.coroutines.*
+import com.hellfire.ass.security.confirmReveal
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.AskHistory
@@ -274,6 +275,11 @@ private fun AnswerCard(item: ChatItem.Reply, onSources: (List<String>) -> Unit, 
     val a = item.answer
     val app = LocalEnv.current.app
     var marked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // Revealed reference numbers live only in this card's memory; they are not saved with the chat history.
+    var revealed by remember { mutableStateOf<String?>(null) }
+    var revealNote by remember { mutableStateOf<String?>(null) }
+    val activity = androidx.activity.compose.LocalActivity.current as? androidx.activity.ComponentActivity
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth(0.92f).clip(RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).background(Hf.colors.surface)
             .border(1.dp, Hf.colors.outline, RoundedCornerShape(6.dp, 22.dp, 22.dp, 22.dp)).padding(16.dp)
@@ -291,7 +297,15 @@ private fun AnswerCard(item: ChatItem.Reply, onSources: (List<String>) -> Unit, 
                 Icon(HfIcons.ChevronRight, null, Modifier.size(14.dp), tint = Hf.colors.primary)
             }
             Text(stringResource(R.string.ui_only_confirmed_payments_are_counted_own), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-        } else Text(a.text, style = Hf.type.body.copy(lineHeight = 21.sp), color = Hf.colors.onSurface)
+        } else Text(revealed ?: a.text, style = Hf.type.body.copy(lineHeight = 21.sp), color = Hf.colors.onSurface)
+        if (a.reveal.isNotEmpty() && activity != null) {
+            revealNote?.let { Text(it, style = Hf.type.rowSubtitle, color = Hf.colors.muted) }
+            if (revealed == null) QuietButton(stringResource(R.string.ref_reveal), {
+                com.hellfire.ass.security.AppLock.confirmReveal(activity, activity.getString(R.string.ref_auth_title), activity.getString(R.string.ref_auth_description),
+                    onSuccess = { scope.launch { revealed = withContext(kotlinx.coroutines.Dispatchers.IO) { app.references.lines(a.reveal, true, app) }; revealNote = null } },
+                    onError = { revealNote = it })
+            }) else QuietButton(stringResource(R.string.ref_hide), { revealed = null })
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(item.via, Modifier.weight(1f), style = Hf.type.caption.copy(fontWeight = FontWeight.Normal), color = Hf.colors.muted)
             if (!marked) QuietButton(stringResource(R.string.ask_not_useful), { marked = true; AskStats.count(app, AskStats.NOT_USEFUL) })

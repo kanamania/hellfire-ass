@@ -13,6 +13,8 @@ class EventProcessor(private val dao: EventDao,
     private val collectTask: suspend (String, Long, String, Boolean) -> Unit = { _, _, _, _ -> },
     private val collectMissedCall: suspend (String, Long, String) -> Unit = { _, _, _ -> },
     private val clarify: suspend (com.hellfire.ass.data.SourceEvent, String) -> Unit = { _, _ -> },
+    /** (event id, time, sender, text) of readable, non-security content; the reference finder keeps labelled numbers from it. */
+    private val collectReferences: suspend (String, Long, String, String) -> Unit = { _, _, _, _ -> },
     private val cipher: () -> PayloadCipher) {
     suspend fun drain() {
         while (true) {
@@ -39,6 +41,8 @@ class EventProcessor(private val dao: EventDao,
                                 .flatMap { name -> fields.optJSONArray(name)?.let { array ->
                                     (0 until array.length()).map { array.optString(it) }
                                 }.orEmpty() }.joinToString("\n")
+                            if (event.kind != "REMOVED" && event.source !in com.hellfire.ass.memory.ReferenceSources.skipped)
+                                collectReferences(event.id, event.occurredAt, com.hellfire.ass.memory.ReferenceSources.sender(fields, event.packageName), text)
                             val label = RuleClassifier.classify(text, fields.optJSONArray("category")?.optString(0), event.source)
                             if (event.source !in setOf("owner_share", "owner_memory", "owner_clarification", "owner_command", "owner_skill_use") && label == "FINANCE_CANDIDATE") collectFinance(event.id, event.occurredAt,
                                 fields.optJSONArray("sender_hint")?.join(" ").orEmpty() + " " + event.packageName, text.replace("\"", ""))

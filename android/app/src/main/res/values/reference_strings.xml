@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ref_title">Reference numbers</string>
+    <string name="ref_settings_subtitle">Meter, ID, account and policy numbers found in your messages</string>
+    <string name="ref_note">HellFire keeps numbers you may need again (LUKU meter, DAWASA, TV and GePG control numbers, NIDA, TIN, passport, licence, plates, NSSF, NHIF, bank and wallet accounts, card last four digits, plot, policy, student and booking numbers) with the person and message they came from. PINs, passwords and one-time codes are never kept. Full card numbers are never kept. Values stay on this phone: they are not sent to cloud AI and not copied to the web.</string>
+    <string name="ref_enable">Find reference numbers in captured messages</string>
+    <string name="ref_enable_note">Turning this on also scans older messages while the phone is charging. Turning it off stops new finds; saved numbers stay until you delete them.</string>
+    <string name="ref_empty">No reference numbers saved yet.</string>
+    <string name="ref_reveal">Reveal</string>
+    <string name="ref_hide">Hide</string>
+    <string name="ref_original">Open original message</string>
+    <string name="ref_change_label">Change label</string>
+    <string name="ref_delete">Delete</string>
+    <string name="ref_delete_confirm">Delete this reference number? The original message is not deleted.</string>
+    <string name="ref_delete_all">Delete all reference numbers</string>
+    <string name="ref_delete_all_confirm">Delete every saved reference number? Original messages are not deleted.</string>
+    <string name="ref_from">from %1$s, %2$s</string>
+    <string name="ref_first_seen">first seen %1$s</string>
+    <string name="ref_masked_note">Masked. Tap Reveal to show the full number after you unlock.</string>
+    <string name="ref_auth_title">Show reference number</string>
+    <string name="ref_auth_description">Confirm with your fingerprint, face, PIN or pattern to see the full number.</string>
+    <string name="ref_auth_unavailable">Set a screen lock, PIN or biometric on this phone to reveal numbers.</string>
+    <string name="ref_auth_cancelled">Not confirmed. The number stays hidden.</string>
+    <string name="ref_error">Could not save the change. Try again.</string>
+    <string name="ref_label_luku_meter">LUKU meter number</string>
+    <string name="ref_label_dawasa_account">DAWASA account number</string>
+    <string name="ref_label_tv_account">TV or internet account number</string>
+    <string name="ref_label_gepg_control">GePG control number</string>
+    <string name="ref_label_nida">NIDA number</string>
+    <string name="ref_label_tin">TIN</string>
+    <string name="ref_label_passport">Passport number</string>
+    <string name="ref_label_driving_licence">Driving licence number</string>
+    <string name="ref_label_vehicle_plate">Vehicle plate</string>
+    <string name="ref_label_nssf">NSSF member number</string>
+    <string name="ref_label_nhif">NHIF member number</string>
+    <string name="ref_label_bank_account">Bank account number</string>
+    <string name="ref_label_wallet">Mobile money or Selcom wallet number</string>
+    <string name="ref_label_card_last4">Card (last four digits)</string>
+    <string name="ref_label_plot_title">Plot or title number</string>
+    <string name="ref_label_policy">Insurance policy number</string>
+    <string name="ref_label_student_id">Student ID</string>
+    <string name="ref_label_order_ref">Order or booking reference</string>
+</resources>

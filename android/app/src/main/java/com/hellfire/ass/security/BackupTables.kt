@@ -12,7 +12,7 @@ import com.hellfire.ass.news.NewsSchema
 /** Fixed table/column allowlists; archives cannot supply executable SQL. */
 object BackupTables {
     /** Backup schema written by this version. Schema 8 archives (before the v10 database) still restore. Full-text indexes and embeddings are rebuilt, not backed up. */
-    const val SCHEMA = 25
+    const val SCHEMA = 26
     private val schema8 = listOf("source_event", "event_processing", "capture_audit", "notification_policy", "finance_account",
         "finance_candidate", "ledger_entry", "ledger_evidence", "merchant_alias", "communication_message", "outbound_draft",
         "action_audit", "assistant_task", "daily_review", "media_item", "transcript_segment", "speech_span", "memory_item")
@@ -31,7 +31,9 @@ object BackupTables {
     private val schema23 = schema20 + CalendarSchema.tables
     private val schema24 = schema23 + listOf("capture_question", "owner_command_execution")
     /** v25 goals: savings_goal before goal_entry (restore inserts with foreign keys on); ledger_entry is already restored. */
-    val tables = schema24 + listOf("savings_goal", "goal_entry")
+    private val schema25 = schema24 + listOf("savings_goal", "goal_entry")
+    /** v26 reference numbers (values stay encrypted under the device key; the backup is encrypted too). source_event is restored first. */
+    val tables = schema25 + "reference_item"
     fun tablesFor(schema: Int): List<String> = when (schema) {
         8 -> schema8
         10 -> schema10
@@ -45,6 +47,7 @@ object BackupTables {
         // Schema 22 only added indexes and 23 one optional task column, so schema 21 and 22 archives hold the same tables.
         21, 22, 23 -> schema23
         24 -> schema24
+        25 -> schema25
         SCHEMA -> tables
         else -> throw IllegalArgumentException("Backup schema requires a matching app version")
     }
@@ -70,7 +73,7 @@ object BackupTables {
                             Cursor.FIELD_TYPE_INTEGER -> rows.getLong(i)
                             Cursor.FIELD_TYPE_FLOAT -> rows.getDouble(i)
                             Cursor.FIELD_TYPE_BLOB -> JSONObject().put("blob", Base64.getEncoder().encodeToString(
-                                if (table in setOf("source_event", "guard_evidence") && name == "encryptedPayload") cipher.decrypt(rows.getBlob(i)) else rows.getBlob(i)))
+                                if (table in setOf("source_event", "guard_evidence", "reference_item") && name == "encryptedPayload") cipher.decrypt(rows.getBlob(i)) else rows.getBlob(i)))
                             else -> rows.getString(i)
                         })
                     }
@@ -123,7 +126,7 @@ object BackupTables {
                         value is JSONObject -> {
                             require(value.keys().asSequence().toSet() == setOf("blob"))
                             val blob = Base64.getDecoder().decode(value.getString("blob"))
-                            statement.bindBlob(index + 1, if (table in setOf("source_event", "guard_evidence") && name == "encryptedPayload") cipher.encrypt(blob) else blob)
+                            statement.bindBlob(index + 1, if (table in setOf("source_event", "guard_evidence", "reference_item") && name == "encryptedPayload") cipher.encrypt(blob) else blob)
                             blob.fill(0)
                         }
                         value is Int || value is Long -> statement.bindLong(index + 1, (value as Number).toLong())

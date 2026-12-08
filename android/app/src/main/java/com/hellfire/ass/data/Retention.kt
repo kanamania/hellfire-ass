@@ -64,6 +64,7 @@ object Retention {
             events.blank(listOf(id), app.cipher.encrypt(blank.toString().toByteArray(Charsets.UTF_8)))
             events.unsearch(listOf(id))
             app.database.semantic().forget(listOf(id))
+            app.database.references().deleteBySource(id)
             // Text copied from the record into derived rows goes too; the web mirror skips emptied rows on its next pass.
             app.database.communications().clearText(id); app.database.tasks().clearEvidence(id)
             app.database.finances().clearEvidence(id); app.database.memory().clearRevisionText(id); app.database.memory().clearText(id)
