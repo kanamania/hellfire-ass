@@ -9,8 +9,8 @@ import org.junit.Test
 
 class AutoPostTest {
     private val on = AutoPost.Rule(enabled = true, cap = 50_000)
-    private fun candidate(provider: String = "SELCOM", ref: String? = "SLC123456", amount: Long = 12_000, kind: String = "EXPENSE") =
-        FinanceCandidate("c", "s", provider = provider, reference = ref, kind = kind, amount = amount, fee = 0, merchant = null, evidence = "Synthetic", occurredAt = 1)
+    private fun candidate(provider: String = "SELCOM", ref: String? = "SLC123456", amount: Long = 12_000, kind: String = "EXPENSE", merchant: String? = "123456") =
+        FinanceCandidate("c", "s", provider = provider, reference = ref, kind = kind, amount = amount, fee = 0, merchant = merchant, evidence = "Synthetic", occurredAt = 1)
     private fun facts(c: FinanceCandidate = candidate(), sms: Boolean = true, sender: String? = c.provider, account: String? = "selcom", category: String? = "Food") =
         AutoPost.Facts(sms, sender, c, account, category)
 
@@ -37,5 +37,23 @@ class AutoPostTest {
         assertEquals(12_345, FinanceParser.parse("NMB", "Paid TZS 12,345.49 ref NMB12345")!!.amount)
         assertNull(FinanceParser.parse("NMB", "Paid TZS 0.25 ref NMB12345"))
         assertTrue(runCatching { Money.tzs("1.25") }.isFailure) // owner-typed amounts stay whole shillings
+    }
+
+    @Test fun `reference keywords capture the id, not the word after the keyword`() {
+        fun ref(text: String) = FinanceParser.parse("NMB", "Paid TZS 5,000. $text")!!.reference
+        assertEquals("AB12CD34", ref("Reference number: AB12CD34"))
+        assertEquals("8812345", ref("Kumbukumbu namba: 8812345"))
+        assertEquals("55667788", ref("TID: 55667788"))
+        assertEquals("TX998877", ref("Txn ID: TX998877"))
+        assertEquals("7766554", ref("Transaction ID 7766554"))
+        assertEquals("RC123456", ref("Receipt No. RC123456"))
+        assertNull(ref("Transaction cost, Tsh 300"))
+    }
+    @Test fun `balance wording with extra words is read`() {
+        assertEquals("MPESA" to 90_000L, FinanceParser.balance("M-PESA", "Salio lako jipya ni TZS 90,000."))
+        assertEquals("MPESA" to 90_000L, FinanceParser.balance("M-PESA", "Salio jipya la M-PESA ni TZS 90,000."))
+    }
+    @Test fun `no merchant means no auto-post, so one remembered choice cannot cover every payee`() {
+        assertEquals("no payee to match the saved choice", AutoPost.refusal(on, facts(candidate().copy(merchant = null))))
     }
 }

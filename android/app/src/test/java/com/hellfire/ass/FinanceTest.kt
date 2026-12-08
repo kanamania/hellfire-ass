@@ -60,7 +60,7 @@ class FinanceTest {
         assertEquals(1, db.finances().reviewCount())
         repo.approve(first, "a", "EXPENSE", "Food", "Synthetic purchase")
         assertEquals("DUPLICATE_LINKED", db.finances().findCandidate(second)!!.state)
-        val entry = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHREF99"))!!
+        val entry = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHREF99"))!!
         assertEquals(setOf("sms", "notification"), db.finances().sources(entry.id).toSet())
         assertEquals(1, db.finances().entryCount())
     }
@@ -72,7 +72,7 @@ class FinanceTest {
         assertEquals(-15500, db.finances().balance("a"))
         assertEquals(15000, db.finances().balance("b"))
         assertEquals(3, db.finances().entryCount())
-        val original = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF"))!!
+        val original = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHETIC-REF"))!!
         repo.reverse(original.id)
         assertEquals(0, db.finances().balance("a"))
         assertEquals(0, db.finances().balance("b"))
@@ -143,7 +143,7 @@ class FinanceTest {
         candidate("refund", "REFUND", amount = 1000)
         repo.approve("refund", "a", "REFUND", "Food", "Refund")
         assertEquals(6300, repo.summary(0, 100).expenses)
-        val first = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE"))!!
+        val first = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|EXPENSE"))!!
         repo.reverse(first.id)
         assertEquals(-800, repo.summary(0, Long.MAX_VALUE).expenses)
         assertTrue(repo.summary(0, Long.MAX_VALUE).sourceIds.contains("expense"))
@@ -215,7 +215,7 @@ class FinanceTest {
         db.finances().addAccount(FinanceAccount("a", "Synthetic wallet", "MPESA"))
         candidate("wrong", amount = 15000)
         repo.approve("wrong", "a", "EXPENSE", "Food", "Wrong amount", amount = 51000)
-        val posted = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|SYNTHETIC-REF"))!!
+        val posted = db.finances().byKey(com.hellfire.ass.events.NotificationNormalizer.sha256("a|MPESA|EXPENSE|SYNTHETIC-REF"))!!
         assertTrue(repo.reverse(posted.id).contains("back in To confirm"))
         assertEquals("REVIEW", db.finances().findCandidate("wrong")!!.state)
         assertEquals(0, db.finances().balance("a"))

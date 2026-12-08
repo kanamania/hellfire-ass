@@ -47,9 +47,11 @@ object FinanceParser {
         aliases.firstOrNull { (alias, _) -> Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(alias) + "(?![\\p{L}\\p{N}])").containsMatchIn(text) }?.second
     // "TZS 5,000" or "5,000 TZS" / "5000/=".
     // Thousands groups are exact, so the comma in "TZS 300, tozo" is punctuation, not part of the number.
-    private const val NUMBER = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,2})?(?![0-9])"
-    private val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\s*($NUMBER)|(?<![\\p{L}\\p{N}])($NUMBER)\\s*(?:TZS|TShs?|Tsh|/=)")
-    private val reference = Regex("(?i)\\b(?:ref(?:erence)?|kumbukumbu|muamala(?:\\s+no)?)[ :#.-]+([A-Z0-9-]{5,40})\\b")
+    private const val NUMBER = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,2})?(?![0-9])"
+    private val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\.?\\s*($NUMBER)|(?<![\\p{L}\\p{N}])($NUMBER)\\s*(?:TZS|TShs?|Tsh|/=)")
+    // Plain "Ref"/"Kumbukumbu" words may be followed by "number"/"namba"; the other keywords also precede ordinary words ("Transaction charges"), so their id needs a digit.
+    private val reference = Regex("(?i)\\b(?:(?:ref(?:erence)?|kumbukumbu|muamala)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?!(?:number|namba|nambari|no|na|id)\\b)" +
+        "|(?:tid|txn|trans(?:action)?|receipt|risiti)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?=[A-Z0-9-]*[0-9]))([A-Z0-9-]{5,40})\\b")
     // M-Pesa style "QK12ABC3D4 Confirmed." where the transaction ID leads the message without a keyword.
     private val leadingId = Regex("^\\s*([A-Z0-9]{8,12})\\.?\\s+(?i:confirmed|imethibitishwa|imekamilika)")
     private fun reference(text: String): String? = reference.find(text)?.groupValues?.get(1)
@@ -63,27 +65,31 @@ object FinanceParser {
     fun senderProvider(sender: String): String? = named(sender.lowercase(Locale.ROOT))
     fun provider(sender: String, text: String): String? =
         named(sender.lowercase(Locale.ROOT)) ?: named(text.lowercase(Locale.ROOT))
-    private val balanceRegex = Regex("(?i)\\b(?:salio(?:\\s+jipya)?(?:\\s+(?:ni|la|lako))?|new\\s+balance(?:\\s+is)?|available\\s+balance(?:\\s+is)?|balance(?:\\s+is)?|bal)[\\s:.]*(?:TZS|TShs?|Tsh)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)")
+    private val balanceRegex = Regex("(?i)\\b(?:salio(?:\\s+[\\p{L}-]+){0,4}?|new\\s+balance(?:\\s+is)?|available\\s+balance(?:\\s+is)?|balance(?:\\s+is)?|bal)[\\s:.]*(?:TZS|TShs?|Tsh)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)")
     /** Balance stated in a provider message, in whole TZS, or null. Display only. */
     fun balance(sender: String, text: String): Pair<String, Long>? {
         val provider = provider(sender, text) ?: return null
         val value = balanceRegex.find(text)?.groupValues?.get(1) ?: return null
-        val amount = runCatching { java.math.BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.DOWN).longValueExact() }.getOrNull() ?: return null
+        val amount = runCatching { java.math.BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact() }.getOrNull() ?: return null
         return if (amount >= 0) provider to amount else null
     }
     fun parse(sender: String, text: String): ParsedFinance? {
         val provider = provider(sender, text) ?: return null
         if (Regex("(?i)\\b(failed|unsuccessful|declined|imeshindwa|umeshindwa|haijafanikiwa|haikufanikiwa|haijakamilika|haujakamilika|inasubiri|pending)\\b").containsMatchIn(text)) return null
         val kind = kind(text) ?: return null
-        val amounts = amount.findAll(text).toList()
+        // A balance figure is never the payment amount.
+        val balances = balanceRegex.findAll(text).map { it.range }.toList()
+        val amounts = amount.findAll(text).filter { hit -> balances.none { hit.range.first in it } }.toList()
         val firstAmount = amounts.firstOrNull()?.range?.first ?: return null
+        // Another currency before the amount ("paid USD 12.50"): the TZS figure is not the payment.
+        if (foreignCurrency.containsMatchIn(text.substring(0, firstAmount))) return null
         // Plain "ada" is a fee only after the main amount: "Umelipa ada TZS 500,000 kwa SHULE" is a school-fee payment.
         val fees = feeRegex.findAll(text).filter { m -> !m.groupValues[1].equals("ada", ignoreCase = true) || m.range.first > firstAmount }.toList()
         val main = amounts.firstOrNull { hit -> fees.none { hit.range.first in it.range } } ?: return null
         return runCatching {
-            val total = Money.tzsRounded(main.groups[1]?.value ?: main.groups[2]!!.value)
+            val total = Money.tzsRounded((main.groups[1]?.value ?: main.groups[2]!!.value).replace(' ', ','))
             val fee = fees.fold(0L) { sum, m ->
-                val value = m.groupValues[2]
+                val value = m.groupValues[2].replace(' ', ',')
                 Math.addExact(sum, if (BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).signum() == 0) 0 else Money.tzsRounded(value))
             }
             ParsedFinance(provider, reference(text)?.uppercase(Locale.ROOT), kind,
@@ -91,11 +97,12 @@ object FinanceParser {
         }.getOrNull()
     }
 
+    private val foreignCurrency = Regex("(?i)\\b(?:USD|EUR|GBP|KES|UGX|RWF|ZAR|CNY|AED)\\b|\\$")
     private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada)" +
-        "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\s*($NUMBER)")
+        "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\.?\\s*($NUMBER)")
     private val refund = Regex("(?i)\\b(reversal|reversed|imebatilishwa|refund|returned|umerejeshewa)\\b")
-    private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you)\\b|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))")
-    private val outgoing = Regex("(?i)\\b(paid|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa|umetoa|withdrawn|withdrew|umenunua|bought|purchased)\\b|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)")
+    private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you|paid\\s+you|imelipwa\\s+na|umewekewa|umetumiwa|deposit(?:ed)?)\\b|\\bCr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))")
+    private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)")
 
     /**
      * Direction from the owner's side. The earliest direction verb wins, so "debited TZS 50,000 and credited to JOHN"
