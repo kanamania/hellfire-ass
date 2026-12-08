@@ -1,6 +1,8 @@
 package com.hellfire.ass.ui
 
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.hellfire.ass.R
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.hellfire.ass.performance.*
@@ -20,7 +22,6 @@ fun PerfScreen() {
     val app = LocalEnv.current.app
     val scope = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
-    var message by remember { mutableStateOf("No benchmark has been run on this phone.") }
     var readings by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     LaunchedEffect(tick) {
         readings = withContext(Dispatchers.IO) {
@@ -56,26 +57,28 @@ fun PerfScreen() {
             timingSummaries(PerfLog.samples()).forEach { Text("${it.name}: n=${it.count} p50=${it.p50} p95=${it.p95} ms") }
             SecondaryButton("Refresh counters", { tick++ })
         }
-        SectionCard("Language backend benchmark") {
-            Note("Runs CPU, then GPU, then NPU on the imported language model and keeps the fastest backend that actually loaded. A failed accelerator falls back to CPU. This can take several minutes and is not run automatically. Output text is discarded.")
-            SecondaryButton("Measure language backends", {
+        SectionCard(stringResource(R.string.perf_backend_title)) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var saved by remember { mutableStateOf(BenchmarkStore.load(context)) }
+            var status by remember { mutableStateOf("") }
+            Note(stringResource(R.string.perf_backend_note))
+            SecondaryButton(stringResource(R.string.perf_backend_run), {
                 scope.launch {
-                    message = "Measuring. Keep the phone cool and unlocked."
-                    message = try {
-                        val results = withContext(Dispatchers.IO) { app.localModel.measureBackends() }
-                        val chosen = fastestBackend(results)
-                        results.entries.joinToString(" · ") { (name, measure) ->
-                            "$name ${if (measure.ok) "ok ${measure.elapsedMs} ms" else "failed"}"
-                        } + ". Selected $chosen. This is one probe, not a quality or battery result."
+                    status = context.getString(R.string.perf_backend_running)
+                    status = try {
+                        withContext(Dispatchers.IO) { app.localModel.measureBackends() }
+                        saved = BenchmarkStore.load(context); ""
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch (caught: Exception) {
-                        Diagnostics.warn(caught)
-                        "Benchmark did not finish. CPU remains the fallback. ${caught.message ?: "Check the model and temperature."}"
-                    }
+                    catch (caught: Exception) { Diagnostics.warn(caught); context.getString(R.string.perf_backend_failed) }
                     tick++
                 }
             }, Modifier, enabled = app.localModel.configured)
-            Text(message)
+            if (status.isNotEmpty()) Text(status)
+            if (saved.second.isEmpty()) Text(stringResource(R.string.perf_backend_none))
+            else {
+                Text(stringResource(R.string.perf_backend_soc, saved.first ?: stringResource(R.string.perf_backend_soc_unknown)))
+                saved.second.forEach { Text(formatBenchmark(it)) }
+            }
         }
         SectionCard("Not measured here") {
             Note("Use the benchmark module for startup/frame timing and Baseline Profile collection. No generated app profile or OnePlus 16 measurements are installed yet. Battery, thermals and codecs need the DEVICE_FEASIBILITY.md protocol.")

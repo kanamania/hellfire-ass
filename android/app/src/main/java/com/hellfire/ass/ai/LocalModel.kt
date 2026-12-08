@@ -5,7 +5,10 @@ import android.net.Uri
 import android.os.Debug
 import android.os.SystemClock
 import com.google.ai.edge.litertlm.*
-import com.hellfire.ass.performance.BackendMeasure
+import com.hellfire.ass.performance.BackendBenchmark
+import com.hellfire.ass.performance.BackendChoice
+import com.hellfire.ass.performance.BenchmarkPrompts
+import com.hellfire.ass.performance.BenchmarkStore
 import com.hellfire.ass.performance.DeviceProbe
 import com.hellfire.ass.performance.ExecutionScheduler
 import com.hellfire.ass.performance.ModelSlots
@@ -92,15 +95,15 @@ class LocalModel(private val context: Context) {
                 check(context.getSystemService(android.os.PowerManager::class.java).currentThermalStatus < android.os.PowerManager.THERMAL_STATUS_SEVERE) { "Device must cool before local inference" }
                 check(configured) { "No local model imported. Core capture and finance still work." }
                 val profile = OperatingProfile.of(DeviceProbe.signals(context).copy(foreground = true))
-                val requested = backend ?: if (gpu) "GPU" else DeviceProbe.selectedLanguageBackend(context, modelFile)
-                val chosen = if (requested != "CPU" && !profile.allowAccelerator && backend == null && !gpu) "CPU" else requested
+                val choice = backend ?: if (gpu) "GPU" else BackendChoice.choice(context)
+                val fileKey = DeviceProbe.fileKey(modelFile)
+                val automatic = backend == null && !gpu && choice == BackendChoice.AUTO
+                val attempts = if (automatic && !profile.allowAccelerator) listOf("CPU")
+                    else BackendChoice.attempts(choice, BackendChoice.blocker(context) == null, if (automatic) BackendChoice.failedFor(context, fileKey) else emptySet())
                 releaseOthers("LANGUAGE", profile)
                 val started = SystemClock.elapsedRealtime()
-                var produced = infer(chosen, prompt, profile.reuseModels, tools)
-                if (produced == null && chosen != "CPU") {
-                    DeviceProbe.clearLanguageBackend(context)
-                    produced = infer("CPU", prompt, profile.reuseModels, tools)
-                }
+                var produced: Triple<String, String, List<ToolCall>>? = null
+                for (name in attempts) { produced = infer(name, prompt, profile.reuseModels, tools); if (produced != null) break }
                 val (text, used, calls) = produced ?: error("Local inference failed. Check the model and free memory.")
                 val elapsed = SystemClock.elapsedRealtime() - started
                 PerfLog.record("inference_ms", elapsed)
@@ -111,28 +114,41 @@ class LocalModel(private val context: Context) {
         } finally { if (waiting) ExecutionScheduler.clearWaiting(WorkPriority.INTERACTIVE) }
     }
 
-    /** Loads each LiteRT backend once with a fixed probe prompt. Output text is discarded. */
-    suspend fun measureBackends(): Map<String, BackendMeasure> = withContext(Dispatchers.IO) {
+    /** Owner-started only. Loads each usable backend once and times the replay prompts. Output text is discarded and never stored. */
+    @OptIn(ExperimentalApi::class)
+    suspend fun measureBackends(): List<BackendBenchmark> = withContext(Dispatchers.IO) {
         check(configured) { "No local model imported." }
         mutex.withLock {
             check(context.getSystemService(android.os.PowerManager::class.java).currentThermalStatus < android.os.PowerManager.THERMAL_STATUS_SEVERE) { "Device must cool before local inference" }
             val profile = OperatingProfile.of(DeviceProbe.signals(context).copy(foreground = true))
             releaseOthers("LANGUAGE", profile)
-            val results = linkedMapOf<String, BackendMeasure>()
+            val npuBlocker = BackendChoice.blocker(context)
+            val results = mutableListOf<BackendBenchmark>()
+            ExperimentalFlags.enableBenchmark = true
+            try {
             for (name in DeviceProbe.litertBackends()) {
+                if (name == "NPU" && npuBlocker != null) { results += BackendBenchmark(name, false, note = "skipped: ${npuBlocker.english}"); continue }
                 closeCached()
+                val batteryBefore = DeviceProbe.signals(context).batteryPercent
                 val started = SystemClock.elapsedRealtime()
-                val ok = try {
-                    Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(name), cacheDir = context.cacheDir.path, maxNumTokens = 128)).use { probe ->
+                results += try {
+                    Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(name), cacheDir = context.cacheDir.path, maxNumTokens = 256)).use { probe ->
                         probe.initialize()
-                        probe.createConversation(ConversationConfig(automaticToolCalling = false)).use { it.sendMessage("Reply with OK.") }
+                        val loadMs = SystemClock.elapsedRealtime() - started
+                        var firstMs: Long? = null
+                        var rate: Double? = null
+                        for (prompt in BenchmarkPrompts.replay) probe.createConversation(ConversationConfig(automaticToolCalling = false)).use { conversation ->
+                            val sent = SystemClock.elapsedRealtime()
+                            kotlinx.coroutines.runBlocking { conversation.sendMessageAsync(prompt).collect { if (firstMs == null) firstMs = SystemClock.elapsedRealtime() - sent } }
+                            rate = rate ?: runCatching { conversation.getBenchmarkInfo().lastDecodeTokensPerSecond.takeIf { it > 0 } }.getOrNull()
+                        }
+                        BackendBenchmark(name, true, loadMs, firstMs, rate, Debug.getPss(), DeviceProbe.signals(context).batteryPercent - batteryBefore)
                     }
-                    true
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (error: Exception) { Diagnostics.warn(error); false }
-                results[name] = BackendMeasure(ok, SystemClock.elapsedRealtime() - started)
+                catch (error: Exception) { Diagnostics.warn(error); BackendBenchmark(name, false, note = "failed to load or run (${error.javaClass.simpleName})") }
             }
-            DeviceProbe.storeLanguageMeasurement(context, modelFile, results)
+            } finally { ExperimentalFlags.enableBenchmark = false }
+            BenchmarkStore.save(context, BackendChoice.deviceSoc(), results)
             results
         }
     }
@@ -153,7 +169,7 @@ class LocalModel(private val context: Context) {
         val opened = if (reuse && engineKey == key && engine?.isInitialized() == true) engine!! else {
             closeCached()
             val created = Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(name), cacheDir = context.cacheDir.path, maxNumTokens = 4096))
-            val ready = runCatching { timedStage("language_load") { created.initialize() }; created }.onFailure { runCatching { created.close() }; Diagnostics.warn(it) }.getOrNull() ?: return null
+            val ready = runCatching { timedStage("language_load") { created.initialize() }; created }.onFailure { runCatching { created.close() }; Diagnostics.warn(it); BackendChoice.recordFailure(context, name, DeviceProbe.fileKey(modelFile), it) }.getOrNull() ?: return null
             if (reuse) { engine = ready; engineKey = key; ModelSlots.mark("LANGUAGE") }
             ready
         }
@@ -170,6 +186,7 @@ class LocalModel(private val context: Context) {
         } catch (error: Exception) {
             if (engine === opened) closeCached() else runCatching { opened.close() }
             Diagnostics.warn(error)
+            BackendChoice.recordFailure(context, name, DeviceProbe.fileKey(modelFile), error)
             null
         }
     }

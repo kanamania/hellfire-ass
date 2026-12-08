@@ -1,0 +1,21 @@
+<resources>
+    <string name="ai_backend_label">Language model backend</string>
+    <string name="ai_backend_auto">Auto (NPU, then GPU, then CPU)</string>
+    <string name="ai_backend_cpu">CPU</string>
+    <string name="ai_backend_gpu">GPU</string>
+    <string name="ai_backend_npu">NPU</string>
+    <string name="ai_backend_help">Auto tries the fastest backend this phone and model support and falls back to CPU if it fails to load. Whether a backend is faster on this phone is NOT MEASURED until you run the benchmark in Performance.</string>
+    <string name="ai_backend_npu_unavailable">NPU is unavailable: %1$s</string>
+    <string name="ai_backend_npu_no_library">this build ships no Qualcomm NPU dispatch library, so the runtime cannot reach the NPU.</string>
+    <string name="ai_backend_npu_no_bundle">the installed model is not an NPU-compiled bundle.</string>
+    <string name="ai_backend_npu_soc_mismatch">the installed NPU bundle targets a different chip than this phone reports.</string>
+    <string name="ai_backend_last_fallback">Last fallback: %1$s</string>
+    <string name="perf_backend_title">Language backend benchmark</string>
+    <string name="perf_backend_note">Runs the imported language model on each usable backend with two short fixed prompts (English and Kiswahili), then shows load time, first-token latency, decode speed, memory after the run and battery change. Output text is discarded. It runs only when you tap the button; keep the phone cool, unlocked and preferably charging. Nothing here is a quality result.</string>
+    <string name="perf_backend_run">Run language backend benchmark</string>
+    <string name="perf_backend_running">Measuring. Keep the phone cool and unlocked.</string>
+    <string name="perf_backend_none">No benchmark has been run on this phone. All backend speeds are NOT MEASURED.</string>
+    <string name="perf_backend_failed">Benchmark did not finish. Check the model and the phone temperature.</string>
+    <string name="perf_backend_soc">Phone SoC when run: %1$s</string>
+    <string name="perf_backend_soc_unknown">not reported</string>
+</resources>
