@@ -1,0 +1,126 @@
+# HellFire web access — public site template. Not installed as-is: tools/server-setup.sh renders @HELLFIRE_DOMAIN@ from its
+# --domain argument (the only place the domain is set) and installs the result as /etc/nginx/sites-available/hellfire.public.conf.
+# The "# BEGIN TLS" .. "# END TLS" part is left out until the Let's Encrypt certificate exists (first run only).
+# This file relies on the catch-all default_server blocks in hellfire.local.conf (keep that site enabled); every name
+# defined here is prefixed hf_pub_ so the two files can be loaded together.
+#
+# What the phone uses (one name, no extra DNS records or certificate names), with <domain> = the --domain value:
+#   Web mirror + sync   https://<domain>                    (/api/sync/*, /api/library/*)
+#   Theft guard         https://<domain>                    (/device/theft/* goes to the WhatsApp relay)
+#   WhatsApp relay      https://<domain>/whatsapp           (127.0.0.1:8080)
+#   Telegram relay      https://<domain>/telegram           (127.0.0.1:8081)
+# Only the exact relay routes below are forwarded; /health, API docs and everything else on the relays return 404 here.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @HELLFIRE_DOMAIN@;
+    server_tokens off;
+
+    # Let's Encrypt http-01 challenge (certbot --webroot -w /var/www/certbot).
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# BEGIN TLS
+# Sign-in guessing on the web site and pairing-page loads: 10 requests/minute (burst 5) per address.
+map $uri $hf_pub_login_key {
+    default "";
+    /login  $binary_remote_addr;
+}
+map $uri $hf_pub_pair_key {
+    default "";
+    ~^/(whatsapp|telegram)/pair$  $binary_remote_addr;
+}
+# Everything the relays and the sync API accept from one address: 20 requests/second (burst 100).
+map $uri $hf_pub_api_key {
+    default "";
+    ~^/(whatsapp|telegram|device|api)/  $binary_remote_addr;
+}
+limit_req_zone $hf_pub_login_key zone=hf_pub_login:1m rate=10r/m;
+limit_req_zone $hf_pub_pair_key  zone=hf_pub_pair:1m  rate=10r/m;
+limit_req_zone $hf_pub_api_key   zone=hf_pub_api:2m   rate=20r/s;
+
+map $relay $hf_pub_upstream {
+    default   "";
+    whatsapp  127.0.0.1:8080;
+    telegram  127.0.0.1:8081;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name @HELLFIRE_DOMAIN@;
+    server_tokens off;
+
+    ssl_certificate     /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/privkey.pem;  
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+    ssl_session_cache shared:hf_pub_ssl:1m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    limit_req zone=hf_pub_login burst=5 nodelay;
+    limit_req zone=hf_pub_pair  burst=5 nodelay;
+    limit_req zone=hf_pub_api   burst=100 nodelay;
+    limit_req_status 429;
+
+    access_log /var/log/nginx/hellfire.public-access.log;
+    error_log  /var/log/nginx/hellfire.public-error.log;
+
+    charset utf-8;
+    # Phone sync batches are capped at about 1 MB; the API accepts up to 4 MB.
+    client_max_body_size 4m;
+
+    # Relay proxy headers (inherited by the relay locations only: location / sets its own).
+    # Replace, not append: the relays rate-limit by this address and trust only this proxy.
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+
+    # Theft-guard evidence is the relay's largest body (4 MiB). Paired phone at the site root, or under a relay prefix.
+    location ~ ^/(?<relay>whatsapp|telegram)/(?<rest>device/theft/evidence)$ {
+        client_max_body_size 4m;
+        proxy_pass http://$hf_pub_upstream/$rest;
+    }
+    location = /device/theft/evidence {
+        client_max_body_size 4m;
+        proxy_pass http://127.0.0.1:8080/device/theft/evidence;
+    }
+    location = /device/theft/heartbeat {
+        client_max_body_size 64k;
+        proxy_pass http://127.0.0.1:8080/device/theft/heartbeat;
+    }
+
+    # Exact relay routes only (derived from server/app/main.py); each relay is reached under its own prefix, which is stripped.
+    # Meta's webhook (official transport only) is /whatsapp/webhook; it is capped at 1 MiB like the relay's own check.
+    location ~ ^/(?<relay>whatsapp|telegram)/(?<rest>pair|webhook|drafts|device/events|device/events/ack|device/events/[A-Za-z0-9_.:-]+/ack|drafts/[A-Za-z0-9_.:-]+/(?:approve|send)|device/whatsapp-web/(?:status|pairing)|device/theft/heartbeat)$ {
+        client_max_body_size 1m;
+        proxy_pass http://$hf_pub_upstream/$rest$is_args$args;
+    }
+    # Any other relay path (including /health, which reports configuration) is not published.
+    location ~ ^/(whatsapp|telegram)(/|$) {
+        return 404;
+    }
+    location /device/ {
+        return 404;
+    }
+
+    # The web mirror (also forwards the phone's /api/sync/* to the API).
+    location / {
+        proxy_pass http://127.0.0.1:3910;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+}
+# END TLS
