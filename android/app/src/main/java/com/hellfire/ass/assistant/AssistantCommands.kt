@@ -82,6 +82,7 @@ object AssistantCommands {
     fun parse(text: String, now: Instant): OwnerCommand? {
         val input = text.trim().replace(invocation, "")
         remind.find(input)?.let { m ->
+            rejectSecrets(input, allowRedaction = true)
             val conditional = TaskConditions.parse(m.groupValues[1].trim())
             val rest = conditional.rest
             val place = TaskConditions.arrival(conditional.condition)
@@ -93,6 +94,7 @@ object AssistantCommands {
             return OwnerCommand.Remind(input, title, due, conditional.condition)
         }
         remember.find(input)?.takeUnless { question(it.groupValues[1]) }?.let { m ->
+            rejectSecrets(input, allowRedaction = false)
             val rest = m.groupValues[1].trim()
             val colon = rest.indexOf(':')
             val (subject, note) = if (colon in 1..200) rest.substring(0, colon).trim() to rest.substring(colon + 1).trim() else "Note" to rest
@@ -100,6 +102,7 @@ object AssistantCommands {
             return OwnerCommand.Remember(input, subject, note)
         }
         cash.find(input)?.let { m ->
+            rejectSecrets(input, allowRedaction = true)
             val items = runCatching { CashParser.parse(m.groupValues[1].ifEmpty { m.groupValues[2] }) }.getOrNull()
             requireNotNull(items) { "Say each item with a whole-shilling amount, e.g. log cash bodaboda 3000 na chakula elfu saba." }
             return OwnerCommand.Cash(input, items, now.toEpochMilli())
@@ -142,6 +145,14 @@ object AssistantCommands {
         }
         snooze.find(input)?.let { m -> return taskAction(input, m.groupValues[1], "SNOOZE", null) }
         return null
+    }
+
+    /** Fail at proposal time, not after the owner confirms: [ownerSource] would refuse the same text. */
+    private fun rejectSecrets(input: String, allowRedaction: Boolean) {
+        val probe = NotificationSnapshot("owner-command:check", "owner.command", 0, 0, source = "owner_command", fields = mapOf("text" to listOf(input)))
+        val safe = requireNotNull(NotificationNormalizer.normalize(probe, "com.hellfire.ass"))
+        require(!safe.securitySensitive) { "HellFire does not keep passwords, PINs or verification codes. Leave them out and say it again." }
+        require(allowRedaction || !safe.contentRedacted) { "Notes cannot hold numbers of 4 to 8 digits (they look like codes). Write the number out in words or leave it out." }
     }
 
     /** "remember when I paid rent?" asks; "remember Asha: prefers calls" instructs. */
