@@ -79,7 +79,7 @@ class LocalModel(private val context: Context) {
         }
     }
     /** [priority] DEFERRED is for background work: it waits behind the owner's requests and never claims to be interactive. */
-    suspend fun generate(prompt: String, gpu: Boolean = false, backend: String? = null, priority: WorkPriority = WorkPriority.INTERACTIVE): ModelAnswer = withContext(Dispatchers.IO) {
+    suspend fun generate(prompt: String, gpu: Boolean = false, backend: String? = null, priority: WorkPriority = WorkPriority.INTERACTIVE, tools: List<ToolProvider> = emptyList()): ModelAnswer = withContext(Dispatchers.IO) {
         require(prompt.length <= 12_000) { "Input exceeds the local request limit" }
         val interactive = priority == WorkPriority.INTERACTIVE
         if (!interactive) ExecutionScheduler.awaitTurn(priority)
@@ -96,17 +96,17 @@ class LocalModel(private val context: Context) {
                 val chosen = if (requested != "CPU" && !profile.allowAccelerator && backend == null && !gpu) "CPU" else requested
                 releaseOthers("LANGUAGE", profile)
                 val started = SystemClock.elapsedRealtime()
-                var produced = infer(chosen, prompt, profile.reuseModels)
+                var produced = infer(chosen, prompt, profile.reuseModels, tools)
                 if (produced == null && chosen != "CPU") {
                     DeviceProbe.clearLanguageBackend(context)
-                    produced = infer("CPU", prompt, profile.reuseModels)
+                    produced = infer("CPU", prompt, profile.reuseModels, tools)
                 }
-                val (text, used) = produced ?: error("Local inference failed. Check the model and free memory.")
+                val (text, used, calls) = produced ?: error("Local inference failed. Check the model and free memory.")
                 val elapsed = SystemClock.elapsedRealtime() - started
                 PerfLog.record("inference_ms", elapsed)
                 PerfLog.record("inference_pss_kb", Debug.getPss())
                 PerfLog.detail("inference_backend", used)
-                ModelAnswer(text, elapsed, Debug.getPss(), used)
+                ModelAnswer(text, elapsed, Debug.getPss(), used, calls)
             }
         } finally { if (waiting) ExecutionScheduler.clearWaiting(WorkPriority.INTERACTIVE) }
     }
@@ -148,7 +148,7 @@ class LocalModel(private val context: Context) {
     }
 
     /** Returns null when [name] fails so the caller can fall back to CPU. Token budget stays 4096. */
-    private fun infer(name: String, prompt: String, reuse: Boolean): Pair<String, String>? {
+    private fun infer(name: String, prompt: String, reuse: Boolean, tools: List<ToolProvider>): Triple<String, String, List<ToolCall>>? {
         val key = "${modelFile.path}:${DeviceProbe.fileKey(modelFile)}:$name"
         val opened = if (reuse && engineKey == key && engine?.isInitialized() == true) engine!! else {
             closeCached()
@@ -158,11 +158,12 @@ class LocalModel(private val context: Context) {
             ready
         }
         return try {
-            val text = timedStage("language_infer") {
-                opened.createConversation(ConversationConfig(automaticToolCalling = false)).use { it.sendMessage(prompt).toString() }
+            // Tool calls are only returned, never executed here; the caller turns them into proposals.
+            val reply = timedStage("language_infer") {
+                opened.createConversation(ConversationConfig(tools = tools, automaticToolCalling = false)).use { it.sendMessage(prompt) }
             }
             if (!reuse) runCatching { opened.close() }
-            text to name
+            Triple(reply.toString(), name, reply.toolCalls)
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             if (engine === opened) closeCached() else runCatching { opened.close() }
             throw cancelled
@@ -182,6 +183,6 @@ class LocalModel(private val context: Context) {
     }
 }
 
-data class ModelAnswer(val text: String, val elapsedMs: Long, val pssKb: Long, val backend: String)
+data class ModelAnswer(val text: String, val elapsedMs: Long, val pssKb: Long, val backend: String, val toolCalls: List<ToolCall> = emptyList())
 
 object HeavyModelGate { val mutex = Mutex() }

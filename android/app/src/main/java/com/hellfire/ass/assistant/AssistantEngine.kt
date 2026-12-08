@@ -1,5 +1,6 @@
 package com.hellfire.ass.assistant
 
+import com.hellfire.ass.ai.LocalTools
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.data.SearchText
 import com.hellfire.ass.finance.Money
@@ -163,7 +164,11 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
 
     /** On-device rewrite of an unrecognised instruction into a command the rules then check (HF-050). */
     private suspend fun rewrite(query: String): Answer? {
-        val output = try { app.localModel.generate(CommandRewrite.prompt(query)).text } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught); return null }
+        val reply = try { app.localModel.generate(CommandRewrite.prompt(query), tools = LocalTools.providers) } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught); return null }
+        // A structured tool call is mapped to the same command and confirmation as text; the first usable call wins.
+        reply.toolCalls.firstNotNullOfOrNull { call -> LocalTools.query(call)?.let { return search(it) }; LocalTools.command(call, clock.instant())?.let { call to it } }
+            ?.let { (call, command) -> return propose(command).let { it.copy(text = it.text + "\nUnderstood on this phone as: \"${LocalTools.line(call)}\". Check it before confirming.") } }
+        val output = reply.text
         val command = CommandRewrite.accept(output, clock.instant()) ?: return null
         val proposed = propose(command)
         return proposed.copy(text = proposed.text + "\nUnderstood on this phone as: \"${output.trim().take(300)}\". Check it before confirming.")
