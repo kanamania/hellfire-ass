@@ -35,11 +35,11 @@ fun BudgetsPage() {
     val entries by remember { app.database.finances().entries() }.collectAsStateWithLifecycle(emptyList())
     LaunchedEffect(entries) { spent = withContext(Dispatchers.IO) {
         val range = DateRange.month(Fmt.today())
-        posted(app.database.finances().allEntries(), app.database.finances().allAccounts()).filter { it.entry.occurredAt in range }
+        posted(app.database.finances().entriesWithReversed(range.start, range.end), app.database.finances().allAccounts()).filter { it.entry.occurredAt in range }
             .groupBy { it.entry.category }.mapValues { (_, v) -> v.sumOf(::spend) }
     } }
     var message by remember { mutableStateOf<String?>(null) }
-    PushedPage("Budgets", breadcrumb = "Money · ${month.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)}") {
+    PushedPage("Budgets", breadcrumb = "Money · ${month.month.getDisplayName(java.time.format.TextStyle.FULL, UiLanguage.locale)}") {
         message?.let { Banner(it) }
         Note("Set a monthly limit for any category. Spending counts confirmed payments only. Pick the category the Budget widget shows in Settings › Home screen widgets.")
         HfCard {

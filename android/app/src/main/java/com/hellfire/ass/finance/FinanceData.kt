@@ -86,6 +86,8 @@ interface FinanceDao {
     @Query("SELECT COUNT(*) FROM ledger_entry") suspend fun entryCount(): Int
     @Query("SELECT * FROM merchant_alias ORDER BY name") fun aliases(): Flow<List<MerchantAlias>>
     @Query("SELECT * FROM ledger_entry WHERE occurredAt >= :start AND occurredAt < :end ORDER BY occurredAt DESC") fun periodFlow(start: Long, end: Long): Flow<List<LedgerEntry>>
+    /** Entries in the period plus the earlier entries they reverse, so [com.hellfire.ass.reports.posted] still resolves reversals. */
+    @Query("SELECT * FROM ledger_entry WHERE (occurredAt >= :from AND occurredAt < :to) OR id IN (SELECT reversesId FROM ledger_entry WHERE reversesId IS NOT NULL AND occurredAt >= :from AND occurredAt < :to) ORDER BY occurredAt") suspend fun entriesWithReversed(from: Long, to: Long): List<LedgerEntry>
     @Query("SELECT * FROM ledger_entry ORDER BY occurredAt") suspend fun allEntries(): List<LedgerEntry>
     @Query("SELECT * FROM ledger_entry WHERE occurredAt >= :from AND occurredAt < :to ORDER BY occurredAt") suspend fun entriesBetween(from: Long, to: Long): List<LedgerEntry>
     @Query("SELECT * FROM finance_candidate WHERE state = 'REVIEW' ORDER BY occurredAt DESC") suspend fun reviewCandidates(): List<FinanceCandidate>

@@ -55,6 +55,10 @@ interface MediaDao {
     @Query("SELECT * FROM media_item WHERE storage = 'MANAGED' ORDER BY importedAt DESC") suspend fun all(): List<MediaItem>
     @Query("SELECT * FROM media_item WHERE storage = 'MANAGED' ORDER BY importedAt DESC") fun items(): Flow<List<MediaItem>>
     @Query("SELECT COUNT(*) FROM media_item WHERE storage = 'MANAGED'") fun count(): Flow<Int>
+    @Query("SELECT * FROM media_item WHERE storage = 'MANAGED' ORDER BY importedAt DESC LIMIT :limit") fun recent(limit: Int): Flow<List<MediaItem>>
+    @Query("SELECT * FROM media_item WHERE storage = 'MANAGED' AND (:query = '' OR instr(lower(name || ' ' || summary), lower(:query)) > 0) ORDER BY importedAt DESC LIMIT :limit") fun inbox(query: String, limit: Int): Flow<List<MediaItem>>
+    @Query("SELECT * FROM media_item WHERE storage = 'MANAGED' AND (state LIKE '%FAIL%' OR state IN ('QUEUED', 'WAITING')) ORDER BY importedAt DESC LIMIT :limit") fun needsAttention(limit: Int): Flow<List<MediaItem>>
+    @Query("SELECT COUNT(*) FROM media_item WHERE storage = 'MANAGED' AND state LIKE '%FAIL%'") fun failedCount(): Flow<Int>
     @Query("SELECT * FROM media_item WHERE id=:id") suspend fun item(id: String): MediaItem?
     /** The managed original with this SHA-256, used for capture deduplication. */
     @Query("SELECT * FROM media_item WHERE contentHash=:hash AND storage = 'MANAGED' LIMIT 1") suspend fun hash(hash: String): MediaItem?
