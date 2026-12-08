@@ -53,7 +53,8 @@ class ProcessEventsWorker(context: Context, params: WorkerParameters) : Coroutin
                     com.hellfire.ass.finance.AutoPost.consider(app, id, sender)
                 }, { id, time, text, outgoing -> TaskScheduler.collect(app, id, time, text, outgoing) },
                 { id, time, caller -> TaskScheduler.missedCall(app, id, time, caller) },
-                { event, label -> com.hellfire.ass.clarification.Clarifications.collect(app, event, label) }) { app.cipher }.drain()
+                { event, label -> com.hellfire.ass.clarification.Clarifications.collect(app, event, label) },
+                { id, at, sender, text -> if (com.hellfire.ass.memory.ReferenceBook.enabled(app)) app.references.collect(id, at, sender, text) }) { app.cipher }.drain()
             com.hellfire.ass.clarification.Clarifications.reconcile(app)
             com.hellfire.ass.clarification.ClarificationWork.schedule(app)
             Result.success()

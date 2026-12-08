@@ -64,6 +64,7 @@ class HellFireApp : Application() {
     private val speakersInstance = lazy { SpeakerModel(this) }
     val speakers by speakersInstance
     val skills by lazy { AiSkills(database) }
+    val references by lazy { com.hellfire.ass.memory.ReferenceBook(database) { cipher } }
     val assistant by lazy { AssistantEngine(this) }
     val conversations by lazy { com.hellfire.ass.assistant.AssistantConversation(this) }
     val finances by lazy { FinanceRepository(database) { id, text -> skills.ignoredFor(this, "IGNORE_FINANCE", id, text) } }
@@ -143,6 +144,7 @@ class HellFireApp : Application() {
                     IntelligenceWork.recover(this@HellFireApp)
                     seedAiUsage()
                     SearchBackfill.schedule(this@HellFireApp)
+                    com.hellfire.ass.memory.ReferenceBackfill.schedule(this@HellFireApp)
                     LibraryScanWork.schedule(this@HellFireApp)
                     LibraryScanWork.watch(this@HellFireApp)
                     runCatching { NewsWork.schedule(this@HellFireApp) }

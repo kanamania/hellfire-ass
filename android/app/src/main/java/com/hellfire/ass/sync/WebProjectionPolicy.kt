@@ -15,6 +15,8 @@ object WebProjectionPolicy {
         "news_source" to "News sources",
     )
     val allKinds: Set<String> get() = labels.keys
+    /** Tables that are never mirrored, whatever the owner selects: reference numbers (meter, ID, account) stay on the phone. */
+    val neverMirrored = setOf("reference_item")
 
     fun validate(kinds: Set<String>): Set<String> {
         require(kinds.all { it in allKinds }) { "Unknown web-copy category" }

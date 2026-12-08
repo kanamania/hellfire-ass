@@ -90,4 +90,18 @@ class MigrationWithRowsTest {
             assertThrows(Exception::class.java) { db.openHelper.writableDatabase.execSQL("DELETE FROM ledger_entry WHERE id = 'l1'") }
         } finally { db.close(); context.deleteDatabase(name) }
     }
+
+    @Test fun `migration 25 to 26 adds references beside real events and deletes follow the source`() = runBlocking<Unit> {
+        val name = "synthetic-25.db"
+        MigrationFixture.create(context, name, 25) { old -> event(old, "e1", "android_sms"); event(old, "e2", "android_sms") }
+        val db = migrate(name)
+        try {
+            assertEquals(2, db.events().find("e1")?.let { 2 } ?: 0)
+            db.references().insert(com.hellfire.ass.memory.ReferenceItem("r1", "TIN", "6789", byteArrayOf(1, 2), "e1", null, "synthetic", 1, 1))
+            db.references().insert(com.hellfire.ass.memory.ReferenceItem("r2", "TIN", "1234", byteArrayOf(3), "e2", null, "synthetic", 1, 1))
+            db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { assertFalse(it.moveToFirst()) }
+            db.events().deleteIds(listOf("e1"))
+            assertEquals(listOf("r2"), db.references().all().map { it.id })
+        } finally { db.close(); context.deleteDatabase(name) }
+    }
 }
