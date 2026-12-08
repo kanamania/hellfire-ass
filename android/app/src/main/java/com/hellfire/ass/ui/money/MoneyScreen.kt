@@ -44,6 +44,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.hellfire.ass.finance.FinanceSummary
+import com.hellfire.ass.finance.Money
 import com.hellfire.ass.reports.posted
 import com.hellfire.ass.tasks.TaskTime
 
@@ -79,6 +80,13 @@ fun MoneyScreen() {
         withContext(Dispatchers.IO) {
             balances = accounts.associate { it.id to dao.balance(it.id) }
             totals = runCatching { app.finances.summary(start, end) }.getOrNull()
+        }
+    }
+    var webDismissed by remember { mutableStateOf<List<FinanceCandidate>>(emptyList()) }
+    LaunchedEffect(candidates) {
+        webDismissed = withContext(Dispatchers.IO) {
+            app.database.communications().audits("WEB_COMMAND_CANDIDATE_DISMISS").mapNotNull { dao.findCandidate(it.draftId) }
+                .filter { it.state == "REJECTED" }.sortedByDescending { it.occurredAt }.take(10)
         }
     }
     var reviewId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -137,6 +145,19 @@ fun MoneyScreen() {
                     CandidateCard(candidate, aliases.firstOrNull { it.provider == candidate.provider && it.number == candidate.merchant },
                         onConfirm = { reviewId = candidate.id; reviewFocus = "" }, onName = { naming = candidate },
                         onCategory = { reviewId = candidate.id; reviewFocus = "category" })
+                }
+            }
+
+            if (webDismissed.isNotEmpty()) {
+                SectionHeader("Dismissed from the web")
+                HfCard {
+                    webDismissed.forEachIndexed { i, c ->
+                        if (i > 0) ListDivider()
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("${c.provider} · ${Money.display(c.amount)} · ${c.evidence.take(60)}", Modifier.weight(1f), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+                            HfChip("Restore", { scope.launch { withContext(Dispatchers.IO) { app.finances.restore(c.id) }; banner = "Payment is back in To confirm." } })
+                        }
+                    }
                 }
             }
 

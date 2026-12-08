@@ -64,8 +64,15 @@ class ReportDataTest {
     }
 
     @Test fun `previous range has the same length and ends where this one starts`() {
-        val p = oct.previous()
-        assertEquals(oct.start, p.end); assertEquals(oct.end - oct.start, p.end - p.start)
+        val week = DateRange.week(LocalDate.of(2026, 10, 20))
+        val p = week.previous()
+        assertEquals(week.start, p.end); assertEquals(week.end - week.start, p.end - p.start)
+    }
+
+    @Test fun `previous of a whole month is the previous calendar month`() {
+        val mar = DateRange.of(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31))
+        assertEquals(DateRange.of(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)).start, mar.previous().start)
+        assertEquals(mar.start, mar.previous().end)
     }
 
     @Test fun `task outcomes compare completion with the due time and keep unknown completions apart`() {
@@ -91,6 +98,8 @@ class ReportDataTest {
     @Test fun `money guess reads Kiswahili direction words and the first amount only`() {
         assertEquals("INCOME" to 45_000L, guessMoney("Umepokea TSh 45,000 kutoka 0754 *** ***. Salio jipya ni TSh 120,000"))
         assertEquals("EXPENSE" to 8_000L, guessMoney("Umelipa Tsh 8,000 kwa LUKU"))
+        assertEquals("EXPENSE" to 5_001L, guessMoney("Umetuma TZS 5,000.50 kutoka M-PESA kwenda JUMA"))
+        assertEquals("EXPENSE" to 7_000L, guessMoney("Your account was credited to JOHN TZS 7,000"))
         assertNull(guessMoney("Habari, karibu dukani"))
         assertNull(guessMoney("Salio lako ni TSh 10,000"))
     }

@@ -51,7 +51,7 @@ object Briefs {
     /** Bills against money on hand and, when HellFire has seen it arrive monthly, expected income such as a salary. */
     private fun cashFlowLine(i: BriefInputs): BriefLine? {
         if (i.forecast.total <= 0) return null
-        val expected = i.income.filter { it.nextAt in i.now until i.now + 30 * DAY }
+        val expected = i.income.filter { it.nextAt < i.now + 30 * DAY }
         val end = Recurring.cashFlowEnd(i.forecast, expected, i.now)
         val incomeText = expected.fold(0L) { s, r -> Math.addExact(s, r.amount) }.takeIf { it > 0 }?.let { " + expected income ${Money.display(it)}" }.orEmpty()
         return when {
