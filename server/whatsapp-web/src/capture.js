@@ -42,6 +42,7 @@ export class CaptureSpool {
     this.directory = directory;
     this.key = key;
     this.maxEvents = maxEvents;
+    this.dropped = 0; // events refused because the spool was full, since the worker started
     this.normalize = normalize;
     mkdirSync(directory, { recursive: true, mode: 0o700 });
   }
@@ -50,7 +51,7 @@ export class CaptureSpool {
     const target = join(this.directory, `${id}.json`);
     // An already pending message is immutable; replay after ACK is deduplicated by the relay.
     try { readFileSync(target); return id; } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    if (this.prune().length >= this.maxEvents) throw new Error('QUEUE_FULL');
+    if (this.prune().length >= this.maxEvents) { this.dropped++; throw new Error('QUEUE_FULL'); }
     const plain = Buffer.from(JSON.stringify(event));
     if (plain.length > MAX_EVENT_BYTES) throw new Error('MESSAGE_TOO_LARGE');
     const nonce = randomBytes(12);
@@ -92,6 +93,8 @@ export function attachCapture(client, spool, publish, qrDataUrl) {
   client.on('auth_failure', () => update({ state: 'AUTH_FAILED', ...clearQr(), error: 'PAIR_AGAIN' }));
   client.on('disconnected', () => update({ state: 'DISCONNECTED', ...clearQr(), error: 'RESTART_WORKER_OR_PAIR_AGAIN' }));
   client.on('message_create', message => {
+    // Status updates are not conversations.
+    if (message.isStatus || message.from === 'status@broadcast' || message.to === 'status@broadcast') return;
     try { spool.enqueue(message); }
     catch (error) { update({ error: error.message === 'QUEUE_FULL' ? 'QUEUE_FULL' : 'CAPTURE_FAILED' }); }
   });

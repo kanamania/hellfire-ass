@@ -15,7 +15,7 @@ const client = new whatsapp.Client({
   },
 });
 const capture = attachCapture(client, spool, state => atomicJson(join(directory, 'status.json'), {
-  ...state, updated_at: Math.floor(Date.now() / 1000), transport: 'web', capture_only: true,
+  ...state, updated_at: Math.floor(Date.now() / 1000), transport: 'web', capture_only: true, dropped_full: spool.dropped,
 }), qr => QRCode.toDataURL(qr, { errorCorrectionLevel: 'M', width: 320, margin: 4 }));
 const timer = setInterval(capture.heartbeat, 30000);
 async function stop() {
@@ -23,7 +23,7 @@ async function stop() {
   capture.stop();
   try { await client.destroy(); } finally { process.exit(0); }
 }
-// A lost or rejected session exits non-zero so Compose restarts the worker with its saved session
+// A lost or rejected session exits non-zero so systemd restarts the worker with its saved session
 // (or shows a new pairing QR). Status is already published by attachCapture.
 async function restart() {
   clearInterval(timer);

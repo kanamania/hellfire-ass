@@ -1,8 +1,11 @@
 # HellFire Telegram capture worker (capture-only; owner decision 2026-11-27); no listening port.
 # Install: cd server/telegram && npm ci --omit=dev. Needs the owner's own api_id/api_hash from https://my.telegram.org
-# in server/.env as TELEGRAM_API_ID and TELEGRAM_API_HASH (and TELEGRAM_PASSWORD only if the account has 2FA).
+# in server/.env.worker-telegram as TELEGRAM_API_ID and TELEGRAM_API_HASH (and TELEGRAM_PASSWORD only if the account has 2FA).
 # Pair by scanning the QR on the relay's /pair page from Telegram > Settings > Devices > Link Desktop Device.
 [Unit]
+# A revoked session or bad credentials stops after five tries in ten minutes instead of relaunching forever.
+StartLimitIntervalSec=600
+StartLimitBurst=5
 Description=HellFire Telegram capture
 After=network.target hellfire-relay-telegram.service
 Wants=hellfire-relay-telegram.service
@@ -10,7 +13,9 @@ Wants=hellfire-relay-telegram.service
 [Service]
 User=dev
 WorkingDirectory=/home/dev/Projects/hellfire-ass/server/telegram
-EnvironmentFile=/home/dev/Projects/hellfire-ass/server/.env
+# Worker-only private file (gitignored): STORE_KEY_BASE64 (same as hellfire-relay-telegram), TELEGRAM_API_ID,
+# TELEGRAM_API_HASH and optionally TELEGRAM_PASSWORD. Never the relay's .env: the worker must not see DEVICE_TOKEN, SMTP or META secrets.
+EnvironmentFile=/home/dev/Projects/hellfire-ass/server/.env.worker-telegram
 Environment=NODE_ENV=production
 # Spool, status and the TDLib session database (encrypted with STORE_KEY_BASE64; still protect this disk).
 Environment=TELEGRAM_STATE_DIR=/home/dev/Projects/hellfire-ass/server/state/telegram
