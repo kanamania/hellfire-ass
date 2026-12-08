@@ -12,6 +12,7 @@ object GatewayEvents {
     }
     /** Capture-only linked sessions (WhatsApp Web, Telegram): same spool and item schema, never sending. */
     fun linked(transport: String) = transport == "web" || transport == "telegram"
+    fun source(transport: String) = when (transport) { "telegram" -> "telegram"; "web" -> "whatsapp_web"; else -> "whatsapp_business" }
     private fun eventTransport(transport: String) = when (transport) { "web" -> "whatsapp_web"; "telegram" -> "telegram"; else -> null }
 
     fun snapshot(event: JSONObject, id: String, accountId: String, transport: String, timestamp: Long, receivedAt: Long): NotificationSnapshot {
@@ -23,7 +24,7 @@ object GatewayEvents {
         val collection = event.optString("collection")
         // The account is part of the key: two linked accounts in one group receive the same message ID.
         return NotificationSnapshot("relay:$accountId:$id", when (transport) { "telegram" -> "relay.telegram"; "web" -> "web.whatsapp"; else -> "meta.whatsapp.business" },
-            timestamp, receivedAt, source = when (transport) { "telegram" -> "telegram"; "web" -> "whatsapp_web"; else -> "whatsapp_business" },
+            timestamp, receivedAt, source = source(transport),
             kind = when (collection) { "messages" -> "INCOMING"; "message_echoes" -> "OUTGOING"; else -> collection.uppercase() },
             groupConversation = web && item?.optBoolean("is_group") == true,
             provenance = mapOf("relay_id" to id, "account_id" to accountId) + if (web) mapOf("transport" to transport) else emptyMap(),
