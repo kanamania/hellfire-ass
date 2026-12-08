@@ -5,6 +5,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -84,6 +85,12 @@ class Settings:
                     and re.fullmatch(r"[0-9]+", self.phone_id))
 
 
+def same(left: str, right: str) -> bool:
+    # compare_digest raises TypeError for non-ASCII str, so compare bytes.
+    return hmac.compare_digest(left.encode(), right.encode())
+
+
+access_log = logging.getLogger("uvicorn.error")
 PEER_RATE = 120
 DEVICE_RATE = 1200
 
@@ -220,12 +227,14 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
         if store:
             # The paired phone has its own allowance: one sync is a fetch plus a batch acknowledgment, and
             # behind a reverse proxy every other caller would otherwise share the phone's address.
-            device = bool(settings.device_token) and hmac.compare_digest(
+            device = bool(settings.device_token) and same(
                 request.headers.get("authorization", ""), "Bearer " + settings.device_token)
             key, allowance = ("device", DEVICE_RATE) if device else (request.client.host if request.client else "unknown", PEER_RATE)
-            if not store.rate(key, allowance):
+            if not await asyncio.to_thread(store.rate, key, allowance):
                 return JSONResponse({"detail": "Rate limit exceeded"}, status_code=429)
         response = await call_next(request)
+        if response.status_code == 401:
+            access_log.warning("Rejected authorization from %s on %s", request.client.host if request.client else "unknown", request.url.path)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -234,7 +243,7 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
     def authorized(authorization: str | None):
         if not store:
             raise HTTPException(503, "Gateway not configured")
-        if not hmac.compare_digest(authorization or "", "Bearer " + settings.device_token):
+        if not same(authorization or "", "Bearer " + settings.device_token):
             raise HTTPException(401, "Device authorization required")
 
     @app.post("/device/theft/heartbeat")
@@ -273,7 +282,7 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
     async def verify(request: Request):
         q = request.query_params
         if (not store or settings.whatsapp_transport != "meta" or q.get("hub.mode") != "subscribe"
-                or not hmac.compare_digest(q.get("hub.verify_token", ""), settings.verify_token)):
+                or not same(q.get("hub.verify_token", ""), settings.verify_token)):
             raise HTTPException(403, "Verification rejected")
         challenge = q.get("hub.challenge", "")
         if not challenge or len(challenge) > 512:
@@ -292,7 +301,7 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
             if len(body) > 1024 * 1024:
                 raise HTTPException(413, "Webhook too large")
         expected = "sha256=" + hmac.new(settings.app_secret.encode(), body, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(x_hub_signature_256 or "", expected):
+        if not same(x_hub_signature_256 or "", expected):
             raise HTTPException(401, "Invalid signature")
         try:
             events = normalize_webhook(json.loads(body), settings.waba_id, settings.phone_id)
@@ -306,11 +315,13 @@ def create_app(settings: Settings, transport: httpx.AsyncBaseTransport | None = 
         pending_spool = False
         if settings.whatsapp_transport in LINKED:
             try:
-                pending_spool = drain_spool(settings.web_state_directory, store, settings.whatsapp_transport)
+                pending_spool = await asyncio.to_thread(drain_spool, settings.web_state_directory, store, settings.whatsapp_transport)
             except Exception:
                 raise HTTPException(503, "Linked-device spool unavailable or invalid; no events acknowledged") from None
-        with store.lock:
-            rows = store.db.execute("SELECT id, box, created FROM inbox ORDER BY created,id LIMIT 101").fetchall()
+        def queued():
+            with store.lock:
+                return store.db.execute("SELECT id, box, created FROM inbox ORDER BY created,id LIMIT 101").fetchall()
+        rows = await asyncio.to_thread(queued)
         batch, size = [], 0
         for row in rows[:100]:
             event = {"id": row[0], "box": json.loads(row[1]), "created": row[2]}

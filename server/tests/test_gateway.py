@@ -155,3 +155,13 @@ def test_batch_acknowledgment_removes_only_listed_events(gateway):
     assert client.post("/device/events/ack", headers=auth(settings), json={"ids": ["not-an-id"]}).status_code == 400
     assert client.post("/device/events/ack", headers=auth(settings), json={"ids": []}).status_code == 422
     assert client.post("/device/events/ack", json={"ids": ids}).status_code == 401
+
+
+def test_non_ascii_credentials_are_rejected_not_500_and_logged(gateway, caplog):
+    client, settings, _, _, _ = gateway
+    with caplog.at_level(logging.WARNING, logger="uvicorn.error"):
+        assert client.get("/device/events", headers={"Authorization": "Bearer é".encode("latin-1")}).status_code == 401
+        assert client.get("/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "é"}).status_code == 403
+        assert client.post("/webhook", content=b"{}", headers={"X-Hub-Signature-256": "é".encode("latin-1")}).status_code == 401
+    assert "Rejected authorization" in caplog.text
+    assert settings.device_token not in caplog.text
