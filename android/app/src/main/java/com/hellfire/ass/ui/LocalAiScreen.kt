@@ -7,7 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.HellFireApp
+import com.hellfire.ass.R
+import com.hellfire.ass.performance.BackendChoice
 import kotlinx.coroutines.*
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.media.LocalOcr
@@ -18,7 +21,9 @@ fun LocalAiScreen(app: HellFireApp) {
     var busy by remember { mutableStateOf(false) }
     var prompt by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("") }
-    var backend by remember { mutableStateOf("CPU") }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var backend by remember { mutableStateOf(BackendChoice.choice(context)) }
+    val npuBlocker = remember { BackendChoice.blocker(context) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             busy = true
@@ -41,14 +46,19 @@ fun LocalAiScreen(app: HellFireApp) {
     Text("Local AI", style = MaterialTheme.typography.titleLarge)
     Text("Capture, ledger calculations and reminders do not require a model. Model output is untrusted text and cannot execute actions.")
     OutlinedButton(enabled = !busy, onClick = { launcher.launch(arrayOf("*/*")) }) { Text("Use my own .litertlm model instead") }
-    Choice("Backend", listOf("CPU", "GPU"), backend) { backend = it }
-    Text("NPU capability is unverified. CPU/GPU compatibility depends on the selected model and this device.")
+    Choice(stringResource(R.string.ai_backend_label), BackendChoice.options, backend,
+        display = { context.getString(backendName(it)) }, enabled = { it != "NPU" || npuBlocker == null }) {
+        backend = it; BackendChoice.setChoice(context, it); BackendChoice.clearFailures(context)
+    }
+    Text(stringResource(R.string.ai_backend_help))
+    if (npuBlocker != null) Text(stringResource(R.string.ai_backend_npu_unavailable, stringResource(blockerText(npuBlocker))))
+    BackendChoice.lastFallback(context).takeIf { it.isNotEmpty() }?.let { Text(stringResource(R.string.ai_backend_last_fallback, it)) }
     OutlinedTextField(prompt, { prompt = it }, label = { Text("Local question or extraction prompt") }, modifier = Modifier.fillMaxWidth())
     Button(enabled = !busy && prompt.isNotBlank(), onClick = {
         scope.launch {
             busy = true
             result = try {
-                val answer = app.localModel.generate(prompt, backend == "GPU")
+                val answer = app.localModel.generate(prompt)
                 "${answer.text}\n\nMeasured ${answer.elapsedMs} ms · ${answer.backend} · process PSS ${answer.pssKb} KB. Generated answer; verify source evidence."
             } catch (caught: Exception) { Diagnostics.warn(caught); "Local inference unavailable. Check model compatibility, backend and free memory. No cloud fallback was used." }
             finally { busy = false }
@@ -90,4 +100,17 @@ fun LocalAiScreen(app: HellFireApp) {
         finally { busy = false }
     } }) { Text("Evaluate this embedding model · bilingual synthetic corpus") }
     Text("This runs real inference on the imported model. Synthetic retrieval scores are not owner-corpus accuracy or phone battery measurements. Compare model hashes and language-specific results before choosing a model.")
+}
+
+private fun backendName(choice: String) = when (choice) {
+    "CPU" -> R.string.ai_backend_cpu
+    "GPU" -> R.string.ai_backend_gpu
+    "NPU" -> R.string.ai_backend_npu
+    else -> R.string.ai_backend_auto
+}
+
+private fun blockerText(blocker: BackendChoice.NpuBlocker) = when (blocker) {
+    BackendChoice.NpuBlocker.NO_DISPATCH_LIBRARY -> R.string.ai_backend_npu_no_library
+    BackendChoice.NpuBlocker.NOT_NPU_BUNDLE -> R.string.ai_backend_npu_no_bundle
+    BackendChoice.NpuBlocker.SOC_MISMATCH -> R.string.ai_backend_npu_soc_mismatch
 }

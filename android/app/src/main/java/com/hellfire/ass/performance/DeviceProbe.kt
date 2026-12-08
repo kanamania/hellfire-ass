@@ -12,8 +12,6 @@ import java.io.File
 
 /** Reads device signals and the LiteRT backends this build can construct. Device speed is not claimed here. */
 object DeviceProbe {
-    private const val PREFS = "performance"
-
     fun signals(context: Context): DeviceSignals {
         val power = context.getSystemService(PowerManager::class.java)
         val activity = context.getSystemService(ActivityManager::class.java)
@@ -34,6 +32,7 @@ object DeviceProbe {
         )
     }
 
+    /** Every backend the LiteRT-LM Backend class can construct. NPU additionally needs [BackendChoice.blocker] to be null. */
     fun litertBackends(): List<String> = listOf("CPU", "GPU", "NPU")
 
     fun backend(name: String): Backend = when (name) {
@@ -44,50 +43,17 @@ object DeviceProbe {
 
     fun fileKey(file: File): String = if (!file.isFile) "" else "${file.length()}:${file.lastModified()}"
 
-    fun selectedLanguageBackend(context: Context, file: File): String {
-        val prefs = context.getSharedPreferences(PREFS, 0)
-        return selectBackend(
-            measuredLanguage(context),
-            fileKey(file),
-            prefs.getString("language-file", "").orEmpty(),
-            prefs.getString("language-backend", "CPU").orEmpty(),
-        )
-    }
-
-    fun measuredLanguage(context: Context): Map<String, BackendMeasure> {
-        val raw = context.getSharedPreferences(PREFS, 0).getString("language-measured", "").orEmpty()
-        if (raw.isEmpty()) return emptyMap()
-        return raw.split(';').mapNotNull { part ->
-            val bits = part.split(',')
-            if (bits.size != 3) null else bits[0] to BackendMeasure(bits[1] == "ok", bits[2].toLongOrNull() ?: 0)
-        }.toMap()
-    }
-
-    fun storeLanguageMeasurement(context: Context, file: File, results: Map<String, BackendMeasure>) {
-        val encoded = results.entries.joinToString(";") { (name, measure) ->
-            "$name,${if (measure.ok) "ok" else "fail"},${measure.elapsedMs}"
-        }
-        context.getSharedPreferences(PREFS, 0).edit()
-            .putString("language-file", fileKey(file))
-            .putString("language-backend", fastestBackend(results))
-            .putString("language-measured", encoded)
-            .apply()
-    }
-
-    fun clearLanguageBackend(context: Context) {
-        context.getSharedPreferences(PREFS, 0).edit().putString("language-backend", "CPU").apply()
-    }
-
     fun hardwareSummary(context: Context): List<Pair<String, String>> {
         val signals = runCatching { signals(context) }.getOrNull()
-        val prefs = context.getSharedPreferences(PREFS, 0)
         return listOf(
             "CPU cores" to Runtime.getRuntime().availableProcessors().toString(),
             "ABI" to Build.SUPPORTED_ABIS.firstOrNull().orEmpty(),
             "Memory class" to "${signals?.memoryClassMb ?: "?"} MiB",
             "LiteRT backends in this build" to litertBackends().joinToString(),
-            "Selected language backend" to prefs.getString("language-backend", "CPU").orEmpty(),
-            "GPU / NPU speed" to "NOT MEASURED until a language benchmark succeeds on this phone",
+            "SoC model" to (BackendChoice.deviceSoc() ?: "not reported"),
+            "Language backend choice" to BackendChoice.choice(context),
+            "NPU" to (BackendChoice.blocker(context)?.english ?: "usable by this build"),
+            "GPU / NPU speed" to if (BenchmarkStore.load(context).second.isEmpty()) "NOT MEASURED until the owner runs the language backend benchmark" else "Measured by the owner: see the benchmark section",
             "whisper.cpp / ONNX / MediaPipe" to "CPU session reuse only; no accelerator switch",
         )
     }

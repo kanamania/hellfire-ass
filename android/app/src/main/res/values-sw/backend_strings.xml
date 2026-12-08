@@ -1,0 +1,21 @@
+<resources>
+    <string name="ai_backend_label">Kichakataji cha modeli ya lugha</string>
+    <string name="ai_backend_auto">Otomatiki (NPU, kisha GPU, kisha CPU)</string>
+    <string name="ai_backend_cpu">CPU</string>
+    <string name="ai_backend_gpu">GPU</string>
+    <string name="ai_backend_npu">NPU</string>
+    <string name="ai_backend_help">Otomatiki hujaribu kichakataji cha haraka zaidi ambacho simu na modeli vinaunga mkono, na hurudi CPU kikishindwa kupakia. Kama kichakataji kinakuwa cha haraka kwenye simu hii HAIJAPIMWA hadi uendeshe jaribio la kipimo katika Utendaji.</string>
+    <string name="ai_backend_npu_unavailable">NPU haipatikani: %1$s</string>
+    <string name="ai_backend_npu_no_library">toleo hili halina maktaba ya Qualcomm ya kufikia NPU, kwa hiyo mfumo hauwezi kuifikia.</string>
+    <string name="ai_backend_npu_no_bundle">modeli iliyosakinishwa si kifurushi kilichotayarishwa kwa NPU.</string>
+    <string name="ai_backend_npu_soc_mismatch">kifurushi cha NPU kilichosakinishwa kinalenga chipu tofauti na ile ambayo simu hii inaripoti.</string>
+    <string name="ai_backend_last_fallback">Kurudi nyuma kwa mwisho: %1$s</string>
+    <string name="perf_backend_title">Jaribio la kipimo cha kichakataji cha lugha</string>
+    <string name="perf_backend_note">Huendesha modeli ya lugha iliyoingizwa kwenye kila kichakataji kinachoweza kutumika kwa vidokezo viwili vifupi vilivyopangwa (Kiingereza na Kiswahili), kisha huonyesha muda wa kupakia, ucheleweshaji wa tokeni ya kwanza, kasi ya kutoa, kumbukumbu baada ya kuendesha na mabadiliko ya betri. Maandishi ya matokeo hutupwa. Huendeshwa tu unapobofya kitufe; weka simu ipoe, iwe imefunguliwa na ikiwezekana ichaji. Hii si matokeo ya ubora.</string>
+    <string name="perf_backend_run">Endesha jaribio la kipimo cha kichakataji</string>
+    <string name="perf_backend_running">Inapima. Weka simu ipoe na ifunguliwe.</string>
+    <string name="perf_backend_none">Hakuna jaribio lililoendeshwa kwenye simu hii. Kasi zote za vichakataji HAZIJAPIMWA.</string>
+    <string name="perf_backend_failed">Jaribio halikukamilika. Angalia modeli na joto la simu.</string>
+    <string name="perf_backend_soc">SoC ya simu wakati wa jaribio: %1$s</string>
+    <string name="perf_backend_soc_unknown">haijaripotiwa</string>
+</resources>

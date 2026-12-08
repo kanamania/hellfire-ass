@@ -167,6 +167,7 @@ object BackupPlanner {
             "weekly_review", "weekly_day", "weekly_hour", "reply_drafts"),
         "everyday" to setOf("people_rules", "vip_amount"),
         "holidays" to setOf("confirmed"),
+        "performance" to setOf("backend_choice"),
         "model-catalog" to setOf("installed-LANGUAGE", "installed-SPEECH", "installed-EMBEDDING"),
     )
 }
