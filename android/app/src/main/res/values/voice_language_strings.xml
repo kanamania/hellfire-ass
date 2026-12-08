@@ -1,0 +1,23 @@
+<resources>
+    <string name="holidays_title">Public holidays</string>
+    <string name="holiday_expected">Expected</string>
+    <string name="holiday_confirmed">Confirmed</string>
+    <string name="holiday_earlier">1 day earlier</string>
+    <string name="holiday_later">1 day later</string>
+    <string name="holidays_note">Eid and Maulid follow the moon, so their dates stay expected until you confirm or move them. Bills, income and reminders that land on a holiday or weekend get a suggestion to act the working day before.</string>
+    <string name="reply_drafts_title">Prepare reply drafts</string>
+    <string name="reply_drafts_detail">While charging, write a draft for replies you owe, in the thread\'s language and your style. Nothing is sent without your approval in Inbox.</string>
+    <string name="voice_no_swahili">No Swahili voice is installed, so Kiswahili answers are read with another voice or not at all. Install one in Android text-to-speech settings.</string>
+    <string name="voice_tts_settings">Text-to-speech settings</string>
+    <string name="triage_none">You owe no replies right now.</string>
+    <string name="triage_item">%1$s, %2$s: %3$s. Say reply, skip or stop.</string>
+    <string name="triage_cannot_send">HellFire cannot send on this channel. Reply from the app. Say skip or stop.</string>
+    <string name="triage_dictate">Say your reply.</string>
+    <string name="triage_readback">Your reply: %1$s. Say yes to save the draft, no to say it again, or stop.</string>
+    <string name="triage_staged">Draft saved. Nothing is sent until you approve it in Inbox.</string>
+    <string name="triage_stage_failed">The draft could not be saved. Reply from Inbox.</string>
+    <string name="triage_next">Next.</string>
+    <string name="triage_done">That was the last one.</string>
+    <string name="triage_stopped">Stopped reading replies.</string>
+    <string name="triage_unclear">I did not catch that. Say reply, skip or stop.</string>
+</resources>

@@ -151,6 +151,7 @@ fun RemindersPage() {
                 prefs.edit().putBoolean("gap_alerts", enabled).apply()
             }, subtitle = "Tell me when notifications, SMS, email or WhatsApp stop being saved")
         }
+        HolidaysCard()
         SectionCard(stringResource(R.string.ui_overdue_reminders)) {
             HfTextField(repeat, { repeat = it }, "Repeat every · 5–1440 minutes", number = true)
             PrimaryButton(stringResource(R.string.ui_save_interval), {
@@ -159,5 +160,29 @@ fun RemindersPage() {
                 else { prefs.edit().putInt("overdue_minutes", minutes).apply(); "Saved. Applies after the next reminder. Android delivery limits still apply." }
             }, Modifier.fillMaxWidth())
         }
+    }
+}
+
+/** Moon-dependent holidays (Eid, Maulid) stay "expected" until the owner confirms the date or moves it a day. */
+@Composable
+private fun HolidaysCard() {
+    val app = LocalEnv.current.app
+    var version by remember { mutableIntStateOf(0) }
+    val today = remember { java.time.LocalDate.now(com.hellfire.ass.tasks.TaskTime.zone) }
+    val saved = remember(version) { com.hellfire.ass.calendar.HolidayPrefs.confirmed(app) }
+    val moonBased = remember(version) { com.hellfire.ass.calendar.Holidays.between(today.minusDays(7), today.plusDays(400)).filter { it.expected } }
+    SectionCard(stringResource(R.string.holidays_title)) {
+        moonBased.forEach { base ->
+            val current = saved[base.key]
+            val state = when (current) { null -> "expected"; base.date -> "confirmed"; base.date.minusDays(1) -> "earlier"; else -> "later" }
+            GroupLabel(base.label(UiLanguage.code == "sw") + " · " + (current ?: base.date))
+            ChipPicker(listOf("expected", "confirmed", "earlier", "later"), state, { stringResource(when (it) {
+                "expected" -> R.string.holiday_expected; "confirmed" -> R.string.holiday_confirmed; "earlier" -> R.string.holiday_earlier; else -> R.string.holiday_later }) }) { pick ->
+                com.hellfire.ass.calendar.HolidayPrefs.set(app, base.key, when (pick) {
+                    "confirmed" -> base.date; "earlier" -> base.date.minusDays(1); "later" -> base.date.plusDays(1); else -> null })
+                version++
+            }
+        }
+        Note(stringResource(R.string.holidays_note))
     }
 }

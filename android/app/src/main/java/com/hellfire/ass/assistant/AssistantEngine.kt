@@ -101,7 +101,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
                 val window = if ("upcoming" in lower || "next meeting" in lower || "next appointment" in lower) clock.millis() to today.plusDays(8).atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()
                     else QueryDates.range(lower, clock.instant())
                 if (window.second - window.first > 32 * 86_400_000L) Answer("Choose a calendar window of at most 32 days.")
-                else { val agenda = app.calendar.agenda(window.first, window.second); Answer(agenda.text(), agenda.events.mapNotNull { it.sourceId }.distinct()) }
+                else { val agenda = app.calendar.agenda(window.first, window.second)
+                    Answer(agenda.text() + com.hellfire.ass.calendar.Holidays.text(window.first, window.second, com.hellfire.ass.calendar.HolidayPrefs.confirmed(app)), agenda.events.mapNotNull { it.sourceId }.distinct()) }
             }
             CommandRewrite.looksLikeInstruction(lower) && app.localModel.configured -> rewrite(query)
                 ?: search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))

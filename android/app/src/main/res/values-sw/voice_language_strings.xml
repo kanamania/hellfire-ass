@@ -1,0 +1,23 @@
+<resources>
+    <string name="holidays_title">Sikukuu za kitaifa</string>
+    <string name="holiday_expected">Inatarajiwa</string>
+    <string name="holiday_confirmed">Imethibitishwa</string>
+    <string name="holiday_earlier">Siku 1 mapema</string>
+    <string name="holiday_later">Siku 1 baadaye</string>
+    <string name="holidays_note">Idd na Maulid hufuata mwezi, kwa hiyo tarehe zake zinabaki za kutarajiwa hadi uzithibitishe au uzihamishe. Bili, mapato na vikumbusho vinavyoangukia sikukuu au wikendi vitapendekezewa siku ya kazi iliyotangulia.</string>
+    <string name="reply_drafts_title">Andaa rasimu za majibu</string>
+    <string name="reply_drafts_detail">Simu ikichaji, andika rasimu ya majibu unayodaiwa, kwa lugha ya mazungumzo na mtindo wako. Hakuna kinachotumwa bila idhini yako kwenye Inbox.</string>
+    <string name="voice_no_swahili">Hakuna sauti ya Kiswahili iliyowekwa, kwa hiyo majibu ya Kiswahili yatasomwa kwa sauti nyingine au hayatasomwa. Weka moja kwenye mipangilio ya maandishi-kwa-sauti ya Android.</string>
+    <string name="voice_tts_settings">Mipangilio ya maandishi-kwa-sauti</string>
+    <string name="triage_none">Huna majibu unayodaiwa kwa sasa.</string>
+    <string name="triage_item">%1$s, %2$s: %3$s. Sema jibu, ruka au acha.</string>
+    <string name="triage_cannot_send">HellFire haiwezi kutuma kupitia njia hii. Jibu kutoka kwenye programu. Sema ruka au acha.</string>
+    <string name="triage_dictate">Sema jibu lako.</string>
+    <string name="triage_readback">Jibu lako: %1$s. Sema ndiyo kuhifadhi rasimu, hapana kulisema tena, au acha.</string>
+    <string name="triage_staged">Rasimu imehifadhiwa. Hakuna kinachotumwa hadi uidhinishe kwenye Inbox.</string>
+    <string name="triage_stage_failed">Rasimu haikuweza kuhifadhiwa. Jibu kutoka Inbox.</string>
+    <string name="triage_next">Inayofuata.</string>
+    <string name="triage_done">Hiyo ilikuwa ya mwisho.</string>
+    <string name="triage_stopped">Nimeacha kusoma majibu.</string>
+    <string name="triage_unclear">Sikusikia vizuri. Sema jibu, ruka au acha.</string>
+</resources>
