@@ -11,7 +11,32 @@ testing until last. No phone, live account or personal corpus was used to establ
 Downloaded public model weights stay outside Git. No real recipient was contacted
 and no gateway was deployed.
 
-## Current status — 2026-11-26
+## Current status — 2026-12-07
+
+- **Assistant improvements:** capture-time categorization/clarification questions
+  (Settings › Reminders; on by default, two-minute best-effort delay), private grouped
+  prompts with Later, and one source-linked Review queue. Answers save missing
+  details without posting money or activating a reminder; only unresolved questions
+  remain for evening closing. Confirmed sender/merchant defaults reduce repeat work.
+- **Context and evidence:** Ask and system voice share the same local assistant
+  behaviour with separate expiring session context; source/date/person/thread filters
+  apply across retrieval paths. Whole-source passage indexing, exact evidence
+  snippets, temporal memory corrections and strict citation states replace prefix-only
+  interpretation. Local recognition never silently switches to a network recognizer.
+- **Approved help:** durable command IDs and scheduling recovery, dated financial
+  shortfalls, editable daily time-slot suggestions, and fixed supervised follow-up,
+  meeting-preparation and receipt-review plans. Plans are available from a source
+  page and resume in Review; external sends remain separately approved.
+- **Privacy choices:** ordinary web-copy categories now require explicit selection;
+  legacy copies pause until reviewed. Excluded categories are removed when the phone
+  next rebuilds the mirror; an offline server or its backups can retain prior copies.
+  The ordinary mirror is still server-readable. Source-page cloud requests require
+  an exact-text preview and one-request source/category/destination approval, in
+  addition to configured cloud consent and budget; capture remains local.
+- **Quality evidence:** final verification is in progress. Synthetic scenario reports
+  and imported-model retrieval evaluation are available; missing human/model/phone
+  measurements remain unmeasured, never a state-of-the-art accuracy claim. See the
+  [implementation backlog](docs/audits/personal-assistant-review/07-roadmap-and-backlog.md).
 
 - **Code:** `main` holds every merged slice: Phases 0–6 software, the UI redesign
   (five tabs, reports, 13 home screen widgets), money entry pickers, fingerprint app
@@ -19,7 +44,7 @@ and no gateway was deployed.
   the 2026-11-16 review findings, **multiple email inboxes and WhatsApp accounts**, and
   **Gemma 4 E2B downloaded on first launch with on-device update checks**, and the
   **daily brief, waiting-on, people, debts, bills, expiry reminders, capture alerts and
-  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.11.0** (code 11), Room schema **23**, backup schema **23** (restores 8 and 10–23).
+  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.12.0** (code 12), Room schema **24**, backup schema **24** (restores 8 and 10–24).
 - **News and media:** scheduled/readable/spoken news, source controls, saved stories and news Ask; device library, media playback, local analysis/search, capture drawer, sanitized sharing, encrypted library sync and backup coverage. See the setup notes below.
 - **Web access:** an optional web copy (NestJS API, Postgres, Next.js site in `web/`)
   synced from the phone. The site can ask the phone for a few reversible changes, which the
@@ -77,13 +102,13 @@ cd android
 **Build naming (owner requirement, 2026-11-18):** Use versioned names for prepared
 and delivered build artifacts: `HellFire-Ass-<versionName>-code<versionCode>-<variant>.apk`.
 Gradle names the debug and release APKs this way itself, from the version in
-`android/app/build.gradle.kts`: currently `HellFire-Ass-0.11.0-code11-debug.apk`, and
-`HellFire-Ass-0.11.0-code11-release.apk` (or `-release-unsigned.apk` without the private
+`android/app/build.gradle.kts`: currently `HellFire-Ass-0.12.0-code12-debug.apk`, and
+`HellFire-Ass-0.12.0-code12-release.apk` (or `-release-unsigned.apk` without the private
 signing file). Bump `versionCode` for every build handed over, so no two different
 builds share a name. Test-only variants (emulator, deviceTest, benchmark, profile) keep
 Gradle's default names for the tools in `tools/`.
 
-Gradle output: `android/app/build/outputs/apk/debug/HellFire-Ass-0.11.0-code11-debug.apk`.
+Gradle output: `android/app/build/outputs/apk/debug/HellFire-Ass-0.12.0-code12-debug.apk`.
 It is built for **arm64-v8a only** (since 2026-11-16), Android API 29+, target/compile
 API 36. Confirm the phone ABI before installation (`adb shell getprop ro.product.cpu.abilist`);
 32-bit-only phones and x86_64 PC emulators cannot run it. Size: about 171 MB

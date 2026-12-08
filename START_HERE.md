@@ -1,6 +1,6 @@
 # Start HellFire Ass with Codex
 
-Current software baseline: version 0.11.0 (code 11), Room/backup schema 23 (2026-11-27).
+Current software baseline: version 0.12.0 (code 12), Room/backup schema 24 (2026-12-07).
 The owner authorized all phases and keeps physical device testing for last.
 The owner-selected target is now a OnePlus 16, described as Snapdragon 8 Elite Gen 6;
 read actual firmware, ABI and CPU/accelerator capabilities from the connected phone.
