@@ -10,8 +10,10 @@ After=network.target
 [Service]
 User=dev
 WorkingDirectory=/home/dev/Projects/hellfire-ass/server
-# Private file (gitignored): DEVICE_TOKEN, STORE_KEY_BASE64 and, for the Meta transport, the META_* values.
+# Private files (gitignored). .env: guard, SMTP and META_* values shared by the relays. The second file is optional and
+# overrides DEVICE_TOKEN and STORE_KEY_BASE64 so this relay has its own token and key (its worker uses the same key).
 EnvironmentFile=/home/dev/Projects/hellfire-ass/server/.env
+EnvironmentFile=-/home/dev/Projects/hellfire-ass/server/.env.relay-whatsapp
 Environment=DEVICE_PUBLIC_KEY_FILE=/home/dev/Projects/hellfire-ass/server/device-public.pem
 Environment=RELAY_DATABASE=/home/dev/Projects/hellfire-ass/server/state/relay.db
 # Linked-device capture; remove these two lines to use the official Meta transport instead.
@@ -21,6 +23,7 @@ Environment=WHATSAPP_WEB_STATE_DIR=/home/dev/Projects/hellfire-ass/server/state/
 ExecStart=/home/dev/Projects/hellfire-ass/server/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8080 --proxy-headers --forwarded-allow-ips 127.0.0.1 --log-config logging.json
 Restart=on-failure
 RestartSec=5
+UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
