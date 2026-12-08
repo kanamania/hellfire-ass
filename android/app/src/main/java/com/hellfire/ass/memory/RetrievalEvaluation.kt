@@ -39,6 +39,9 @@ object RetrievalEvaluation {
         Document("music", "A new album was added to the music collection."),
         Document("appointment", "A dentist appointment is booked for next month."),
         Document("garden", "The garden needs watering in the morning."),
+        Document("water", "Mafundi wamekata maji kwa sababu bomba kuu lilipasuka asubuhi."),
+        Document("loan", "Mama alirudisha mkopo wa benki wa shilingi laki tano mwishoni mwa mwezi."),
+        Document("doctor", "Daktari alisema nirudi hospitali wiki ijayo kwa vipimo vya damu."),
         Document("late", "Routine document header. ".repeat(150) + "The missing passport was found in the blue suitcase in the storeroom.")
     )
     val cases = listOf(
@@ -48,11 +51,15 @@ object RetrievalEvaluation {
         Case("Safari ya treni kwenda Morogoro ni siku gani?", "sw→en", setOf("travel")),
         Case("When is the house rent due?", "en→sw", setOf("rent")),
         Case("Where was the missing passport found?", "en", setOf("late")),
-        Case("Asha invoice ya vifaa promised by when?", "mixed", setOf("invoice"))
+        Case("Asha invoice ya vifaa promised by when?", "mixed", setOf("invoice")),
+        Case("Nani alitengeneza pampu ya maji?", "sw", setOf("repair")),
+        Case("Kwa nini maji yamekatwa asubuhi?", "sw", setOf("water")),
+        Case("Mkopo wa benki ulirudishwa lini?", "sw", setOf("loan")),
+        Case("When should I go back to the hospital for blood tests?", "en→sw", setOf("doctor"))
     )
 
     suspend fun run(model: String, corpus: List<Document> = documents, questions: List<Case> = cases,
-        embed: suspend (String) -> FloatArray?): Report {
+        embedDocument: (suspend (String) -> FloatArray?)? = null, embed: suspend (String) -> FloatArray?): Report {
         require(model.isNotBlank() && corpus.size in 1..100 && questions.size in 1..100)
         require(corpus.all { it.text.length <= 60_000 } && questions.all { it.expected.isNotEmpty() })
         val started = System.nanoTime()
@@ -60,7 +67,7 @@ object RetrievalEvaluation {
         for (doc in corpus) {
             currentCoroutineContext().ensureActive()
             vectors[doc.id] = EvidencePassages.windows(doc.text).map { range ->
-                requireNotNull(embed(doc.text.substring(range.first, range.last + 1))) { "The installed model did not embed a test passage" }
+                requireNotNull((embedDocument ?: embed)(doc.text.substring(range.first, range.last + 1))) { "The installed model did not embed a test passage" }
                     .also { require(it.isNotEmpty() && it.all(Float::isFinite)) }
             }
         }

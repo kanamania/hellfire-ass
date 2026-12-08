@@ -20,6 +20,15 @@ object EmbeddingGemma {
     const val GRAPH = "model_q4.onnx"
     const val DATA = "model_q4.onnx_data"
     const val TOKENIZER = "tokenizer.model"
+    const val REPO = "onnx-community/embeddinggemma-300m-ONNX"
+    /** Repository commit all three files are pinned to (the weights are not gated at this repository). */
+    const val REVISION = "5090578d9565bb06545b4552f76e6bc2c93e4a66"
+    const val DATA_SHA256 = "599962c3143b040de2dd05e5975be3e9091dd067cacc6a8f7186e3203bab9e02"
+    const val DATA_SIZE = 196_725_760L
+    const val GRAPH_SHA256 = "ad1dfee81a70f7944b9b9d1cc6e48075b832881cf33fab2f2b248be78f3f0043"
+    const val GRAPH_SIZE = 519_322L
+    const val TOKENIZER_SHA256 = "1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c"
+    const val TOKENIZER_SIZE = 4_689_074L
     const val QUERY_PREFIX = "task: search result | query: "
     const val DOCUMENT_PREFIX = "title: none | text: "
     /** Bump when the prompts, dims or truncation change so stored vectors are rebuilt. */

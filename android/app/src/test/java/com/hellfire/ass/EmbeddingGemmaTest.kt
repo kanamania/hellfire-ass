@@ -2,7 +2,9 @@ package com.hellfire.ass
 
 import com.hellfire.ass.memory.EmbeddingGemma
 import com.hellfire.ass.memory.GemmaTokenizer
+import com.hellfire.ass.memory.RetrievalEvaluation
 import com.hellfire.ass.memory.VectorMath
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -61,6 +63,17 @@ class EmbeddingGemmaTest {
         assertEquals(16, ids.size)
         assertEquals(GemmaTokenizer.BOS, ids.first())
         assertEquals(GemmaTokenizer.EOS, ids.last())
+    }
+
+    @Test fun `bilingual evaluation embeds passages as documents and questions as queries and covers swahili pairs`() = runBlocking {
+        val seen = mutableListOf<String>()
+        fun vec(text: String) = VectorMath.normalize(FloatArray(64).also { v -> text.lowercase().split(Regex("\\W+")).filter { it.length > 2 }.forEach { v[Math.floorMod(it.hashCode(), 64)] += 1f } })
+        val report = RetrievalEvaluation.run("fake", embedDocument = { seen += "doc"; vec(it) }) { seen += "query"; vec(it) }
+        assertEquals(RetrievalEvaluation.cases.size, report.results.size)
+        assertTrue(seen.contains("doc") && seen.contains("query"))
+        assertTrue(RetrievalEvaluation.cases.any { it.language == "sw" } && RetrievalEvaluation.cases.any { it.language == "en→sw" })
+        assertTrue(RetrievalEvaluation.cases.all { c -> c.expected.all { id -> RetrievalEvaluation.documents.any { it.id == id } } })
+        assertTrue(report.results.all { it.recall >= 0.0 })
     }
 
     private val golden = listOf(

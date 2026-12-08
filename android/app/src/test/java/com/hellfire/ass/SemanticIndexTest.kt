@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.hellfire.ass.data.EventDatabase
 import com.hellfire.ass.data.SourceEvent
 import com.hellfire.ass.media.LocalImageLabels
+import com.hellfire.ass.memory.SemanticPassage
 import com.hellfire.ass.memory.SemanticVector
 import com.hellfire.ass.memory.VectorMath
 import kotlinx.coroutines.runBlocking
@@ -47,6 +48,18 @@ class SemanticIndexTest {
         assertEquals(2, db.semantic().pendingCount("m2"))            // a new model re-indexes everything
         db.semantic().dropOtherModels("m2")
         assertEquals(0, db.semantic().indexedCount("m1"))
+    }
+    @Test fun `switching embedding model drops other models passages and vectors and re-indexes everything`() = runBlocking {
+        source("s", 1)
+        val sem = db.semantic()
+        sem.indexed(SemanticVector("s", "use:passages-v1", byteArrayOf(1), 2), listOf(SemanticPassage("s", 0, 5, "use:passages-v1", VectorMath.encode(floatArrayOf(1f, 0f)))))
+        assertTrue(sem.pending("use:passages-v1", 10).isEmpty())
+        val gemma = "embeddinggemma:passages-v1"
+        assertEquals(1, sem.pendingCount(gemma))
+        sem.dropOtherModels(gemma); sem.dropOtherPassages(gemma)
+        assertTrue(sem.passagePage("use:passages-v1", "", -1, 10).isEmpty())
+        assertEquals(0, sem.indexedCount("use:passages-v1"))
+        assertEquals(1, sem.pending(gemma, 10).size)
     }
     @Test fun `vectors cascade with their source and pages are cursor ordered`() = runBlocking {
         for (id in listOf("a", "b", "c")) { source(id, 1); db.semantic().put(listOf(SemanticVector(id, "m", VectorMath.encode(floatArrayOf(1f)), 1))) }
