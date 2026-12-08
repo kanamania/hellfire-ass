@@ -12,6 +12,7 @@
     <string name="voice_uncertain_transcript">Speech was uncertain. Check the names, amounts and times below, or repeat before sending.</string>
     <string name="voice_check_proposal">Speech was uncertain. Review the full proposal and confirm on screen, or repeat it. A spoken yes will not apply this proposal.</string>
     <string name="voice_confirm_prompt">Say yes to confirm, or no to cancel.</string>
+    <string name="voice_unlock_required">Unlock your phone to see personal answers. Greetings, the time and help still work.</string>
     <string name="voice_confirmation_uncertain">Confirmation was unclear. Say only yes or no, or use the screen.</string>
     <string name="voice_finish">Finish speaking</string>
     <string name="voice_cancel">Cancel microphone</string>
