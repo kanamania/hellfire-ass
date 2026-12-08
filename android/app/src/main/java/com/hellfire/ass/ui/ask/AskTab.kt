@@ -152,6 +152,8 @@ fun AskTab() {
         voice.start(UiLanguage.locale)
     }
     LaunchedEffect(Unit) { if (nav.consume("voice")) listen() }
+    // A request from another assistant (App Functions) only pre-fills the box; the owner sends it and confirms the proposal.
+    LaunchedEffect(nav.action) { nav.consumePrefix("draft:")?.let { input = it } }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {

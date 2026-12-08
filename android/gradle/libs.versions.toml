@@ -9,6 +9,7 @@ lifecycle = "2.9.4"
 glance = "1.1.1"
 media3 = "1.11.1"
 benchmark = "1.4.1"
+appfunctions = "1.0.0"
 
 [libraries]
 camera-core = { module = "androidx.camera:camera-camera2", version = "1.5.3" }
@@ -25,6 +26,8 @@ onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime-android", versio
 sqlcipher = { module = "net.zetetic:sqlcipher-android", version = "4.20.0" }
 android-mail = { module = "com.sun.mail:android-mail", version = "1.6.8" }
 android-activation = { module = "com.sun.mail:android-activation", version = "1.6.8" }
+appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "appfunctions" }
+appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "appfunctions" }
 work-runtime = { module = "androidx.work:work-runtime-ktx", version = "2.10.5" }
 core = { module = "androidx.core:core", version = "1.15.0" }
 activity-compose = { module = "androidx.activity:activity-compose", version = "1.11.0" }

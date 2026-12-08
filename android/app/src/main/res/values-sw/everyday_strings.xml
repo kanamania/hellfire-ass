@@ -46,4 +46,7 @@
     <string name="ed_draft_followup">Andaa ujumbe wa kufuatilia</string>
     <string name="ed_promised_note">Ahadi huonekana tarehe yake ikipita bila jibu lolote kutoka kwa mtu huyo. Rasimu huhifadhiwa ili ukatume wewe; hakuna kinachotumwa.</string>
     <string name="ed_not_needed">Haihitajiki</string>
+    <string name="external_request_channel">Maombi kutoka kwa wasaidizi wengine</string>
+    <string name="external_request_title">Msaidizi mwingine ameomba kitu kutoka HellFire</string>
+    <string name="external_request_text">Fungua HellFire kukipitia. Hakuna kinachohifadhiwa hadi uthibitishe.</string>
 </resources>

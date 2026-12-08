@@ -119,6 +119,8 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
+    implementation(libs.appfunctions)
+    ksp(libs.appfunctions.compiler)
     implementation(libs.coroutines.android)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)

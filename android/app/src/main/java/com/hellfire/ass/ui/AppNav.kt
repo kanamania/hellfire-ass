@@ -96,7 +96,8 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
             "waiting" -> { tab(MainTab.Inbox); push(Screen.Waiting) }
             "debts" -> { tab(MainTab.Money); push(Screen.Debts) }
             "bills" -> { tab(MainTab.Money); push(Screen.Bills) }
-            "ask" -> tab(MainTab.Ask, if (uri.getQueryParameter("voice") == "1") "voice" else null)
+            "ask" -> tab(MainTab.Ask, uri.getQueryParameter("draft")?.takeIf { it.isNotBlank() }?.take(2000)?.let { "draft:$it" }
+                ?: if (uri.getQueryParameter("voice") == "1") "voice" else null)
             "money" -> when (parts.firstOrNull()) {
                 "cash" -> tab(MainTab.Money, "cash")
                 "review" -> tab(MainTab.Money, "review")
