@@ -112,12 +112,21 @@ object VectorMath {
     }
 }
 
-/** On-device meaning search over saved sources with an owner-imported MediaPipe text-embedder model. */
+/** One loaded embedding runtime: MediaPipe (Universal Sentence Encoder, no prompts) or EmbeddingGemma (query/document prompts). */
+class EmbeddingBackend(val embed: (String, Boolean) -> FloatArray, private val release: () -> Unit) : AutoCloseable {
+    override fun close() = release()
+}
+
+/**
+ * On-device meaning search over saved sources. EmbeddingGemma (multilingual) is used when installed; otherwise an
+ * owner-imported MediaPipe text-embedder model (English Universal Sentence Encoder). Vectors carry the model id, so a
+ * switch rebuilds the index and vectors of different models/dimensions are never compared.
+ */
 class SemanticIndex(private val app: HellFireApp) {
     private val mutex = Mutex()
     private val dao get() = app.database.semantic()
     private var cachedId: Triple<Long, Long, String>? = null
-    private var embedder: TextEmbedder? = null
+    private var embedder: EmbeddingBackend? = null
     private var embedderKey = ""
     private var mapped: java.nio.ByteBuffer? = null
 
@@ -132,10 +141,16 @@ class SemanticIndex(private val app: HellFireApp) {
         ModelSlots.drop("EMBEDDING")
     }
     val modelFile get() = File(app.filesDir, "models/text_embedder.tflite")
+    val gemmaDir get() = File(app.filesDir, "models/embeddinggemma")
+    val gemmaReady get() = EmbeddingGemma.ready(gemmaDir)
     val supported get() = !BuildConfig.EMULATOR_BUILD
-    val configured get() = supported && modelFile.isFile
+    val configured get() = supported && (gemmaReady || modelFile.isFile)
+    /** EmbeddingGemma wins when installed; the MediaPipe file stays as the fallback. */
+    private val activeSource get() = if (gemmaReady) gemmaDir else modelFile
+    private val gemmaId get() = "embeddinggemma-300m-q4-${EmbeddingGemma.DATA_SHA256.take(12)}-${EmbeddingGemma.VERSION}"
 
-    private fun modelId(): String {
+    private fun modelId(source: File = activeSource): String {
+        if (source.isDirectory) return gemmaId
         val key = modelFile.length() to modelFile.lastModified()
         cachedId?.let { if (it.first == key.first && it.second == key.second) return it.third }
         val digest = MessageDigest.getInstance("SHA-256")
@@ -145,12 +160,13 @@ class SemanticIndex(private val app: HellFireApp) {
 
     private fun indexId() = modelId() + ":passages-v1"
 
-    private suspend inline fun <T> withEmbedder(file: File = modelFile, interactive: Boolean = false, block: (TextEmbedder) -> T): T = HeavyModelGate.mutex.withLock gate@{
-        check(supported) { "The pinned MediaPipe text embedder has no x86_64 runtime; use an ARM64 device" }
+    /** [file] is a MediaPipe .tflite file, or an EmbeddingGemma directory. */
+    private suspend inline fun <T> withEmbedder(file: File = activeSource, interactive: Boolean = false, block: (EmbeddingBackend) -> T): T = HeavyModelGate.mutex.withLock gate@{
+        check(supported) { "The embedding runtimes are not shipped for x86_64; use an ARM64 device" }
         check(app.getSystemService(PowerManager::class.java).currentThermalStatus < PowerManager.THERMAL_STATUS_SEVERE) { "Device must cool before local inference" }
         val profile = OperatingProfile.of(DeviceProbe.signals(app).copy(foreground = interactive))
-        val cacheable = file == modelFile && profile.reuseModels
-        val key = DeviceProbe.fileKey(file)
+        val cacheable = file == activeSource && profile.reuseModels
+        val key = DeviceProbe.fileKey(if (file.isDirectory) File(file, EmbeddingGemma.DATA) else file)
         if (cacheable && embedder != null && embedderKey == key) return@gate block(embedder!!)
         closeCached()
         rolesToEvict("EMBEDDING", ModelSlots.snapshot(), profile).forEach { role ->
@@ -160,12 +176,21 @@ class SemanticIndex(private val app: HellFireApp) {
                 "SPEAKER" -> app.speakers.closeCached()
             }
         }
-        val buffer = FileInputStream(file).channel.use { it.map(FileChannel.MapMode.READ_ONLY, 0, it.size()) }
-        val options = TextEmbedder.TextEmbedderOptions.builder()
-            .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(buffer).build())
-            .setL2Normalize(true).setQuantize(false).build()
-        val created = try { timedStage("embedding_load") { TextEmbedder.createFromOptions(app, options) } }
-            catch (e: UnsatisfiedLinkError) { throw IllegalStateException("Semantic search needs an arm64-v8a device", e) }
+        var buffer: java.nio.ByteBuffer? = null
+        val created = try {
+            timedStage("embedding_load") {
+                if (file.isDirectory) GemmaEmbedder.open(file).let { gemma -> EmbeddingBackend({ text, document -> gemma.embed(text, document) }, gemma::close) }
+                else {
+                    val mappedFile = FileInputStream(file).channel.use { it.map(FileChannel.MapMode.READ_ONLY, 0, it.size()) }
+                    buffer = mappedFile
+                    val options = TextEmbedder.TextEmbedderOptions.builder()
+                        .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(mappedFile).build())
+                        .setL2Normalize(true).setQuantize(false).build()
+                    val use = TextEmbedder.createFromOptions(app, options)
+                    EmbeddingBackend({ text, _ -> VectorMath.normalize(use.embed(text.take(2000)).embeddingResult().embeddings().first().floatEmbedding()) }, use::close)
+                }
+            }
+        } catch (e: UnsatisfiedLinkError) { throw IllegalStateException("Semantic search needs an arm64-v8a device", e) }
         if (!cacheable) return@gate created.use(block)
         embedder = created
         embedderKey = key
@@ -173,8 +198,8 @@ class SemanticIndex(private val app: HellFireApp) {
         ModelSlots.mark("EMBEDDING")
         block(created)
     }
-    private fun embed(embedder: TextEmbedder, text: String): FloatArray =
-        timedStage("embedding_infer") { VectorMath.normalize(embedder.embed(text.take(2000)).embeddingResult().embeddings().first().floatEmbedding()) }
+    private fun embed(embedder: EmbeddingBackend, text: String, document: Boolean = false): FloatArray =
+        timedStage("embedding_infer") { embedder.embed(text, document) }
 
     fun sourceText(event: SourceEvent): String {
         val fields = JSONObject(app.cipher.decrypt(event.encryptedPayload).toString(Charsets.UTF_8)).getJSONObject("fields")
@@ -206,11 +231,27 @@ class SemanticIndex(private val app: HellFireApp) {
         SemanticIndexWork.schedule(app)
     }
 
+    /** Installs a downloaded EmbeddingGemma folder after a real load check; any other model's vectors are dropped and rebuilt in the background. */
+    suspend fun importGemma(parts: File) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            require(EmbeddingGemma.ready(parts)) { "EmbeddingGemma files are incomplete; previous embedding model retained." }
+            val works = runCatching { withEmbedder(parts) { it.embed("HellFire semantic index check", true).size == EmbeddingGemma.DIMS } }.getOrDefault(false)
+            require(works) { "EmbeddingGemma did not load on this device (arm64-v8a, about 200 MB free memory); previous embedding model retained." }
+            HeavyModelGate.mutex.withLock { closeCached() }
+            gemmaDir.deleteRecursively()
+            require(parts.renameTo(gemmaDir)) { "Could not store EmbeddingGemma; previous embedding model retained." }
+            app.getSharedPreferences("model-catalog", 0).edit().remove("installed-EMBEDDING").apply()
+            dao.dropOtherModels(indexId())
+            dao.dropOtherPassages(indexId())
+        }
+        SemanticIndexWork.schedule(app)
+    }
+
     suspend fun remove() = withContext(Dispatchers.IO) {
         mutex.withLock {
             WorkManager.getInstance(app).cancelUniqueWork(SemanticIndexWork.NAME).result.get()
             HeavyModelGate.mutex.withLock { closeCached() }
-            modelFile.delete(); cachedId = null; dao.clear(); dao.clearPassages()
+            gemmaDir.deleteRecursively(); modelFile.delete(); cachedId = null; dao.clear(); dao.clearPassages()
         }
     }
 
@@ -245,7 +286,7 @@ class SemanticIndex(private val app: HellFireApp) {
                             if (ExecutionScheduler.shouldYield(WorkPriority.DEFERRED) ||
                                 app.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return@withEmbedder
                             SemanticPassage(event.id, range.first, range.last + 1, model,
-                                VectorMath.encode(embed(embedder, text.substring(range.first, range.last + 1))))
+                                VectorMath.encode(embed(embedder, text.substring(range.first, range.last + 1), document = true)))
                         }.filter { it.vector.isNotEmpty() }
                         dao.indexed(SemanticVector(event.id, model, if (passages.isEmpty()) ByteArray(0) else byteArrayOf(1), now), passages)
                         done++
@@ -258,20 +299,24 @@ class SemanticIndex(private val app: HellFireApp) {
         }
     }
 
-    suspend fun embedText(text: String): FloatArray? = withContext(Dispatchers.IO) {
+    /** [document] selects EmbeddingGemma's document prompt for text that is stored; queries use the default. */
+    suspend fun embedText(text: String, document: Boolean = false): FloatArray? = withContext(Dispatchers.IO) {
         if (!configured || text.isBlank()) return@withContext null
         if (app.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return@withContext null
-        mutex.withLock { withEmbedder { embed(it, text) }.takeIf { it.isNotEmpty() } }
+        mutex.withLock { withEmbedder { embed(it, text, document) }.takeIf { it.isNotEmpty() } }
     }
 
     fun embeddingModel(): String? = if (!configured) null else runCatching { modelId() }.getOrNull()
 
-    /** Compare imported compatible models with the same public bilingual corpus; no quality claim is made until this runs. */
-    suspend fun evaluateRetrieval(): RetrievalEvaluation.Report {
-        val model = requireNotNull(embeddingModel()) { "Import a supported embedding model first" }
-        return RetrievalEvaluation.run(model) { text ->
-            check(embeddingModel() == model) { "The embedding model changed; rerun the evaluation" }
-            embedText(text).also { check(embeddingModel() == model) { "The embedding model changed; rerun the evaluation" } }
+    /** Runs the same public bilingual corpus on every installed model (EmbeddingGemma and the USE fallback), so they can be compared on this phone. */
+    suspend fun evaluateRetrieval(): List<RetrievalEvaluation.Report> {
+        require(configured) { "Import a supported embedding model first" }
+        return listOf(gemmaDir, modelFile).filter { if (it.isDirectory) gemmaReady else it.isFile }.map { source ->
+            mutex.withLock {
+                withEmbedder(source) { backend ->
+                    RetrievalEvaluation.run(modelId(source), embedDocument = { embed(backend, it, true) }) { embed(backend, it, false) }
+                }
+            }
         }
     }
 

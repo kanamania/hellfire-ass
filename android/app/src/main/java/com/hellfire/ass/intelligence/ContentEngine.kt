@@ -293,7 +293,7 @@ class ContentEngine(private val app: HellFireApp) {
 
     private suspend fun embed(mediaId: String, text: String, startMs: Long?, endMs: Long?) {
         val model = app.semantic.embeddingModel() ?: return
-        val vector = app.semantic.embedText(text) ?: return
+        val vector = app.semantic.embedText(text, document = true) ?: return
         dao.insertEmbedding(MediaEmbedding(UUID.randomUUID().toString(), mediaId, model, startMs, endMs, VectorMath.encode(vector), System.currentTimeMillis()))
     }
 

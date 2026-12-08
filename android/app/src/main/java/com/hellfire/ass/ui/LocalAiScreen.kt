@@ -83,8 +83,7 @@ fun LocalAiScreen(app: HellFireApp) {
     OutlinedButton(enabled = !busy && app.semantic.configured, onClick = { scope.launch {
         busy = true
         result = try {
-            val measured = app.semantic.evaluateRetrieval()
-            measured.json().toString(2)
+            app.semantic.evaluateRetrieval().joinToString("\n\n") { it.json().toString(2) }
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { Diagnostics.warn(e); "Retrieval evaluation unavailable. Import a supported model and check device temperature." }
         finally { busy = false }

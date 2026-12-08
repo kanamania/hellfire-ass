@@ -145,13 +145,18 @@ class EverydaySkillsTest {
         assertEquals(previous, FinanceComparisons.questions("why was spending on Fuel from Cash higher this month", now, accounts, listOf("Fuel"), emptyList()).second)
     }
     @Test fun `catalog has pinned verified formats rather than arbitrary identifiers`() {
-        assertEquals(6, ModelCatalog.entries.size)
-        assertEquals(6, ModelCatalog.entries.map { it.id }.distinct().size)
+        assertEquals(7, ModelCatalog.entries.size)
+        assertEquals(7, ModelCatalog.entries.map { it.id }.distinct().size)
         for (model in ModelCatalog.entries) {
             assertTrue(model.url.startsWith("https://huggingface.co/") || model.url.startsWith("https://storage.googleapis.com/mediapipe-models/"))
             assertTrue(model.release.sha256.matches(Regex("[0-9a-f]{64}"))); assertTrue(model.release.size > 1024)
             assertFalse(model.url.contains("/main/")); assertFalse(model.url.contains("/latest/"))
+            for (file in model.extra) {
+                assertTrue(file.url.startsWith("https://huggingface.co/")); assertTrue(file.url.contains("/resolve/${file.release.commit}/"))
+                assertTrue(file.release.sha256.matches(Regex("[0-9a-f]{64}"))); assertTrue(file.release.size > 1024)
+            }
         }
+        assertEquals(setOf("model_q4.onnx", "tokenizer.model"), ModelCatalog.entry("embeddinggemma").extra.map { it.name }.toSet())
         assertTrue(runCatching { ModelCatalog.entry("https://untrusted.example/model") }.isFailure)
     }
     @Test fun `schema sixteen upgrades with old records intact and new tables empty`() = runBlocking {
