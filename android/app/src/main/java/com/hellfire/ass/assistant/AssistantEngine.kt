@@ -24,7 +24,9 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
     data class Answer(val text: String, val sources: List<String> = emptyList(), val command: OwnerCommand? = null,
         val figureLabel: String? = null, val figure: Long? = null, val breakdown: List<Pair<String, Long>> = emptyList(), val category: String? = null, val accountId: String? = null, val evidence: List<EvidencePassage> = emptyList(),
         /** Several proposals to review and confirm together (weekly review, brain dump); each is an ordinary owner command. */
-        val batch: List<OwnerCommand> = emptyList())
+        val batch: List<OwnerCommand> = emptyList(),
+        /** Reference numbers shown masked in [text]; the Ask card reveals them only after the owner unlocks. */
+        val reveal: List<String> = emptyList())
     private var lastFinance: FinanceQuestion? = null
     private var lastFinanceAt = 0L
     fun clearContext() { lastFinance = null }
@@ -38,6 +40,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         val command = try { AssistantCommands.parse(query, clock.instant()) } catch (e: IllegalArgumentException) { return@withContext Answer(e.message ?: "Command not understood.") }
         if (command != null) return@withContext propose(command)
         BrainDump.text(query)?.let { return@withContext brainDump(it) }
+        reference(lower)?.let { return@withContext it }
         if (!AskRouting.skipNews(lower)) app.news.ask(query, clock.millis())?.let { news ->
             return@withContext Answer(news.text, news.eventIds.map { "news:$it" })
         }
@@ -115,6 +118,15 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             else -> search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))
         }
     }
+    /** "What's my LUKU meter number": masked values with where they came from; falls through to ordinary search when nothing is stored. */
+    private suspend fun reference(lower: String): Answer? {
+        if (!com.hellfire.ass.memory.ReferenceBook.enabled(app)) return null
+        val items = com.hellfire.ass.memory.ReferenceAsk.parse(lower)?.let { app.references.find(it) }?.take(3).orEmpty()
+        if (items.isEmpty()) return null
+        val ids = items.map { it.id }
+        return Answer(app.references.lines(ids, false, app) + "\n" + app.getString(com.hellfire.ass.R.string.ref_masked_note), items.map { it.sourceId }.distinct(), reveal = ids)
+    }
+
     private suspend fun catchup(lower: String): Answer {
         val now = clock.millis()
         return Answer(com.hellfire.ass.insights.Catchup.load(app, com.hellfire.ass.insights.Catchup.since(lower, now), now).text())

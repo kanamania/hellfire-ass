@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ref_title">Namba za kumbukumbu</string>
+    <string name="ref_settings_subtitle">Namba za mita, vitambulisho, akaunti na bima zilizopatikana kwenye ujumbe wako</string>
+    <string name="ref_note">HellFire inahifadhi namba unazoweza kuzihitaji tena (mita ya LUKU, DAWASA, akaunti za TV na intaneti, namba ya control ya GePG, NIDA, TIN, pasipoti, leseni, namba za gari, NSSF, NHIF, akaunti za benki na pochi, tarakimu nne za mwisho za kadi, kiwanja, bima, mwanafunzi na uhifadhi) pamoja na mtu na ujumbe zilikotoka. PIN, nenosiri na misimbo ya mara moja haihifadhiwi kamwe. Namba kamili ya kadi haihifadhiwi kamwe. Thamani hubaki kwenye simu hii: hazitumwi kwa AI ya wingu wala kunakiliwa kwenye wavuti.</string>
+    <string name="ref_enable">Tafuta namba za kumbukumbu kwenye ujumbe uliokamatwa</string>
+    <string name="ref_enable_note">Ukiwasha, ujumbe wa zamani pia utachanganuliwa simu ikiwa kwenye chaji. Ukizima, hakuna namba mpya zitakazopatikana; zilizohifadhiwa zinabaki hadi ufute.</string>
+    <string name="ref_empty">Bado hakuna namba za kumbukumbu zilizohifadhiwa.</string>
+    <string name="ref_reveal">Onyesha</string>
+    <string name="ref_hide">Ficha</string>
+    <string name="ref_original">Fungua ujumbe halisi</string>
+    <string name="ref_change_label">Badilisha jina la aina</string>
+    <string name="ref_delete">Futa</string>
+    <string name="ref_delete_confirm">Futa namba hii ya kumbukumbu? Ujumbe halisi hautafutwa.</string>
+    <string name="ref_delete_all">Futa namba zote za kumbukumbu</string>
+    <string name="ref_delete_all_confirm">Futa kila namba ya kumbukumbu iliyohifadhiwa? Ujumbe halisi hautafutwa.</string>
+    <string name="ref_from">kutoka %1$s, %2$s</string>
+    <string name="ref_first_seen">ilionekana kwanza %1$s</string>
+    <string name="ref_masked_note">Imefichwa. Gusa Onyesha ili uone namba kamili baada ya kufungua.</string>
+    <string name="ref_auth_title">Onyesha namba ya kumbukumbu</string>
+    <string name="ref_auth_description">Thibitisha kwa alama ya kidole, uso, PIN au mchoro ili uone namba kamili.</string>
+    <string name="ref_auth_unavailable">Weka kufuli ya skrini, PIN au alama za mwili kwenye simu hii ili uone namba.</string>
+    <string name="ref_auth_cancelled">Haikuthibitishwa. Namba inabaki imefichwa.</string>
+    <string name="ref_error">Imeshindwa kuhifadhi mabadiliko. Jaribu tena.</string>
+    <string name="ref_label_luku_meter">Namba ya mita ya LUKU</string>
+    <string name="ref_label_dawasa_account">Namba ya akaunti ya DAWASA</string>
+    <string name="ref_label_tv_account">Namba ya akaunti ya TV au intaneti</string>
+    <string name="ref_label_gepg_control">Namba ya control ya GePG</string>
+    <string name="ref_label_nida">Namba ya NIDA</string>
+    <string name="ref_label_tin">TIN</string>
+    <string name="ref_label_passport">Namba ya pasipoti</string>
+    <string name="ref_label_driving_licence">Namba ya leseni ya udereva</string>
+    <string name="ref_label_vehicle_plate">Namba ya gari</string>
+    <string name="ref_label_nssf">Namba ya mwanachama wa NSSF</string>
+    <string name="ref_label_nhif">Namba ya mwanachama wa NHIF</string>
+    <string name="ref_label_bank_account">Namba ya akaunti ya benki</string>
+    <string name="ref_label_wallet">Namba ya pochi ya simu au Selcom</string>
+    <string name="ref_label_card_last4">Kadi (tarakimu nne za mwisho)</string>
+    <string name="ref_label_plot_title">Namba ya kiwanja au hati</string>
+    <string name="ref_label_policy">Namba ya bima</string>
+    <string name="ref_label_student_id">Namba ya mwanafunzi</string>
+    <string name="ref_label_order_ref">Namba ya oda au uhifadhi</string>
+</resources>

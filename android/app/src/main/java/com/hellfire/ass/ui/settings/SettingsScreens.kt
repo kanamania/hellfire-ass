@@ -139,6 +139,7 @@ fun SettingsHub() {
             ListRow(stringResource(R.string.ui_guided_setup), subtitle = stringResource(R.string.ui_choose_what_you_want_hellfire_to_help), chevron = true, onClick = { nav.push(Screen.GuidedSetup) })
             ListRow(stringResource(R.string.ui_needs_attention), subtitle = stringResource(R.string.ui_capture_connections_models_and_backups), chevron = true, onClick = { nav.push(Screen.Recovery) })
             ListRow(stringResource(R.string.ui_ai_skills), subtitle = stringResource(R.string.ui_learned_rules_reasons_and_usage_history), chevron = true, onClick = { nav.push(Screen.Skills) })
+            ListRow(stringResource(R.string.ref_title), subtitle = stringResource(R.string.ref_settings_subtitle), chevron = true, onClick = { nav.push(Screen.References) })
             ListRow(stringResource(R.string.ui_privacy_and_storage), subtitle = stringResource(R.string.ui_where_your_data_lives), chevron = true, onClick = { nav.push(Screen.Privacy) })
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Hf.colors.surfaceDark).padding(16.dp),

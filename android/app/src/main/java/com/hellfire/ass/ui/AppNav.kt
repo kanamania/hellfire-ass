@@ -53,7 +53,7 @@ enum class Screen {
     Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, Performance, AskAccuracy, Guard,
     Accounts, Budgets, Transaction, Source, Task, Message, MediaItem,
     Reports, ReportMoney, ReportCategory, ReportAccounts, ReportStatement, ReportCapture, FixSms, ReportTasks, ReportMessages, ReportMedia, ReportAi,
-    Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy,
+    Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy, References,
     // Media intelligence (schema v18). Args are built and parsed only through com.hellfire.ass.library.LibraryRoutes.
     Library, MediaDetail, Player, UniversalInbox, InboxItem, Search, ShareWithAi, ProcessingQueue, SyncDashboard, BackupDashboard, StatusDashboard, MediaSettings,
     News, NewsReader, NewsStory, NewsSettings, NewsSources, NewsInterests, NewsHealth,
@@ -132,7 +132,7 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
             "draft" -> tab(MainTab.Inbox, parts.firstOrNull()?.let { "draft:$it" })
             "message" -> { tab(MainTab.Inbox); parts.firstOrNull()?.let { push(Screen.Message, it) } }
             "note" -> { tab(MainTab.Ask); push(Screen.Memory, "new") }
-            "settings" -> { tab(MainTab.Home); push(Screen.Settings); when (parts.firstOrNull()) { "permissions" -> push(Screen.Permissions); "recordings" -> push(Screen.Recordings); "guard" -> push(Screen.Guard) } }
+            "settings" -> { tab(MainTab.Home); push(Screen.Settings); when (parts.firstOrNull()) { "references" -> push(Screen.References); "permissions" -> push(Screen.Permissions); "recordings" -> push(Screen.Recordings); "guard" -> push(Screen.Guard) } }
             "report" -> { tab(MainTab.Home); push(Screen.Reports)
                 when (parts.firstOrNull()) {
                     "money" -> uri.getQueryParameter("category")?.let { push(Screen.ReportCategory, it) } ?: push(Screen.ReportMoney)
