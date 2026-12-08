@@ -11,7 +11,20 @@ testing until last. No phone, live account or personal corpus was used to establ
 Downloaded public model weights stay outside Git. No real recipient was contacted
 and no gateway was deployed.
 
-## Current status — 2026-12-07
+## Current status — 2026-12-08
+
+- **Latest verified checks on `main` (host only):** Android unit tests 827 run, 0
+  failures, 6 skipped (credential/fixture-dependent, including the gated Gemma tokenizer
+  parity test); lint 0 errors; web API 37/37; relay 45; WhatsApp worker 7; Telegram
+  worker 3; tools Python 17 and `tools/test_server_setup.py` 3. Nothing ran on the phone,
+  with a live account or on the owner's domain; see the 2026-12-08 checkpoint in
+  [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md).
+- **Review fixes and features (2026-12-08):** the seven-reviewer review of `ec220f7` was
+  fixed in groups (server, web, capture, finance, assistant, media/UI) and the owner-approved
+  features FX1-FX6 and FX8 were added. The list is under
+  [New in 2026-12-08](#new-in-2026-12-08) below; setup changes are in
+  [Web access](#web-access) and [Linked WhatsApp Web capture](#linked-whatsapp-web-capture).
+  Still open: the reference finder (FX7), App Functions, owner decisions in DECISIONS.md.
 
 - **Assistant improvements:** capture-time categorization/clarification questions
   (Settings › Reminders; on by default, two-minute best-effort delay), private grouped
@@ -33,9 +46,10 @@ and no gateway was deployed.
   The ordinary mirror is still server-readable. Source-page cloud requests require
   an exact-text preview and one-request source/category/destination approval, in
   addition to configured cloud consent and budget; capture remains local.
-- **Quality evidence:** final verification is in progress. Synthetic scenario reports
+- **Quality evidence:** synthetic scenario reports
   and imported-model retrieval evaluation are available; missing human/model/phone
-  measurements remain unmeasured, never a state-of-the-art accuracy claim. See the
+  measurements remain unmeasured, never a state-of-the-art accuracy claim. Final host
+  verification is the 2026-12-08 checkpoint above. See the
   [implementation backlog](docs/audits/personal-assistant-review/07-roadmap-and-backlog.md).
 
 - **Code:** `main` holds every merged slice: Phases 0–6 software, the UI redesign
@@ -44,7 +58,7 @@ and no gateway was deployed.
   the 2026-11-16 review findings, **multiple email inboxes and WhatsApp accounts**, and
   **Gemma 4 E2B downloaded on first launch with on-device update checks**, and the
   **daily brief, waiting-on, people, debts, bills, expiry reminders, capture alerts and
-  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.12.0** (code 12), Room schema **24**, backup schema **24** (restores 8 and 10–24).
+  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.12.0** (code 12), Room schema **25**, backup schema **25** (restores 8 and 10–25).
 - **News and media:** scheduled/readable/spoken news, source controls, saved stories and news Ask; device library, media playback, local analysis/search, capture drawer, sanitized sharing, encrypted library sync and backup coverage. See the setup notes below.
 - **Web access:** an optional web copy (NestJS API, Postgres, Next.js site in `web/`)
   synced from the phone. The site can ask the phone for a few reversible changes, which the
@@ -53,15 +67,11 @@ and no gateway was deployed.
 - **Review follow-up (2026-11-26):** versioned handover APK names from Gradle, inbox
   search through the full-text index, interface text as named string resources (no
   English-text lookup), web logout revocation and per-visitor login limits, relay under
-  systemd. Android host checks: 551 tests, 546 passed, 5 existing credential/fixture
-  skips, 0 failures. Details in DEVICE_FEASIBILITY.md.
-- **Calendar checkpoint (2026-11-25):** 550 tests, 545 passed, 5 existing
-  credential/fixture-dependent skips, 0 failures; 22 new calendar tests pass.
-  Debug build and lint pass (0 errors). Provider/permissions/sync on the OnePlus
-  remain NOT TESTED. See the calendar checkpoint in DEVICE_FEASIBILITY.md.
-- **Earlier checks (2026-11-18):** 521 Android JVM tests (517 passed, 4 opt-in live-provider
-  tests skipped), 20 emulator tests without skips, relay 23, WhatsApp worker 6,
-  API 30 and seven Chromium checks passed. Exact build commands and artifact evidence are in
+  systemd. Test counts at that time are in DEVICE_FEASIBILITY.md; the current ones are above.
+- **Calendar checkpoint (2026-11-25):** calendar tests pass on the host. Provider,
+  permissions and sync on the OnePlus remain NOT TESTED. See the calendar checkpoint in DEVICE_FEASIBILITY.md.
+- **Earlier checks (2026-11-18):** JVM, emulator, relay, worker, API 30 and Chromium
+  checks passed on the host. Counts, exact build commands and artifact evidence are in
   [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md).
 - **Pre-device checkpoint:** host-native, synthetic-service and isolated x86_64
   Android checks are complete for the implemented slice. The owner subsequently authorized core-depth slices; calendar is complete on the host,
@@ -86,6 +96,68 @@ checks. Four interrupted fix branches were completed sequentially; see the
 latest checkpoint in [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md). Passing
 builds are not evidence of successful playback, sharing, backup or sync on a phone.
 The current owner-selected target is a OnePlus 16; device checks remain NOT TESTED.
+
+## New in 2026-12-08
+
+All of this is implemented and unit-tested on the host only; each device-dependent part is
+NOT TESTED. Ask phrases are matched in English and Swahili.
+
+- **Money insights (FX1):** fees as their own report by provider and kind (Ask "fees this
+  month" / "ada mwezi huu"; also Money, Brief, Reports). Quiet "Looks fine" flags for an
+  unusual spend (over 3 times the 90-day median) and a double charge (same amount and
+  payee within 10 minutes). Salary-day envelope: days to payday and a safe daily spend (Ask
+  "how much can I spend until payday" / "naweza kutumia kiasi gani hadi mshahara"). Cheaper-route
+  advice from your own observed fees (3+ fees per provider, 2+ providers). Cash-out and Airtime
+  categories. Bill kinds LUKU, DAWASA, school fees, TRA and TV/internet, with a LUKU run-out
+  estimate; GePG control numbers parse as references. Group contributions (vicoba, kibati,
+  mchango, kikundi, sacco) work as a person named for the group, a monthly Bill and
+  contributions recorded as "I lent". Formats for GePG, LUKU, DAWASA, TRA and school fees are
+  checked against synthetic fixtures only; the Swahili wording needs an owner read.
+- **Everyday loop (FX2):** Ask "what did I miss", "since 2pm" / "nilikosa nini tangu asubuhi",
+  and a Home "While you were away" card after 6 hours. "Weekly review" / "mapitio ya wiki", a
+  Brief **Week** tab and a weekly notification (Settings › Reminders: on/off, day, hour 08-21,
+  default Sunday 19:00) that can move slipped tasks to Monday 09:00 (up to 20, as one
+  confirmation). Person page: VIP switch and a "Stay in touch" cadence; a VIP amount (Settings ›
+  Reminders) lets a VIP alert pass quiet hours (at most 4 a day); cadence nudges at most 2 a week;
+  birthdays from contacts; suggested brief/review hours after 8 completions. "Brain dump:" /
+  "mawazo:" turns one dump into one confirmation list. "Promised to you" appears in the Brief,
+  Waiting and the weekly review with a draft follow-up.
+- **Voice and language (FX3):** Swahili spoken numbers and clock times when the app language is
+  Swahili; English amounts such as "bodaboda three thousand". A Swahili TTS check
+  (Text-to-speech settings button, per-sentence voices). Tanzania public holidays 2026-2027 (Eid and
+  Maulid marked expected; confirm or move them in Settings › Reminders › Public holidays), shown in
+  the Brief with bill and salary-on-holiday warnings. Reply drafts (Waiting page switch, **default
+  off**; email and WhatsApp Business only; runs only while charging, local model or template, no
+  cloud). Hands-free triage: "read my replies" / "nisomee jumbe", then "reply" / "jibu", "skip" /
+  "ruka", "stop" / "acha". Drafts are staged; sending still needs a tap.
+- **Platform (FX4):** launcher shortcuts Ask, Record (opens the consent sheet), New reminder and
+  Money. Ongoing notifications ("Long-running work" channel) for model download, restore and
+  recording analysis. Settings › Ask accuracy shows counts only, with a "Not useful" button (not
+  backed up). The relay card shows expired and queue-full drop counts. A local model that supports
+  tool calls can emit create_task, add_note, cash_entry and search; each is rewritten into a normal
+  command and confirmed as usual.
+- **Embedder (FX5):** EmbeddingGemma 300M (ONNX, q4, about 202 MB, Gemma Terms, downloaded not
+  committed) for Swahili and English search at 256 dimensions. It is preferred over the Universal
+  Sentence Encoder when installed; switching re-indexes while charging. An Evaluate button compares
+  the installed models.
+- **Local AI backend (FX6):** Settings picker Auto / CPU / GPU / NPU. Auto tries NPU (if usable),
+  then GPU, then CPU, and records the last failure as "Last fallback". The Performance screen has an
+  owner-run backend benchmark. **NPU is blocked:** LiteRT-LM 0.12.0 ships no Qualcomm dispatch
+  libraries and no bundle targets the phone's chip.
+- **Savings goals (FX8):** Money › Savings goals (progress, amount per month or week to the
+  target, on track or behind; create, edit, archive); tag a transaction to a goal on its page; Ask
+  "how is my <goal> goal" / "lengo la akiba"; the Brief mentions a goal only when it is behind.
+  Phone only (not copied to the web); archived goals cannot be un-archived yet.
+- **Fixes worth knowing:** locked phone (app lock off) answers only greetings, time and help until
+  unlocked; commitment alarms use `setAlarmClock` (no exact-alarm permission); new phrases "in 3
+  days", "baada ya siku 3", "next week" / "wiki ijayo" (Monday 09:00), month names ("5 December",
+  "tarehe 5 desemba") and "next year" / "mwaka ujao"; notes with password/PIN/OTP words or 4-8 digit
+  codes are refused before confirmation. Auto-post now needs a payee (Lipa namba); P2P and Selcom
+  payments without one go to Review. Dismissed-from-web payments can be restored in Money. Thumbnails are
+  encrypted (older plaintext ones stay until regenerated); lock-screen titles for call and in-person
+  recordings are generic. Folder import skips empty and still-being-written files. Deleting a
+  record also clears derived text (message body, task and candidate evidence, memory items) and the
+  web copy.
 
 ## Build and verify
 
@@ -261,7 +333,7 @@ assistant is the Ask tab. [DECISIONS.md](DECISIONS.md) records where each contro
   transcripts are included. Limits: 7 GiB originals plus 1 GiB database rows.
   Passwords/tokens, gateway private key, Android grants, models, recording exclusions,
   folder grants and Phase 0 samples are excluded. Restore accepts backup schemas 8
-  and 10–23 and requires empty local data, stopped microphone, disabled notification/SMS capture
+  and 10–25 and requires empty local data, stopped microphone, disabled notification/SMS capture
   and disconnected integrations. It authenticates/stages before merging, re-encrypts
   payloads/media with the receiving device key, revokes stale send approvals and
   preserves uncertain sends. Reconnect accounts and review exclusions afterward.
@@ -360,10 +432,20 @@ app. No Meta credentials are needed. No service has been deployed or account lin
 by this implementation run.
 
 1. Place the exported key at ignored `server/device-public.pem`.
-2. Create private `server/.env` with only `DEVICE_TOKEN` (at least 32 random
-   characters) and `STORE_KEY_BASE64` (base64 of 32 random bytes). Generate these
-   locally and save them privately; do not paste actual values into commands,
-   documentation or Git. The systemd units supply the public-key path and Web mode.
+2. Create private env files (mode 600; generate secrets locally, for example
+   `openssl rand -base64 32`, and never paste values into commands, documentation or Git).
+   The systemd units supply the public-key path and Web mode.
+   - `server/.env` (relays): `DEVICE_TOKEN` (at least 32 random characters) and
+     `STORE_KEY_BASE64` (base64 of 32 random bytes).
+   - `server/.env.worker-whatsapp` (WhatsApp worker only): `STORE_KEY_BASE64`, the same value
+     the relay uses for that account. The worker never reads `server/.env`, so it does not get
+     the device token.
+   - `server/.env.worker-telegram` (Telegram worker only): `STORE_KEY_BASE64`, `TELEGRAM_API_ID`,
+     `TELEGRAM_API_HASH`, and `TELEGRAM_PASSWORD` only if the account has two-step verification.
+   - Optional per-relay overrides `server/.env.relay-whatsapp` and `server/.env.relay-telegram`
+     with their own `DEVICE_TOKEN` and `STORE_KEY_BASE64`, read after `server/.env`, so one
+     leaked token or key does not open the other relay. If you use them, the worker file must
+     hold the matching key.
 3. When deploying on your selected server, install both services from the repository root
    (paths and `User` in the units assume this checkout at `/home/dev/Projects/hellfire-ass`):
 
@@ -438,6 +520,23 @@ if WhatsApp no longer accepts that session, the pairing page shows a new QR code
 Changing the WhatsApp account or transport requires draining the old queue first
 and a separate relay database/profile; old queued evidence must not be relabeled
 as a new account. Never run Web and Meta capture against the same relay database.
+
+**Migrating an existing install (units changed 2026-12-08):**
+1. Create `server/.env.worker-whatsapp` and `server/.env.worker-telegram` as above, and
+   optionally `server/.env.relay-whatsapp` / `server/.env.relay-telegram`; `chmod 600` all of them.
+2. Let the encrypted spool drain before changing any `STORE_KEY_BASE64` (events written under the
+   old key cannot be read with a new one). A new device token means re-pairing the phone: update
+   the token in Android for that account.
+3. Remove `TELEGRAM_*` from `server/.env`.
+4. `sudo cp server/systemd/*.service /etc/systemd/system/ && sudo systemctl daemon-reload`, then
+   restart the relay and worker units.
+
+Behaviour changed with the units: the relay monitor loop drains the spool every 10 seconds;
+`rejected/` is pruned after 7 days; `status@broadcast` is not captured; worker units stop after 5
+failed starts in 10 minutes; the WhatsApp worker has `MemoryMax=2G` and `TasksMax=512`; relays run
+with `UMask=0077`. `capture_status` now reports `dropped_expired` (persisted) and `dropped_full`
+(worker, in memory); the phone shows them on the relay card. Rotating a leaked token (S6) is an
+owner decision and is not automated.
 
 Host relay checks:
 
@@ -725,6 +824,9 @@ and two systemd units in `web/systemd/`. Both Node services listen on 127.0.0.1 
 6. On the phone: **Settings › Web access**, enter `https://<your domain>` and the
    `SYNC_TOKEN`, then **Save and turn on**. Open the site and sign in with the password.
 
+The units use `ProtectHome=tmpfs` with explicit binds for the Node install and the app folders
+(installed 2026-12-08). Node is still pinned to the nvm v24.13.0 path in the unit files.
+
 **On this machine (2026-11-16):** running at **https://hellfire.local** behind nginx
 (`web/nginx/hellfire.local.conf`, installed in `/etc/nginx/sites-available` and enabled), with a
 self-signed certificate in `/etc/nginx/ssl/hellfire.local.{crt,key}` (CN and SAN
@@ -740,9 +842,12 @@ and a restart of `hellfire-web-api`. Browsers on this PC must accept or trust th
 3. Use a **debug** build: its `network_security_config` trusts user-installed CAs. Release
    builds trust system CAs only, so for a release build use a real domain with a public certificate.
 
-`web/nginx/hellfire.local.conf` adds HSTS and pins TLS 1.2/1.3 (the copy installed on this PC
-predates that and has not been reloaded: HSTS stops browsers clicking through a certificate warning,
-so install it only once browsers here trust the certificate). The website sends a Content-Security-Policy. The same
+`web/nginx/hellfire.local.conf` adds HSTS, pins TLS 1.2/1.3, sets `server_tokens off`, turns off
+TLS session tickets, limits `/login` to 10 requests a minute (burst 5), and defines catch-all
+`default_server` blocks (HTTP returns 444, HTTPS uses `ssl_reject_handshake`) so unknown host names
+get nothing. The copy installed on this PC predates that and has not been reloaded: HSTS stops
+browsers clicking through a certificate warning, so install it only once browsers here trust the
+certificate. The website sends a Content-Security-Policy. The same
 file has commented-out TLS blocks for the relays (8443 → 127.0.0.1:8080 WhatsApp, 8444 →
 127.0.0.1:8081 Telegram). Uncomment them only once the relays run on those ports: on this PC
 8080 and 8081 are currently used by other services.
@@ -750,14 +855,51 @@ file has commented-out TLS blocks for the relays (8443 → 127.0.0.1:8080 WhatsA
 The website forwards only `/api/sync/*` to the API, for the phone; the read API is
 reachable only from the website's server. Sign-in sessions last 12 hours in an HttpOnly,
 Secure, SameSite=Strict cookie; changing `SESSION_SECRET` signs every browser out.
-Sign-in is limited to 5 attempts a minute (counted for the whole site, because all
-sign-ins reach the API from the website). **Turn off** keeps the server copy; **Turn off
+Sign-in is limited to 5 attempts a minute per visitor (the website forwards the client address
+to the API), and after 10 failed attempts that visitor is locked out for 1 minute, doubling to
+at most 1 hour (in memory; a restart clears it). The owner password must be at least 12
+characters. The cookie is named `__Host-hf_session` (Secure, no Domain, path `/`); the rename
+signed the owner out once. Commands queued from the site expire after 24 hours and are
+reported STALE if the phone has not synced by then. **Turn off** keeps the server copy; **Turn off
 and delete the web copy** empties it first and stays on if the server cannot be reached.
+
+### Public domain (real certificate)
+
+Instead of the self-signed `hellfire.local`, the phone can use a real domain with a public
+certificate. Release builds then trust it through Android's normal system trust, with no
+certificate to install. The domain is a parameter; nothing in the repository hard-codes it.
+Live setup is pending the owner's domain and router.
+
+1. Point a DNS A record for the domain at the server and forward router ports 80 and 443 to it.
+2. Make sure `server/.env` and the other env files exist on the server, the web units run, and
+   `web/nginx/hellfire.local.conf` is installed and enabled (its catch-all blocks are required by
+   the public site; mind the HSTS note above).
+3. From a machine with SSH access (try `--dry-run` first):
+
+   ```bash
+   tools/server-setup.sh --host <ssh-alias> --domain <domain> --email <you> \
+     [--install-certbot] [--remote-repo PATH] [--dry-run]
+   ```
+
+   It renders `web/nginx/hellfire.public.conf.template` for the domain, obtains a Let's Encrypt
+   certificate (HTTP-01 webroot), enables the site and checks it. It is safe to run again. It does
+   not enable the relay or worker units.
+4. In the app set **Settings › Web access › Server domain** to the bare host name. It derives web
+   sync `https://<domain>`, theft guard `https://<domain>`, WhatsApp Web relay
+   `https://<domain>/whatsapp` and Telegram relay `https://<domain>/telegram`. Existing accounts
+   are updated in place (ids and tokens kept; the guard is left alone while a disarm is pending;
+   the Meta gateway is not touched). Per-service URLs stay as overrides. The setting is backed up.
+5. Verify: `http://<domain>` redirects to HTTPS, `/login` answers, `/whatsapp/health` returns 404
+   (`/health` is intentionally not public), and a sync works from the phone on mobile data.
+
+Tested so far: the rendered config passes `nginx -t` and a stub routing test; the Python tests for
+the script pass (3). Public reachability and a real certificate are NOT TESTED.
 
 ### Develop and test
 
 Node 24. API: `cd web/api && TEST_DATABASE_URL='postgresql:///hellfire_test?host=/run/postgresql' npm test`
-(the tests drop and recreate their tables in that database). Website: `cd web/frontend &&
+(the tests drop and recreate their tables in that database, so the name must end in `_test`;
+otherwise they refuse to run). Website: `cd web/frontend &&
 npm run typecheck && npm run build`; `npm run dev` serves it on 127.0.0.1:3910. `API_URL`
 (default `http://127.0.0.1:3911`) is fixed into the `/api/sync` forward at build time.
 Phone side: `WebSyncTest` in the Android unit tests. Pinned: NestJS 12.3.2,
@@ -765,7 +907,7 @@ Phone side: `WebSyncTest` in the Android unit tests. Pinned: NestJS 12.3.2,
 
 ## Storage, recovery and boundaries
 
-Room schema **23** has non-destructive migrations from schema 1. Production uses
+Room schema **25** has non-destructive migrations from schema 1. Production uses
 SQLCipher plus Android Keystore-wrapped database credentials; captured payloads
 also use Keystore-backed AES-GCM. Legacy plaintext database conversion exports to
 an encrypted copy, checks it and atomically replaces the original; errors do not
@@ -864,9 +1006,8 @@ The public JFK fixture's provenance and checksum are in
 checksums are in `tools/fixtures/models.json`; weights stay in the ignored cache.
 
 `tools/test_mail_fixture.sh` runs the full JVM regression with a disposable real
-TLS mail server, preserving certificate/hostname checks. Current checkpoint: 521
-JVM tests (517 passed, four external AI-provider skips), 20 emulator tests with no
-skips, and seven browser checks.
+TLS mail server, preserving certificate/hostname checks. Current
+counts are in the status section above and DEVICE_FEASIBILITY.md.
 
 With existing development dependencies installed, Node 24 and Docker available,
 `tools/test_predevice_services.sh` creates a disposable tmpfs Postgres database,

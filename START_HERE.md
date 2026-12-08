@@ -1,12 +1,15 @@
 # Start HellFire Ass with Codex
 
-Current software baseline: version 0.12.0 (code 12), Room/backup schema 24 (2026-12-07).
+Current software baseline: version 0.12.0 (code 12), Room/backup schema 25 (2026-12-08).
+Latest host checks: Android unit 827 tests, 0 failures, 6 skipped; lint 0 errors. See the
+"2026-12-08 review fixes and features" checkpoint at the top of
+[DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for what is verified and what is NOT TESTED.
 The owner authorized all phases and keeps physical device testing for last.
 The owner-selected target is now a OnePlus 16, described as Snapdragon 8 Elite Gen 6;
 read actual firmware, ABI and CPU/accelerator capabilities from the connected phone.
 No physical-device, model-performance or live-account success is claimed.
 
-A media review found functional bugs missed by the 428-test integration pass.
+A media review found functional bugs missed by an earlier integration pass.
 The four interrupted fix branches were completed and verified sequentially:
 library/intelligence, players/sharing, drawer/backup, then sync/web. Consult the
 latest checkpoint in [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for each
@@ -16,8 +19,10 @@ playback, redaction, restore or sync worked end to end.
 The local web copy is installed under systemd at https://hellfire.local. Phone
 reachability and certificate trust remain separate device checks. Contacts use
 Android's local synced provider; person links are not sent to the web copy.
-Backups accept schema 8 and 10–23. QR decoding and a system-wide drawer overlay
-are not implemented; the drawer is in-app plus Android Share.
+Backups accept schema 8 and 10–25. QR codes in images are decoded on the device
+(bundled ML Kit, indexable text only; links are never opened). A system-wide drawer
+overlay is not implemented; the drawer is in-app plus Android Share. The web login page
+no longer says the site is read-only, because it can queue a few reversible requests.
 
 Read [README.md](README.md) for setup, [DECISIONS.md](DECISIONS.md) for implementation
 contracts, and [REDESIGN_SUMMARY.md](REDESIGN_SUMMARY.md) for manual UI checks.
