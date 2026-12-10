@@ -50,7 +50,7 @@ enum class MainTab(@androidx.annotation.StringRes val label: Int, val icon: Imag
 
 /** Screens pushed over the tabs: back arrow, no bottom bar. */
 enum class Screen {
-    Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, Performance, AskAccuracy, Guard,
+    Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, ServerSetup, Performance, AskAccuracy, Guard,
     Accounts, Budgets, Transaction, Source, Task, Message, MediaItem,
     Reports, ReportMoney, ReportCategory, ReportAccounts, ReportStatement, ReportCapture, FixSms, ReportTasks, ReportMessages, ReportMedia, ReportAi,
     Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy, References,

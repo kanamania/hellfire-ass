@@ -51,4 +51,66 @@
     <string name="shortcut_record">Record</string>
     <string name="shortcut_reminder">New reminder</string>
     <string name="shortcut_money">Money</string>
+    <string name="ui_server">Server</string>
+    <string name="ui_server_subtitle">Set up your own server from this phone, rotate tokens</string>
+    <string name="ui_server_intro">Sets up your own server over SSH from this phone: code from GitHub, services, HTTPS, and the secrets, which are made here. Nothing about the server is sent anywhere else.</string>
+    <string name="ui_server_setup_title">Set up server</string>
+    <string name="ui_server_host">Server host or IP address</string>
+    <string name="ui_server_port">SSH port</string>
+    <string name="ui_server_user">Server user</string>
+    <string name="ui_server_password">Server password (first connection only)</string>
+    <string name="ui_server_password_hint">Used once to install this app\'s SSH key. Not stored.</string>
+    <string name="ui_server_sudo">sudo password</string>
+    <string name="ui_server_sudo_hint">Asked every time and kept in memory only.</string>
+    <string name="ui_server_repo">Code repository (https)</string>
+    <string name="ui_server_repo_dir">Folder on the server</string>
+    <string name="ui_server_email">Email for Let\'s Encrypt (optional)</string>
+    <string name="ui_server_install_packages">Install packages (new server)</string>
+    <string name="ui_server_get_cert">Get an HTTPS certificate</string>
+    <string name="ui_server_whatsapp">Capture WhatsApp Web</string>
+    <string name="ui_server_telegram">Capture Telegram</string>
+    <string name="ui_server_api_id">Telegram API id</string>
+    <string name="ui_server_api_hash">Telegram API hash</string>
+    <string name="ui_server_web_password">Web site password (12 or more characters)</string>
+    <string name="ui_server_web_password_hint">Needed the first time. Leave empty on a re-run to keep the current password. Never stored on this phone.</string>
+    <string name="ui_server_web_password2">Repeat the web password</string>
+    <string name="ui_server_password_problem">The two passwords must match and have at least 12 characters.</string>
+    <string name="ui_server_regenerate">Make new secrets (relays must be paired again)</string>
+    <string name="ui_server_privacy">The first connection asks you to confirm the server\'s fingerprint. Running again is safe: existing secrets are kept.</string>
+    <string name="ui_server_run">Set up server</string>
+    <string name="ui_server_run_again">Run again</string>
+    <string name="ui_server_forget_key">Forget the pinned server fingerprint</string>
+    <string name="ui_server_progress">Progress</string>
+    <string name="ui_server_done">The server is set up and this phone is paired with it.</string>
+    <string name="ui_server_cancelled">Stopped.</string>
+    <string name="ui_server_failed">Set-up stopped: %1$s</string>
+    <string name="ui_server_trust_title">Trust this server?</string>
+    <string name="ui_server_trust_text">The server shows this fingerprint:
+
+%1$s
+
+Continue only if it matches your server (on the server: ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub). It is remembered, and a different one later is refused.</string>
+    <string name="ui_server_trust_yes">Trust and continue</string>
+    <string name="ui_server_step_connect">Connect</string>
+    <string name="ui_server_step_key">Install this app\'s SSH key</string>
+    <string name="ui_server_step_code">Get the code from GitHub</string>
+    <string name="ui_server_step_secrets">Create secrets on this phone</string>
+    <string name="ui_server_step_envfiles">Write settings to the server</string>
+    <string name="ui_server_step_packages">Install packages</string>
+    <string name="ui_server_step_node">Install Node.js</string>
+    <string name="ui_server_step_postgres">Set up the database</string>
+    <string name="ui_server_step_deps">Install dependencies</string>
+    <string name="ui_server_step_units">Install and start services</string>
+    <string name="ui_server_step_nginx">Set up the web server</string>
+    <string name="ui_server_step_cert">Get the HTTPS certificate</string>
+    <string name="ui_server_step_health">Health checks</string>
+    <string name="ui_server_step_pair">Pair this phone</string>
+    <string name="ui_server_rotate_title">Rotate tokens</string>
+    <string name="ui_server_rotate_note">Makes a new token on this phone, puts it on the server, restarts that service and checks it works before saving it here. If the check fails the old token is put back.</string>
+    <string name="ui_server_rotate_whatsapp">Rotate the WhatsApp relay token</string>
+    <string name="ui_server_rotate_telegram">Rotate the Telegram relay token</string>
+    <string name="ui_server_rotate_web">Rotate the web sync token</string>
+    <string name="ui_server_rotated">The token was replaced on the server and on this phone.</string>
+    <string name="ui_server_rolled_back">The server did not accept the new token, so the old one was restored. Nothing changed.</string>
+    <string name="ui_server_rollback_failed">The server did not accept the new token and the old one could not be restored. Check the server by hand.</string>
 </resources>

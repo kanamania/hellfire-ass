@@ -53,4 +53,66 @@
     <string name="shortcut_record">Rekodi</string>
     <string name="shortcut_reminder">Ukumbusho mpya</string>
     <string name="shortcut_money">Pesa</string>
+    <string name="ui_server">Seva</string>
+    <string name="ui_server_subtitle">Sanidi seva yako kutoka kwenye simu hii, badilisha tokeni</string>
+    <string name="ui_server_intro">Inasanidi seva yako mwenyewe kupitia SSH kutoka kwenye simu hii: msimbo kutoka GitHub, huduma, HTTPS, na siri, ambazo hutengenezwa hapa. Hakuna kuhusu seva kinachotumwa kwingine.</string>
+    <string name="ui_server_setup_title">Sanidi seva</string>
+    <string name="ui_server_host">Mwenyeji wa seva au anwani ya IP</string>
+    <string name="ui_server_port">Mlango wa SSH</string>
+    <string name="ui_server_user">Mtumiaji wa seva</string>
+    <string name="ui_server_password">Nenosiri la seva (muunganisho wa kwanza tu)</string>
+    <string name="ui_server_password_hint">Hutumika mara moja kusakinisha ufunguo wa SSH wa programu hii. Halihifadhiwi.</string>
+    <string name="ui_server_sudo">Nenosiri la sudo</string>
+    <string name="ui_server_sudo_hint">Huulizwa kila mara na hukaa kwenye kumbukumbu tu.</string>
+    <string name="ui_server_repo">Hazina ya msimbo (https)</string>
+    <string name="ui_server_repo_dir">Folda kwenye seva</string>
+    <string name="ui_server_email">Barua pepe ya Let\'s Encrypt (hiari)</string>
+    <string name="ui_server_install_packages">Sakinisha vifurushi (seva mpya)</string>
+    <string name="ui_server_get_cert">Pata cheti cha HTTPS</string>
+    <string name="ui_server_whatsapp">Nasa WhatsApp Web</string>
+    <string name="ui_server_telegram">Nasa Telegram</string>
+    <string name="ui_server_api_id">Kitambulisho cha API cha Telegram</string>
+    <string name="ui_server_api_hash">Hash ya API ya Telegram</string>
+    <string name="ui_server_web_password">Nenosiri la tovuti (herufi 12 au zaidi)</string>
+    <string name="ui_server_web_password_hint">Linahitajika mara ya kwanza. Acha wazi ukirudia ili kubaki na nenosiri la sasa. Halihifadhiwi kwenye simu hii.</string>
+    <string name="ui_server_web_password2">Rudia nenosiri la tovuti</string>
+    <string name="ui_server_password_problem">Manenosiri mawili lazima yalingane na yawe na herufi angalau 12.</string>
+    <string name="ui_server_regenerate">Tengeneza siri mpya (vituo lazima viunganishwe tena)</string>
+    <string name="ui_server_privacy">Muunganisho wa kwanza utakuomba uthibitishe alama ya vidole ya seva. Kuendesha tena ni salama: siri zilizopo zinabaki.</string>
+    <string name="ui_server_run">Sanidi seva</string>
+    <string name="ui_server_run_again">Endesha tena</string>
+    <string name="ui_server_forget_key">Sahau alama ya vidole ya seva iliyohifadhiwa</string>
+    <string name="ui_server_progress">Maendeleo</string>
+    <string name="ui_server_done">Seva imesanidiwa na simu hii imeunganishwa nayo.</string>
+    <string name="ui_server_cancelled">Imesimamishwa.</string>
+    <string name="ui_server_failed">Usanidi umesimama: %1$s</string>
+    <string name="ui_server_trust_title">Iamini seva hii?</string>
+    <string name="ui_server_trust_text">Seva inaonyesha alama hii ya vidole:
+
+%1$s
+
+Endelea tu ikiwa inalingana na seva yako (kwenye seva: ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub). Itakumbukwa, na tofauti baadaye itakataliwa.</string>
+    <string name="ui_server_trust_yes">Amini na uendelee</string>
+    <string name="ui_server_step_connect">Unganisha</string>
+    <string name="ui_server_step_key">Sakinisha ufunguo wa SSH wa programu hii</string>
+    <string name="ui_server_step_code">Pata msimbo kutoka GitHub</string>
+    <string name="ui_server_step_secrets">Tengeneza siri kwenye simu hii</string>
+    <string name="ui_server_step_envfiles">Andika mipangilio kwenye seva</string>
+    <string name="ui_server_step_packages">Sakinisha vifurushi</string>
+    <string name="ui_server_step_node">Sakinisha Node.js</string>
+    <string name="ui_server_step_postgres">Sanidi hifadhidata</string>
+    <string name="ui_server_step_deps">Sakinisha vitegemezi</string>
+    <string name="ui_server_step_units">Sakinisha na uanzishe huduma</string>
+    <string name="ui_server_step_nginx">Sanidi seva ya wavuti</string>
+    <string name="ui_server_step_cert">Pata cheti cha HTTPS</string>
+    <string name="ui_server_step_health">Ukaguzi wa afya</string>
+    <string name="ui_server_step_pair">Unganisha simu hii</string>
+    <string name="ui_server_rotate_title">Badilisha tokeni</string>
+    <string name="ui_server_rotate_note">Hutengeneza tokeni mpya kwenye simu hii, huiweka kwenye seva, huanzisha upya huduma hiyo na hukagua inafanya kazi kabla ya kuihifadhi hapa. Ukaguzi ukishindwa, tokeni ya zamani hurudishwa.</string>
+    <string name="ui_server_rotate_whatsapp">Badilisha tokeni ya kituo cha WhatsApp</string>
+    <string name="ui_server_rotate_telegram">Badilisha tokeni ya kituo cha Telegram</string>
+    <string name="ui_server_rotate_web">Badilisha tokeni ya usawazishaji wa wavuti</string>
+    <string name="ui_server_rotated">Tokeni imebadilishwa kwenye seva na kwenye simu hii.</string>
+    <string name="ui_server_rolled_back">Seva haikukubali tokeni mpya, kwa hiyo ya zamani imerudishwa. Hakuna kilichobadilika.</string>
+    <string name="ui_server_rollback_failed">Seva haikukubali tokeni mpya na ya zamani haikuweza kurudishwa. Angalia seva wewe mwenyewe.</string>
 </resources>
