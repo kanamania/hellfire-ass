@@ -43,6 +43,7 @@ fun MiniPlayerOverlay(modifier: Modifier = Modifier) {
     var dx by remember { mutableFloatStateOf(0f) }
     var dy by remember { mutableFloatStateOf(0f) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
+    var scrub by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(Unit) { controller = runCatching { PlaybackHub.controller(context) }.getOrNull() }
     Column(
         modifier.offset { IntOffset(dx.roundToInt(), dy.roundToInt()) }
@@ -61,8 +62,12 @@ fun MiniPlayerOverlay(modifier: Modifier = Modifier) {
         Text(title.ifBlank { stringResource(R.string.ui_player) }, style = Hf.type.cardTitle, color = Hf.colors.onSurface, maxLines = 1)
         val max = duration.coerceAtLeast(1).toFloat()
         Slider(
-            value = position.coerceIn(0, duration.coerceAtLeast(0)).toFloat().coerceIn(0f, max),
-            onValueChange = { controller?.seekTo(it.toLong()) },
+            value = scrub ?: position.coerceIn(0, duration.coerceAtLeast(0)).toFloat().coerceIn(0f, max),
+            onValueChange = { scrub = it },
+            onValueChangeFinished = {
+                scrub?.let { controller?.seekTo(it.toLong()) }
+                scrub = null
+            },
             valueRange = 0f..max,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
