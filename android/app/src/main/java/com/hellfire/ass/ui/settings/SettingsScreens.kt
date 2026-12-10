@@ -212,6 +212,7 @@ fun SettingsHub() {
             val webLast = WebSync.lastSuccess(app)
             ListRow(stringResource(R.string.ui_web_access), subtitle = if (!webAccess) "Off · read your data from a browser" else if (webLast == 0L) "On · not synced yet" else "On · synced ${Fmt.dayTime(webLast)}",
                 icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.WebAccess) })
+            ListRow(stringResource(R.string.ui_server), subtitle = stringResource(R.string.ui_server_subtitle), icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.ServerSetup) })
             ListRow(stringResource(R.string.ui_this_device), subtitle = "Android, assistant role, timezone", icon = HfIcons.Phone, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Device) })
         }
         Group("Library and status") {

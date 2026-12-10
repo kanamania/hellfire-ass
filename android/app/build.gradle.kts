@@ -11,6 +11,10 @@ val ownerSigning = Properties().apply {
     if (source.isFile) source.inputStream().use { load(it) }
 }
 
+val gitCommit: String = try {
+    providers.exec { commandLine("git", "rev-parse", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText.get().trim().takeIf { Regex("[0-9a-f]{40}").matches(it) } ?: ""
+} catch (e: Exception) { "" }
+
 android {
     namespace = "com.hellfire.ass"
     compileSdk = 37
@@ -24,6 +28,8 @@ android {
         versionName = "0.13.0"
         testInstrumentationRunner = "com.hellfire.ass.PredeviceRunner"
         buildConfigField("boolean", "EMULATOR_BUILD", "false")
+        // The commit this build came from; the server setup checks the same code out. Empty without git.
+        buildConfigField("String", "GIT_COMMIT", "\"${gitCommit}\"")
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     signingConfigs {
@@ -117,6 +123,7 @@ dependencies {
     implementation(libs.mediapipe.text)
     implementation(libs.onnxruntime)
     implementation(libs.sqlcipher)
+    implementation(libs.jsch)
     implementation(libs.android.mail)
     implementation(libs.android.activation)
     implementation(libs.work.runtime)

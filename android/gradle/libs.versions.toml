@@ -25,6 +25,7 @@ image-labeling = { module = "com.google.mlkit:image-labeling", version = "17.0.9
 barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version = "17.3.0" }
 mediapipe-text = { module = "com.google.mediapipe:tasks-text", version = "0.10.26" }
 onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime-android", version = "1.31.1" }
+jsch = { module = "com.github.mwiede:jsch", version = "2.28.9" }
 sqlcipher = { module = "net.zetetic:sqlcipher-android", version = "4.20.0" }
 android-mail = { module = "com.sun.mail:android-mail", version = "1.6.8" }
 android-activation = { module = "com.sun.mail:android-activation", version = "1.6.8" }
