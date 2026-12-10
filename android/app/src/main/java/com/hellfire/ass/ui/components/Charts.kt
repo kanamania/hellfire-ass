@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.components
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -209,7 +213,7 @@ fun PieChart(items: List<Pair<String, Long>>, format: (Long) -> String, modifier
             if (centerLabel != null) Text(centerLabel, style = Hf.type.figure.copy(fontSize = 15.sp), color = Hf.colors.onSurface, textAlign = TextAlign.Center)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (slices.isEmpty()) Text("Nothing in this range", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+            if (slices.isEmpty()) Text(stringResource(R.string.ui_nothing_in_this_range), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
             slices.forEachIndexed { i, (name, v) ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 28.dp).then(if (onClick != null && name != "Other") Modifier.clip(RoundedCornerShape(6.dp)).clickableRow { onClick(name) } else Modifier),

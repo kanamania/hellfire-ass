@@ -161,10 +161,10 @@ fun HellFireRoot(app: HellFireApp, permissions: PermissionStatus, actions: Permi
         if (storage != "READY") {
             Surface(Modifier.fillMaxSize(), color = Hf.colors.background) {
                 Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("HellFire Ass", style = Hf.type.screenTitle, color = Hf.colors.onSurface)
+                    Text(stringResource(R.string.app_name), style = Hf.type.screenTitle, color = Hf.colors.onSurface)
                     Text(if (storage == "STARTING") "Opening encrypted local storage…" else "Encrypted storage is unavailable. Check free storage and device unlock/key availability. Existing files have been retained; no plaintext fallback or automatic reset was used.",
                         style = Hf.type.body, color = Hf.colors.onSurface)
-                    if (storage != "STARTING") PrimaryButton("Retry local storage", { app.initializeStorage() })
+                    if (storage != "STARTING") PrimaryButton(stringResource(R.string.ui_retry_local_storage), { app.initializeStorage() })
                 }
             }
             return@HellFireTheme

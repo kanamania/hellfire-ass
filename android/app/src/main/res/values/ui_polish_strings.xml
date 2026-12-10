@@ -1,0 +1,745 @@
+<resources>
+    <string name="ui_record_a_conversation" formatted="false">Record a conversation</string>
+    <string name="ui_visible_recording_encrypted_on_this" formatted="false">Visible recording, encrypted on this phone, up to 30 minutes. A notification shows while it runs. People and places you excluded in Settings › Recordings are checked before it starts.</string>
+    <string name="ui_open_hellfire" formatted="false">Open HellFire</string>
+    <string name="ui_start_recording" formatted="false">Start recording</string>
+    <string name="ui_for_your_own_device_once_armed_guard" formatted="false">For your own device. Once armed, guard triggers can capture location and front/back photos and upload them to your relay without another prompt. Android indicators and this guard\'s notification stay visible.</string>
+    <string name="ui_grant_camera_location_and_phone_access" formatted="false">Grant camera, location and phone access</string>
+    <string name="ui_background_location_and_notification" formatted="false">Background location and notification settings</string>
+    <string name="ui_first_allow_precise_location_in" formatted="false">First allow precise location. In Android app permissions, choose Location → Allow all the time for location-only boot recovery. Camera recovery always needs a tap on stock Android.</string>
+    <string name="ui_enable_device_admin_unlock_alerts" formatted="false">Enable Device Admin unlock alerts</string>
+    <string name="ui_request_battery_optimization_exemption" formatted="false">Request battery optimization exemption</string>
+    <string name="ui_relay_origin_is_fixed_until" formatted="false">Relay origin is fixed until cancellation is acknowledged. You can repair its token/key below.</string>
+    <string name="ui_save_guard_relay" formatted="false">Save guard relay</string>
+    <string name="ui_arm_with_biometric" formatted="false">Arm with biometric</string>
+    <string name="ui_resume_camera_with_biometric" formatted="false">Resume camera with biometric</string>
+    <string name="ui_run_a_guard_trigger_now" formatted="false">Run a guard trigger now</string>
+    <string name="ui_disarm_with_biometric" formatted="false">Disarm with biometric</string>
+    <string name="ui_relay_disarm_is_pending_re_arming" formatted="false">Relay disarm is pending. Re-arming waits for its acknowledgment. Connect to the network and check relay configuration.</string>
+    <string name="ui_device_owner_blocks_uninstalling" formatted="false">Device Owner blocks uninstalling HellFire and safe boot while armed. Removing it restores those settings; setting it up again needs a computer.</string>
+    <string name="ui_remove_device_owner_with_biometric" formatted="false">Remove Device Owner with biometric</string>
+    <string name="ui_no_evidence_captured" formatted="false">No evidence captured.</string>
+    <string name="ui_local_encrypted_evidence_has_a_50_mib" formatted="false">Local encrypted evidence has a 50 MiB cap. Full storage pauses new capture; heartbeats continue. Hardware power-off cannot be blocked. A server alert means a missed check-in, not confirmed theft.</string>
+    <string name="ui_read_selected_image_offline" formatted="false">Read selected image offline</string>
+    <string name="ui_local_ai" formatted="false">Local AI</string>
+    <string name="ui_capture_ledger_calculations_and" formatted="false">Capture, ledger calculations and reminders do not require a model. Model output is untrusted text and cannot execute actions.</string>
+    <string name="ui_use_my_own_litertlm_model_instead" formatted="false">Use my own .litertlm model instead</string>
+    <string name="ui_local_question_or_extraction_prompt" formatted="false">Local question or extraction prompt</string>
+    <string name="ui_remove_language_model" formatted="false">Remove language model</string>
+    <string name="ui_import_a_mediapipe_text_embedder" formatted="false">Import a MediaPipe text-embedder .tflite model (for example Universal Sentence Encoder) to add meaning-based matches to assistant search. Vectors stay in the encrypted database, skip security-sensitive sources and are rebuilt rather than backed up. Requires an arm64-v8a device.</string>
+    <string name="ui_automatic_indexing_waits_for_charging" formatted="false">Automatic indexing waits for charging and adequate battery. Use Index now to index on battery; new sources remain available to literal search.</string>
+    <string name="ui_import_embedding_model" formatted="false">Import embedding model</string>
+    <string name="ui_index_now_up_to_2_000_sources" formatted="false">Index now (up to 2,000 sources)</string>
+    <string name="ui_remove_embedding_model_and_index" formatted="false">Remove embedding model and index</string>
+    <string name="ui_evaluate_this_embedding_model" formatted="false">Evaluate this embedding model · bilingual synthetic corpus</string>
+    <string name="ui_this_runs_real_inference_on_the" formatted="false">This runs real inference on the imported model. Synthetic retrieval scores are not owner-corpus accuracy or phone battery measurements. Compare model hashes and language-specific results before choosing a model.</string>
+    <string name="ui_preview_a_cloud_request" formatted="false">Preview a cloud request</string>
+    <string name="ui_this_is_a_one_request_exception_for" formatted="false">This is a one-request exception for the source and category shown here. Automatic capture stays local. Redaction removes security content, emails and long numbers; names and sensitive prose may remain. Your provider can receive and retain this text and may charge for it.</string>
+    <string name="ui_cloud_ai_is_off_or_no_cloud_model_is" formatted="false">Cloud AI is off or no cloud model is configured. Nothing will be uploaded.</string>
+    <string name="ui_open_cloud_ai_settings" formatted="false">Open cloud AI settings</string>
+    <string name="ui_selected_source_ncategory_ntext">Selected source: %1$s\nCategory: %2$s\nText excerpt: up to the first 6,000 characters. Originals and other sources are excluded.</string>
+    <string name="ui_exact_request_text" formatted="false">Exact request text</string>
+    <string name="ui_allow_for_this_selected_source_and">Allow %1$s for this selected source and this request only</string>
+    <string name="ui_approve_and_send_this_request" formatted="false">Approve and send this request</string>
+    <string name="ui_choose_a_model_and_enter_a_question_of" formatted="false">Choose a model and enter a question of up to 1,500 characters to prepare a preview.</string>
+    <string name="ui_cancel_request" formatted="false">Cancel request</string>
+    <string name="ui_mb_n">%1$s · %2$s · %3$s MB\n%4$s</string>
+    <string name="ui_sha_256_nrevision">SHA-256: %1$s\nRevision: %2$s</string>
+    <string name="ui_gemma_4_e2b_installed_revision_sha_256">Gemma 4 E2B installed revision: %1$s · SHA-256 %2$s</string>
+    <string name="ui_allow_cloud_ai" formatted="false">Allow cloud AI</string>
+    <string name="ui_for_text_you_submit_in_ask_or_a" formatted="false">For text you submit in Ask, or a selected source after its separate one-request preview and approval</string>
+    <string name="ui_automatic_capture_and_reasoning_over" formatted="false">Automatic capture and reasoning over saved sources stay local. A source-page cloud question needs a separate preview naming the source, category and destination, followed by approval for that request. Security content cannot be included. Emails and long numbers are redacted; names and other sensitive prose may remain.</string>
+    <string name="ui_usd_of_estimated_or_reserved">%1$s · USD %2$s of %3$s estimated or reserved</string>
+    <string name="ui_save_spending_cap" formatted="false">Save spending cap</string>
+    <string name="ui_set_input_and_output_prices_per_model" formatted="false">Set input and output prices per model before cloud use. Estimates use your prices and a cautious input reservation. Errors and cancellations keep the reservation. Your provider\'s bill is the real figure.</string>
+    <string name="ui_the_first_entry_is_preferred_later" formatted="false">The first entry is preferred; later entries are tried once in order when a provider is limited, down, unsupported, off or over budget. The offline test can be a fallback for basic chat only.</string>
+    <string name="ui_up" formatted="false">Up</string>
+    <string name="ui_no_requests_yet" formatted="false">No requests yet.</string>
+    <string name="ui_requests_in_out_tokens_usd">%1$s · %2$s requests · %3$s in / %4$s out tokens · USD %5$s</string>
+    <string name="ui_records_hold_task_time_provider_model" formatted="false">Records hold task, time, provider, model, result and usage only. Prompts, answers and keys are never stored. Full history is in Reports › AI usage.</string>
+    <string name="ui_cancel_operation" formatted="false">Cancel operation</string>
+    <string name="ui_official_api_keys_only_no_account_sign" formatted="false">Official API keys only. No account sign-in or proxy exists. The on-device provider is the deterministic offline test, not a loaded language model. Only text is exchanged; tools, images and streaming are not supported.</string>
+    <string name="ui_enable">Enable %1$s</string>
+    <string name="ui_enable_2">Enable %1$s</string>
+    <string name="ui_api_key_blank_keeps_saved_key" formatted="false">API key (blank keeps saved key)</string>
+    <string name="ui_delete_saved_api_key_on_save" formatted="false">Delete saved API key on save</string>
+    <string name="ui_delete_saved_api_key_on_save_2" formatted="false">Delete saved API key on save</string>
+    <string name="ui_default_model_id" formatted="false">Default model ID</string>
+    <string name="ui_input_usd_per_million_tokens" formatted="false">Input USD per million tokens</string>
+    <string name="ui_output_usd_per_million_tokens" formatted="false">Output USD per million tokens</string>
+    <string name="ui_use_the_highest_applicable_uncached" formatted="false">Use the highest applicable uncached/context/tier prices. Leave both blank to block generation for this model. Prices are not fetched automatically.</string>
+    <string name="ui_save_provider" formatted="false">Save provider</string>
+    <string name="ui_test_saved_connection_and_discover" formatted="false">Test saved connection and discover models</string>
+    <string name="ui_save_changes_before_testing_discovery" formatted="false">Save changes before testing. Discovery verifies credentials and model listing; it does not incur a generation request or prove inference permissions.</string>
+    <string name="ui_local_counters_refresh_on_request" formatted="false">Local counters refresh on request. Stage times include failed attempts; completion counters end in _ok. These are not controlled device benchmarks.</string>
+    <string name="ui_no_samples_yet_open_the_app_run_a" formatted="false">No samples yet. Open the app, run a search, or start a benchmark.</string>
+    <string name="ui_cached_heavy_runtimes">Cached heavy runtimes: %1$s</string>
+    <string name="ui_waiting">Waiting: %1$s</string>
+    <string name="ui_n_p50_p95_ms">%1$s: n=%2$s p50=%3$s p95=%4$s ms</string>
+    <string name="ui_refresh_counters" formatted="false">Refresh counters</string>
+    <string name="ui_use_the_benchmark_module_for_startup" formatted="false">Use the benchmark module for startup/frame timing and Baseline Profile collection. No generated app profile or OnePlus 16 measurements are installed yet. Battery, thermals and codecs need the DEVICE_FEASIBILITY.md protocol.</string>
+    <string name="ui_web_sync_stays_uncompressed_the_server" formatted="false">Web sync stays uncompressed. The server does not advertise gzip, so compressing requests would break sync.</string>
+    <string name="ui_a_backup_includes_registered_originals" formatted="false">A backup includes registered originals. Archives are streamed with bounded memory, up to 500 GiB of originals; free storage and destination limits still apply.</string>
+    <string name="ui_incremental_archives_omit_originals" formatted="false">Incremental archives omit originals already verified in a retained backup. Keep those older archives; to restore, select the incremental archive together with them. A full export is one file and restores alone.</string>
+    <string name="ui_restore_selected_items" formatted="false">Restore selected items…</string>
+    <string name="ui_working_with_encrypted_storage_keep" formatted="false">Working with encrypted storage. Keep this screen open until finished.</string>
+    <string name="ui_selected_items_are_added_to_this_phone" formatted="false">Selected items are added to this phone with their bookmarks, categories, transcripts, scenes and drawer records. Existing items are kept. Choose by kind, collection or item.</string>
+    <string name="ui_kinds" formatted="false">Kinds</string>
+    <string name="ui_items_newest">Items (newest %1$s)</string>
+    <string name="ui_item_s_have_no_original_in_this">%1$s item(s) have no original in this archive and cannot be restored selectively.</string>
+    <string name="ui_restore_selected" formatted="false">Restore selected</string>
+    <string name="ui_enter_the_backup_passphrase_above_to" formatted="false">Enter the backup passphrase above to restore.</string>
+    <string name="ui_portable_backups_include_source_events" formatted="false">Portable backups include source events, finance, tasks, messages and drafts, memory, transcripts, library records and managed originals. The archive is encrypted with your passphrase. The passphrase and derived key are not stored in the archive or beside it. Restore re-encrypts originals with this phone\'s key. An incremental archive restores only together with the older archives it omitted.</string>
+    <string name="ui_account_passwords_and_tokens_android" formatted="false">Account passwords and tokens, Android permissions, the gateway private key, model weights, folder grants and microphone test samples are left out. Restore needs an empty database. It clears stale send approvals and marks interrupted sends unconfirmed.</string>
+    <string name="ui_choose_any_android_document" formatted="false">Choose any Android document destination you trust. Manual export is separate from the daily Google Drive option above. Stop recording before export; turn off notification and SMS capture and disconnect mail and gateway accounts before restore.</string>
+    <string name="ui_loading_storage" formatted="false">Loading storage…</string>
+    <string name="ui_local_originals_stay_on_this_phone" formatted="false">Local originals stay on this phone. Remote availability is the last confirmed Drive upload, not a live quota from Google. Thumbnails are referenced by scenes and bookmarks and are not cleared.</string>
+    <string name="ui_clear_unused_thumbnails" formatted="false">Clear unused thumbnails</string>
+    <string name="ui_backup_history_on_this_phone_keeps_the">Backup history on this phone keeps the newest %1$s archive records%2$s. Older records are forgotten, so the next incremental export includes those originals again.</string>
+    <string name="ui_archives_you_exported_to_a_folder_or" formatted="false">Archives you exported to a folder or drive are your files: HellFire cannot delete them. Google Drive archives this app created are pruned by the Drive setting below.</string>
+    <string name="ui_every_managed_original_has_a_verified" formatted="false">Every managed original has a verified backup of its current hash, or there are no managed originals.</string>
+    <string name="ui_an_item_is_backed_up_only_after_its" formatted="false">An item is backed up only after its bytes were written and the archive was re-read and hash-checked. A blocked item is listed with a reason and is not marked backed up.</string>
+    <string name="ui_loading_status" formatted="false">Loading status…</string>
+    <string name="ui_file_present_means_the_model_file_is" formatted="false">File present means the model file is on disk. It does not mean the model was loaded or timed on this device.</string>
+    <string name="ui_no_recorded_errors" formatted="false">No recorded errors.</string>
+    <string name="ui_reindex_unindexed_items">Reindex %1$s unindexed items</string>
+    <string name="ui_daily_google_drive_backup" formatted="false">Daily Google Drive backup</string>
+    <string name="ui_after_you_enable_backups_hellfire" formatted="false">After you enable backups, HellFire uploads an encrypted archive about every 24 hours over unmetered Wi-Fi, with sufficient battery and storage. Android/ColorOS may delay jobs. Backup now uses the same conditions. Registered originals are included and every archive is complete, so each one counts against your Drive storage. An item is marked backed up only after Google Drive confirms the uploaded archive\'s size and checksum.</string>
+    <string name="ui_keep_the_newest_backups_on_drive" formatted="false">Keep the newest backups on Drive</string>
+    <string name="ui_the_backup_passphrase_is_saved" formatted="false">The backup passphrase is saved encrypted on this device for unattended backup. Keep a separate copy: a replacement phone needs it to restore. Google never receives it. Account credentials, app lock settings and model weights are excluded from the archive.</string>
+    <string name="ui_google_account">Google account: %1$s</string>
+    <string name="ui_connect_reconnect_google_drive" formatted="false">Connect / reconnect Google Drive…</string>
+    <string name="ui_drive_backup_restore_passphrase_12" formatted="false">Drive backup / restore passphrase · 12–1024 characters</string>
+    <string name="ui_enable_daily_encrypted_backups" formatted="false">Enable daily encrypted backups</string>
+    <string name="ui_back_up_now" formatted="false">Back up now</string>
+    <string name="ui_disable_daily_backups" formatted="false">Disable daily backups</string>
+    <string name="ui_find_google_drive_backups_to_restore" formatted="false">Find Google Drive backups to restore</string>
+    <string name="ui_restore_needs_an_empty_installation" formatted="false">Restore needs an empty installation. Disable SMS/notification capture and disconnect mail/gateway accounts first. Connect the same Google account and enter the backup’s original passphrase. Reconnect permissions and accounts after restore.</string>
+    <string name="ui_n_mib">%1$s\n%2$s · %3$s MiB</string>
+    <string name="ui_restore">Restore %1$s…</string>
+    <string name="ui_restore_google_drive_backup" formatted="false">Restore Google Drive backup?</string>
+    <string name="ui_restore_using_the_entered_passphrase">Restore %1$s using the entered passphrase? Existing local data is never overwritten. Keep this screen open until finished.</string>
+    <string name="ui_download_and_restore" formatted="false">Download and restore</string>
+    <string name="ui_preview_cloud_question" formatted="false">Preview cloud question…</string>
+    <string name="ui_records_up_to_60_seconds_of_mono_pcm" formatted="false">Records up to 60 seconds of mono PCM audio, encrypted directly on this device. Start only when everyone involved is aware. Samples remain until you delete them.</string>
+    <string name="ui_allow_recording_permissions" formatted="false">Allow recording permissions</string>
+    <string name="ui_start_60_second_recording" formatted="false">Start 60-second recording</string>
+    <string name="ui_stop_recording" formatted="false">Stop recording</string>
+    <string name="ui_recording_notification_settings" formatted="false">Recording notification settings</string>
+    <string name="ui_encrypted_samples_retained">%1$s encrypted samples retained</string>
+    <string name="ui_sample">Sample · %1$s</string>
+    <string name="ui_play_sample" formatted="false">Play sample</string>
+    <string name="ui_delete_sample" formatted="false">Delete sample</string>
+    <string name="ui_retry_local_storage" formatted="false">Retry local storage</string>
+    <string name="ui_this_screen_is_not_available_yet" formatted="false">This screen is not available yet.</string>
+    <string name="ui_models_and_import_settings" formatted="false">Models and import settings</string>
+    <string name="ui_originals_remain_encrypted_locally" formatted="false">Originals remain encrypted locally until you delete them. Import uses Android’s file picker; inaccessible call recordings need sharing/export from the dialer.</string>
+    <string name="ui_import_whisper_cpp_ggml_model" formatted="false">Import whisper.cpp GGML model</string>
+    <string name="ui_authorize_call_recordings_folder" formatted="false">Authorize call-recordings folder…</string>
+    <string name="ui_disable_folder_import" formatted="false">Disable folder import</string>
+    <string name="ui_use_a_multilingual_model_for_english" formatted="false">Use a multilingual model for English/Kiswahili. No weights are included or downloaded. Speaker identity stays UNKNOWN until labelled automatically or corrected manually.</string>
+    <string name="ui_speaker_separation_experimental" formatted="false">Speaker separation (experimental)</string>
+    <string name="ui_import_an_onnx_speaker_embedding_model" formatted="false">Import an ONNX speaker-embedding model that takes 80-bin filterbank input (for example WeSpeaker or 3D-Speaker). Transcript segments are grouped by voice as AUTO SPEAKER n; an enrolled owner voice may be marked AUTO OWNER?, and names heard in the conversation (introductions or direct address) are added as placeholders like AUTO SPEAKER 2 · Juma? when evidence is strong enough. Labels are unverified guesses and never replace your manual labels.</string>
+    <string name="ui_import_speaker_model_onnx" formatted="false">Import speaker model (.onnx)</string>
+    <string name="ui_enroll_my_voice_from_latest_test" formatted="false">Enroll my voice from latest test sample</string>
+    <string name="ui_remove_speaker_model_and_enrollment" formatted="false">Remove speaker model and enrollment</string>
+    <string name="ui_speech_activity_detection" formatted="false">Speech activity detection</string>
+    <string name="ui_import_learned_vad_onnx" formatted="false">Import learned VAD (.onnx)</string>
+    <string name="ui_remove_learned_vad" formatted="false">Remove learned VAD</string>
+    <string name="ui_analyze_while_charging" formatted="false">Analyze while charging</string>
+    <string name="ui_analysis_waits_for_sufficient_battery" formatted="false">Analysis waits for sufficient battery and acceptable thermals. Audio uses two-minute batches; PDF uses five-page batches. Video OCR samples up to twenty keyframes.</string>
+    <string name="ui_people_excluded_from_recording_comma" formatted="false">People excluded from recording · comma-separated</string>
+    <string name="ui_places_excluded_from_recording_comma" formatted="false">Places excluded from recording · comma-separated</string>
+    <string name="ui_save_recording_exclusions" formatted="false">Save recording exclusions</string>
+    <string name="ui_people_in_this_session_owner_supplied" formatted="false">People in this session (owner supplied)</string>
+    <string name="ui_current_place_owner_supplied" formatted="false">Current place (owner supplied)</string>
+    <string name="ui_exclusions_check_the_names_place_you" formatted="false">Exclusions check the names/place you enter. No automatic identity/location recognition is claimed. Save changes before starting, and stop if an excluded person joins.</string>
+    <string name="ui_everyone_present_is_aware_this_session" formatted="false">Everyone present is aware; this session is appropriate to record.</string>
+    <string name="ui_visible_owner_started_recording_capped" formatted="false">Visible, owner-started recording, capped at 30 minutes. Experimental energy-based speech intervals include preceding audio. The whole session is retained. Keep monitoring off for excluded people or places.</string>
+    <string name="ui_allow_recording_permissions_2" formatted="false">Allow recording permissions</string>
+    <string name="ui_start_visible_monitoring" formatted="false">Start visible monitoring</string>
+    <string name="ui_monitoring_never_restarts" formatted="false">Monitoring never restarts automatically after boot or interruption.</string>
+    <string name="ui_originals_kept_encrypted">%1$s originals kept encrypted</string>
+    <string name="ui_show_more_originals" formatted="false">Show more originals</string>
+    <string name="ui_kib">%1$s · %2$s KiB · %3$s</string>
+    <string name="ui_source_sha_256">Source %1$s · SHA-256 %2$s</string>
+    <string name="ui_recorded_date_eat_yyyy_mm_dd_hh_mm" formatted="false">Recorded date EAT: yyyy-MM-dd HH:mm (optional)</string>
+    <string name="ui_set_the_original_date_before_analysis" formatted="false">Set the original date before analysis to resolve relative commitments correctly. Imported dates otherwise stay unknown.</string>
+    <string name="ui_save_name_date" formatted="false">Save name/date</string>
+    <string name="ui_play_original_audio" formatted="false">Play original audio</string>
+    <string name="ui_summary">Summary · %1$s</string>
+    <string name="ui_label_speakers_automatically" formatted="false">Label speakers automatically (experimental)</string>
+    <string name="ui_s_s">%1$ss–%2$ss · %3$s</string>
+    <string name="ui_show_more_segments" formatted="false">Show more segments</string>
+    <string name="ui_delete_2">Delete %1$s?</string>
+    <string name="ui_deletes_original_transcript_summary" formatted="false">Deletes original, transcript, summary and speech intervals. Source snapshots and linked finance/tasks remain as evidence. Export first if needed.</string>
+    <string name="ui_delete_media" formatted="false">Delete media</string>
+    <string name="ui_shared_file_s_originals_will_be">%1$s shared file(s). Originals will be encrypted on this phone; local analysis may wait for charging.</string>
+    <string name="ui_the_memory_note_keeps_the_first_4_000" formatted="false">The memory note keeps the first 4,000 characters; the shared source retains up to 60,000.</string>
+    <string name="ui_open_story" formatted="false">Open story</string>
+    <string name="ui_left_reviewed_this_visit">%1$s left · %2$s reviewed this visit</string>
+    <string name="ui_suggested">Suggested: %1$s</string>
+    <string name="ui_to">To %1$s</string>
+    <string name="ui_anything_you_spent_in_cash_and_have">Anything you spent in cash and have not logged? %1$s daily check-in(s) are still open.</string>
+    <string name="ui_applies_to_the_payments_listed_below">Applies to the %1$s payments listed below. Amounts, dates and evidence stay unchanged. Each payment still needs confirmation.</string>
+    <string name="ui_showing_the_first_50_the_suggestions">Showing the first 50; the suggestions apply to all %1$s pending payments.</string>
+    <string name="ui_apply_suggestions_to_payments">Apply suggestions to %1$s payments</string>
+    <string name="ui_set_balance" formatted="false">Set balance</string>
+    <string name="ui_now_in_your_ledger">%1$s · now %2$s in your ledger</string>
+    <string name="ui_hellfire_adds_one_confirmed_balance" formatted="false">HellFire adds one confirmed balance entry for the difference. It changes this account\'s balance but never counts as income or spending, and you can reverse it later.</string>
+    <string name="ui_review_balance" formatted="false">Review balance</string>
+    <string name="ui_add_account" formatted="false">Add account</string>
+    <string name="ui_post_trusted_payments_without_asking" formatted="false">Post trusted payments without asking</string>
+    <string name="ui_set_balance_2" formatted="false">Set balance</string>
+    <string name="ui_balances_come_from_confirmed_ledger" formatted="false">Balances come from confirmed ledger entries only. An opening balance needs its own evidence and review.</string>
+    <string name="ui_compare_evidence_before_adjusting" formatted="false">Compare evidence before adjusting</string>
+    <string name="ui_monthly_budgets" formatted="false">Monthly budgets</string>
+    <string name="ui_limits_per_category_for_the_budget" formatted="false">Limits per category for the Budget widget</string>
+    <string name="ui_this_transaction_is_no_longer" formatted="false">This transaction is no longer available.</string>
+    <string name="ui_save_person" formatted="false">Save person</string>
+    <string name="ui_open_person" formatted="false">Open person</string>
+    <string name="ui_full_source" formatted="false">Full source</string>
+    <string name="ui_record_as_debt" formatted="false">Record as debt</string>
+    <string name="ui_correct_with_a_reversal" formatted="false">Correct with a reversal</string>
+    <string name="ui_amount_date_and_account_come_from_the" formatted="false">Amount, date and account come from the confirmed entry. The source message is kept as proof and is never edited.</string>
+    <string name="ui_only_the_label_changes_the_amount" formatted="false">Only the label changes. The amount, account and balances stay the same.</string>
+    <string name="ui_send_reply" formatted="false">Send reply</string>
+    <string name="ui_uses_s_own_reply_button_so_it_works">Uses %1$s\'s own reply button, so it works only while that notification is still showing.</string>
+    <string name="ui_this_source_record_is_no_longer" formatted="false">This source record is no longer available.</string>
+    <string name="ui_show_raw_record" formatted="false">Show raw record</string>
+    <string name="ui_delete_this_record" formatted="false">Delete this record</string>
+    <string name="ui_captured_records_are_read_only" formatted="false">Captured records are read-only evidence. Nothing here can be edited.</string>
+    <string name="ui_set_a_monthly_limit_for_any_category" formatted="false">Set a monthly limit for any category. Spending counts confirmed payments only. Pick the category the Budget widget shows in Settings › Home screen widgets.</string>
+    <string name="ui_copy_last_month_s_limits" formatted="false">Copy last month\'s limits</string>
+    <string name="ui_add_account_2" formatted="false">Add account</string>
+    <string name="ui_pending_or_unassigned_payments_may">%1$s pending or unassigned payments may explain the difference. Confirm genuine payments first. Check missing income, cash withdrawals, fees and transfers; a balance difference does not prove which transaction is missing.</string>
+    <string name="ui_fee">%1$s · %2$s + fee %3$s · %4$s</string>
+    <string name="ui_tzs">%1$s · TZS %2$s</string>
+    <string name="ui_no_reference_in_this_message_so" formatted="false">No reference in this message, so duplicates from other sources can\'t be detected automatically.</string>
+    <string name="ui_why_suggested_a_payment_parser">Why suggested: a payment parser recognized %1$s %2$s wording and kept this source for review. Parsed fields can be wrong.</string>
+    <string name="ui_sender_merchant_key">Sender/merchant key: %1$s</string>
+    <string name="ui_confirm_post_tzs">Confirm · post TZS %1$s</string>
+    <string name="ui_lipa_namba">Lipa namba %1$s</string>
+    <string name="ui_future_payments_to_this_number_use" formatted="false">Future payments to this number use this name and category. You still confirm each payment.</string>
+    <string name="ui_write_each_item_as_a_description_and" formatted="false">Write each item as a description and an amount: 15000, 15,000 or elfu tatu. Separate items with na or ;</string>
+    <string name="ui_i_reviewed">I reviewed %1$s</string>
+    <string name="ui_check">Check %1$s</string>
+    <string name="ui_look_over_the_payments_below_name" formatted="false">Look over the payments below, name unknown merchants and add any cash you spent. Skipped days stay here.</string>
+    <string name="ui_add" formatted="false">+ Add</string>
+    <string name="ui_account_2" formatted="false">account</string>
+    <string name="ui_the_local_model_proposes_one_candidate" formatted="false">The local model proposes one candidate. It goes to Money › To confirm; nothing is posted until you confirm it.</string>
+    <string name="ui_choose_date">Choose date: %1$s</string>
+    <string name="ui_choose_time_east_africa_time">Choose time: %1$s East Africa Time</string>
+    <string name="ui_allow_contacts_to_find_people_already" formatted="false">Allow contacts to find people already synced on this phone, including Google contacts. Only the person you pick is saved, with their numbers and emails to join your messages.</string>
+    <string name="ui_if_access_is_denied_type_a_name_to" formatted="false">If access is denied, type a name. To allow it later: App settings › Permissions › Contacts.</string>
+    <string name="ui_contacts" formatted="false">Contacts</string>
+    <string name="ui_contacts_access_is_requested_only_when" formatted="false">Contacts access is requested only when you open a contact picker. You can always type a name. Manage access in App settings › Permissions › Contacts.</string>
+    <string name="ui_send" formatted="false">Send</string>
+    <string name="ui_speak" formatted="false">Speak</string>
+    <string name="ui_nothing_in_this_range" formatted="false">Nothing in this range</string>
+    <string name="ui_at_ms">At %1$s ms</string>
+    <string name="ui_no_analysis_jobs_use_media" formatted="false">No analysis jobs. Use Media intelligence settings to queue the library.</string>
+    <string name="ui_progress_attempts">Progress %1$s · attempts %2$s</string>
+    <string name="ui_request_media_read" formatted="false">Request media read</string>
+    <string name="ui_prefer_idle_device" formatted="false">Prefer idle device</string>
+    <string name="ui_pause_when_warm" formatted="false">Pause when warm</string>
+    <string name="ui_pause_when_storage_is_low" formatted="false">Pause when storage is low</string>
+    <string name="ui_wi_fi_for_network_transfers" formatted="false">Wi-Fi for network transfers</string>
+    <string name="ui_local_analysis_does_not_use_the" formatted="false">Local analysis does not use the network, so this does not block it.</string>
+    <string name="ui_transcribe_audio" formatted="false">Transcribe audio</string>
+    <string name="ui_minimum_battery">Minimum battery %1$s%%</string>
+    <string name="ui_jobs_per_run">Jobs per run %1$s</string>
+    <string name="ui_language_speech_embeddings">Language: %1$s. Speech: %2$s. Embeddings: %3$s.</string>
+    <string name="ui_adult_labels_are_uncertain_and_never" formatted="false">Adult labels are uncertain and never treated as verified. No age, consent, or identity is inferred. Nothing is downloaded automatically.</string>
+    <string name="ui_open_on_device_models" formatted="false">Open on-device models</string>
+    <string name="ui_import_adult_classifier" formatted="false">Import adult classifier</string>
+    <string name="ui_import_classifier_labels" formatted="false">Import classifier labels</string>
+    <string name="ui_genre_name" formatted="false">Genre name</string>
+    <string name="ui_add_genre" formatted="false">Add genre</string>
+    <string name="ui_genres_are_matched_to_container_tags" formatted="false">Genres are matched to container tags only. Song recognition is not implemented.</string>
+    <string name="ui_no_categories_yet" formatted="false">No categories yet.</string>
+    <string name="ui_next_policy" formatted="false">Next policy</string>
+    <string name="ui_reanalyse_with_installed_models" formatted="false">Reanalyse with installed models</string>
+    <string name="ui_run_diagnostic" formatted="false">Run diagnostic</string>
+    <string name="ui_tap_a_failed_or_unread_message_to_fix" formatted="false">Tap a failed or unread message to fix it.</string>
+    <string name="ui_not_understood_messages_that_look_like" formatted="false">Not understood: messages that look like payments but produced nothing to confirm. Open them from the table to fix.</string>
+    <string name="ui_this_record_is_no_longer_available" formatted="false">This record is no longer available.</string>
+    <string name="ui_try_again" formatted="false">Try again</string>
+    <string name="ui_show_raw_message" formatted="false">Show raw message</string>
+    <string name="ui_the_original_message_is_kept_as_proof" formatted="false">The original message is kept as proof and never edited.</string>
+    <string name="ui_filter_tasks" formatted="false">Filter tasks</string>
+    <string name="ui_show_tasks">Show %1$s tasks</string>
+    <string name="ui_still_waiting_sent_but_not_yet">%1$s still waiting · %2$s sent but not yet confirmed · %3$s failed or unconfirmed.</string>
+    <string name="ui_uses_the_prices_you_entered_your" formatted="false">Uses the prices you entered. Your provider\'s bill is the real figure. Only task, model, time, tokens and cost are recorded. Prompts and answers are never stored.</string>
+    <string name="ui_only_task_model_time_tokens_and_cost" formatted="false">Only task, model, time, tokens and cost are recorded. Prompts and answers are never stored.</string>
+    <string name="ui_east_africa_time">%1$s · East Africa Time</string>
+    <string name="ui_every_report_opens_with_this_date" formatted="false">Every report opens with this date range. Each one has a chart and a table, and you can tap a row to see the records behind it.</string>
+    <string name="ui_no_confirmed_expenses_in_this_range" formatted="false">No confirmed expenses in this range.</string>
+    <string name="ui_no_confirmed_expenses_in_this_range_2" formatted="false">No confirmed expenses in this range.</string>
+    <string name="ui_only_confirmed_payments_count_own" formatted="false">Only confirmed payments count. Own transfers are left out; tap a category to see its payments.</string>
+    <string name="ui_tap_a_column_to_sort_group_by_category" formatted="false">Tap a column to sort. Group by category, account, week or day.</string>
+    <string name="ui_filter_money" formatted="false">Filter Money</string>
+    <string name="ui_reset" formatted="false">Reset</string>
+    <string name="ui_amount_tzs_2" formatted="false">Amount · TZS</string>
+    <string name="ui_apply_filters" formatted="false">Apply filters</string>
+    <string name="ui_transactions_in_the_current_view">%1$s transactions in the current view.</string>
+    <string name="ui_each_line_has_its_own_scale_so_small" formatted="false">Each line has its own scale, so small accounts stay readable.</string>
+    <string name="ui_no_confirmed_payments_in_this_range" formatted="false">No confirmed payments in this range.</string>
+    <string name="ui_check_for_every_row_opening_in_out" formatted="false">Check for every row: opening + in − out − fees = closing. Tap an account for its statement with a running balance.</string>
+    <string name="ui_running_balance_from_confirmed_entries" formatted="false">Running balance from confirmed entries only, oldest first.</string>
+    <string name="ui_spent_received">%1$s: spent %2$s, received %3$s</string>
+    <string name="ui_darker_days_had_more_spending_tap_a">Darker days had more spending. Tap a day%1$s to see its payments. Fees and own transfers are left out.</string>
+    <string name="ui_use_these_dates" formatted="false">Use these dates</string>
+    <string name="ui_choose_dates" formatted="false">Choose dates</string>
+    <string name="ui_date_range" formatted="false">Date range</string>
+    <string name="ui_east_africa_time_every_report_uses">%1$s · East Africa Time. Every report uses this range.</string>
+    <string name="ui_export_this_view" formatted="false">Export this view</string>
+    <string name="ui_include_source_record_ids" formatted="false">Include source record IDs</string>
+    <string name="ui_you_pick_where_to_save_it_nothing_is" formatted="false">You pick where to save it. Nothing is uploaded.</string>
+    <string name="ui_choose_which_records_your_own_server" formatted="false">Choose which records your own server may copy for browser access. The phone remains authoritative; supported browser commands are validated here. Sending and posting money still require phone approval.</string>
+    <string name="ui_the_selected_records_are_sent_over" formatted="false">The selected records are sent over HTTPS and stored UNENCRYPTED in your server database and its backups. This is separate from the passphrase-encrypted library. Names and private message text can be readable by the server operator.</string>
+    <string name="ui_web_uploads_are_paused_until_you_save" formatted="false">Web uploads are paused until you save a category selection. Previously copied records remain on the server until a deletion sync succeeds.</string>
+    <string name="ui_categories_selected_selecting_none">%1$s categories selected. Selecting none removes the ordinary web copy on the next successful sync. Encrypted library sync has separate controls and is not changed here.</string>
+    <string name="ui_never_copied_by_this_mirror_security" formatted="false">Never copied by this mirror: security codes and content captured alongside them, recording originals, photos/video, passwords/tokens, models or search vectors. Excluded copies are deleted from the active server database on the next successful sync; server backups may retain older copies.</string>
+    <string name="ui_changing_the_selection_rebuilds_the" formatted="false">Changing the selection rebuilds the ordinary web copy and clears pending browser commands/news choices. Records already applied on the phone and the encrypted library are preserved.</string>
+    <string name="ui_save_selection_and_rebuild_web_copy" formatted="false">Save selection and rebuild web copy</string>
+    <string name="ui_syncs_about_every_15_minutes_when_the" formatted="false">Syncs about every 15 minutes when the phone is online and the battery is not low. Android may delay it.</string>
+    <string name="ui_sync_now" formatted="false">Sync now</string>
+    <string name="ui_rebuild_the_selected_web_copy" formatted="false">Rebuild the selected web copy</string>
+    <string name="ui_turn_off_and_delete_the_web_copy" formatted="false">Turn off and delete the web copy…</string>
+    <string name="ui_anyone_holding_your_unlocked_phone_can" formatted="false">Anyone holding your unlocked phone can see the home screen. Amounts and message previews start hidden (•••••). Widgets never send or post anything; replies, names and reviews open here for your approval.</string>
+    <string name="ui_hide_all_amounts" formatted="false">Hide all amounts</string>
+    <string name="ui_overrides_every_widget_below" formatted="false">Overrides every widget below</string>
+    <string name="ui_show_amounts_and_previews_on" formatted="false">Show amounts and previews on</string>
+    <string name="ui_category_shown_on_the_budget_widget" formatted="false">Category shown on the Budget widget. Set limits in Money › Budgets.</string>
+    <string name="ui_add_to_home_screen" formatted="false">Add to home screen</string>
+    <string name="ui_add_2" formatted="false">Add</string>
+    <string name="ui_this_launcher_does_not_let_apps_add" formatted="false">This launcher does not let apps add widgets. Long-press the home screen and choose Widgets instead.</string>
+    <string name="ui_widgets_refresh_when_your_payments" formatted="false">Widgets refresh when your payments, tasks, messages or recordings change, not on a timer. Each one shows when it was last updated. The Record widget asks for consent the first time in a session and always shows the recording notification.</string>
+    <string name="ui_of_turned_on">%1$s of %2$s turned on</string>
+    <string name="ui_turn_on_only_what_you_want_everything" formatted="false">Turn on only what you want. Everything stays on this phone, and you can change it anytime.</string>
+    <string name="ui_enroll_fingerprints_in_android" formatted="false">Enroll fingerprints in Android Settings. Background capture and scheduled backups continue while locked. Widget visibility is controlled separately in Home screen widgets.</string>
+    <string name="ui_briefings_sources_and_interests" formatted="false">Briefings, sources and interests</string>
+    <string name="ui_theftguard" formatted="false">TheftGuard</string>
+    <string name="ui_biometric_arming_encrypted_evidence" formatted="false">Biometric arming, encrypted evidence and owner alerts</string>
+    <string name="ui_of_turned_on_2">%1$s of %2$s turned on</string>
+    <string name="ui_usd_of_used">USD %1$s of %2$s used</string>
+    <string name="ui_originals_kept_import_exclusions">%1$s originals kept · import, exclusions, monitoring</string>
+    <string name="ui_android_assistant_role_timezone" formatted="false">Android, assistant role, timezone</string>
+    <string name="ui_storage_per_item_backup_state" formatted="false">Storage, per-item backup state, retention, selective restore</string>
+    <string name="ui_analysis_sync_backup_models_errors" formatted="false">Analysis, sync, backup, models, errors</string>
+    <string name="ui_on_device_analysis_jobs" formatted="false">On-device analysis jobs</string>
+    <string name="ui_media_settings" formatted="false">Media settings</string>
+    <string name="ui_analysis_transcription_and_categories" formatted="false">Analysis, transcription and categories</string>
+    <string name="ui_this_tests_normalising_encryption_and" formatted="false">This tests normalising, encryption and the database. It does not prove Android delivers notifications.</string>
+    <string name="ui_turn_off_notification_access_and_sms" formatted="false">Turn off notification access and SMS capture first. Records linked to Money, Tasks or Media stay as evidence.</string>
+    <string name="ui_read_the_screen_when_i_call_hellfire" formatted="false">Read the screen when I call HellFire</string>
+    <string name="ui_off_by_default_only_when_you_call" formatted="false">Off by default. Only when you call HellFire, and only if Android\'s \"Use text from screen\" is on. Apps that protect their screens share nothing. Nothing is saved unless you tap Save.</string>
+    <string name="ui_hotword_lock_screen_and_oem_gesture" formatted="false">Hotword, lock-screen and OEM gesture behaviour need testing on the phone.</string>
+    <string name="ui_performance_developer" formatted="false">Performance (developer)</string>
+    <string name="ui_counters_only_no_message_text_amounts" formatted="false">Counters only: no message text, amounts, transcripts or prompts. Device speed is not claimed until measured on this phone.</string>
+    <string name="ui_the_model_name_comes_from_android" formatted="false">The model name comes from Android. ColorOS version, OEM gestures, lock-screen invocation, microphone interruptions and overnight behaviour must be checked on the physical phone. No physical verification is claimed here.</string>
+    <string name="ui_revision_n">%1$s · %2$s · revision %3$s\n%4$s</string>
+    <string name="ui_source_app">Source app: %1$s</string>
+    <string name="ui_this_item_is_no_longer_available" formatted="false">This item is no longer available.</string>
+    <string name="ui_reading_stored_facts" formatted="false">Reading stored facts…</string>
+    <string name="ui_this_prepares_a_new_copy_the_original" formatted="false">This prepares a new copy. The original file was not changed. Embedded metadata is removed only when verification succeeds. Visible or audible content can still identify people and places. HellFire Ass does not publish the post.</string>
+    <string name="ui_the_sanitized_copy_is_kept_in_app" formatted="false">The sanitized copy is kept in app cache and is not the encrypted original.</string>
+    <string name="ui_rebuild_from_stored_facts" formatted="false">Rebuild from stored facts</string>
+    <string name="ui_use_suggestion" formatted="false">Use suggestion</string>
+    <string name="ui_suggest_with_local_model" formatted="false">Suggest with local model</string>
+    <string name="ui_local_model_text_is_a_suggestion_it_is" formatted="false">Local model text is a suggestion. It is not applied until you use it, and it is not verified.</string>
+    <string name="ui_some_apps_ignore_captions_or_reject_a" formatted="false">Some apps ignore captions or reject a JSON sidecar. That is not a published post.</string>
+    <string name="ui_scan_text" formatted="false">Scan text</string>
+    <string name="ui_add_region" formatted="false">Add region</string>
+    <string name="ui_region_s_will_be_applied_only_to_the">%1$s region(s) will be applied only to the copy.</string>
+    <string name="ui_mute">Mute %1$s</string>
+    <string name="ui_add_mute_range" formatted="false">Add mute range</string>
+    <string name="ui_mute_range_s_on_the_exported_copy_only">%1$s mute range(s) on the exported copy only.</string>
+    <string name="ui_voice_transformation_is_not" formatted="false">Voice transformation is not implemented.</string>
+    <string name="ui_each_extra_image_is_sanitized_on_its" formatted="false">Each extra image is sanitized on its own. Original filenames are not used.</string>
+    <string name="ui_loan_or_repayment" formatted="false">Loan or repayment</string>
+    <string name="ui_linked_to_the_payment_you_opened_its" formatted="false">Linked to the payment you opened. Its amount and account stay as they are in Money.</string>
+    <string name="ui_what_happened" formatted="false">What happened</string>
+    <string name="ui_remind">Remind %1$s</string>
+    <string name="ui_share" formatted="false">Share…</string>
+    <string name="ui_save_as_email_draft_to">Save as email draft to %1$s</string>
+    <string name="ui_share_opens_your_own_apps_whatsapp_sms" formatted="false">Share opens your own apps (WhatsApp, SMS, email) with this text. You choose the person and press send there.</string>
+    <string name="ui_record_a_loan_or_repayment" formatted="false">Record a loan or repayment</string>
+    <string name="ui_looks_like_a_repayment">Looks like a repayment · %1$s</string>
+    <string name="ui_record_it" formatted="false">Record it</string>
+    <string name="ui_not_this" formatted="false">Not this</string>
+    <string name="ui_tzs_2">%1$s TZS %2$s</string>
+    <string name="ui_older_entries_not_shown">%1$s older entries not shown.</string>
+    <string name="ui_add_entry" formatted="false">Add entry</string>
+    <string name="ui_remind_2" formatted="false">Remind</string>
+    <string name="ui_these_are_your_own_notes_they_never" formatted="false">These are your own notes. They never change balances in Money. Tap an entry to remove it; \"Payment\" opens the payment it is linked to. People who are settled are hidden.</string>
+    <string name="ui_eat">%1$s – %2$s EAT</string>
+    <string name="ui_built_on_this_phone_from_your_tasks" formatted="false">Built on this phone from your tasks, confirmed payments and saved messages. The day and time are in Settings › Reminders.</string>
+    <string name="ui_reading_what_is_saved_on_this_phone" formatted="false">Reading what is saved on this phone…</string>
+    <string name="ui_built_on_this_phone_from_payments_you" formatted="false">Built on this phone from payments you confirmed, your tasks and saved messages. The morning notification time is in Settings › Reminders.</string>
+    <string name="ui_ago">%1$s · %2$s ago · %3$s</string>
+    <string name="ui_reading_your_recent_messages" formatted="false">Reading your recent messages…</string>
+    <string name="ui_everything_with_one_person_in_one" formatted="false">Everything with one person in one place</string>
+    <string name="ui_reading_your_messages_from_the_last_6" formatted="false">Reading your messages from the last 6 months…</string>
+    <string name="ui_built_from_saved_sms_email_and" formatted="false">Built from saved SMS, email and WhatsApp messages. Open someone and give them a name to join their number and email into one person.</string>
+    <string name="ui_a_contact_joins_all_its_numbers_and" formatted="false">A contact joins all its numbers and email addresses into this person. Choose the correct saved person when names repeat.</string>
+    <string name="ui_manage_linked_identities" formatted="false">Manage linked identities…</string>
+    <string name="ui_tzs_3">%1$s · TZS %2$s</string>
+    <string name="ui_loans_and_repayments" formatted="false">Loans and repayments</string>
+    <string name="ui_open_the_debt_record" formatted="false">Open the debt record</string>
+    <string name="ui_recordings_are_matched_by_file_name" formatted="false">Recordings are matched by file name: this person\'s name or number. Calls and conversations are not linked to people in any other way yet.</string>
+    <string name="ui_linked_identities" formatted="false">Linked identities</string>
+    <string name="ui_names_can_repeat_merge_only_when_both" formatted="false">Names can repeat. Merge only when both records are the same person. Separate a handle and choose which records move with it.</string>
+    <string name="ui_separate">Separate %1$s…</string>
+    <string name="ui_merge_into_2">Merge into %1$s · %2$s…</string>
+    <string name="ui_separate_identity" formatted="false">Separate identity</string>
+    <string name="ui_only_checked_records_move_all_other" formatted="false">Only checked records move. All other associations remain with the original person.</string>
+    <string name="ui_separate_selected_identity_and_records" formatted="false">Separate selected identity and records</string>
+    <string name="ui_no_bills_in_the_next_30_days_add_one" formatted="false">No bills in the next 30 days. Add one from Tasks: choose \"Bill to pay\" and \"Repeats every month\".</string>
+    <string name="ui_paid_months_in_a_row">Paid %1$s months in a row · %2$s</string>
+    <string name="ui_track_as_monthly_bill" formatted="false">Track as monthly bill</string>
+    <string name="ui_not_a_bill" formatted="false">Not a bill</string>
+    <string name="ui_last_paid_next_around">%1$s %2$s · last paid %3$s · next around %4$s</string>
+    <string name="ui_forecast_assumptions_confirmed_ledger" formatted="false">Forecast assumptions: confirmed ledger balances only; no future income assumed. Bills without amounts are excluded from the total. Only scheduled occurrences are included; future repeats have not yet been created.</string>
+    <string name="ui_found_by_rule_from_payments_you" formatted="false">Found by rule from payments you confirmed: the same description, once or twice a month, three months running. Bill amounts are reminders only and never change your ledger.</string>
+    <string name="ui_new_template" formatted="false">New template</string>
+    <string name="ui_add_several_things_in_one_go" formatted="false">Add several things in one go</string>
+    <string name="ui_use" formatted="false">Use</string>
+    <string name="ui_you_can_also_say_or_type_use_template" formatted="false">You can also say or type \"use template &lt;name&gt;\" in Ask. Nothing is added until you confirm.</string>
+    <string name="ui_0_days_means_the_day_you_use_the" formatted="false">0 days means the day you use the template.</string>
+    <string name="ui_none_confirm_later" formatted="false">None · confirm later</string>
+    <string name="ui_without_an_account_the_line_waits_in" formatted="false">Without an account the line waits in Money › To confirm each time.</string>
+    <string name="ui_use_no_account" formatted="false">Use no account</string>
+    <string name="ui_add_line" formatted="false">Add line</string>
+    <string name="ui_save_template" formatted="false">Save template</string>
+    <string name="ui_the_line_you_are_typing_is_not_in_the" formatted="false">The line you are typing is not in the template yet. Tap Add line first.</string>
+    <string name="ui_delete_template" formatted="false">Delete template</string>
+    <string name="ui_tap_a_line_to_change_it_saving_a" formatted="false">Tap a line to change it. Saving a template adds nothing to Money or Tasks; that happens when you use it.</string>
+    <string name="ui_use_2">Use %1$s</string>
+    <string name="ui_payments_with_an_account_are_added_to" formatted="false">Payments with an account are added to Money straight away with this as their record. Tasks get reminders. You can reverse a payment or mark a task done afterwards.</string>
+    <string name="ui_done_2">Done: %1$s</string>
+    <string name="ui_why_suggested_time_commitment_wording" formatted="false">Why suggested: time/commitment wording was found in the source. Check who promised, and the date.</string>
+    <string name="ui_suggested_time">%1$s · suggested time · %2$s</string>
+    <string name="ui_reminder_sound_exact_alarms_and_the" formatted="false">Reminder sound, exact alarms and the nightly review are in Settings › Reminders.</string>
+    <string name="ui_open_2">Open %1$s</string>
+    <string name="ui_add_a_task_call_neema_tomorrow_15_00" formatted="false">Add a task — \'call Neema tomorrow 15:00\'</string>
+    <string name="ui_this_task_is_no_longer_available" formatted="false">This task is no longer available.</string>
+    <string name="ui_snooze_min">Snooze %1$s min</string>
+    <string name="ui_without_exact_access_reminders_use" formatted="false">Without exact access reminders use best-effort Android alarms. Doze, Do Not Disturb, battery restrictions and force-stop can still delay or block delivery.</string>
+    <string name="ui_quiet_hours_for_heads_up" formatted="false">Quiet hours for heads-up</string>
+    <string name="ui_22_00_06_30_early_reminders_and" formatted="false">22:00–06:30: early reminders and capture-problem alerts wait until morning. Due commitments still ring.</string>
+    <string name="ui_a_quiet_notification_with_today_s" formatted="false">A quiet notification with today\'s tasks, bills and replies</string>
+    <string name="ui_tell_me_when_notifications_sms_email" formatted="false">Tell me when notifications, SMS, email or WhatsApp stop being saved</string>
+    <string name="ui_advanced_source_proposal_tools" formatted="false">Advanced source/proposal tools</string>
+    <string name="ui_only_create_task_and_prepare_reply" formatted="false">Only create_task and prepare_reply JSON (schema_version 1) with an existing source ID and word-for-word evidence are accepted. Saving creates a review item; scheduling and sending still need your approval.</string>
+    <string name="ui_validate_and_keep_for_review" formatted="false">Validate and keep for review…</string>
+    <string name="ui_a_b">A–B %1$s–%2$s</string>
+    <string name="ui_share_a_b_clip" formatted="false">Share A–B clip</string>
+    <string name="ui_share_current_scene" formatted="false">Share current scene</string>
+    <string name="ui_showing_of_markers">Showing %1$s of %2$s markers.</string>
+    <string name="ui_share_clip" formatted="false">Share clip</string>
+    <string name="ui_subtitles" formatted="false">Subtitles</string>
+    <string name="ui_sources_that_failed" formatted="false">Sources that failed</string>
+    <string name="ui_critical_and_high_importance_stories" formatted="false">Critical and high-importance stories from the last 24 hours.</string>
+    <string name="ui_refresh_sources" formatted="false">Refresh sources</string>
+    <string name="ui_loading" formatted="false">Loading…</string>
+    <string name="ui_loading_2" formatted="false">Loading…</string>
+    <string name="ui_news_briefings" formatted="false">News briefings</string>
+    <string name="ui_fetch_public_news_and_build_scheduled" formatted="false">Fetch public news and build scheduled briefings</string>
+    <string name="ui_add_3" formatted="false">Add</string>
+    <string name="ui_length" formatted="false">Length</string>
+    <string name="ui_breaking_news_alerts" formatted="false">Breaking news alerts</string>
+    <string name="ui_followed_story_updates" formatted="false">Followed story updates</string>
+    <string name="ui_a_what_changed_alert_when_a_story_you" formatted="false">A \"What Changed\" alert when a story you follow changes materially</string>
+    <string name="ui_critical_alerts_during_quiet_hours" formatted="false">Critical alerts during quiet hours</string>
+    <string name="ui_emergencies_and_public_safety_news_may" formatted="false">Emergencies and public-safety news may still notify</string>
+    <string name="ui_autoplay" formatted="false">Autoplay</string>
+    <string name="ui_keep_reading_the_next_story_aloud_and" formatted="false">Keep reading the next story aloud and turn the page with it</string>
+    <string name="ui_summary_language" formatted="false">Summary language</string>
+    <string name="ui_ai_summaries" formatted="false">AI summaries</string>
+    <string name="ui_uses_your_ai_routing_cloud_only_if" formatted="false">Uses your AI routing; cloud only if Cloud AI is on; spending counts toward the monthly cap</string>
+    <string name="ui_kiswahili_summaries_of_english_reports" formatted="false">Kiswahili summaries of English reports need AI summaries; otherwise the original language is shown.</string>
+    <string name="ui_wi_fi_only" formatted="false">Wi-Fi only</string>
+    <string name="ui_fetch_news_only_on_unmetered_networks" formatted="false">Fetch news only on unmetered networks</string>
+    <string name="ui_how_much_each_factor_counts_toward_a" formatted="false">How much each factor counts toward a story\'s rank. Weights are relative; the percentages show their share.</string>
+    <string name="ui_reset_to_defaults" formatted="false">Reset to defaults</string>
+    <string name="ui_feeds_x_accounts_health_and" formatted="false">Feeds, X accounts, health and reliability</string>
+    <string name="ui_interests" formatted="false">Interests</string>
+    <string name="ui_topics_you_follow_learned_preferences" formatted="false">Topics you follow, learned preferences and hidden subjects</string>
+    <string name="ui_news_health" formatted="false">News health</string>
+    <string name="ui_fetch_errors_ai_cost_and_corrections" formatted="false">Fetch errors, AI cost and corrections</string>
+    <string name="ui_save_news_settings" formatted="false">Save news settings</string>
+    <string name="ui_loading_3" formatted="false">Loading…</string>
+    <string name="ui_tap_a_topic_to_follow_it_then_set_how" formatted="false">Tap a topic to follow it, then set how much it counts. Public-interest news still shows for topics you don\'t follow.</string>
+    <string name="ui_add_4" formatted="false">Add</string>
+    <string name="ui_hellfire_learns_from_what_you_open" formatted="false">HellFire learns from what you open, finish, skip and rate. These nudge ranking a little; they never hide critical public news.</string>
+    <string name="ui_nothing_learned_yet" formatted="false">Nothing learned yet.</string>
+    <string name="ui_reset_learned_preferences" formatted="false">Reset learned preferences</string>
+    <string name="ui_no_hidden_subjects_hide_one_from_a" formatted="false">No hidden subjects. Hide one from a story card.</string>
+    <string name="ui_unhide" formatted="false">Unhide</string>
+    <string name="ui_the_last_7_days_on_this_phone" formatted="false">The last 7 days on this phone.</string>
+    <string name="ui_loading_4" formatted="false">Loading…</string>
+    <string name="ui_no_source_is_failing" formatted="false">No source is failing.</string>
+    <string name="ui_ai_cost_is_an_estimate_from_your_ai" formatted="false">AI cost is an estimate from your AI routing and counts toward the monthly cap.</string>
+    <string name="ui_loading_5" formatted="false">Loading…</string>
+    <string name="ui_what_changed" formatted="false">What Changed</string>
+    <string name="ui_why_this_rank" formatted="false">Why this rank?</string>
+    <string name="ui_loading_6" formatted="false">Loading…</string>
+    <string name="ui_no_score_has_been_recorded_for_this" formatted="false">No score has been recorded for this story yet.</string>
+    <string name="ui_public_interest_story_it_is_never" formatted="false">Public-interest story: it is never personalized away, even for hidden subjects.</string>
+    <string name="ui_wrong_grouping" formatted="false">Wrong grouping</string>
+    <string name="ui_choose_the_report_that_is_about_a" formatted="false">Choose the report that is about a different event. It will be split out and kept apart from this story.</string>
+    <string name="ui_split_this_report_out" formatted="false">Split this report out</string>
+    <string name="ui_this_story_has_only_one_report_so" formatted="false">This story has only one report, so there is nothing to split.</string>
+    <string name="ui_hide_a_subject" formatted="false">Hide a subject</string>
+    <string name="ui_stories_about_this_subject_leave_your" formatted="false">Stories about this subject leave your ordinary briefings. Critical public-interest news still shows. Unhide it in News › Interests.</string>
+    <string name="ui_no_subjects_were_recognized_for_this" formatted="false">No subjects were recognized for this story.</string>
+    <string name="ui_what_changed_2" formatted="false">What changed</string>
+    <string name="ui_listen_to_updates_only" formatted="false">Listen to updates only</string>
+    <string name="ui_listen" formatted="false">Listen</string>
+    <string name="ui_skip" formatted="false">Skip</string>
+    <string name="ui_what_changed_3" formatted="false">What changed</string>
+    <string name="ui_plays_on_the_publisher_s_site_app" formatted="false">Plays on the publisher\'s site/app</string>
+    <string name="ui_summaries_come_only_from_the_listed" formatted="false">Summaries come only from the listed reports. Open a source to read the original.</string>
+    <string name="ui_loading_7" formatted="false">Loading…</string>
+    <string name="ui_this_briefing_has_no_stories" formatted="false">This briefing has no stories.</string>
+    <string name="ui_listen_to_briefing" formatted="false">Listen to briefing</string>
+    <string name="ui_loading_8" formatted="false">Loading…</string>
+    <string name="ui_this_story_is_no_longer_available" formatted="false">This story is no longer available.</string>
+    <string name="ui_x_api_access_is_paid_and_tiered_add" formatted="false">X API access is paid and tiered. Add your own bearer token to follow X accounts or searches. Posts are shown as unverified social posts and are never treated as proof.</string>
+    <string name="ui_save_token" formatted="false">Save token</string>
+    <string name="ui_remove_token" formatted="false">Remove token</string>
+    <string name="ui_loading_9" formatted="false">Loading…</string>
+    <string name="ui_no_sources_yet_built_in_sources_are" formatted="false">No sources yet. Built-in sources are added the first time news refreshes.</string>
+    <string name="ui_reliability_is_your_own_estimate_of" formatted="false">Reliability is your own estimate of reporting quality; it affects ranking, never what counts as confirmed. Licensed sources are listed but never fetched without a licence.</string>
+    <string name="ui_mute_2" formatted="false">Mute</string>
+    <string name="ui_unmute" formatted="false">Unmute</string>
+    <string name="ui_image">Image: %1$s</string>
+    <string name="ui_empty_trash" formatted="false">Empty trash</string>
+    <string name="ui_permanently_delete_every_item_in_the" formatted="false">Permanently delete every item in the trash? Their conversations, action history and saved places are removed. Originals still used by another inbox item, a collection or the library are kept. This cannot be undone.</string>
+    <string name="ui_empty_trash_2" formatted="false">Empty trash</string>
+    <string name="ui_this_saved_item_is_not_on_this_phone" formatted="false">This saved item is not on this phone.</string>
+    <string name="ui_qr_codes_are_not_decoded_no_on_device" formatted="false">QR codes are not decoded: no on-device barcode decoder is included.</string>
+    <string name="ui_actions" formatted="false">Actions</string>
+    <string name="ui_saving_the_original_before_analysis" formatted="false">Saving the original before analysis.</string>
+    <string name="ui_drop_paste_or_choose_files_nothing_is" formatted="false">Drop, paste or choose files. Nothing is read from the clipboard until you tap Paste.</string>
+    <string name="ui_qr_codes_are_not_decoded_no_on_device_2" formatted="false">QR codes are not decoded: no on-device barcode decoder is included.</string>
+    <string name="ui_selected_folder" formatted="false">Selected folder</string>
+    <string name="ui_remove_folder" formatted="false">Remove folder</string>
+    <string name="ui_media_permission_is_not_granted_device" formatted="false">Media permission is not granted. Device pictures, videos and audio are not listed. Managed copies already in the app still appear.</string>
+    <string name="ui_partial_media_access_only_items_you" formatted="false">Partial media access. Only items you selected are visible. Unlisted items were not deleted or marked missing.</string>
+    <string name="ui_no_indexed_media_for_this_filter" formatted="false">No indexed media for this filter.</string>
+    <string name="ui_selected_managed_sync_copies_originals">%1$s selected. Managed sync copies originals into encrypted storage. It does not upload by itself.</string>
+    <string name="ui_this_copies_each_selected_original" formatted="false">This copies each selected original into encrypted managed storage and marks it for sync. External indexing stays in place until the copy succeeds.</string>
+    <string name="ui_user_assignments_and_exclusions_are" formatted="false">User assignments and exclusions are kept when indexing runs again. AI suggestions cannot replace them.</string>
+    <string name="ui_position">Position %1$s</string>
+    <string name="ui_no_exact_hash_duplicates_in_the" formatted="false">No exact hash duplicates in the indexed set.</string>
+    <string name="ui_similar_pictures_are_not_guessed" formatted="false">Similar pictures are not guessed. Compare reads pictures you can open and stores only a perceptual hash.</string>
+    <string name="ui_hide_this_copy" formatted="false">Hide this copy</string>
+    <string name="ui_keep_both" formatted="false">Keep both</string>
+    <string name="ui_this_item_is_not_in_the_library" formatted="false">This item is not in the library.</string>
+    <string name="ui_location_permission_is_not_granted_so" formatted="false">Location permission is not granted, so GPS metadata is not read.</string>
+    <string name="ui_confidence">Confidence %1$s</string>
+    <string name="ui_no_categories_assigned" formatted="false">No categories assigned.</string>
+    <string name="ui_indexed_only_the_original_was_not" formatted="false">Indexed only. The original was not copied and is not selected for sync.</string>
+    <string name="ui_embedded_metadata_has_not_been_read" formatted="false">Embedded metadata has not been read yet.</string>
+    <string name="ui_send_from" formatted="false">Send from</string>
+    <string name="ui_improve_on_this_phone" formatted="false">Improve on this phone</string>
+    <string name="ui_this_message_is_no_longer_available" formatted="false">This message is no longer available.</string>
+    <string name="ui_prepare_reply" formatted="false">Prepare reply</string>
+    <string name="ui_source_record" formatted="false">Source record</string>
+    <string name="ui_whatsapp_web_capture_is_read_only" formatted="false">WhatsApp Web capture is read-only. Replies need the Business connection.</string>
+    <string name="ui_telegram_capture_is_read_only_reply_in" formatted="false">Telegram capture is read-only. Reply in Telegram.</string>
+    <string name="ui_incoming_email_uses_imap_sending_uses">Incoming email uses IMAP; sending uses SMTP. Gmail needs an app password where Google allows it. Passwords are encrypted on this phone. Up to %1$s inboxes.</string>
+    <string name="ui_smtp_tls_port" formatted="false">SMTP TLS port</string>
+    <string name="ui_save_and_connect" formatted="false">Save and connect</string>
+    <string name="ui_disconnect_this_inbox" formatted="false">Disconnect this inbox</string>
+    <string name="ui_sync_all_inboxes_now" formatted="false">Sync all inboxes now</string>
+    <string name="ui_start_live_mail_imap_idle_10_minutes" formatted="false">Start live mail (IMAP IDLE) · 10 minutes, every inbox</string>
+    <string name="ui_stop_live_mail" formatted="false">Stop live mail</string>
+    <string name="ui_a_new_inbox_imports_its_most_recent">A new inbox imports its %1$s most recent messages per folder; older mail stays on the server.</string>
+    <string name="ui_sign_in_with_microsoft" formatted="false">Sign in with Microsoft</string>
+    <string name="ui_each_whatsapp_account_needs_its_own">Each WhatsApp account needs its own self-hosted gateway (relay URL and device token). All gateways use this phone\'s public key. Up to %1$s accounts.</string>
+    <string name="ui_connection_type" formatted="false">Connection type</string>
+    <string name="ui_telegram_capture_runs_on_its_own_relay" formatted="false">Telegram capture runs on its own relay (hellfire-relay-telegram) with your api_id/api_hash from my.telegram.org. Capture only; sending is disabled. Pair at that relay\'s /pair page, then scan with Telegram › Settings › Devices › Link Desktop Device.</string>
+    <string name="ui_export_device_public_key" formatted="false">Export device public key</string>
+    <string name="ui_save_and_connect_2" formatted="false">Save and connect</string>
+    <string name="ui_disconnect_this_account" formatted="false">Disconnect this account</string>
+    <string name="ui_sync_all_whatsapp_accounts_now" formatted="false">Sync all WhatsApp accounts now</string>
+    <string name="ui_last_attempt">Last attempt: %1$s</string>
+    <string name="ui_captured_item_s_in_loaded_history_more">%1$s captured item(s) in loaded history. More history is available below.</string>
+    <string name="ui_to_2">To %1$s</string>
+    <string name="ui_drawer_and_share_captures_are_queued" formatted="false">Drawer and share captures are queued when web access is on. Photos and videos found on the phone stay local until you mark them. Originals and analysis are encrypted on this phone; the server stores ciphertext and search runs only after decryption on your device.</string>
+    <string name="ui_save_passphrase" formatted="false">Save passphrase</string>
+    <string name="ui_sync_now_2" formatted="false">Sync now</string>
+    <string name="ui_the_same_field_changed_on_two_devices" formatted="false">The same field changed on two devices. The later value is currently shown. Choose which conflicting values to keep; unrelated edits are preserved.</string>
+    <string name="ui_keep_this_phone_s_edit" formatted="false">Keep this phone\'s edit</string>
+    <string name="ui_keep_the_other_device_s_edit" formatted="false">Keep the other device\'s edit</string>
+    <string name="ui_these_items_were_indexed_from_the" formatted="false">These items were indexed from the phone and are not uploaded. Sync original copies the file into managed storage and queues it.</string>
+    <string name="ui_no_discovered_items_are_waiting" formatted="false">No discovered items are waiting.</string>
+    <string name="ui_not_synced" formatted="false">Not synced</string>
+    <string name="ui_sync_original" formatted="false">Sync original</string>
+    <string name="ui_device_calendar" formatted="false">Device calendar</string>
+    <string name="ui_read_write">Read: %1$s · Write: %2$s</string>
+    <string name="ui_reads_appointments_from_calendars" formatted="false">Reads appointments from calendars synced on this phone. Every create, edit and cancellation needs your approval. Manage revoked access in Android App settings › Permissions › Calendar.</string>
+    <string name="ui_calendar_permissions" formatted="false">Calendar permissions</string>
+    <string name="ui_check_calendar_result" formatted="false">Check calendar result</string>
+    <string name="ui_times_above_are_entered_in_eat_the" formatted="false">Times above are entered in EAT; the event timezone controls calendar display. A synced calendar may upload approved changes to its account. HellFire reminders remain separate.</string>
+    <string name="ui_review_calendar_cancellation" formatted="false">Review calendar cancellation</string>
+    <string name="ui_repeat_off" formatted="false">Repeat: off</string>
+    <string name="ui_repeat_one" formatted="false">Repeat: one</string>
+    <string name="ui_repeat_all" formatted="false">Repeat: all</string>
+    <string name="ui_shuffle_on" formatted="false">Shuffle: on</string>
+    <string name="ui_shuffle_off" formatted="false">Shuffle: off</string>
+    <string name="ui_model_gemma4_e2b_desc" formatted="false">Default · LiteRT-LM · CPU/GPU. Device speed and Kiswahili quality need verification.</string>
+    <string name="ui_model_qwen3_desc" formatted="false">Smaller language model · generic LiteRT-LM format. Quality and runtime compatibility require a load check.</string>
+    <string name="ui_model_gemma4_e4b_desc" formatted="false">Larger language model · more storage and working memory. No device performance claim.</string>
+    <string name="ui_model_whisper_base_desc" formatted="false">Smaller multilingual transcription model; supports English/Kiswahili selection. Accuracy needs testing.</string>
+    <string name="ui_model_whisper_small_desc" formatted="false">Larger multilingual transcription model; more memory and analysis time.</string>
+    <string name="ui_model_use_desc" formatted="false">MediaPipe TextEmbedder · English semantic search. Kiswahili retrieval is not established; literal search remains available.</string>
+    <string name="ui_model_embeddinggemma_desc" formatted="false">Multilingual meaning search (100+ languages) · ONNX Runtime, 4-bit, 256-number vectors · about 200 MB in 3 files. Used instead of Universal Sentence Encoder while installed; saved sources are re-indexed while charging. Kiswahili retrieval: evaluate on your phone (Local AI &gt; Evaluate). Speed and memory on this device are not tested.</string>
+    <string name="ui_send_only_to" formatted="false">Send only to</string>
+    <string name="ui_choose_a_model" formatted="false">Choose a model</string>
+    <string name="ui_question" formatted="false">Question</string>
+    <string name="ui_monthly_estimated_spending_cap_usd" formatted="false">Monthly estimated spending cap (USD)</string>
+    <string name="ui_configure_provider" formatted="false">Configure provider</string>
+    <string name="ui_add_to_route" formatted="false">Add to route</string>
+    <string name="ui_select_provider_model" formatted="false">Select provider / model</string>
+    <string name="ui_discovered_model" formatted="false">Discovered model</string>
+    <string name="ui_search_index_rebuilt_from_saved" formatted="false">Search index rebuilt from saved records.</string>
+    <string name="ui_reindexed_items_from_saved_records">Reindexed %1$d items from saved records.</string>
+    <string name="ui_library_sync_paused_running_uploads" formatted="false">Library sync paused; running uploads were stopped.</string>
+    <string name="ui_library_sync_resumed" formatted="false">Library sync resumed.</string>
+    <string name="ui_saved_drive_settings_unavailable" formatted="false">Saved Drive settings unavailable. Reconnect to configure backups.</string>
+    <string name="ui_google_drive_access_was_not_granted" formatted="false">Google Drive access was not granted. Connect again when ready.</string>
+    <string name="ui_google_drive_connection_cancelled" formatted="false">Google Drive connection cancelled.</string>
+    <string name="ui_google_authorization_failed_check" formatted="false">Google authorization failed. Check Google Play services and OAuth setup.</string>
+    <string name="ui_google_authorization_failed_check_play" formatted="false">Google authorization failed. Check Play services, network and the app’s registered signing certificate.</string>
+    <string name="ui_google_account_chooser_unavailable" formatted="false">Google account chooser unavailable. This device needs Google Play services and a Google account.</string>
+    <string name="ui_could_not_enable_daily_backups_check" formatted="false">Could not enable daily backups. Check encrypted storage and try again.</string>
+    <string name="ui_backup_queued_under_wi_fi_battery_and" formatted="false">Backup queued under Wi-Fi, battery and storage conditions.</string>
+    <string name="ui_could_not_disable_backup_try_again" formatted="false">Could not disable backup. Try again before leaving this screen.</string>
+    <string name="ui_reconnect_google_drive_to_list_backups" formatted="false">Reconnect Google Drive to list backups.</string>
+    <string name="ui_could_not_list_drive_backups_check" formatted="false">Could not list Drive backups. Check connection, Google setup or reconnect.</string>
+    <string name="ui_reconnect_google_drive_and_try_restore" formatted="false">Reconnect Google Drive and try restore again.</string>
+    <string name="ui_restore_failed_check_passphrase_empty" formatted="false">Restore failed: check passphrase, empty local database, disconnected capture/accounts and free space. Existing local data retained.</string>
+    <string name="ui_import_as" formatted="false">Import as</string>
+    <string name="ui_import_as_2" formatted="false">Import as</string>
+    <string name="ui_transcription_language" formatted="false">Transcription language</string>
+    <string name="ui_balance_tzs_whole_shillings" formatted="false">Balance TZS (whole shillings)</string>
+    <string name="ui_as_of_east_africa_time" formatted="false">As of · East Africa Time</string>
+    <string name="ui_leave_empty_to_start_at_zero_you_can" formatted="false">Leave empty to start at zero. You can set it later.</string>
+    <string name="ui_limit_per_payment_tzs" formatted="false">Limit per payment (TZS)</string>
+    <string name="ui_larger_payments_always_wait_for_you" formatted="false">Larger payments always wait for you. Reverse any posting to undo it.</string>
+    <string name="ui_reply_to">Reply to %1$s</string>
+    <string name="ui_limit_tzs" formatted="false">Limit TZS</string>
+    <string name="ui_transfer_to" formatted="false">Transfer to</string>
+    <string name="ui_name_for_lipa_namba">Name for Lipa namba %1$s</string>
+    <string name="ui_merchant_name" formatted="false">Merchant name</string>
+    <string name="ui_e_g_bodaboda_elfu_tatu_na_chakula_elfu" formatted="false">e.g. bodaboda elfu tatu na chakula elfu saba</string>
+    <string name="ui_when_east_africa_time" formatted="false">When · East Africa Time</string>
+    <string name="ui_payment_is_back_in_to_confirm" formatted="false">Payment is back in To confirm.</string>
+    <string name="ui_nightly_review_for_marked_done">Nightly review for %1$s marked done.</string>
+    <string name="ui_saved_message" formatted="false">Saved message</string>
+    <string name="ui_min" formatted="false">Min</string>
+    <string name="ui_max" formatted="false">Max</string>
+    <string name="ui_name_it" formatted="false">Name it</string>
+    <string name="ui_group" formatted="false">Group</string>
+    <string name="ui_server_address" formatted="false">Server address</string>
+    <string name="ui_https_address_of_your_hellfire_web" formatted="false">https:// address of your HellFire web site</string>
+    <string name="ui_sync_token" formatted="false">Sync token</string>
+    <string name="ui_sync_token_from_the_server_s_settings" formatted="false">SYNC_TOKEN from the server’s settings</string>
+    <string name="ui_sync_queued" formatted="false">Sync queued.</string>
+    <string name="ui_short_summary" formatted="false">Short summary</string>
+    <string name="ui_detailed_summary" formatted="false">Detailed summary</string>
+    <string name="ui_caption" formatted="false">Caption</string>
+    <string name="ui_hashtags" formatted="false">Hashtags</string>
+    <string name="ui_timestamps" formatted="false">Timestamps</string>
+    <string name="ui_transcript_excerpts" formatted="false">Transcript excerpts</string>
+    <string name="ui_include_transcript" formatted="false">Include transcript</string>
+    <string name="ui_omit_transcript" formatted="false">Omit transcript</string>
+    <string name="ui_left_0_1000" formatted="false">Left 0–1000</string>
+    <string name="ui_top_0_1000" formatted="false">Top 0–1000</string>
+    <string name="ui_right_0_1000" formatted="false">Right 0–1000</string>
+    <string name="ui_bottom_0_1000" formatted="false">Bottom 0–1000</string>
+    <string name="ui_mute_from_ms" formatted="false">Mute from ms</string>
+    <string name="ui_mute_until_ms" formatted="false">Mute until ms</string>
+    <string name="ui_when_east_africa_time_2" formatted="false">When · East Africa Time</string>
+    <string name="ui_pay_back_by_east_africa_time" formatted="false">Pay back by · East Africa Time</string>
+    <string name="ui_note_optional" formatted="false">Note (optional)</string>
+    <string name="ui_entry_removed" formatted="false">Entry removed.</string>
+    <string name="ui_search_a_name_number_or_address" formatted="false">Search a name, number or address</string>
+    <string name="ui_merge_failed_no_changes_committed" formatted="false">Merge failed; no changes committed.</string>
+    <string name="ui_name_for_the_separate_person" formatted="false">Name for the separate person</string>
+    <string name="ui_template_name_e_g_month_start" formatted="false">Template name, e.g. Month start</string>
+    <string name="ui_task_e_g_pay_the_water_bill" formatted="false">Task, e.g. Pay the water bill</string>
+    <string name="ui_description_e_g_rent" formatted="false">Description, e.g. Rent</string>
+    <string name="ui_amount_tzs_optional_shown_on_the_task" formatted="false">Amount TZS (optional, shown on the task)</string>
+    <string name="ui_amount_tzs_leave_empty_to_enter_each" formatted="false">Amount TZS (leave empty to enter each time)</string>
+    <string name="ui_due_after_days" formatted="false">Due after days</string>
+    <string name="ui_at_hh_mm" formatted="false">At HH:mm</string>
+    <string name="ui_when_east_africa_time_3" formatted="false">When · East Africa Time</string>
+    <string name="ui_could_not_mark_done_check_storage" formatted="false">Could not mark done. Check storage.</string>
+    <string name="ui_repeat_every_5_1440_minutes" formatted="false">Repeat every · 5–1440 minutes</string>
+    <string name="ui_source_record_id" formatted="false">Source record ID</string>
+    <string name="ui_proposal_json" formatted="false">Proposal JSON</string>
+    <string name="ui_search_past_stories" formatted="false">Search past stories</string>
+    <string name="ui_morning_briefing_hh_mm" formatted="false">Morning briefing (HH:mm)</string>
+    <string name="ui_use_24_hour_time_e_g_07_00" formatted="false">Use 24-hour time, e.g. 07:00</string>
+    <string name="ui_evening_briefing_hh_mm" formatted="false">Evening briefing (HH:mm)</string>
+    <string name="ui_use_24_hour_time_e_g_19_00" formatted="false">Use 24-hour time, e.g. 19:00</string>
+    <string name="ui_time_zone" formatted="false">Time zone</string>
+    <string name="ui_unknown_time_zone_e_g_africa_dar_es" formatted="false">Unknown time zone, e.g. Africa/Dar_es_Salaam</string>
+    <string name="ui_extra_briefing_hh_mm" formatted="false">Extra briefing (HH:mm)</string>
+    <string name="ui_quiet_from" formatted="false">Quiet from</string>
+    <string name="ui_quiet_until" formatted="false">Quiet until</string>
+    <string name="ui_enter_a_number_0_or_more" formatted="false">Enter a number, 0 or more</string>
+    <string name="ui_custom_term_e_g_tanesco" formatted="false">Custom term, e.g. TANESCO</string>
+    <string name="ui_no_app_can_open_this_link" formatted="false">No app can open this link.</string>
+    <string name="ui_no_app_can_open_this_link_2" formatted="false">No app can open this link.</string>
+    <string name="ui_bookmarked" formatted="false">Bookmarked</string>
+    <string name="ui_read_later" formatted="false">Read later</string>
+    <string name="ui_following" formatted="false">Following</string>
+    <string name="ui_follow_story" formatted="false">Follow story</string>
+    <string name="ui_share_2" formatted="false">Share</string>
+    <string name="ui_more_like_this" formatted="false">More like this</string>
+    <string name="ui_less_like_this" formatted="false">Less like this</string>
+    <string name="ui_hide_subject" formatted="false">Hide subject</string>
+    <string name="ui_feed_url_website_handle_or_x_query" formatted="false">Feed URL, website, @handle or x:query</string>
+    <string name="ui_rss_atom_or_json_feed_a_website_its" formatted="false">RSS, Atom or JSON feed; a website (its feed is found); an X account (@name) or X search (x:query)</string>
+    <string name="ui_bearer_token" formatted="false">Bearer token</string>
+    <string name="ui_file_name" formatted="false">File name</string>
+    <string name="ui_tag" formatted="false">Tag</string>
+    <string name="ui_date_taken" formatted="false">Date taken</string>
+    <string name="ui_date_modified" formatted="false">Date modified</string>
+    <string name="ui_exclude_category" formatted="false">Exclude category</string>
+    <string name="ui_unassign_category" formatted="false">Unassign category</string>
+    <string name="ui_imap_tls_host_port_993" formatted="false">IMAP TLS host · port 993</string>
+    <string name="ui_smtp_host" formatted="false">SMTP host</string>
+    <string name="ui_microsoft_email_address" formatted="false">Microsoft email address</string>
+    <string name="ui_application_client_id" formatted="false">Application (client) ID</string>
+    <string name="ui_tenant" formatted="false">Tenant</string>
+    <string name="ui_common_for_most_accounts_your" formatted="false">common for most accounts; your organisation\'s tenant ID if it requires one</string>
+    <string name="ui_name_e_g_personal_or_shop" formatted="false">Name, e.g. Personal or Shop</string>
+    <string name="ui_self_hosted_gateway_https_url" formatted="false">Self-hosted gateway HTTPS URL</string>
+    <string name="ui_paired_device_token" formatted="false">Paired device token</string>
+    <string name="ui_new_device_token_leave_blank_to_keep" formatted="false">New device token (leave blank to keep)</string>
+    <string name="ui_library_passphrase" formatted="false">Library passphrase</string>
+    <string name="ui_at_least_12_characters_it_never_leaves" formatted="false">At least 12 characters. It never leaves this phone. The website asks for the same passphrase to decrypt.</string>
+    <string name="ui_library_sync_queued" formatted="false">Library sync queued.</string>
+    <string name="ui_phone_edit_queued" formatted="false">Phone edit queued.</string>
+    <string name="ui_other_device_s_edit_queued" formatted="false">Other device\'s edit queued.</string>
+    <string name="ui_could_not_complete_the_guard_change" formatted="false">Could not complete the guard change. Check configuration, permissions and relay status.</string>
+    <string name="ui_relay_https_origin" formatted="false">Relay HTTPS origin</string>
+    <string name="ui_https_your_relay_example" formatted="false">https://your-relay.example</string>
+    <string name="ui_device_bearer_token" formatted="false">Device bearer token</string>
+    <string name="ui_guard_transport_key_base64" formatted="false">Guard transport key (base64)</string>
+    <string name="ui_trigger_recorded_evidence_runs_on_the" formatted="false">Trigger recorded. Evidence runs on the next guard cycle.</string>
+    <string name="ui_event_title" formatted="false">Event title</string>
+    <string name="ui_start_yyyy_mm_dd_hh_mm_eat" formatted="false">Start · yyyy-MM-dd HH:mm EAT</string>
+    <string name="ui_end_yyyy_mm_dd_hh_mm_eat" formatted="false">End · yyyy-MM-dd HH:mm EAT</string>
+    <string name="ui_event_timezone_e_g_africa_dar_es" formatted="false">Event timezone · e.g. Africa/Dar_es_Salaam</string>
+    <string name="ui_people_present_you_type_them" formatted="false">People present (you type them)</string>
+    <string name="ui_where_you_are" formatted="false">Where you are</string>
+</resources>

@@ -54,6 +54,7 @@ import kotlinx.coroutines.Job
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import com.hellfire.ass.HellFireApp
@@ -69,7 +70,8 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val scope = rememberCoroutineScope()
-    val item by remember(itemId) { app.database.library().observeItem(itemId) }.collectAsStateWithLifecycle(null)
+    var itemResolved by remember(itemId) { mutableStateOf(false) }
+    val item by remember(itemId) { app.database.library().observeItem(itemId).onEach { itemResolved = true } }.collectAsStateWithLifecycle(null)
     val bookmarks by remember(itemId) { app.database.playback().bookmarks(itemId, true) }.collectAsStateWithLifecycle(emptyList())
     val segments by remember(itemId) { app.database.library().segments(itemId) }.collectAsStateWithLifecycle(emptyList())
     val transcript by remember(itemId) { app.database.media().segments(itemId) }.collectAsStateWithLifecycle(emptyList())
@@ -105,6 +107,8 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
     var tracks by remember { mutableStateOf(Tracks.EMPTY) }
     var queue by remember { mutableStateOf<List<String>>(emptyList()) }
     var queueIndex by remember { mutableStateOf(-1) }
+    var repeatMode by remember { mutableStateOf(Player.REPEAT_MODE_OFF) }
+    var shuffle by remember { mutableStateOf(false) }
     var inPip by remember { mutableStateOf(activity?.isInPictureInPictureMode == true) }
     val aspect by PlaybackFlags.videoAspect.collectAsState()
     val listState = rememberLazyListState()
@@ -127,6 +131,8 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
             tracks = p.currentTracks
             queue = (0 until p.mediaItemCount).map { p.getMediaItemAt(it).mediaMetadata.title?.toString().orEmpty() }
             queueIndex = p.currentMediaItemIndex
+            repeatMode = p.repeatMode
+            shuffle = p.shuffleModeEnabled
         }
         val listener = object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) = read(player)
@@ -225,7 +231,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                 Text(item?.name ?: stringResource(R.string.ui_player), Modifier.weight(1f), style = Hf.type.cardTitle, color = Hf.colors.onSurface, maxLines = 1)
                 TextButton({ locked = !locked }) { Text(if (locked) stringResource(R.string.ui_unlock) else stringResource(R.string.ui_lock_screen)) }
             }
-            if (item == null && connectError == null) Note(stringResource(R.string.ui_original_is_not_available))
+            if (itemResolved && item == null && connectError == null) Note(stringResource(R.string.ui_original_is_not_available))
             connectError?.let { Note(it) }
             playbackError?.let { Note(it) }
             pipNote?.let { Note(it) }
@@ -310,7 +316,11 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                SecondaryButton(stringResource(R.string.ui_repeat), {
+                SecondaryButton(stringResource(when (repeatMode) {
+                    Player.REPEAT_MODE_ONE -> R.string.ui_repeat_one
+                    Player.REPEAT_MODE_ALL -> R.string.ui_repeat_all
+                    else -> R.string.ui_repeat_off
+                }), {
                     val next = when (controller?.repeatMode) {
                         Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ALL
                         Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_OFF
@@ -318,7 +328,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     }
                     controller?.repeatMode = next
                 })
-                SecondaryButton(stringResource(R.string.ui_shuffle), { controller?.shuffleModeEnabled = controller?.shuffleModeEnabled != true })
+                SecondaryButton(stringResource(if (shuffle) R.string.ui_shuffle_on else R.string.ui_shuffle_off), { controller?.shuffleModeEnabled = controller?.shuffleModeEnabled != true })
                 SecondaryButton(if (item?.favorite == true) stringResource(R.string.ui_unfavorite) else stringResource(R.string.ui_favorite), {
                     scope.launch {
                         val next = item?.favorite != true
@@ -355,8 +365,8 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                 })
             }
             ab?.let { range ->
-                Note("A–B ${PlaybackLogic.formatTimestamp(range.startMs)}–${PlaybackLogic.formatTimestamp(range.endMs)}")
-                SecondaryButton("Share A–B clip", { shareClip(range.startMs, range.endMs) })
+                Note(stringResource(R.string.ui_a_b, PlaybackLogic.formatTimestamp(range.startMs), PlaybackLogic.formatTimestamp(range.endMs)))
+                SecondaryButton(stringResource(R.string.ui_share_a_b_clip), { shareClip(range.startMs, range.endMs) })
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SecondaryButton(stringResource(R.string.ui_previous_chapter), {
@@ -366,7 +376,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     PlaybackLogic.neighbor(markers.filter { it.kind == MarkerKind.CHAPTER || it.kind == MarkerKind.SCENE }, now(), true)?.let { controller?.seekTo(it.startMs) }
                 })
                 val scene = PlaybackLogic.markerAt(markers.filter { it.kind != MarkerKind.BOOKMARK }, position)
-                SecondaryButton("Share current scene", {
+                SecondaryButton(stringResource(R.string.ui_share_current_scene), {
                     val current = PlaybackLogic.markerAt(markers.filter { it.kind != MarkerKind.BOOKMARK }, now())
                     current?.endMs?.let { shareClip(current.startMs, it) }
                 }, enabled = scene != null)
@@ -376,7 +386,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                     TextButton({ kinds = if (kind in kinds) kinds - kind else kinds + kind }) { Text(if (kind in kinds) "·${kind.name}" else kind.name) }
                 }
             }
-            if (markers.size > drawn.size) Note("Showing ${drawn.size} of ${markers.size} markers.")
+            if (markers.size > drawn.size) Note(stringResource(R.string.ui_showing_of_markers, drawn.size, markers.size))
             HfTextField(query, { query = it }, stringResource(R.string.ui_search_in_this_item))
             SecondaryButton(stringResource(R.string.ui_indexed_search), {
                 scope.launch {
@@ -403,7 +413,7 @@ fun PlayerScreen(itemId: String, startMs: Long?) {
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
                             TextButton({ controller?.seekTo(bookmark.startMs) }) { Text(stringResource(R.string.ui_seek)) }
                             TextButton({ editor = bookmark; title = bookmark.title; note = bookmark.note }) { Text(stringResource(R.string.ui_edit)) }
-                            bookmark.endMs?.takeIf { it > bookmark.startMs }?.let { end -> TextButton({ shareClip(bookmark.startMs, end) }) { Text("Share clip") } }
+                            bookmark.endMs?.takeIf { it > bookmark.startMs }?.let { end -> TextButton({ shareClip(bookmark.startMs, end) }) { Text(stringResource(R.string.ui_share_clip)) } }
                             TextButton({ scope.launch { PlayerStore.setHidden(app, bookmark.id, true, System.currentTimeMillis()) } }) { Text(stringResource(R.string.ui_hide)) }
                             TextButton({ scope.launch { PlayerStore.deleteBookmark(app, bookmark.id, System.currentTimeMillis()) } }) { Text(stringResource(R.string.ui_delete)) }
                             if (bookmark.origin == Origin.AI.name) TextButton({ scope.launch { PlayerStore.convertToManual(app, bookmark.id, System.currentTimeMillis()) } }) { Text(stringResource(R.string.ui_convert_to_manual)) }

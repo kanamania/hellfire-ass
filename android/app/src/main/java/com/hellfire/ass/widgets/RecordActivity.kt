@@ -1,5 +1,9 @@
 package com.hellfire.ass.widgets
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
@@ -67,24 +71,24 @@ class RecordActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0x73111418)), contentAlignment = Alignment.BottomCenter) {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Hf.colors.surface)
                         .navigationBarsPadding().imePadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Record a conversation", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-                        Note("Visible recording, encrypted on this phone, up to 30 minutes. A notification shows while it runs. People and places you excluded in Settings › Recordings are checked before it starts.")
+                        Text(stringResource(R.string.ui_record_a_conversation), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+                        Note(stringResource(R.string.ui_visible_recording_encrypted_on_this))
                         if (!ready) {
                             Banner("Allow the microphone and notifications first.", Tone.Warning, null)
-                            PrimaryButton("Open HellFire", {
+                            PrimaryButton(stringResource(R.string.ui_open_hellfire), {
                                 startActivity(Intent(this@RecordActivity, MainActivity::class.java).setData(Uri.parse("hellfire://settings/permissions")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 finish()
                             }, Modifier.fillMaxWidth())
                         } else {
-                            HfTextField(people, { people = it }, "People present (you type them)")
-                            HfTextField(place, { place = it }, "Where you are")
+                            HfTextField(people, { people = it }, stringResource(R.string.ui_people_present_you_type_them))
+                            HfTextField(place, { place = it }, stringResource(R.string.ui_where_you_are))
                             CheckRow("Everyone present knows and agrees to recording.", notice, onChange = { notice = it })
-                            PrimaryButton("Start recording", {
+                            PrimaryButton(stringResource(R.string.ui_start_recording), {
                                 RecordSession.confirmedAt = System.currentTimeMillis(); RecordSession.participants = people; RecordSession.place = place
                                 start(app, people, place); finish()
                             }, Modifier.fillMaxWidth(), enabled = notice, height = 52.dp)
                         }
-                        QuietButton("Cancel", { finish() }, Modifier.fillMaxWidth())
+                        QuietButton(stringResource(R.string.ui_cancel), { finish() }, Modifier.fillMaxWidth())
                     }
                 }
             }

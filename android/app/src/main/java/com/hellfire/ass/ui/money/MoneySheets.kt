@@ -88,16 +88,16 @@ fun CandidateReviewSheet(c: FinanceCandidate, accounts: List<FinanceAccount>, al
         Text(if (focus == "category") "Change category" else "Confirm payment", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
         Text(candidateTitle(c, alias), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
         EvidenceCard(if (c.provider == "MANUAL") "Your cash entry" else "Source message", c.evidence.take(1500))
-        if (c.reference == null && c.provider != "MANUAL") Note("No reference in this message, so duplicates from other sources can't be detected automatically.")
-        Note("Why suggested: a payment parser recognized ${c.provider} ${c.kind.lowercase()} wording and kept this source for review. Parsed fields can be wrong.")
-        choiceKey?.let { Note("Sender/merchant key: $it") }
+        if (c.reference == null && c.provider != "MANUAL") Note(stringResource(R.string.ui_no_reference_in_this_message_so))
+        Note(stringResource(R.string.ui_why_suggested_a_payment_parser, c.provider, c.kind.lowercase()))
+        choiceKey?.let { Note(stringResource(R.string.ui_sender_merchant_key, it)) }
         GroupLabel(stringResource(R.string.ui_category))
         ChipPicker(Categories, category, { categoryLabel(it) }) { category = it }
         GroupLabel(stringResource(R.string.ui_type))
         ChipPicker(listOf("EXPENSE", "INCOME", "OWN_TRANSFER", "REFUND"), kind, { when (it) { "EXPENSE" -> stringResource(R.string.ui_expense); "INCOME" -> stringResource(R.string.ui_income); "OWN_TRANSFER" -> stringResource(R.string.ui_transfer); "REFUND" -> stringResource(R.string.ui_refund); else -> Fmt.kind(it) } }) { kind = it }
         if (eligible.isEmpty()) Banner(stringResource(R.string.ui_add_an_account_in_money_accounts_first), Tone.Warning, null)
         ChoiceField(stringResource(R.string.ui_account), eligible.firstOrNull { it.id == accountId }, eligible, { it.label }, { accountId = it.id })
-        if (kind == "OWN_TRANSFER") ChoiceField("Transfer to", accounts.firstOrNull { it.id == transferId }, accounts.filter { it.id != accountId }, { it.label }, { transferId = it.id })
+        if (kind == "OWN_TRANSFER") ChoiceField(stringResource(R.string.ui_transfer_to), accounts.firstOrNull { it.id == transferId }, accounts.filter { it.id != accountId }, { it.label }, { transferId = it.id })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HfTextField(amount, { amount = it }, stringResource(R.string.ui_amount_tzs), Modifier.weight(1f), number = true)
             HfTextField(fee, { fee = it }, stringResource(R.string.ui_fee_tzs), Modifier.weight(1f), number = true)
@@ -106,7 +106,7 @@ fun CandidateReviewSheet(c: FinanceCandidate, accounts: List<FinanceAccount>, al
         HfTextField(description, { description = it }, stringResource(R.string.ui_description))
         if (c.merchant != null) {
             ContactPersonField(merchantName, { merchantName = it; picked = null; rememberName = it.isNotBlank()
-                aliases.firstOrNull { a -> a.name == it }?.let { a -> category = a.category; description = a.name } }, "Name for Lipa namba ${c.merchant}", aliases.map { it.name }, onPick = {
+                aliases.firstOrNull { a -> a.name == it }?.let { a -> category = a.category; description = a.name } }, stringResource(R.string.ui_name_for_lipa_namba, c.merchant), aliases.map { it.name }, onPick = {
                 picked = it; merchantName = it.displayName; rememberName = true
             })
             SavedContactStatus(People.namedKey(merchantName))
@@ -116,7 +116,7 @@ fun CandidateReviewSheet(c: FinanceCandidate, accounts: List<FinanceAccount>, al
         CheckRow(stringResource(R.string.ui_remember_my_account_and_category_for), rememberChoice, { rememberChoice = it })
         error?.let { Banner(it, Tone.Danger, null) }
         val ready = accountId != null && (kind != "OWN_TRANSFER" || transferId != null) && !busy && defaultsLoaded
-        PrimaryButton("Confirm · post TZS ${amount.trim()}", {
+        PrimaryButton(stringResource(R.string.ui_confirm_post_tzs, amount.trim()), {
             busy = true
             scope.launch {
                 try {
@@ -165,12 +165,12 @@ fun MerchantSheet(provider: String, number: String, alias: MerchantAlias?, onDon
     val known by remember { app.database.finances().aliases() }.collectAsStateWithLifecycle(emptyList())
     HfBottomSheet(onDismiss = { onDone(null) }) {
         Text(stringResource(R.string.ui_name_this_merchant), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        Text("Lipa namba $number", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-        ContactPersonField(name, { name = it; picked = null; known.firstOrNull { alias -> alias.name == it }?.let { category = it.category } }, "Merchant name", known.map { it.name }, onPick = { picked = it; name = it.displayName })
+        Text(stringResource(R.string.ui_lipa_namba, number), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+        ContactPersonField(name, { name = it; picked = null; known.firstOrNull { alias -> alias.name == it }?.let { category = it.category } }, stringResource(R.string.ui_merchant_name), known.map { it.name }, onPick = { picked = it; name = it.displayName })
         SavedContactStatus(People.namedKey(name))
         GroupLabel(stringResource(R.string.ui_usual_category))
         ChipPicker(Categories, category, { categoryLabel(it) }) { category = it }
-        Note("Future payments to this number use this name and category. You still confirm each payment.")
+        Note(stringResource(R.string.ui_future_payments_to_this_number_use))
         PrimaryButton(stringResource(R.string.ui_save_name), {
             scope.launch {
                 withContext(Dispatchers.IO) { app.database.withTransaction {
@@ -201,13 +201,13 @@ fun CashSheet(onDone: (String?) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     HfBottomSheet(onDismiss = { onDone(null) }) {
         Text(stringResource(R.string.ui_add_cash_spending), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        HfTextField(text, { text = it }, "e.g. bodaboda elfu tatu na chakula elfu saba", singleLine = false, minLines = 2)
-        DateTimeField(date, { date = it }, "When · East Africa Time")
+        HfTextField(text, { text = it }, stringResource(R.string.ui_e_g_bodaboda_elfu_tatu_na_chakula_elfu), singleLine = false, minLines = 2)
+        DateTimeField(date, { date = it }, stringResource(R.string.ui_when_east_africa_time))
         ChoiceField(stringResource(R.string.ui_category), category, Categories, { it }, { category = it })
         ChoiceField(stringResource(R.string.ui_account), accounts.firstOrNull { it.id == accountId }, accounts, { it.label }, { accountId = it.id })
         if (accounts.isEmpty()) Note(stringResource(R.string.ui_add_an_account_in_money_accounts_to))
         if (preview != null) KvList(preview.map { it.first to "TZS " + Fmt.amount(it.second) })
-        else if (text.isNotBlank()) Note("Write each item as a description and an amount: 15000, 15,000 or elfu tatu. Separate items with na or ;")
+        else if (text.isNotBlank()) Note(stringResource(R.string.ui_write_each_item_as_a_description_and))
         error?.let { Banner(it, Tone.Danger, null) }
         PrimaryButton(if (preview == null) "Add for review" else "Add ${preview.size} for review", {
             busy = true

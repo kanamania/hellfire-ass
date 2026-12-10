@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -77,21 +81,21 @@ fun AiSettingsScreen(app: HellFireApp, budgetOnly: Boolean = false) {
     Banner(message, Tone.Info, null, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     if (!budgetOnly) {
         HfCard {
-            SwitchRow("Allow cloud AI", current.cloudEnabled, { enabled ->
+            SwitchRow(stringResource(R.string.ui_allow_cloud_ai), current.cloudEnabled, { enabled ->
                 runOperation("Cloud ${if (enabled) "enabled for text you submit in Ask" else "disabled"}.") { app.ai.store.update { it.copy(cloudEnabled = enabled) } }
-            }, subtitle = "For text you submit in Ask, or a selected source after its separate one-request preview and approval", enabled = !busy)
+            }, subtitle = stringResource(R.string.ui_for_text_you_submit_in_ask_or_a), enabled = !busy)
         }
-        Note("Automatic capture and reasoning over saved sources stay local. A source-page cloud question needs a separate preview naming the source, category and destination, followed by approval for that request. Security content cannot be included. Emails and long numbers are redacted; names and other sensitive prose may remain.")
+        Note(stringResource(R.string.ui_automatic_capture_and_reasoning_over))
     }
     SectionCard("Monthly budget") {
-        Text("$month · USD ${usd(monthly.values.sumOf { it.charged })} of ${usd(current.monthlyCap)} estimated or reserved", style = Hf.type.body, color = Hf.colors.onSurface)
-        HfTextField(cap, { cap = it }, "Monthly estimated spending cap (USD)", number = true)
-        PrimaryButton("Save spending cap", { runOperation("Monthly cap saved.") {
+        Text(stringResource(R.string.ui_usd_of_estimated_or_reserved, month, usd(monthly.values.sumOf { it.charged }), usd(current.monthlyCap)), style = Hf.type.body, color = Hf.colors.onSurface)
+        HfTextField(cap, { cap = it }, stringResource(R.string.ui_monthly_estimated_spending_cap_usd), number = true)
+        PrimaryButton(stringResource(R.string.ui_save_spending_cap), { runOperation("Monthly cap saved.") {
             val amount = microUsd(cap)
             require(amount <= 1_000_000_000_000)
             app.ai.store.update { it.copy(monthlyCap = amount) }
         } }, Modifier.fillMaxWidth(), enabled = !busy)
-        Note("Set input and output prices per model before cloud use. Estimates use your prices and a cautious input reservation. Errors and cancellations keep the reservation. Your provider's bill is the real figure.")
+        Note(stringResource(R.string.ui_set_input_and_output_prices_per_model))
     }
     if (!budgetOnly) {
         SectionCard("Providers") {
@@ -99,7 +103,7 @@ fun AiSettingsScreen(app: HellFireApp, budgetOnly: Boolean = false) {
                 val config = current.config(id)
                 Text("${id.label}: ${if (config.enabled) "on" else "off"} · ${if (config.apiKey.isBlank()) "no key" else "key saved"} · ${config.status}", style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary)
             }
-            AiChoice("Configure provider", provider.label, ProviderId.entries.filter { it != ProviderId.LOCAL }.map { it to it.label }, enabled = !busy) { provider = it }
+            AiChoice(stringResource(R.string.ui_configure_provider), provider.label, ProviderId.entries.filter { it != ProviderId.LOCAL }.map { it to it.label }, enabled = !busy) { provider = it }
             key(provider) {
                 ProviderEditor(provider, current.config(provider), busy,
                     onSave = { enabled, key, model, price, clear -> runOperation("Provider settings saved.") {
@@ -118,37 +122,37 @@ fun AiSettingsScreen(app: HellFireApp, budgetOnly: Boolean = false) {
             }
         }
         SectionCard("Task routing") {
-            Note("The first entry is preferred; later entries are tried once in order when a provider is limited, down, unsupported, off or over budget. The offline test can be a fallback for basic chat only.")
-            AiChoice("Task", task.label, AiTask.entries.map { it to it.label }, enabled = !busy) { task = it }
+            Note(stringResource(R.string.ui_the_first_entry_is_preferred_later))
+            AiChoice(stringResource(R.string.ui_task), task.label, AiTask.entries.map { it to it.label }, enabled = !busy) { task = it }
             val route = current.route(task)
             val choices = current.modelChoices()
             route.forEachIndexed { index, ref ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text("${index + 1}. ${ref.label()}", Modifier.weight(1f), style = Hf.type.body, color = Hf.colors.onSurface)
-                    if (index > 0) QuietButton("Up", { runOperation("Route order saved.") {
+                    if (index > 0) QuietButton(stringResource(R.string.ui_up), { runOperation("Route order saved.") {
                         val updated = route.toMutableList().apply { add(index - 1, removeAt(index)) }
                         app.ai.store.update { it.copy(routes = it.routes + (task to updated)) }
                     } }, enabled = !busy)
-                    QuietButton("Remove", { runOperation("Route saved.") {
+                    QuietButton(stringResource(R.string.ui_remove), { runOperation("Route saved.") {
                         app.ai.store.update { it.copy(routes = it.routes + (task to route.filterIndexed { i, _ -> i != index })) }
                     } }, enabled = !busy)
                 }
             }
-            if (!busy) AiChoice("Add to route", "Select provider / model", choices.filter { it !in route }.map { it to it.label() }) { ref ->
+            if (!busy) AiChoice(stringResource(R.string.ui_add_to_route), stringResource(R.string.ui_select_provider_model), choices.filter { it !in route }.map { it to it.label() }) { ref ->
                 runOperation("Route saved.") { app.ai.store.update { it.copy(routes = it.routes + (task to (route + ref))) } }
             }
         }
     }
     SectionCard("Usage this month") {
-        if (monthly.isEmpty()) Text("No requests yet.", style = Hf.type.body, color = Hf.colors.muted)
+        if (monthly.isEmpty()) Text(stringResource(R.string.ui_no_requests_yet), style = Hf.type.body, color = Hf.colors.muted)
         monthly.forEach { (key, total) ->
-            Text("${key.substringAfter('/')} · ${total.requests} requests · ${total.input} in / ${total.output} out tokens · USD ${usd(total.charged)}", style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary)
+            Text(stringResource(R.string.ui_requests_in_out_tokens_usd, key.substringAfter('/'), total.requests, total.input, total.output, usd(total.charged)), style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary)
         }
         current.audit.takeLast(10).reversed().forEach { a -> Text("${a.provider.label} / ${a.model} · ${a.result} · ${a.task.label} · ${a.requestId.take(8)}", style = Hf.type.rowSubtitle, color = Hf.colors.muted) }
-        Note("Records hold task, time, provider, model, result and usage only. Prompts, answers and keys are never stored. Full history is in Reports › AI usage.")
+        Note(stringResource(R.string.ui_records_hold_task_time_provider_model))
     }
-    if (busy) SecondaryButton("Cancel operation", { operation?.cancel() })
-    if (!budgetOnly) Note("Official API keys only. No account sign-in or proxy exists. The on-device provider is the deterministic offline test, not a loaded language model. Only text is exchanged; tools, images and streaming are not supported.")
+    if (busy) SecondaryButton(stringResource(R.string.ui_cancel_operation), { operation?.cancel() })
+    if (!budgetOnly) Note(stringResource(R.string.ui_official_api_keys_only_no_account_sign))
 }
 
 @Composable
@@ -165,29 +169,29 @@ private fun ProviderEditor(
     var outputPrice by remember(model, config.prices) { mutableStateOf(config.prices[model]?.let { usd(it.output) }.orEmpty()) }
     var error by remember { mutableStateOf("") }
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Checkbox(enabled, { enabled = it }, modifier = Modifier.semantics { contentDescription = "Enable ${id.label}" }); Text("Enable ${id.label}")
+        Checkbox(enabled, { enabled = it }, modifier = Modifier.describedBy(R.string.ui_enable, id.label)); Text(stringResource(R.string.ui_enable_2, id.label))
     }
-    OutlinedTextField(credential, { credential = it }, label = { Text("API key (blank keeps saved key)") },
+    OutlinedTextField(credential, { credential = it }, label = { Text(stringResource(R.string.ui_api_key_blank_keeps_saved_key)) },
         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         singleLine = true, modifier = Modifier.fillMaxWidth())
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Checkbox(clear, { clear = it }, modifier = Modifier.semantics { contentDescription = "Delete saved API key on save" }); Text("Delete saved API key on save")
+        Checkbox(clear, { clear = it }, modifier = Modifier.describedBy(R.string.ui_delete_saved_api_key_on_save)); Text(stringResource(R.string.ui_delete_saved_api_key_on_save_2))
     }
-    if (config.models.isNotEmpty()) AiChoice("Discovered model", model.ifBlank { "Select" }, config.models.map { it.id to it.id }) { model = it }
-    OutlinedTextField(model, { model = it }, label = { Text("Default model ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(inputPrice, { inputPrice = it }, label = { Text("Input USD per million tokens") },
+    if (config.models.isNotEmpty()) AiChoice(stringResource(R.string.ui_discovered_model), model.ifBlank { "Select" }, config.models.map { it.id to it.id }) { model = it }
+    OutlinedTextField(model, { model = it }, label = { Text(stringResource(R.string.ui_default_model_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(inputPrice, { inputPrice = it }, label = { Text(stringResource(R.string.ui_input_usd_per_million_tokens)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(outputPrice, { outputPrice = it }, label = { Text("Output USD per million tokens") },
+    OutlinedTextField(outputPrice, { outputPrice = it }, label = { Text(stringResource(R.string.ui_output_usd_per_million_tokens)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
-    Text("Use the highest applicable uncached/context/tier prices. Leave both blank to block generation for this model. Prices are not fetched automatically.")
+    Text(stringResource(R.string.ui_use_the_highest_applicable_uncached))
     Button(enabled = !busy, onClick = {
         try {
             val price = if (inputPrice.isBlank() && outputPrice.isBlank()) null else ModelPrice(microUsd(inputPrice), microUsd(outputPrice))
             onSave(enabled, credential.trim(), model.trim(), price, clear)
             credential = ""; clear = false; error = ""
         } catch (caught: Exception) { Diagnostics.warn(caught); error = "Enter nonnegative USD prices with at most six decimal places." }
-    }) { Text("Save provider") }
-    TextButton(enabled = !busy, onClick = onTest) { Text("Test saved connection and discover models") }
+    }) { Text(stringResource(R.string.ui_save_provider)) }
+    TextButton(enabled = !busy, onClick = onTest) { Text(stringResource(R.string.ui_test_saved_connection_and_discover)) }
     if (error.isNotEmpty()) Text(error, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    Text("Save changes before testing. Discovery verifies credentials and model listing; it does not incur a generation request or prove inference permissions.")
+    Text(stringResource(R.string.ui_save_changes_before_testing_discovery))
 }

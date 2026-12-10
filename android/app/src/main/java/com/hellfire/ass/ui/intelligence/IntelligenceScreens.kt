@@ -101,7 +101,7 @@ fun SearchScreen(route: Route) {
                 SceneThumbnail(hit.thumbnailPath)
                 Text(hit.title, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                 Text("${hit.contentKind} · ${hit.matchSource} · ${"%.2f".format(hit.relevance)}", style = Hf.type.caption, color = Hf.colors.muted)
-                if (hit.startMs != null) Text("At ${hit.startMs} ms", style = Hf.type.caption, color = Hf.colors.muted)
+                if (hit.startMs != null) Text(stringResource(R.string.ui_at_ms, hit.startMs), style = Hf.type.caption, color = Hf.colors.muted)
                 if (hit.snippet.isNotBlank()) Text(hit.snippet, style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary)
             }
         }
@@ -117,11 +117,11 @@ fun ProcessingQueueScreen() {
     val scope = rememberCoroutineScope()
     val jobs by remember { app.database.jobs().queue(50) }.collectAsStateWithLifecycle(emptyList())
     PushedPage(stringResource(R.string.ui_intel_queue), breadcrumb = stringResource(R.string.ui_intel_settings)) {
-        if (jobs.isEmpty()) Note("No analysis jobs. Use Media intelligence settings to queue the library.")
+        if (jobs.isEmpty()) Note(stringResource(R.string.ui_no_analysis_jobs_use_media))
         jobs.forEach { job ->
             SectionCard("${job.type} · ${job.state}") {
                 Text(job.itemId ?: "No item", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-                Text("Progress ${job.progress} · attempts ${job.attempts}", style = Hf.type.caption, color = Hf.colors.muted)
+                Text(stringResource(R.string.ui_progress_attempts, job.progress, job.attempts), style = Hf.type.caption, color = Hf.colors.muted)
                 if (!job.error.isNullOrBlank()) Text(job.error, style = Hf.type.caption, color = Hf.colors.danger)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryButton(stringResource(R.string.ui_pause), { scope.launch { app.database.jobs().pause(job.id, System.currentTimeMillis()) } })
@@ -169,7 +169,7 @@ fun MediaSettingsScreen() {
     PushedPage(stringResource(R.string.ui_intel_settings), breadcrumb = stringResource(R.string.ui_settings)) {
         SectionCard(stringResource(R.string.ui_intel_search)) {
             Note(mediaPermissionText(context))
-            SecondaryButton("Request media read", {
+            SecondaryButton(stringResource(R.string.ui_request_media_read), {
                 permission.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO)
                 else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
             })
@@ -178,17 +178,17 @@ fun MediaSettingsScreen() {
         }
         SectionCard("When analysis may run") {
             SwitchRow(stringResource(R.string.ui_intel_charging), charging, { charging = it; prefs.chargingOnly = it })
-            SwitchRow("Prefer idle device", idle, { idle = it; prefs.idlePreference = it })
-            SwitchRow("Pause when warm", thermal, { thermal = it; prefs.pauseAtModerate = it })
-            SwitchRow("Pause when storage is low", storage, { storage = it; prefs.storageNotLow = it })
-            SwitchRow("Wi-Fi for network transfers", wifi, { wifi = it; prefs.wifiRequired = it }, subtitle = "Local analysis does not use the network, so this does not block it.")
-            SwitchRow("Transcribe audio", transcribe, { transcribe = it; prefs.transcribe = it })
-            Text("Minimum battery $battery%", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+            SwitchRow(stringResource(R.string.ui_prefer_idle_device), idle, { idle = it; prefs.idlePreference = it })
+            SwitchRow(stringResource(R.string.ui_pause_when_warm), thermal, { thermal = it; prefs.pauseAtModerate = it })
+            SwitchRow(stringResource(R.string.ui_pause_when_storage_is_low), storage, { storage = it; prefs.storageNotLow = it })
+            SwitchRow(stringResource(R.string.ui_wi_fi_for_network_transfers), wifi, { wifi = it; prefs.wifiRequired = it }, subtitle = stringResource(R.string.ui_local_analysis_does_not_use_the))
+            SwitchRow(stringResource(R.string.ui_transcribe_audio), transcribe, { transcribe = it; prefs.transcribe = it })
+            Text(stringResource(R.string.ui_minimum_battery, battery), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryButton("-", { battery = (battery - 5).coerceAtLeast(5); prefs.minBattery = battery })
                 SecondaryButton("+", { battery = (battery + 5).coerceAtMost(90); prefs.minBattery = battery })
             }
-            Text("Jobs per run $concurrency", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+            Text(stringResource(R.string.ui_jobs_per_run, concurrency), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SecondaryButton("1", { concurrency = 1; prefs.maxConcurrent = 1 })
                 SecondaryButton("2", { concurrency = 2; prefs.maxConcurrent = 2 })
@@ -205,26 +205,26 @@ fun MediaSettingsScreen() {
             }
         }
         SectionCard("Models") {
-            Note("Language: ${if (app.localModel.configured) "installed" else "not installed"}. Speech: ${if (app.speech.model.isFile) "installed" else "not installed"}. Embeddings: ${if (app.semantic.configured) "installed" else "not installed"}.")
+            Note(stringResource(R.string.ui_language_speech_embeddings, if (app.localModel.configured) "installed" else "not installed", if (app.speech.model.isFile) "installed" else "not installed", if (app.semantic.configured) "installed" else "not installed"))
             Note(status)
-            Note("Adult labels are uncertain and never treated as verified. No age, consent, or identity is inferred. Nothing is downloaded automatically.")
-            SecondaryButton("Open on-device models", { nav.push(Screen.LocalModels) })
-            SecondaryButton("Import adult classifier", { model.launch(arrayOf("*/*")) })
-            SecondaryButton("Import classifier labels", { labels.launch(arrayOf("text/plain", "text/*")) })
+            Note(stringResource(R.string.ui_adult_labels_are_uncertain_and_never))
+            SecondaryButton(stringResource(R.string.ui_open_on_device_models), { nav.push(Screen.LocalModels) })
+            SecondaryButton(stringResource(R.string.ui_import_adult_classifier), { model.launch(arrayOf("*/*")) })
+            SecondaryButton(stringResource(R.string.ui_import_classifier_labels), { labels.launch(arrayOf("text/plain", "text/*")) })
         }
         SectionCard("User genres") {
-            OutlinedTextField(genre, { genre = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Genre name") }, singleLine = true)
-            PrimaryButton("Add genre", { prefs.addGenre(genre); genres = prefs.genres(); genre = "" })
+            OutlinedTextField(genre, { genre = it }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ui_genre_name)) }, singleLine = true)
+            PrimaryButton(stringResource(R.string.ui_add_genre), { prefs.addGenre(genre); genres = prefs.genres(); genre = "" })
             genres.forEach { name ->
                 Text(name, Modifier.clickable { prefs.removeGenre(name); genres = prefs.genres() }.padding(vertical = 6.dp), color = Hf.colors.onSurface)
             }
-            Note("Genres are matched to container tags only. Song recognition is not implemented.")
+            Note(stringResource(R.string.ui_genres_are_matched_to_container_tags))
         }
         SectionCard("Category policies") {
-            if (categories.isEmpty()) Note("No categories yet.")
+            if (categories.isEmpty()) Note(stringResource(R.string.ui_no_categories_yet))
             categories.take(30).forEach { category ->
                 Text("${category.name}: ${category.policy}", style = Hf.type.rowSubtitle, color = Hf.colors.onSurface)
-                SecondaryButton("Next policy", {
+                SecondaryButton(stringResource(R.string.ui_next_policy), {
                     scope.launch {
                         val order = CategoryPolicy.entries
                         val current = runCatching { CategoryPolicy.valueOf(category.policy) }.getOrDefault(CategoryPolicy.DEFAULT)
@@ -241,7 +241,7 @@ fun MediaSettingsScreen() {
                 note = "Queued. Local analysis runs when charging, battery, thermal and storage constraints allow."
             }
         })
-        SecondaryButton("Reanalyse with installed models", {
+        SecondaryButton(stringResource(R.string.ui_reanalyse_with_installed_models), {
             scope.launch {
                 val ids = app.database.library().analysedWithoutModel(listOf("transcript", "description", "adult"), 5000)
                 ids.forEach { app.database.jobs().enqueue(ContentEngine.newJob(it, System.currentTimeMillis())) }
@@ -249,7 +249,7 @@ fun MediaSettingsScreen() {
                 note = "Queued ${ids.size} items that previously lacked a model. Jobs run sequentially."
             }
         })
-        SecondaryButton("Run diagnostic", {
+        SecondaryButton(stringResource(R.string.ui_run_diagnostic), {
             scope.launch { note = "Running…"; note = DiagnosticBenchmark(app).run() }
         })
         Note(note)

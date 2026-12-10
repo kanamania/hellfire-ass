@@ -56,7 +56,7 @@ fun DailyPlanningSection() {
         current?.suggestions?.forEach { suggestion ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(suggestion.task.title, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
-                Note("${Fmt.dayTime(suggestion.start)} – ${Fmt.time(suggestion.end)} EAT")
+                Note(stringResource(R.string.ui_eat, Fmt.dayTime(suggestion.start), Fmt.time(suggestion.end)))
                 Note(stringResource(R.string.planning_reason, suggestion.durationMinutes, Fmt.dayTime(suggestion.task.dueAt)))
                 PrimaryButton(stringResource(R.string.planning_review_slot), {
                     busy = true

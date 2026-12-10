@@ -61,20 +61,20 @@ fun DriveBackupScreen(app: HellFireApp) {
             dailyAccount = config?.optString("account").orEmpty()
             if (config != null) keep = config.optInt("keep", DriveBackupWork.DEFAULT_KEEP)
             if (account.isBlank()) account = config?.optString("account").orEmpty()
-        } catch (caught: Exception) { Diagnostics.warn(caught); message = "Saved Drive settings unavailable. Reconnect to configure backups." }
+        } catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_saved_drive_settings_unavailable) }
     }
     fun authorized(result: com.google.android.gms.auth.api.identity.AuthorizationResult) {
         try {
             token = DriveAuthorization.token(result)
             message = "Google Drive authorized. Enter a passphrase to enable daily uploads, or find backups to restore."
-        } catch (caught: Exception) { Diagnostics.warn(caught); token = null; message = "Google Drive access was not granted. Connect again when ready." }
+        } catch (caught: Exception) { Diagnostics.warn(caught); token = null; message = UiLanguage.context(app).getString(R.string.ui_google_drive_access_was_not_granted) }
         busy = false
     }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         try {
             if (result.resultCode == Activity.RESULT_OK) authorized(Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(result.data))
-            else { busy = false; token = null; message = "Google Drive connection cancelled." }
-        } catch (caught: Exception) { Diagnostics.warn(caught); busy = false; token = null; message = "Google authorization failed. Check Google Play services and OAuth setup." }
+            else { busy = false; token = null; message = UiLanguage.context(app).getString(R.string.ui_google_drive_connection_cancelled) }
+        } catch (caught: Exception) { Diagnostics.warn(caught); busy = false; token = null; message = UiLanguage.context(app).getString(R.string.ui_google_authorization_failed_check) }
     }
     val chooser = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val email = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
@@ -86,15 +86,15 @@ fun DriveBackupScreen(app: HellFireApp) {
                     if (authorization.hasResolution()) consent.launch(IntentSenderRequest.Builder(requireNotNull(authorization.pendingIntent)).build())
                     else authorized(authorization)
                 } catch (e: CancellationException) { busy = false; throw e }
-                catch (caught: Exception) { Diagnostics.warn(caught); busy = false; message = "Google authorization failed. Check Play services, network and the app’s registered signing certificate." }
+                catch (caught: Exception) { Diagnostics.warn(caught); busy = false; message = UiLanguage.context(app).getString(R.string.ui_google_authorization_failed_check_play) }
             }
         } else message = "Google account selection cancelled."
     }
-    Text("Daily Google Drive backup", style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(R.string.ui_daily_google_drive_backup), style = MaterialTheme.typography.titleLarge)
     Text(if (enabled) "Daily backups enabled for $dailyAccount" else "Daily backups disabled")
     Text(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    Text("After you enable backups, HellFire uploads an encrypted archive about every 24 hours over unmetered Wi-Fi, with sufficient battery and storage. Android/ColorOS may delay jobs. Backup now uses the same conditions. Registered originals are included and every archive is complete, so each one counts against your Drive storage. An item is marked backed up only after Google Drive confirms the uploaded archive's size and checksum.")
-    Text("Keep the newest backups on Drive")
+    Text(stringResource(R.string.ui_after_you_enable_backups_hellfire))
+    Text(stringResource(R.string.ui_keep_the_newest_backups_on_drive))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (option in listOf(3, 7, 14, 0)) FilterChip(selected = keep == option, enabled = !busy, onClick = {
             keep = option
@@ -108,14 +108,14 @@ fun DriveBackupScreen(app: HellFireApp) {
             }
         }, label = { Text(if (option == 0) "All" else "$option") })
     }
-    Text("The backup passphrase is saved encrypted on this device for unattended backup. Keep a separate copy: a replacement phone needs it to restore. Google never receives it. Account credentials, app lock settings and model weights are excluded from the archive.")
-    Text("Google account: ${account.ifBlank { "not connected" }}")
+    Text(stringResource(R.string.ui_the_backup_passphrase_is_saved))
+    Text(stringResource(R.string.ui_google_account, account.ifBlank { "not connected" }))
     OutlinedButton(enabled = !busy, onClick = {
         try { chooser.launch(AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null)) }
-        catch (caught: Exception) { Diagnostics.warn(caught); message = "Google account chooser unavailable. This device needs Google Play services and a Google account." }
-    }) { Text("Connect / reconnect Google Drive…") }
+        catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_google_account_chooser_unavailable) }
+    }) { Text(stringResource(R.string.ui_connect_reconnect_google_drive)) }
     OutlinedTextField(passphrase, { passphrase = it }, modifier = Modifier.fillMaxWidth(),
-        label = { Text("Drive backup / restore passphrase · 12–1024 characters") },
+        label = { Text(stringResource(R.string.ui_drive_backup_restore_passphrase_12)) },
         singleLine = true, visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false))
     Button(enabled = !busy && token != null && account.isNotBlank() && passphrase.length in 12..1024, onClick = {
@@ -129,12 +129,12 @@ fun DriveBackupScreen(app: HellFireApp) {
                 }
                 enabled = true; dailyAccount = account; message = "Daily backups enabled. First backup queued under Wi-Fi, battery and storage conditions."
             } catch (e: CancellationException) { throw e }
-            catch (caught: Exception) { Diagnostics.warn(caught); message = "Could not enable daily backups. Check encrypted storage and try again." }
+            catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_could_not_enable_daily_backups_check) }
             finally { busy = false }
         }
-    }) { Text("Enable daily encrypted backups") }
+    }) { Text(stringResource(R.string.ui_enable_daily_encrypted_backups)) }
     if (enabled) {
-        OutlinedButton(enabled = !busy, onClick = { DriveBackupWork.now(app); message = "Backup queued under Wi-Fi, battery and storage conditions." }) { Text("Back up now") }
+        OutlinedButton(enabled = !busy, onClick = { DriveBackupWork.now(app); message = UiLanguage.context(app).getString(R.string.ui_backup_queued_under_wi_fi_battery_and) }) { Text(stringResource(R.string.ui_back_up_now)) }
         TextButton(enabled = !busy, onClick = {
             busy = true
             scope.launch {
@@ -146,10 +146,10 @@ fun DriveBackupScreen(app: HellFireApp) {
                     enabled = false; status = DriveBackupWork.readStatus(app)
                     message = "Daily uploads stopped and saved passphrase removed. Existing Drive files retained."
                 } catch (e: CancellationException) { throw e }
-                catch (caught: Exception) { Diagnostics.warn(caught); message = "Could not disable backup. Try again before leaving this screen." }
+                catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_could_not_disable_backup_try_again) }
                 finally { busy = false }
             }
-        }) { Text("Disable daily backups") }
+        }) { Text(stringResource(R.string.ui_disable_daily_backups)) }
     }
     OutlinedButton(enabled = !busy && token != null, onClick = {
         busy = true; snapshots = emptyList()
@@ -158,21 +158,21 @@ fun DriveBackupScreen(app: HellFireApp) {
                 snapshots = withContext(Dispatchers.IO) { GoogleDriveBackup().list(requireNotNull(token)) }
                 message = if (snapshots.isEmpty()) "No HellFire backups found for this Google account and app registration." else "Showing up to 100 newest backups. Select one to restore."
             } catch (e: CancellationException) { throw e }
-            catch (_: DriveReconnectRequired) { token = null; message = "Reconnect Google Drive to list backups." }
-            catch (caught: Exception) { Diagnostics.warn(caught); message = "Could not list Drive backups. Check connection, Google setup or reconnect." }
+            catch (_: DriveReconnectRequired) { token = null; message = UiLanguage.context(app).getString(R.string.ui_reconnect_google_drive_to_list_backups) }
+            catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_could_not_list_drive_backups_check) }
             finally { busy = false; status = DriveBackupWork.readStatus(app) }
         }
-    }) { Text("Find Google Drive backups to restore") }
-    Text("Restore needs an empty installation. Disable SMS/notification capture and disconnect mail/gateway accounts first. Connect the same Google account and enter the backup’s original passphrase. Reconnect permissions and accounts after restore.")
+    }) { Text(stringResource(R.string.ui_find_google_drive_backups_to_restore)) }
+    Text(stringResource(R.string.ui_restore_needs_an_empty_installation))
     snapshots.forEach { snapshot ->
-        Text("${snapshot.name}\n${snapshot.createdAt} · ${snapshot.size / (1024 * 1024)} MiB")
-        OutlinedButton(enabled = !busy && passphrase.length in 12..1024, onClick = { restore = snapshot }) { Text("Restore ${snapshot.createdAt}…") }
+        Text(stringResource(R.string.ui_n_mib, snapshot.name, snapshot.createdAt, snapshot.size / (1024 * 1024)))
+        OutlinedButton(enabled = !busy && passphrase.length in 12..1024, onClick = { restore = snapshot }) { Text(stringResource(R.string.ui_restore, snapshot.createdAt)) }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     restore?.let { selected ->
-        AlertDialog(onDismissRequest = { restore = null }, title = { Text("Restore Google Drive backup?") },
-            text = { Text("Restore ${selected.name} using the entered passphrase? Existing local data is never overwritten. Keep this screen open until finished.") },
+        AlertDialog(onDismissRequest = { restore = null }, title = { Text(stringResource(R.string.ui_restore_google_drive_backup)) },
+            text = { Text(stringResource(R.string.ui_restore_using_the_entered_passphrase, selected.name)) },
             confirmButton = { TextButton(onClick = {
                 restore = null; busy = true
                 val password = passphrase.toCharArray(); passphrase = ""
@@ -207,11 +207,11 @@ fun DriveBackupScreen(app: HellFireApp) {
                             (if (report.missing.isEmpty()) "" else " ${report.missing.size} item(s) had no original in the archive and were restored as records marked missing.") +
                             " Regrant permissions and reconnect accounts as needed."
                     } catch (e: CancellationException) { throw e }
-                    catch (_: DriveReconnectRequired) { token = null; message = "Reconnect Google Drive and try restore again." }
-                    catch (caught: Exception) { Diagnostics.warn(caught); message = "Restore failed: check passphrase, empty local database, disconnected capture/accounts and free space. Existing local data retained." }
+                    catch (_: DriveReconnectRequired) { token = null; message = UiLanguage.context(app).getString(R.string.ui_reconnect_google_drive_and_try_restore) }
+                    catch (caught: Exception) { Diagnostics.warn(caught); message = UiLanguage.context(app).getString(R.string.ui_restore_failed_check_passphrase_empty) }
                     finally { password.fill('\u0000'); file.delete(); extra.forEach { it.delete() }; busy = false }
                 }
-            }) { Text("Download and restore") } },
+            }) { Text(stringResource(R.string.ui_download_and_restore)) } },
             dismissButton = { TextButton(onClick = { restore = null }) { Text(stringResource(R.string.ui_cancel)) } })
     }
 }

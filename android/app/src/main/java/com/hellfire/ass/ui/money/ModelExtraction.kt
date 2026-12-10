@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.money
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -26,10 +30,10 @@ fun ModelExtractionSection() {
     var extracting by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     SectionCard("Extract a payment from a saved message") {
-        Text("The local model proposes one candidate. It goes to Money › To confirm; nothing is posted until you confirm it.",
+        Text(stringResource(R.string.ui_the_local_model_proposes_one_candidate),
             style = Hf.type.rowSubtitle, color = Hf.colors.muted)
         val usable = sourceEvents.filter { it.contentAvailable }
-        ChoiceField("Saved message", usable.firstOrNull { it.id == modelSource }, usable, { "${it.packageName} · ${it.kind} · ${com.hellfire.ass.ui.Fmt.dayTime(it.receivedAt)}" }, { modelSource = it.id })
+        ChoiceField(stringResource(R.string.ui_saved_message), usable.firstOrNull { it.id == modelSource }, usable, { "${it.packageName} · ${it.kind} · ${com.hellfire.ass.ui.Fmt.dayTime(it.receivedAt)}" }, { modelSource = it.id })
         message?.let { Text(it, style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary) }
         SecondaryButton(if (extracting) "Extracting locally…" else "Extract with imported local model", {
             val chosen = modelSource ?: return@SecondaryButton

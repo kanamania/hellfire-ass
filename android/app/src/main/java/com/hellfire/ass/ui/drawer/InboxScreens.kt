@@ -101,10 +101,10 @@ fun UniversalInboxPage() {
         }
         message?.let { Banner(it) }
         if (filter == "Trash" && shown.isNotEmpty()) {
-            if (!confirmEmpty) SecondaryButton("Empty trash", { confirmEmpty = true })
+            if (!confirmEmpty) SecondaryButton(stringResource(R.string.ui_empty_trash), { confirmEmpty = true })
             else {
-                Note("Permanently delete every item in the trash? Their conversations, action history and saved places are removed. Originals still used by another inbox item, a collection or the library are kept. This cannot be undone.")
-                PrimaryButton("Empty trash", {
+                Note(stringResource(R.string.ui_permanently_delete_every_item_in_the))
+                PrimaryButton(stringResource(R.string.ui_empty_trash_2), {
                     scope.launch {
                         val result = withContext(Dispatchers.IO) { runCatching { DrawerInbox.emptyTrash(app) } }
                         message = result.exceptionOrNull()?.let { "Some items could not be deleted: ${it.message.orEmpty()}" } ?: "Deleted ${result.getOrNull()} items."
@@ -145,7 +145,7 @@ fun InboxItemPage(id: String) {
         message?.let { Banner(it) }
         val row = item
         if (row == null) {
-            Note("This saved item is not on this phone.")
+            Note(stringResource(R.string.ui_this_saved_item_is_not_on_this_phone))
             return@PushedPage
         }
         if (row.captureState != "COMPLETE") Banner(stringResource(R.string.drawer_incomplete) + ": " + (row.captureError ?: "The original was not fully saved."), Tone.Warning)
@@ -191,7 +191,7 @@ fun InboxItemPage(id: String) {
                 }) }
             }
         }
-        if (row.contentKind == "IMAGE") Note("QR codes are not decoded: no on-device barcode decoder is included.")
+        if (row.contentKind == "IMAGE") Note(stringResource(R.string.ui_qr_codes_are_not_decoded_no_on_device))
         Text(stringResource(R.string.drawer_follow), style = Hf.type.label, color = Hf.colors.muted)
         messages.forEach { Text("${it.role}: ${it.text.take(500)}", style = Hf.type.body, color = Hf.colors.onSurface) }
         HfTextField(question, { question = it.take(2000) }, stringResource(R.string.drawer_follow), singleLine = false, minLines = 2, enabled = !asking)
@@ -212,7 +212,7 @@ fun InboxItemPage(id: String) {
                 message = "Context cleared. The saved item is still here."
             }
         })
-        Text("Actions", style = Hf.type.label, color = Hf.colors.muted)
+        Text(stringResource(R.string.ui_actions), style = Hf.type.label, color = Hf.colors.muted)
         actions.forEach { Text("${it.label}: ${it.state}" + (it.result?.let { result -> " · $result" } ?: ""), style = Hf.type.rowSubtitle, color = Hf.colors.muted) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (row.lifecycle == "TRASHED") SecondaryButton(stringResource(R.string.drawer_restore), { scope.launch { withContext(Dispatchers.IO) { DrawerInbox.restore(app, id) } } })

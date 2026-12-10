@@ -39,7 +39,7 @@ fun BackupDashboardScreen(app: HellFireApp) {
     LaunchedEffect(Unit) { reload() }
     val usageNow = usage
     SectionCard(stringResource(R.string.ui_storage_usage)) {
-        if (usageNow == null) Note("Loading storage…") else KvList(listOf(
+        if (usageNow == null) Note(stringResource(R.string.ui_loading_storage)) else KvList(listOf(
             "Managed originals" to "${usageNow.managedCount} · ${usageNow.managedBytes / (1024 * 1024)} MiB",
             "External index" to usageNow.externalCount.toString(),
             "Thumbnails" to "${usageNow.thumbnailBytes / 1024} KiB",
@@ -50,8 +50,8 @@ fun BackupDashboardScreen(app: HellFireApp) {
             "Verified backups" to "${usageNow.backedUp}",
             stringResource(R.string.ui_not_backed_up) to usageNow.notBackedUp.toString(),
         ))
-        Note("Local originals stay on this phone. Remote availability is the last confirmed Drive upload, not a live quota from Google. Thumbnails are referenced by scenes and bookmarks and are not cleared.")
-        SecondaryButton("Clear unused thumbnails", {
+        Note(stringResource(R.string.ui_local_originals_stay_on_this_phone))
+        SecondaryButton(stringResource(R.string.ui_clear_unused_thumbnails), {
             scope.launch {
                 busy = true
                 val freed = withContext(Dispatchers.IO) { BackupStorage.evictCache(app) }
@@ -66,8 +66,8 @@ fun BackupDashboardScreen(app: HellFireApp) {
         driveFailure?.let { Banner("Last Drive backup problem: $it", Tone.Warning, null) }
     }
     SectionCard("Backup records kept") {
-        Note("Backup history on this phone keeps the newest $keep archive records${if (keep == 0) " (all)" else ""}. Older records are forgotten, so the next incremental export includes those originals again.")
-        Note("Archives you exported to a folder or drive are your files: HellFire cannot delete them. Google Drive archives this app created are pruned by the Drive setting below.")
+        Note(stringResource(R.string.ui_backup_history_on_this_phone_keeps_the, keep, if (keep == 0) " (all)" else ""))
+        Note(stringResource(R.string.ui_archives_you_exported_to_a_folder_or))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (option in listOf(3, 7, 14, 0)) SecondaryButton(if (option == 0) "All" else "$option", {
                 keep = option; prefs.edit().putInt("backup_keep", option).apply()
@@ -76,9 +76,9 @@ fun BackupDashboardScreen(app: HellFireApp) {
         }
     }
     SectionCard("Per-item backup status") {
-        if (pending.isEmpty()) Note("Every managed original has a verified backup of its current hash, or there are no managed originals.")
+        if (pending.isEmpty()) Note(stringResource(R.string.ui_every_managed_original_has_a_verified))
         else pending.forEach { Note(it) }
-        Note("An item is backed up only after its bytes were written and the archive was re-read and hash-checked. A blocked item is listed with a reason and is not marked backed up.")
+        Note(stringResource(R.string.ui_an_item_is_backed_up_only_after_its))
     }
     message?.let { Banner(it, Tone.Info, null) }
     BackupScreen(app)
@@ -108,7 +108,7 @@ fun StatusDashboardScreen(app: HellFireApp) {
         }
     }
     val current = snap
-    if (current == null) Note("Loading status…") else {
+    if (current == null) Note(stringResource(R.string.ui_loading_status)) else {
         SectionCard(stringResource(R.string.ui_status_dashboard)) {
             KvList(listOf(
                 "Library items" to current.libraryItems.toString(),
@@ -133,10 +133,10 @@ fun StatusDashboardScreen(app: HellFireApp) {
         }
         SectionCard(stringResource(R.string.ui_model_availability)) {
             current.models.forEach { (name, state) -> Note("$name: $state") }
-            Note("File present means the model file is on disk. It does not mean the model was loaded or timed on this device.")
+            Note(stringResource(R.string.ui_file_present_means_the_model_file_is))
         }
         SectionCard("Recent errors") {
-            if (current.errors.isEmpty()) Note("No recorded errors.") else current.errors.forEach { Note(it) }
+            if (current.errors.isEmpty()) Note(stringResource(R.string.ui_no_recorded_errors)) else current.errors.forEach { Note(it) }
         }
         message?.let { Banner(it, Tone.Info, null) }
         SectionCard("Actions") {
@@ -151,20 +151,20 @@ fun StatusDashboardScreen(app: HellFireApp) {
                 scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.retryFailures(app) }; busy = false; reload() }
             }, Modifier.fillMaxWidth(), enabled = !busy)
             SecondaryButton(stringResource(R.string.ui_reindex), {
-                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.reindex(app, emptyList()) }; message = "Search index rebuilt from saved records."; busy = false; reload() }
+                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.reindex(app, emptyList()) }; message = UiLanguage.context(app).getString(R.string.ui_search_index_rebuilt_from_saved); busy = false; reload() }
             }, Modifier.fillMaxWidth(), enabled = !busy)
-            if (current.unindexed > 0) SecondaryButton("Reindex ${current.unindexed} unindexed items", {
+            if (current.unindexed > 0) SecondaryButton(stringResource(R.string.ui_reindex_unindexed_items, current.unindexed), {
                 scope.launch {
                     busy = true
                     val ids = withContext(Dispatchers.IO) { StatusReport.unindexed(app).also { StatusReport.reindex(app, it) } }
-                    message = "Reindexed ${ids.size} items from saved records."; busy = false; reload()
+                    message = UiLanguage.context(app).getString(R.string.ui_reindexed_items_from_saved_records, ids.size); busy = false; reload()
                 }
             }, Modifier.fillMaxWidth(), enabled = !busy)
             if (!current.syncPaused) SecondaryButton(stringResource(R.string.ui_pause_sync), {
-                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.pauseSync(app) }; message = "Library sync paused; running uploads were stopped."; busy = false; reload() }
+                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.pauseSync(app) }; message = UiLanguage.context(app).getString(R.string.ui_library_sync_paused_running_uploads); busy = false; reload() }
             }, Modifier.fillMaxWidth(), enabled = !busy)
             else SecondaryButton(stringResource(R.string.ui_resume_sync), {
-                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.resumeSync(app) }; message = "Library sync resumed."; busy = false; reload() }
+                scope.launch { busy = true; withContext(Dispatchers.IO) { StatusReport.resumeSync(app) }; message = UiLanguage.context(app).getString(R.string.ui_library_sync_resumed); busy = false; reload() }
             }, Modifier.fillMaxWidth(), enabled = !busy)
             SecondaryButton(stringResource(R.string.ui_request_backup), {
                 scope.launch {

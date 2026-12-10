@@ -85,7 +85,7 @@ fun TasksTab() {
     val now = System.currentTimeMillis()
     fun done(t: AssistantTask) = scope.launch {
         runCatching { withContext(Dispatchers.IO) { TaskScheduler.action(app, t.id, "DONE") } }
-            .onSuccess { undo = t }.onFailure { banner = "Could not mark done. Check storage." }
+            .onSuccess { undo = t }.onFailure { banner = UiLanguage.context(app).getString(R.string.ui_could_not_mark_done_check_storage) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -96,7 +96,7 @@ fun TasksTab() {
             undo?.let { t ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Hf.colors.inverse).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("Done: ${t.title.take(40)}", Modifier.weight(1f), style = Hf.type.body.copy(fontSize = 14.sp), color = Hf.colors.onInverse, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.ui_done_2, t.title.take(40)), Modifier.weight(1f), style = Hf.type.body.copy(fontSize = 14.sp), color = Hf.colors.onInverse, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     QuietButton(stringResource(R.string.ui_undo), { undo = null; scope.launch { runCatching { withContext(Dispatchers.IO) { TaskScheduler.reopen(app, t.id) } } } })
                 }
             }
@@ -111,13 +111,13 @@ fun TasksTab() {
                                 .fold({ "Task added. Reminder set for ${Fmt.weekdayDayTime(t.dueAt)}." }, { "Not added. Check the date and reminder access." })
                         } })
                         SecondaryButton(stringResource(R.string.ui_edit), { editing = TaskDraft.of(t) })
-                        Note("Why suggested: time/commitment wording was found in the source. Check who promised, and the date.")
+                        Note(stringResource(R.string.ui_why_suggested_time_commitment_wording))
                         QuietButton(stringResource(R.string.ui_not_a_task), { scope.launch { withContext(Dispatchers.IO) { TaskScheduler.action(app, t.id, "REJECTED"); app.skills.feedbackFor(app, "IGNORE_TASK", t.sourceId, "You marked this proposal as not a task. Review this exact-match rule before using it.") } } })
                     },
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(t.title.take(120), style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text("${Fmt.weekdayDayTime(t.dueAt)} · suggested time · ${partyLabel(t.party)}", style = Hf.type.label.copy(fontWeight = FontWeight.Normal), color = Hf.colors.muted)
+                        Text(stringResource(R.string.ui_suggested_time, Fmt.weekdayDayTime(t.dueAt), partyLabel(t.party)), style = Hf.type.label.copy(fontWeight = FontWeight.Normal), color = Hf.colors.muted)
                     }
                 }
             }
@@ -145,7 +145,7 @@ fun TasksTab() {
                         { nav.push(Screen.Task, it.id) }, "Nothing done yet.")
                 }
             }
-            Note("Reminder sound, exact alarms and the nightly review are in Settings › Reminders.")
+            Note(stringResource(R.string.ui_reminder_sound_exact_alarms_and_the))
         }
         QuickAdd(quick, { quick = it }, Modifier.align(Alignment.BottomCenter)) {
             val text = quick.trim()
@@ -195,7 +195,7 @@ private fun TaskRow(t: AssistantTask, now: Long, onToggle: () -> Unit, onOpen: (
                     color = if (overdue) Hf.colors.warning else Hf.colors.muted)
             }
         }
-        Box(Modifier.size(48.dp).clip(CircleShape).clickableRow(onOpen).semantics { contentDescription = "Open ${t.title}" }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clip(CircleShape).clickableRow(onOpen).describedBy(R.string.ui_open_2, t.title), contentAlignment = Alignment.Center) {
             Icon(HfIcons.ChevronRight, null, Modifier.size(18.dp), tint = Hf.colors.faint)
         }
     }
@@ -207,12 +207,12 @@ private fun QuickAdd(value: String, onChange: (String) -> Unit, modifier: Modifi
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.weight(1f).height(52.dp).shadow(8.dp, CircleShape, ambientColor = c.inverse.copy(alpha = 0.25f), spotColor = c.inverse.copy(alpha = 0.25f))
             .clip(CircleShape).background(c.surface).border(1.dp, c.outline, CircleShape).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text("Add a task — 'call Neema tomorrow 15:00'", style = Hf.type.body, color = c.muted, maxLines = 1)
-            BasicTextField(value, onChange, Modifier.fillMaxWidth().semantics { contentDescription = "New task" }, singleLine = true,
+            if (value.isEmpty()) Text(stringResource(R.string.ui_add_a_task_call_neema_tomorrow_15_00), style = Hf.type.body, color = c.muted, maxLines = 1)
+            BasicTextField(value, onChange, Modifier.fillMaxWidth().describedBy(R.string.ui_new_task), singleLine = true,
                 textStyle = Hf.type.body.copy(color = c.onSurface), cursorBrush = SolidColor(c.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (value.isNotBlank()) onAdd() }))
         }
-        Box(Modifier.size(52.dp).clip(CircleShape).background(c.inverse).clickableRow { if (value.isNotBlank()) onAdd() }.semantics { contentDescription = "Add task" },
+        Box(Modifier.size(52.dp).clip(CircleShape).background(c.inverse).clickableRow { if (value.isNotBlank()) onAdd() }.describedBy(R.string.ui_add_task),
             contentAlignment = Alignment.Center) { Icon(HfIcons.Plus, null, Modifier.size(22.dp), tint = c.onInverse) }
     }
 }

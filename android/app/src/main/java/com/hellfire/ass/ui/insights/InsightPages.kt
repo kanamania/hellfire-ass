@@ -81,13 +81,13 @@ fun BriefPage(start: String = "") {
                 if (w.slipped.isNotEmpty() && batch.isEmpty()) SecondaryButton(stringResource(R.string.ed_move_slipped, w.slipped.take(WeeklyReview.BATCH_LIMIT).size),
                     { batch = WeeklyReview.proposals(w.slipped, System.currentTimeMillis()) }, Modifier.fillMaxWidth())
                 if (batch.isNotEmpty()) com.hellfire.ass.ui.ask.BatchCard(batch, stringResource(R.string.ed_batch_weekly))
-                Note("Built on this phone from your tasks, confirmed payments and saved messages. The day and time are in Settings › Reminders.")
+                Note(stringResource(R.string.ui_built_on_this_phone_from_your_tasks))
             }
-            b == null -> Note("Reading what is saved on this phone…")
+            b == null -> Note(stringResource(R.string.ui_reading_what_is_saved_on_this_phone))
             else -> {
                 Text(b.headline, style = Hf.type.reportTitle, color = Hf.colors.onSurface)
                 sections(b.sections)
-                Note("Built on this phone from payments you confirmed, your tasks and saved messages. The morning notification time is in Settings › Reminders.")
+                Note(stringResource(R.string.ui_built_on_this_phone_from_payments_you))
             }
         }
     }
@@ -120,7 +120,7 @@ fun WaitingPage() {
         ListCard {
             items.forEachIndexed { i, item ->
                 if (i > 0) ListDivider()
-                ListRow(item.name, subtitle = "${item.channel} · ${Fmt.age(item.at)} ago · ${item.preview.take(90)}", icon = channelIcon(item.channel), tone = Tone.Neutral,
+                ListRow(item.name, subtitle = stringResource(R.string.ui_ago, item.channel, Fmt.age(item.at), item.preview.take(90)), icon = channelIcon(item.channel), tone = Tone.Neutral,
                     trailing = { Column {
                         QuietButton(stringResource(R.string.ui_no_reply_needed), { WaitingPrefs.dismiss(app, item.reviewKey, item.at); version++ })
                         QuietButton(stringResource(R.string.ui_tomorrow), { WaitingPrefs.snooze(app, item.reviewKey, System.currentTimeMillis() + 86_400_000); version++ })
@@ -131,7 +131,7 @@ fun WaitingPage() {
     }
     PushedPage(stringResource(R.string.ui_waiting_on), breadcrumb = "Inbox") {
         val w = waiting
-        if (w == null) { Note("Reading your recent messages…"); return@PushedPage }
+        if (w == null) { Note(stringResource(R.string.ui_reading_your_recent_messages)); return@PushedPage }
         var drafts by remember { mutableStateOf(com.hellfire.ass.communications.ReplyDrafts.enabled(app)) }
         HfCard { SwitchRow(stringResource(R.string.reply_drafts_title), drafts, { drafts = it; com.hellfire.ass.communications.ReplyDrafts.setEnabled(app, it) },
             subtitle = stringResource(R.string.reply_drafts_detail)) }
@@ -162,7 +162,7 @@ fun WaitingPage() {
             })
         }
         Note(stringResource(R.string.ed_promised_note))
-        ListCard { ListRow(stringResource(R.string.ui_people), subtitle = "Everything with one person in one place", icon = HfIcons.Chat, chevron = true, onClick = { nav.push(Screen.People) }) }
+        ListCard { ListRow(stringResource(R.string.ui_people), subtitle = stringResource(R.string.ui_everything_with_one_person_in_one), icon = HfIcons.Chat, chevron = true, onClick = { nav.push(Screen.People) }) }
         Note("From the last 14 days. An unanswered request appears after 4 hours; \"waiting\" means you asked something a day ago and got no answer. " +
             "Groups, short codes and automated senders are left out. No reply needed clears that request. Tomorrow snoozes the thread; separate email threads stay independent.")
     }
@@ -184,8 +184,8 @@ fun PeoplePage() {
     }
     PushedPage(stringResource(R.string.ui_people), breadcrumb = "Home") {
         val all = people
-        if (all == null) { Note("Reading your messages from the last 6 months…"); return@PushedPage }
-        HfTextField(query, { query = it }, "Search a name, number or address")
+        if (all == null) { Note(stringResource(R.string.ui_reading_your_messages_from_the_last_6)); return@PushedPage }
+        HfTextField(query, { query = it }, stringResource(R.string.ui_search_a_name_number_or_address))
         val shown = all.filter { p -> query.isBlank() || p.name.contains(query.trim(), true) || p.handles.values.any { it.contains(query.trim(), true) } }.take(150)
         if (shown.isEmpty()) HfCard(padding = PaddingValues(16.dp)) {
             Text(if (all.isEmpty()) "No conversations saved yet. People appear here once SMS, email or WhatsApp capture is on." else "No one matches.", style = Hf.type.body, color = Hf.colors.muted)
@@ -197,7 +197,7 @@ fun PeoplePage() {
                     onClick = { nav.push(Screen.Person, p.key) })
             }
         }
-        Note("Built from saved SMS, email and WhatsApp messages. Open someone and give them a name to join their number and email into one person.")
+        Note(stringResource(R.string.ui_built_from_saved_sms_email_and))
     }
 }
 
@@ -272,7 +272,7 @@ fun PersonPage(key: String) {
         }
         SectionCard(if (p.named) "Name" else "Give this person a name") {
             ContactPersonField(name, { name = it; picked = null }, stringResource(R.string.ui_name), onPick = { picked = it; name = it.displayName })
-            Note("A contact joins all its numbers and email addresses into this person. Choose the correct saved person when names repeat.")
+            Note(stringResource(R.string.ui_a_contact_joins_all_its_numbers_and))
             PrimaryButton(stringResource(R.string.ui_save_name), {
                 val chosen = name.trim()
                 scope.launch {
@@ -283,7 +283,7 @@ fun PersonPage(key: String) {
                 }
             }, Modifier.fillMaxWidth(), enabled = name.isNotBlank() && name.trim().length <= 200)
         }
-        SecondaryButton("Manage linked identities…", { managing = true })
+        SecondaryButton(stringResource(R.string.ui_manage_linked_identities), { managing = true })
         if (v.tasks.isNotEmpty()) {
             SectionHeader(stringResource(R.string.ui_tasks), trailing = v.tasks.size.toString())
             ListCard { v.tasks.forEachIndexed { i, t ->
@@ -305,11 +305,11 @@ fun PersonPage(key: String) {
             SectionHeader("Loans and repayments", trailing = v.debts.size.toString())
             ListCard { v.debts.forEachIndexed { i, debt ->
                 if (i > 0) ListDivider()
-                ListRow("${Debts.label(debt.kind)} · TZS ${Fmt.amount(kotlin.math.abs(debt.amount))}", subtitle = Fmt.dayTime(debt.occurredAt) + " · " + debt.note,
+                ListRow(stringResource(R.string.ui_tzs_3, Debts.label(debt.kind), Fmt.amount(kotlin.math.abs(debt.amount))), subtitle = Fmt.dayTime(debt.occurredAt) + " · " + debt.note,
                     onClick = { debt.ledgerId?.let { nav.push(Screen.Transaction, it) } ?: nav.push(Screen.Debts) })
             } }
         }
-        if (v.debt != null) ListCard { ListRow("Loans and repayments", subtitle = "Open the debt record", icon = HfIcons.Money, chevron = true, onClick = { nav.push(Screen.Debts) }) }
+        if (v.debt != null) ListCard { ListRow(stringResource(R.string.ui_loans_and_repayments), subtitle = stringResource(R.string.ui_open_the_debt_record), icon = HfIcons.Money, chevron = true, onClick = { nav.push(Screen.Debts) }) }
         if (v.media.isNotEmpty()) {
             SectionHeader(stringResource(R.string.ui_recordings), trailing = v.media.size.toString())
             ListCard { v.media.forEachIndexed { i, m ->
@@ -325,26 +325,26 @@ fun PersonPage(key: String) {
                 icon = if (m.incoming) HfIcons.ArrowIn else HfIcons.ArrowOut, tone = if (m.incoming) Tone.Info else Tone.Neutral,
                 onClick = { m.messageId?.let { nav.push(Screen.Message, it) } ?: nav.push(Screen.Source, m.sourceId) })
         } }
-        Note("Recordings are matched by file name: this person's name or number. Calls and conversations are not linked to people in any other way yet.")
+        Note(stringResource(R.string.ui_recordings_are_matched_by_file_name))
     }
     if (managing && v != null) HfBottomSheet({ managing = false }) {
-        Text("Linked identities", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
-        Note("Names can repeat. Merge only when both records are the same person. Separate a handle and choose which records move with it.")
-        v.person.handles.forEach { (handle, label) -> SecondaryButton("Separate $label…", { separateHandle = handle; separateName = v.person.name; managing = false }) }
-        others.forEach { person -> SecondaryButton("Merge into ${person.displayName} · ${otherDetails[person.personKey].orEmpty()}…", { mergeTarget = person; managing = false }) }
+        Text(stringResource(R.string.ui_linked_identities), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Note(stringResource(R.string.ui_names_can_repeat_merge_only_when_both))
+        v.person.handles.forEach { (handle, label) -> SecondaryButton(stringResource(R.string.ui_separate, label), { separateHandle = handle; separateName = v.person.name; managing = false }) }
+        others.forEach { person -> SecondaryButton(stringResource(R.string.ui_merge_into_2, person.displayName, otherDetails[person.personKey].orEmpty()), { mergeTarget = person; managing = false }) }
     }
     mergeTarget?.let { target -> ConfirmDialog("Merge these people?", "Move aliases, tasks, payment associations and debt notes into ${target.displayName}. Ledger amounts stay unchanged. Review the target carefully.", "Merge people", {
         mergeTarget = null
-        scope.launch { val ok = io { ContactLinks(app.database).merge(key, target.personKey) }; if (ok != null) { nav.pop(); nav.push(Screen.Person, target.personKey) } else message = "Merge failed; no changes committed." }
+        scope.launch { val ok = io { ContactLinks(app.database).merge(key, target.personKey) }; if (ok != null) { nav.pop(); nav.push(Screen.Person, target.personKey) } else message = UiLanguage.context(app).getString(R.string.ui_merge_failed_no_changes_committed) }
     }, { mergeTarget = null }) }
     separateHandle?.let { handle -> HfBottomSheet({ separateHandle = null }) {
-        Text("Separate identity", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
-        HfTextField(separateName, { separateName = it }, "Name for the separate person")
-        Note("Only checked records move. All other associations remain with the original person.")
+        Text(stringResource(R.string.ui_separate_identity), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        HfTextField(separateName, { separateName = it }, stringResource(R.string.ui_name_for_the_separate_person))
+        Note(stringResource(R.string.ui_only_checked_records_move_all_other))
         v?.tasks?.filter { it.personKey == key }?.forEach { t -> CheckRow(t.title, t.id in moveTasks, { checked -> moveTasks = if (checked) moveTasks + t.id else moveTasks - t.id }) }
         v?.payments?.forEach { p -> CheckRow("${Fmt.amount(p.amount)} · ${p.description}", p.id in movePayments, { checked -> movePayments = if (checked) movePayments + p.id else movePayments - p.id }) }
         v?.debts?.forEach { d -> CheckRow("Debt · ${Fmt.amount(d.amount)} · ${d.note}", d.id in moveDebts, { checked -> moveDebts = if (checked) moveDebts + d.id else moveDebts - d.id }) }
-        PrimaryButton("Separate selected identity and records", {
+        PrimaryButton(stringResource(R.string.ui_separate_selected_identity_and_records), {
             scope.launch {
                 val newKey = io { ContactLinks(app.database).separate(key, handle, separateName, moveTasks, movePayments, moveDebts) }
                 separateHandle = null
@@ -400,7 +400,7 @@ fun BillsPage() {
         if (balance != null && forecast.shortfall > 0) Banner("Short by TZS ${Fmt.amount(forecast.shortfall)} for the bills due in the next 30 days.", Tone.Warning, HfIcons.Info)
         SectionHeader("Coming up", trailing = forecast.due.size.toString())
         if (forecast.due.isEmpty()) HfCard(padding = PaddingValues(16.dp)) {
-            Text("No bills in the next 30 days. Add one from Tasks: choose \"Bill to pay\" and \"Repeats every month\".", style = Hf.type.body, color = Hf.colors.muted)
+            Text(stringResource(R.string.ui_no_bills_in_the_next_30_days_add_one), style = Hf.type.body, color = Hf.colors.muted)
         } else ListCard { forecast.due.forEachIndexed { i, t ->
             if (i > 0) ListDivider()
             ListRow(t.title.take(90), subtitle = (if (t.dueAt < now) "Overdue since " else "Due ") + Fmt.day(t.dueAt) + if (t.repeatMonthly) " · monthly" else "",
@@ -409,21 +409,21 @@ fun BillsPage() {
         } }
         if (suggestions.isNotEmpty()) SectionHeader("Looks like a monthly payment", trailing = suggestions.size.toString())
         suggestions.forEach { r ->
-            ActionCard(context = "Paid ${r.months} months in a row · ${r.category}", contextIcon = HfIcons.Reports, contextTone = Tone.Info, actions = {
-                PrimaryButton("Track as monthly bill", { scope.launch {
+            ActionCard(context = stringResource(R.string.ui_paid_months_in_a_row, r.months, r.category), contextIcon = HfIcons.Reports, contextTone = Tone.Info, actions = {
+                PrimaryButton(stringResource(R.string.ui_track_as_monthly_bill), { scope.launch {
                     message = if (io { trackBill(app, r) } != null) "${r.label} is now a monthly bill. You will be reminded before it is due." else "The bill could not be added. Check reminder access."
                 } })
-                QuietButton("Not a bill", {
+                QuietButton(stringResource(R.string.ui_not_a_bill), {
                     hidden = hidden + r.label.lowercase()
                     billsPrefs(app).edit().putStringSet("hidden", hidden).apply()
                 })
             }) {
                 Text(r.label, style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
-                Text("${if (r.varies) "About TZS" else "TZS"} ${Fmt.amount(r.amount)} · last paid ${Fmt.day(r.lastAt)} · next around ${Fmt.day(r.nextAt)}",
+                Text(stringResource(R.string.ui_last_paid_next_around, if (r.varies) "About TZS" else "TZS", Fmt.amount(r.amount), Fmt.day(r.lastAt), Fmt.day(r.nextAt)),
                     style = Hf.type.rowSubtitle, color = Hf.colors.muted)
             }
         }
-        Note("Forecast assumptions: confirmed ledger balances only; no future income assumed. Bills without amounts are excluded from the total. Only scheduled occurrences are included; future repeats have not yet been created.")
-        Note("Found by rule from payments you confirmed: the same description, once or twice a month, three months running. Bill amounts are reminders only and never change your ledger.")
+        Note(stringResource(R.string.ui_forecast_assumptions_confirmed_ledger))
+        Note(stringResource(R.string.ui_found_by_rule_from_payments_you))
     }
 }

@@ -42,8 +42,8 @@ fun NewsSourcesPage() {
         failed?.let { Banner(failText(it, "Could not read sources"), Tone.Danger, null) }
 
         SectionCard("Add source") {
-            HfTextField(input, { input = it.take(500) }, "Feed URL, website, @handle or x:query",
-                supporting = "RSS, Atom or JSON feed; a website (its feed is found); an X account (@name) or X search (x:query)")
+            HfTextField(input, { input = it.take(500) }, stringResource(R.string.ui_feed_url_website_handle_or_x_query),
+                supporting = stringResource(R.string.ui_rss_atom_or_json_feed_a_website_its))
             Dropdown(stringResource(R.string.ui_category), category, NewsUi.categories, { NewsUi.categoryLabel(it) }, { category = it })
             PrimaryButton(if (adding) "Adding…" else "Add source", {
                 adding = true
@@ -58,28 +58,28 @@ fun NewsSourcesPage() {
         }
 
         SectionCard("X (Twitter) API") {
-            Note("X API access is paid and tiered. Add your own bearer token to follow X accounts or searches. Posts are shown as unverified social posts and are never treated as proof.")
+            Note(stringResource(R.string.ui_x_api_access_is_paid_and_tiered_add))
             Text(if (hasToken) "A bearer token is saved (encrypted on this phone)." else "No bearer token saved.", style = Hf.type.body, color = Hf.colors.onSurface)
-            HfTextField(token, { token = it.take(400) }, "Bearer token", password = true)
+            HfTextField(token, { token = it.take(400) }, stringResource(R.string.ui_bearer_token), password = true)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton("Save token", {
+                PrimaryButton(stringResource(R.string.ui_save_token), {
                     val t = token.trim(); token = ""
                     act("Could not save the token", "X token saved.") { app.news.setXToken(t); hasToken = true }
                 }, enabled = token.isNotBlank())
-                if (hasToken) SecondaryButton("Remove token", { act("Could not remove the token", "X token removed.") { app.news.setXToken(""); hasToken = false } })
+                if (hasToken) SecondaryButton(stringResource(R.string.ui_remove_token), { act("Could not remove the token", "X token removed.") { app.news.setXToken(""); hasToken = false } })
             }
         }
 
         val all = sources
         when {
-            all == null -> Note("Loading…")
-            all.isEmpty() -> Note("No sources yet. Built-in sources are added the first time news refreshes.")
+            all == null -> Note(stringResource(R.string.ui_loading_9))
+            all.isEmpty() -> Note(stringResource(R.string.ui_no_sources_yet_built_in_sources_are))
             else -> all.groupBy { it.category }.toSortedMap(compareBy { NewsUi.categories.indexOf(it).let { i -> if (i < 0) 99 else i } }).forEach { (cat, list) ->
                 SectionHeader(NewsUi.categoryLabel(cat), trailing = list.size.toString())
                 list.forEach { s -> SourceCard(s, onRemove = { removing = s }, act = ::act) }
             }
         }
-        Note("Reliability is your own estimate of reporting quality; it affects ranking, never what counts as confirmed. Licensed sources are listed but never fetched without a licence.")
+        Note(stringResource(R.string.ui_reliability_is_your_own_estimate_of))
     }
     removing?.let { s ->
         ConfirmDialog("Remove source?", "${s.name} " + "will no longer be fetched. Stories already saved stay.", stringResource(R.string.ui_remove),
@@ -111,8 +111,8 @@ private fun SourceCard(s: NewsSource, onRemove: () -> Unit, act: (String, String
                 minusEnabled = s.priority > -2, plusEnabled = s.priority < 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (s.state) {
-                    "ACTIVE" -> SecondaryButton("Mute", { act("Could not mute ${s.name}", null) { app.news.setSourceState(s.id, "MUTED") } })
-                    "MUTED" -> SecondaryButton("Unmute", { act("Could not unmute ${s.name}", null) { app.news.setSourceState(s.id, "ACTIVE") } })
+                    "ACTIVE" -> SecondaryButton(stringResource(R.string.ui_mute_2), { act("Could not mute ${s.name}", null) { app.news.setSourceState(s.id, "MUTED") } })
+                    "MUTED" -> SecondaryButton(stringResource(R.string.ui_unmute), { act("Could not unmute ${s.name}", null) { app.news.setSourceState(s.id, "ACTIVE") } })
                 }
                 QuietButton(stringResource(R.string.ui_remove), onRemove)
             }

@@ -1,0 +1,745 @@
+<resources>
+    <string name="ui_record_a_conversation" formatted="false">Rekodi mazungumzo</string>
+    <string name="ui_visible_recording_encrypted_on_this" formatted="false">Rekodi inayoonekana, iliyosimbwa kwenye simu hii, hadi dakika 30. Arifa huonekana wakati inaendelea. Watu na maeneo uliyoyaondoa katika Mipangilio › Rekodi huangaliwa kabla haijaanza.</string>
+    <string name="ui_open_hellfire" formatted="false">Fungua HellFire</string>
+    <string name="ui_start_recording" formatted="false">Anza kurekodi</string>
+    <string name="ui_for_your_own_device_once_armed_guard" formatted="false">Kwa kifaa chako mwenyewe. Ukishawashwa, vichochezi vya ulinzi vinaweza kunasa eneo na picha za mbele/nyuma na kuzipakia kwenye relei yako bila kuuliza tena. Viashiria vya Android na arifa ya ulinzi huu hubaki vikionekana.</string>
+    <string name="ui_grant_camera_location_and_phone_access" formatted="false">Ruhusu kamera, eneo na simu</string>
+    <string name="ui_background_location_and_notification" formatted="false">Mipangilio ya eneo la nyuma na arifa</string>
+    <string name="ui_first_allow_precise_location_in" formatted="false">Kwanza ruhusu eneo sahihi. Katika ruhusa za programu za Android, chagua Eneo → Ruhusu wakati wote ili kurejesha eneo tu baada ya kuwasha simu. Kurejesha kamera daima kunahitaji kugusa kwenye Android ya kawaida.</string>
+    <string name="ui_enable_device_admin_unlock_alerts" formatted="false">Washa arifa za kufungua za Msimamizi wa Kifaa</string>
+    <string name="ui_request_battery_optimization_exemption" formatted="false">Omba kuondolewa kwenye uboreshaji wa betri</string>
+    <string name="ui_relay_origin_is_fixed_until" formatted="false">Chanzo cha relei kimefungwa hadi kughairi kuthibitishwe. Unaweza kurekebisha tokeni/ufunguo wake hapa chini.</string>
+    <string name="ui_save_guard_relay" formatted="false">Hifadhi relei ya ulinzi</string>
+    <string name="ui_arm_with_biometric" formatted="false">Washa kwa alama za kibayometriki</string>
+    <string name="ui_resume_camera_with_biometric" formatted="false">Endelea na kamera kwa alama za kibayometriki</string>
+    <string name="ui_run_a_guard_trigger_now" formatted="false">Endesha kichochezi cha ulinzi sasa</string>
+    <string name="ui_disarm_with_biometric" formatted="false">Zima kwa alama za kibayometriki</string>
+    <string name="ui_relay_disarm_is_pending_re_arming" formatted="false">Kuzima relei kunasubiri. Kuwasha tena kunasubiri uthibitisho wake. Unganisha kwenye mtandao na angalia mipangilio ya relei.</string>
+    <string name="ui_device_owner_blocks_uninstalling" formatted="false">Mmiliki wa Kifaa huzuia kuondoa HellFire na hali salama ya kuwasha wakati ulinzi umewashwa. Kumwondoa hurejesha mipangilio hiyo; kumweka tena kunahitaji kompyuta.</string>
+    <string name="ui_remove_device_owner_with_biometric" formatted="false">Ondoa Mmiliki wa Kifaa kwa alama za kibayometriki</string>
+    <string name="ui_no_evidence_captured" formatted="false">Hakuna ushahidi uliokusanywa.</string>
+    <string name="ui_local_encrypted_evidence_has_a_50_mib" formatted="false">Ushahidi uliosimbwa wa ndani una kikomo cha MiB 50. Hifadhi ikijaa, ukusanyaji mpya husimama; ishara za uhai huendelea. Kuzima kwa nguvu ya vifaa hakuwezi kuzuiwa. Arifa ya seva inamaanisha kukosa kuripoti, si wizi uliothibitishwa.</string>
+    <string name="ui_read_selected_image_offline" formatted="false">Soma picha iliyochaguliwa bila mtandao</string>
+    <string name="ui_local_ai" formatted="false">AI ya kwenye simu</string>
+    <string name="ui_capture_ledger_calculations_and" formatted="false">Unasaji, hesabu za leja na vikumbusho havihitaji modeli. Matokeo ya modeli ni maandishi yasiyoaminika na hayawezi kutekeleza vitendo.</string>
+    <string name="ui_use_my_own_litertlm_model_instead" formatted="false">Tumia modeli yangu ya .litertlm badala yake</string>
+    <string name="ui_local_question_or_extraction_prompt" formatted="false">Swali la ndani au maelekezo ya kutoa taarifa</string>
+    <string name="ui_remove_language_model" formatted="false">Ondoa modeli ya lugha</string>
+    <string name="ui_import_a_mediapipe_text_embedder" formatted="false">Leta modeli ya .tflite ya MediaPipe ya vekta za maandishi (kwa mfano Universal Sentence Encoder) ili kuongeza matokeo yanayotegemea maana kwenye utafutaji wa msaidizi. Vekta hubaki kwenye hifadhidata iliyosimbwa, hazijumuishi vyanzo nyeti vya usalama na hujengwa upya badala ya kuhifadhiwa nakala. Inahitaji kifaa cha arm64-v8a.</string>
+    <string name="ui_automatic_indexing_waits_for_charging" formatted="false">Kuorodhesha kiotomatiki kunasubiri chaji na betri ya kutosha. Tumia Orodhesha sasa ili kuorodhesha kwa betri; vyanzo vipya vinaendelea kupatikana kwa utafutaji wa maneno.</string>
+    <string name="ui_import_embedding_model" formatted="false">Leta modeli ya vekta</string>
+    <string name="ui_index_now_up_to_2_000_sources" formatted="false">Orodhesha sasa (hadi vyanzo 2,000)</string>
+    <string name="ui_remove_embedding_model_and_index" formatted="false">Ondoa modeli ya vekta na orodha</string>
+    <string name="ui_evaluate_this_embedding_model" formatted="false">Tathmini modeli hii ya vekta · mkusanyiko wa majaribio wa lugha mbili</string>
+    <string name="ui_this_runs_real_inference_on_the" formatted="false">Hii huendesha makisio halisi kwenye modeli iliyoletwa. Alama za utafutaji za majaribio si usahihi wa data yako wala vipimo vya betri ya simu. Linganisha heshi za modeli na matokeo ya kila lugha kabla ya kuchagua modeli.</string>
+    <string name="ui_preview_a_cloud_request" formatted="false">Hakiki ombi la mtandaoni</string>
+    <string name="ui_this_is_a_one_request_exception_for" formatted="false">Hii ni ruhusa ya ombi moja kwa chanzo na aina vinavyoonyeshwa hapa. Unasaji wa kiotomatiki hubaki wa ndani. Uondoaji wa taarifa huondoa maudhui ya usalama, barua pepe na namba ndefu; majina na maandishi nyeti yanaweza kubaki. Mtoa huduma wako anaweza kupokea na kuhifadhi maandishi haya na kukutoza.</string>
+    <string name="ui_cloud_ai_is_off_or_no_cloud_model_is" formatted="false">AI ya mtandaoni imezimwa au hakuna modeli ya mtandaoni iliyowekwa. Hakuna kitakachopakiwa.</string>
+    <string name="ui_open_cloud_ai_settings" formatted="false">Fungua mipangilio ya AI ya mtandaoni</string>
+    <string name="ui_selected_source_ncategory_ntext">Chanzo kilichochaguliwa: %1$s\nAina: %2$s\nKipande cha maandishi: hadi herufi 6,000 za kwanza. Asili na vyanzo vingine havijumuishwi.</string>
+    <string name="ui_exact_request_text" formatted="false">Maandishi kamili ya ombi</string>
+    <string name="ui_allow_for_this_selected_source_and">Ruhusu %1$s kwa chanzo hiki kilichochaguliwa na ombi hili pekee</string>
+    <string name="ui_approve_and_send_this_request" formatted="false">Idhinisha na utume ombi hili</string>
+    <string name="ui_choose_a_model_and_enter_a_question_of" formatted="false">Chagua modeli na uandike swali la hadi herufi 1,500 ili kuandaa hakiki.</string>
+    <string name="ui_cancel_request" formatted="false">Ghairi ombi</string>
+    <string name="ui_mb_n">%1$s · %2$s · MB %3$s\n%4$s</string>
+    <string name="ui_sha_256_nrevision">SHA-256: %1$s\nToleo: %2$s</string>
+    <string name="ui_gemma_4_e2b_installed_revision_sha_256">Toleo lililosakinishwa la Gemma 4 E2B: %1$s · SHA-256 %2$s</string>
+    <string name="ui_allow_cloud_ai" formatted="false">Ruhusu AI ya mtandaoni</string>
+    <string name="ui_for_text_you_submit_in_ask_or_a" formatted="false">Kwa maandishi unayowasilisha katika Uliza, au chanzo kilichochaguliwa baada ya hakiki na idhini tofauti ya ombi moja</string>
+    <string name="ui_automatic_capture_and_reasoning_over" formatted="false">Unasaji wa kiotomatiki na uchambuzi wa vyanzo vilivyohifadhiwa hubaki wa ndani. Swali la mtandaoni kutoka ukurasa wa chanzo linahitaji hakiki tofauti inayotaja chanzo, aina na mahali linapokwenda, kisha idhini ya ombi hilo. Maudhui ya usalama hayawezi kujumuishwa. Barua pepe na namba ndefu huondolewa; majina na maandishi mengine nyeti yanaweza kubaki.</string>
+    <string name="ui_usd_of_estimated_or_reserved">%1$s · USD %2$s kati ya %3$s zilizokadiriwa au kutengwa</string>
+    <string name="ui_save_spending_cap" formatted="false">Hifadhi kikomo cha matumizi</string>
+    <string name="ui_set_input_and_output_prices_per_model" formatted="false">Weka bei za pembejeo na matokeo kwa kila modeli kabla ya matumizi ya mtandaoni. Makadirio hutumia bei zako na akiba ya tahadhari ya pembejeo. Hitilafu na kughairi huacha akiba ikiwa imetengwa. Bili ya mtoa huduma wako ndiyo halisi.</string>
+    <string name="ui_the_first_entry_is_preferred_later" formatted="false">Ingizo la kwanza hupendelewa; yanayofuata hujaribiwa mara moja kwa mpangilio mtoa huduma anapokuwa na kikomo, amezimika, hatumiki, amezimwa au bajeti imepitwa. Jaribio la nje ya mtandao linaweza kuwa mbadala kwa mazungumzo ya msingi tu.</string>
+    <string name="ui_up" formatted="false">Juu</string>
+    <string name="ui_no_requests_yet" formatted="false">Hakuna maombi bado.</string>
+    <string name="ui_requests_in_out_tokens_usd">%1$s · maombi %2$s · tokeni %3$s ndani / %4$s nje · USD %5$s</string>
+    <string name="ui_records_hold_task_time_provider_model" formatted="false">Rekodi zina kazi, muda, mtoa huduma, modeli, matokeo na matumizi pekee. Maelekezo, majibu na funguo hazihifadhiwi kamwe. Historia kamili iko katika Ripoti › Matumizi ya AI.</string>
+    <string name="ui_cancel_operation" formatted="false">Ghairi operesheni</string>
+    <string name="ui_official_api_keys_only_no_account_sign" formatted="false">Funguo rasmi za API pekee. Hakuna kuingia kwa akaunti wala wakala. Mtoa huduma wa kwenye simu ni jaribio la nje ya mtandao lenye matokeo yaliyowekwa, si modeli ya lugha iliyopakiwa. Maandishi pekee ndiyo hubadilishwa; zana, picha na utiririshaji havitumiki.</string>
+    <string name="ui_enable">Washa %1$s</string>
+    <string name="ui_enable_2">Washa %1$s</string>
+    <string name="ui_api_key_blank_keeps_saved_key" formatted="false">Ufunguo wa API (tupu huacha ufunguo uliohifadhiwa)</string>
+    <string name="ui_delete_saved_api_key_on_save" formatted="false">Futa ufunguo wa API uliohifadhiwa wakati wa kuhifadhi</string>
+    <string name="ui_delete_saved_api_key_on_save_2" formatted="false">Futa ufunguo wa API uliohifadhiwa wakati wa kuhifadhi</string>
+    <string name="ui_default_model_id" formatted="false">Kitambulisho cha modeli chaguomsingi</string>
+    <string name="ui_input_usd_per_million_tokens" formatted="false">Pembejeo USD kwa tokeni milioni</string>
+    <string name="ui_output_usd_per_million_tokens" formatted="false">Matokeo USD kwa tokeni milioni</string>
+    <string name="ui_use_the_highest_applicable_uncached" formatted="false">Tumia bei za juu zaidi zinazotumika za bila akiba/muktadha/daraja. Acha zote mbili tupu ili kuzuia utengenezaji kwa modeli hii. Bei hazipatikani kiotomatiki.</string>
+    <string name="ui_save_provider" formatted="false">Hifadhi mtoa huduma</string>
+    <string name="ui_test_saved_connection_and_discover" formatted="false">Jaribu muunganisho uliohifadhiwa na ugundue modeli</string>
+    <string name="ui_save_changes_before_testing_discovery" formatted="false">Hifadhi mabadiliko kabla ya kujaribu. Ugunduzi huthibitisha vitambulisho na orodha ya modeli; hauleti ombi la kutengeneza wala hauthibitishi ruhusa za makisio.</string>
+    <string name="ui_local_counters_refresh_on_request" formatted="false">Vihesabu vya ndani husasishwa ukiomba. Muda wa hatua unajumuisha majaribio yaliyoshindwa; vihesabu vya kukamilika huishia na _ok. Hivi si vipimo vilivyodhibitiwa vya kifaa.</string>
+    <string name="ui_no_samples_yet_open_the_app_run_a" formatted="false">Hakuna sampuli bado. Fungua programu, fanya utafutaji, au anza kipimo.</string>
+    <string name="ui_cached_heavy_runtimes">Injini nzito zilizohifadhiwa: %1$s</string>
+    <string name="ui_waiting">Inasubiri: %1$s</string>
+    <string name="ui_n_p50_p95_ms">%1$s: n=%2$s p50=%3$s p95=%4$s ms</string>
+    <string name="ui_refresh_counters" formatted="false">Sasisha vihesabu</string>
+    <string name="ui_use_the_benchmark_module_for_startup" formatted="false">Tumia moduli ya vipimo kwa muda wa kuanza/fremu na ukusanyaji wa Baseline Profile. Hakuna wasifu wa programu uliotengenezwa wala vipimo vya OnePlus 16 vilivyosakinishwa bado. Betri, joto na kodeki zinahitaji mwongozo wa DEVICE_FEASIBILITY.md.</string>
+    <string name="ui_web_sync_stays_uncompressed_the_server" formatted="false">Usawazishaji wa wavuti hubaki bila mbano. Seva haitangazi gzip, kwa hivyo kubana maombi kungeharibu usawazishaji.</string>
+    <string name="ui_a_backup_includes_registered_originals" formatted="false">Nakala rudufu inajumuisha asili zilizosajiliwa. Kumbukumbu hutiririshwa kwa kumbukumbu ndogo iliyodhibitiwa, hadi GiB 500 za asili; nafasi ya hifadhi na vikomo vya mahali pa kuhifadhi bado vinatumika.</string>
+    <string name="ui_incremental_archives_omit_originals" formatted="false">Kumbukumbu za nyongeza huacha asili ambazo tayari zimehakikiwa katika nakala rudufu iliyohifadhiwa. Hifadhi kumbukumbu hizo za zamani; ili kurejesha, chagua kumbukumbu ya nyongeza pamoja nazo. Usafirishaji kamili ni faili moja na hurejeshwa peke yake.</string>
+    <string name="ui_restore_selected_items" formatted="false">Rejesha vitu vilivyochaguliwa…</string>
+    <string name="ui_working_with_encrypted_storage_keep" formatted="false">Inafanya kazi na hifadhi iliyosimbwa. Acha skrini hii wazi hadi ikamilike.</string>
+    <string name="ui_selected_items_are_added_to_this_phone" formatted="false">Vitu vilivyochaguliwa huongezwa kwenye simu hii pamoja na alamisho, kategoria, manukuu, matukio na rekodi za droo. Vitu vilivyopo hubaki. Chagua kwa aina, mkusanyiko au kipengee.</string>
+    <string name="ui_kinds" formatted="false">Aina</string>
+    <string name="ui_items_newest">Vitu (vipya zaidi %1$s)</string>
+    <string name="ui_item_s_have_no_original_in_this">Vitu %1$s havina asili katika kumbukumbu hii na haviwezi kurejeshwa kwa kuchagua.</string>
+    <string name="ui_restore_selected" formatted="false">Rejesha vilivyochaguliwa</string>
+    <string name="ui_enter_the_backup_passphrase_above_to" formatted="false">Weka nywila ya nakala rudufu hapo juu ili kurejesha.</string>
+    <string name="ui_portable_backups_include_source_events" formatted="false">Nakala rudufu zinazobebeka zinajumuisha matukio ya vyanzo, fedha, kazi, ujumbe na rasimu, kumbukumbu, manukuu, rekodi za maktaba na asili zinazosimamiwa. Kumbukumbu husimbwa kwa nywila yako. Nywila na ufunguo uliotokana nayo havihifadhiwi ndani ya kumbukumbu wala kando yake. Kurejesha husimba upya asili kwa ufunguo wa simu hii. Kumbukumbu ya nyongeza hurejeshwa pamoja na kumbukumbu za zamani ilizoziacha tu.</string>
+    <string name="ui_account_passwords_and_tokens_android" formatted="false">Nywila na tokeni za akaunti, ruhusa za Android, ufunguo binafsi wa lango, uzito wa modeli, ruhusa za folda na sampuli za majaribio ya maikrofoni haviingizwi. Kurejesha kunahitaji hifadhidata tupu. Hufuta idhini za kutuma zilizopitwa na muda na kuweka alama kuwa kutuma kulikokatizwa hakujathibitishwa.</string>
+    <string name="ui_choose_any_android_document" formatted="false">Chagua mahali popote pa hati za Android unapoamini. Usafirishaji wa mikono ni tofauti na chaguo la kila siku la Google Drive hapo juu. Acha kurekodi kabla ya kusafirisha; zima unasaji wa arifa na SMS na ondoa akaunti za barua pepe na lango kabla ya kurejesha.</string>
+    <string name="ui_loading_storage" formatted="false">Inapakia hifadhi…</string>
+    <string name="ui_local_originals_stay_on_this_phone" formatted="false">Asili za ndani hubaki kwenye simu hii. Upatikanaji wa mbali ni upakiaji wa mwisho uliothibitishwa wa Drive, si kiwango cha moja kwa moja kutoka Google. Picha ndogo hurejelewa na matukio na alamisho na hazifutwi.</string>
+    <string name="ui_clear_unused_thumbnails" formatted="false">Futa picha ndogo zisizotumika</string>
+    <string name="ui_backup_history_on_this_phone_keeps_the">Historia ya nakala rudufu kwenye simu hii huhifadhi rekodi %1$s za kumbukumbu za hivi karibuni%2$s. Rekodi za zamani husahauliwa, kwa hivyo usafirishaji wa nyongeza unaofuata utajumuisha asili hizo tena.</string>
+    <string name="ui_archives_you_exported_to_a_folder_or" formatted="false">Kumbukumbu ulizosafirisha kwenye folda au hifadhi ni faili zako: HellFire haiwezi kuzifuta. Kumbukumbu za Google Drive zilizotengenezwa na programu hii hufutwa kwa mpangilio wa Drive hapa chini.</string>
+    <string name="ui_every_managed_original_has_a_verified" formatted="false">Kila asili inayosimamiwa ina nakala rudufu iliyothibitishwa ya heshi yake ya sasa, au hakuna asili zinazosimamiwa.</string>
+    <string name="ui_an_item_is_backed_up_only_after_its" formatted="false">Kipengee huhesabiwa kuwa kimehifadhiwa nakala tu baada ya baiti zake kuandikwa na kumbukumbu kusomwa tena na heshi kukaguliwa. Kipengee kilichozuiwa huorodheshwa pamoja na sababu na hakiwekewi alama ya kuhifadhiwa.</string>
+    <string name="ui_loading_status" formatted="false">Inapakia hali…</string>
+    <string name="ui_file_present_means_the_model_file_is" formatted="false">Faili ipo inamaanisha faili ya modeli iko kwenye diski. Haimaanishi modeli ilipakiwa au kupimwa muda kwenye kifaa hiki.</string>
+    <string name="ui_no_recorded_errors" formatted="false">Hakuna hitilafu zilizorekodiwa.</string>
+    <string name="ui_reindex_unindexed_items">Orodhesha upya vitu %1$s visivyoorodheshwa</string>
+    <string name="ui_daily_google_drive_backup" formatted="false">Nakala rudufu ya kila siku ya Google Drive</string>
+    <string name="ui_after_you_enable_backups_hellfire" formatted="false">Ukiwasha nakala rudufu, HellFire hupakia kumbukumbu iliyosimbwa takriban kila saa 24 kupitia Wi-Fi isiyo na kikomo, ikiwa betri na hifadhi zinatosha. Android/ColorOS inaweza kuchelewesha kazi. Hifadhi sasa hutumia masharti yaleyale. Asili zilizosajiliwa zinajumuishwa na kila kumbukumbu ni kamili, kwa hivyo kila moja inatumia nafasi ya Drive yako. Kipengee huwekwa alama kuwa kimehifadhiwa tu baada ya Google Drive kuthibitisha ukubwa na checksum ya kumbukumbu iliyopakiwa.</string>
+    <string name="ui_keep_the_newest_backups_on_drive" formatted="false">Hifadhi nakala rudufu mpya zaidi kwenye Drive</string>
+    <string name="ui_the_backup_passphrase_is_saved" formatted="false">Nywila ya nakala rudufu huhifadhiwa ikiwa imesimbwa kwenye kifaa hiki kwa ajili ya nakala rudufu zisizosimamiwa. Hifadhi nakala yako tofauti: simu mbadala inaihitaji ili kurejesha. Google haipokei kamwe. Vitambulisho vya akaunti, mipangilio ya kufunga programu na uzito wa modeli haviingizwi kwenye kumbukumbu.</string>
+    <string name="ui_google_account">Akaunti ya Google: %1$s</string>
+    <string name="ui_connect_reconnect_google_drive" formatted="false">Unganisha / unganisha tena Google Drive…</string>
+    <string name="ui_drive_backup_restore_passphrase_12" formatted="false">Nywila ya nakala rudufu / kurejesha ya Drive · herufi 12–1024</string>
+    <string name="ui_enable_daily_encrypted_backups" formatted="false">Washa nakala rudufu zilizosimbwa za kila siku</string>
+    <string name="ui_back_up_now" formatted="false">Hifadhi nakala sasa</string>
+    <string name="ui_disable_daily_backups" formatted="false">Zima nakala rudufu za kila siku</string>
+    <string name="ui_find_google_drive_backups_to_restore" formatted="false">Tafuta nakala rudufu za Google Drive za kurejesha</string>
+    <string name="ui_restore_needs_an_empty_installation" formatted="false">Kurejesha kunahitaji usakinishaji mtupu. Zima unasaji wa SMS/arifa na ondoa akaunti za barua pepe/lango kwanza. Unganisha akaunti ileile ya Google na uweke nywila ya asili ya nakala rudufu. Unganisha tena ruhusa na akaunti baada ya kurejesha.</string>
+    <string name="ui_n_mib">%1$s\n%2$s · MiB %3$s</string>
+    <string name="ui_restore">Rejesha %1$s…</string>
+    <string name="ui_restore_google_drive_backup" formatted="false">Kurejesha nakala rudufu ya Google Drive?</string>
+    <string name="ui_restore_using_the_entered_passphrase">Kurejesha %1$s kwa nywila uliyoweka? Data ya ndani iliyopo haiandikiwi juu kamwe. Acha skrini hii wazi hadi ikamilike.</string>
+    <string name="ui_download_and_restore" formatted="false">Pakua na urejeshe</string>
+    <string name="ui_preview_cloud_question" formatted="false">Hakiki swali la mtandaoni…</string>
+    <string name="ui_records_up_to_60_seconds_of_mono_pcm" formatted="false">Hurekodi hadi sekunde 60 za sauti ya mono PCM, iliyosimbwa moja kwa moja kwenye kifaa hiki. Anza tu pale wote wanaohusika wanajua. Sampuli hubaki hadi uzifute.</string>
+    <string name="ui_allow_recording_permissions" formatted="false">Ruhusu ruhusa za kurekodi</string>
+    <string name="ui_start_60_second_recording" formatted="false">Anza kurekodi kwa sekunde 60</string>
+    <string name="ui_stop_recording" formatted="false">Acha kurekodi</string>
+    <string name="ui_recording_notification_settings" formatted="false">Mipangilio ya arifa za kurekodi</string>
+    <string name="ui_encrypted_samples_retained">Sampuli %1$s zilizosimbwa zimehifadhiwa</string>
+    <string name="ui_sample">Sampuli · %1$s</string>
+    <string name="ui_play_sample" formatted="false">Cheza sampuli</string>
+    <string name="ui_delete_sample" formatted="false">Futa sampuli</string>
+    <string name="ui_retry_local_storage" formatted="false">Jaribu tena hifadhi ya ndani</string>
+    <string name="ui_this_screen_is_not_available_yet" formatted="false">Skrini hii bado haipatikani.</string>
+    <string name="ui_models_and_import_settings" formatted="false">Mipangilio ya modeli na kuleta</string>
+    <string name="ui_originals_remain_encrypted_locally" formatted="false">Asili hubaki zimesimbwa kwenye simu hadi uzifute. Kuleta hutumia kichaguzi cha faili cha Android; rekodi za simu zisizofikika zinahitaji kushirikiwa/kusafirishwa kutoka kwenye programu ya simu.</string>
+    <string name="ui_import_whisper_cpp_ggml_model" formatted="false">Leta modeli ya whisper.cpp GGML</string>
+    <string name="ui_authorize_call_recordings_folder" formatted="false">Idhinisha folda ya rekodi za simu…</string>
+    <string name="ui_disable_folder_import" formatted="false">Zima kuleta kutoka folda</string>
+    <string name="ui_use_a_multilingual_model_for_english" formatted="false">Tumia modeli ya lugha nyingi kwa Kiingereza/Kiswahili. Hakuna uzito unaojumuishwa wala kupakuliwa. Utambulisho wa msemaji hubaki UNKNOWN hadi utambulike kiotomatiki au urekebishwe kwa mkono.</string>
+    <string name="ui_speaker_separation_experimental" formatted="false">Kutenganisha wasemaji (majaribio)</string>
+    <string name="ui_import_an_onnx_speaker_embedding_model" formatted="false">Leta modeli ya ONNX ya vekta za wasemaji inayopokea pembejeo ya filterbank ya 80-bin (kwa mfano WeSpeaker au 3D-Speaker). Vipande vya manukuu hupangwa kwa sauti kama AUTO SPEAKER n; sauti ya mmiliki iliyosajiliwa inaweza kuwekwa alama AUTO OWNER?, na majina yaliyosikika katika mazungumzo (utambulisho au kuitwa moja kwa moja) huongezwa kama nafasi kama AUTO SPEAKER 2 · Juma? ushahidi ukitosha. Lebo ni makisio yasiyothibitishwa na hazibadilishi lebo zako za mkono kamwe.</string>
+    <string name="ui_import_speaker_model_onnx" formatted="false">Leta modeli ya wasemaji (.onnx)</string>
+    <string name="ui_enroll_my_voice_from_latest_test" formatted="false">Sajili sauti yangu kutoka sampuli ya hivi karibuni ya jaribio</string>
+    <string name="ui_remove_speaker_model_and_enrollment" formatted="false">Ondoa modeli ya wasemaji na usajili</string>
+    <string name="ui_speech_activity_detection" formatted="false">Utambuzi wa shughuli ya hotuba</string>
+    <string name="ui_import_learned_vad_onnx" formatted="false">Leta VAD iliyofunzwa (.onnx)</string>
+    <string name="ui_remove_learned_vad" formatted="false">Ondoa VAD iliyofunzwa</string>
+    <string name="ui_analyze_while_charging" formatted="false">Changanua wakati wa kuchaji</string>
+    <string name="ui_analysis_waits_for_sufficient_battery" formatted="false">Uchanganuzi unasubiri betri ya kutosha na joto linalokubalika. Sauti hutumia makundi ya dakika mbili; PDF hutumia makundi ya kurasa tano. OCR ya video huchukua hadi fremu muhimu ishirini.</string>
+    <string name="ui_people_excluded_from_recording_comma" formatted="false">Watu walioondolewa kwenye kurekodi · tenganisha kwa koma</string>
+    <string name="ui_places_excluded_from_recording_comma" formatted="false">Maeneo yaliyoondolewa kwenye kurekodi · tenganisha kwa koma</string>
+    <string name="ui_save_recording_exclusions" formatted="false">Hifadhi vighairi vya kurekodi</string>
+    <string name="ui_people_in_this_session_owner_supplied" formatted="false">Watu waliopo kwenye kikao hiki (umeweka mmiliki)</string>
+    <string name="ui_current_place_owner_supplied" formatted="false">Mahali pa sasa (umeweka mmiliki)</string>
+    <string name="ui_exclusions_check_the_names_place_you" formatted="false">Vighairi hukagua majina/mahali unavyoandika. Hakuna utambuzi wa kiotomatiki wa utambulisho/eneo unaodaiwa. Hifadhi mabadiliko kabla ya kuanza, na acha mtu aliyeondolewa akijiunga.</string>
+    <string name="ui_everyone_present_is_aware_this_session" formatted="false">Wote waliopo wanajua; kikao hiki kinafaa kurekodiwa.</string>
+    <string name="ui_visible_owner_started_recording_capped" formatted="false">Rekodi inayoonekana, iliyoanzishwa na mmiliki, yenye kikomo cha dakika 30. Vipindi vya hotuba vya majaribio vinavyotegemea nishati vinajumuisha sauti iliyotangulia. Kikao kizima huhifadhiwa. Weka ufuatiliaji wazimwe kwa watu au maeneo yaliyoondolewa.</string>
+    <string name="ui_allow_recording_permissions_2" formatted="false">Ruhusu ruhusa za kurekodi</string>
+    <string name="ui_start_visible_monitoring" formatted="false">Anza ufuatiliaji unaoonekana</string>
+    <string name="ui_monitoring_never_restarts" formatted="false">Ufuatiliaji haujiwashi tena baada ya kuwasha simu au kukatizwa.</string>
+    <string name="ui_originals_kept_encrypted">Asili %1$s zimehifadhiwa zikiwa zimesimbwa</string>
+    <string name="ui_show_more_originals" formatted="false">Onyesha asili zaidi</string>
+    <string name="ui_kib">%1$s · KiB %2$s · %3$s</string>
+    <string name="ui_source_sha_256">Chanzo %1$s · SHA-256 %2$s</string>
+    <string name="ui_recorded_date_eat_yyyy_mm_dd_hh_mm" formatted="false">Tarehe ya kurekodiwa EAT: yyyy-MM-dd HH:mm (si lazima)</string>
+    <string name="ui_set_the_original_date_before_analysis" formatted="false">Weka tarehe ya asili kabla ya uchanganuzi ili ahadi za tarehe za kulinganisha zitatuliwe sawasawa. Tarehe zilizoletwa vinginevyo hubaki hazijulikani.</string>
+    <string name="ui_save_name_date" formatted="false">Hifadhi jina/tarehe</string>
+    <string name="ui_play_original_audio" formatted="false">Cheza sauti ya asili</string>
+    <string name="ui_summary">Muhtasari · %1$s</string>
+    <string name="ui_label_speakers_automatically" formatted="false">Weka lebo za wasemaji kiotomatiki (majaribio)</string>
+    <string name="ui_s_s">Sek %1$s–%2$s · %3$s</string>
+    <string name="ui_show_more_segments" formatted="false">Onyesha vipande zaidi</string>
+    <string name="ui_delete_2">Kufuta %1$s?</string>
+    <string name="ui_deletes_original_transcript_summary" formatted="false">Hufuta asili, manukuu, muhtasari na vipindi vya hotuba. Picha za vyanzo na fedha/kazi zilizounganishwa hubaki kama ushahidi. Safirisha kwanza ukihitaji.</string>
+    <string name="ui_delete_media" formatted="false">Futa media</string>
+    <string name="ui_shared_file_s_originals_will_be">Faili %1$s zilizoshirikiwa. Asili zitasimbwa kwenye simu hii; uchanganuzi wa ndani unaweza kusubiri kuchaji.</string>
+    <string name="ui_the_memory_note_keeps_the_first_4_000" formatted="false">Dokezo la kumbukumbu huhifadhi herufi 4,000 za kwanza; chanzo kilichoshirikiwa huhifadhi hadi 60,000.</string>
+    <string name="ui_open_story" formatted="false">Fungua habari</string>
+    <string name="ui_left_reviewed_this_visit">Zimebaki %1$s · zimepitiwa %2$s kwenye ziara hii</string>
+    <string name="ui_suggested">Inapendekezwa: %1$s</string>
+    <string name="ui_to">Kwa %1$s</string>
+    <string name="ui_anything_you_spent_in_cash_and_have">Kuna ulichotumia taslimu ambacho hujarekodi? Ukaguzi wa kila siku %1$s bado uko wazi.</string>
+    <string name="ui_applies_to_the_payments_listed_below">Inatumika kwa malipo %1$s yaliyoorodheshwa hapa chini. Kiasi, tarehe na ushahidi havibadiliki. Kila malipo bado yanahitaji uthibitisho.</string>
+    <string name="ui_showing_the_first_50_the_suggestions">Inaonyesha 50 za kwanza; mapendekezo yanatumika kwa malipo yote %1$s yanayosubiri.</string>
+    <string name="ui_apply_suggestions_to_payments">Tumia mapendekezo kwa malipo %1$s</string>
+    <string name="ui_set_balance" formatted="false">Weka salio</string>
+    <string name="ui_now_in_your_ledger">%1$s · sasa %2$s kwenye leja yako</string>
+    <string name="ui_hellfire_adds_one_confirmed_balance" formatted="false">HellFire huongeza ingizo moja la salio lililothibitishwa kwa tofauti hiyo. Hubadilisha salio la akaunti hii lakini haihesabiwi kamwe kama mapato au matumizi, na unaweza kulibatilisha baadaye.</string>
+    <string name="ui_review_balance" formatted="false">Kagua salio</string>
+    <string name="ui_add_account" formatted="false">Ongeza akaunti</string>
+    <string name="ui_post_trusted_payments_without_asking" formatted="false">Weka malipo yanayoaminika bila kuuliza</string>
+    <string name="ui_set_balance_2" formatted="false">Weka salio</string>
+    <string name="ui_balances_come_from_confirmed_ledger" formatted="false">Salio hutokana na maingizo yaliyothibitishwa ya leja pekee. Salio la kuanzia linahitaji ushahidi na ukaguzi wake.</string>
+    <string name="ui_compare_evidence_before_adjusting" formatted="false">Linganisha ushahidi kabla ya kurekebisha</string>
+    <string name="ui_monthly_budgets" formatted="false">Bajeti za kila mwezi</string>
+    <string name="ui_limits_per_category_for_the_budget" formatted="false">Vikomo kwa kila kategoria kwa wijeti ya Bajeti</string>
+    <string name="ui_this_transaction_is_no_longer" formatted="false">Muamala huu haupatikani tena.</string>
+    <string name="ui_save_person" formatted="false">Hifadhi mtu</string>
+    <string name="ui_open_person" formatted="false">Fungua mtu</string>
+    <string name="ui_full_source" formatted="false">Chanzo kamili</string>
+    <string name="ui_record_as_debt" formatted="false">Rekodi kama deni</string>
+    <string name="ui_correct_with_a_reversal" formatted="false">Sahihisha kwa kubatilisha</string>
+    <string name="ui_amount_date_and_account_come_from_the" formatted="false">Kiasi, tarehe na akaunti hutoka kwenye ingizo lililothibitishwa. Ujumbe wa chanzo huhifadhiwa kama uthibitisho na haubadilishwi kamwe.</string>
+    <string name="ui_only_the_label_changes_the_amount" formatted="false">Lebo pekee ndiyo inabadilika. Kiasi, akaunti na salio hubaki vilevile.</string>
+    <string name="ui_send_reply" formatted="false">Tuma jibu</string>
+    <string name="ui_uses_s_own_reply_button_so_it_works">Hutumia kitufe cha kujibu cha %1$s chenyewe, kwa hivyo hufanya kazi tu arifa hiyo ikiwa bado inaonekana.</string>
+    <string name="ui_this_source_record_is_no_longer" formatted="false">Rekodi hii ya chanzo haipatikani tena.</string>
+    <string name="ui_show_raw_record" formatted="false">Onyesha rekodi ghafi</string>
+    <string name="ui_delete_this_record" formatted="false">Futa rekodi hii</string>
+    <string name="ui_captured_records_are_read_only" formatted="false">Rekodi zilizonaswa ni ushahidi wa kusoma tu. Hakuna kinachoweza kuhaririwa hapa.</string>
+    <string name="ui_set_a_monthly_limit_for_any_category" formatted="false">Weka kikomo cha kila mwezi kwa kategoria yoyote. Matumizi huhesabu malipo yaliyothibitishwa tu. Chagua kategoria ambayo wijeti ya Bajeti inaonyesha katika Mipangilio › Wijeti za skrini ya mwanzo.</string>
+    <string name="ui_copy_last_month_s_limits" formatted="false">Nakili vikomo vya mwezi uliopita</string>
+    <string name="ui_add_account_2" formatted="false">Ongeza akaunti</string>
+    <string name="ui_pending_or_unassigned_payments_may">Malipo %1$s yanayosubiri au yasiyopangiwa yanaweza kueleza tofauti hiyo. Thibitisha malipo halisi kwanza. Angalia mapato yaliyokosekana, utoaji wa fedha taslimu, ada na uhamisho; tofauti ya salio haithibitishi ni muamala gani umekosekana.</string>
+    <string name="ui_fee">%1$s · %2$s + ada %3$s · %4$s</string>
+    <string name="ui_tzs">%1$s · TZS %2$s</string>
+    <string name="ui_no_reference_in_this_message_so" formatted="false">Hakuna namba ya kumbukumbu kwenye ujumbe huu, kwa hivyo nakala kutoka vyanzo vingine haziwezi kugunduliwa kiotomatiki.</string>
+    <string name="ui_why_suggested_a_payment_parser">Kwa nini inapendekezwa: kichanganuzi cha malipo kilitambua maneno ya %1$s %2$s na kuhifadhi chanzo hiki kwa ukaguzi. Sehemu zilizochanganuliwa zinaweza kuwa na makosa.</string>
+    <string name="ui_sender_merchant_key">Ufunguo wa mtumaji/mfanyabiashara: %1$s</string>
+    <string name="ui_confirm_post_tzs">Thibitisha · weka TZS %1$s</string>
+    <string name="ui_lipa_namba">Lipa namba %1$s</string>
+    <string name="ui_future_payments_to_this_number_use" formatted="false">Malipo ya baadaye kwa namba hii yatatumia jina na kategoria hii. Bado unathibitisha kila malipo.</string>
+    <string name="ui_write_each_item_as_a_description_and" formatted="false">Andika kila kipengee kama maelezo na kiasi: 15000, 15,000 au elfu tatu. Tenganisha vipengee kwa na au ;</string>
+    <string name="ui_i_reviewed">Nimekagua %1$s</string>
+    <string name="ui_check">Kagua %1$s</string>
+    <string name="ui_look_over_the_payments_below_name" formatted="false">Pitia malipo yaliyo hapa chini, taja wafanyabiashara wasiojulikana na uongeze fedha taslimu ulizotumia. Siku zilizorukwa hubaki hapa.</string>
+    <string name="ui_add" formatted="false">+ Ongeza</string>
+    <string name="ui_account_2" formatted="false">akaunti</string>
+    <string name="ui_the_local_model_proposes_one_candidate" formatted="false">Modeli ya ndani inapendekeza mgombea mmoja. Huenda kwenye Pesa › Za kuthibitisha; hakuna kinachowekwa hadi uthibitishe.</string>
+    <string name="ui_choose_date">Chagua tarehe: %1$s</string>
+    <string name="ui_choose_time_east_africa_time">Chagua saa: %1$s Saa za Afrika Mashariki</string>
+    <string name="ui_allow_contacts_to_find_people_already" formatted="false">Ruhusu anwani kutafuta watu ambao tayari wamesawazishwa kwenye simu hii, ikiwemo anwani za Google. Mtu unayemchagua pekee ndiye anayehifadhiwa, pamoja na namba na barua pepe zake ili kuunganisha ujumbe wako.</string>
+    <string name="ui_if_access_is_denied_type_a_name_to" formatted="false">Ruhusa ikikataliwa, andika jina. Ili kuruhusu baadaye: Mipangilio ya programu › Ruhusa › Anwani.</string>
+    <string name="ui_contacts" formatted="false">Anwani</string>
+    <string name="ui_contacts_access_is_requested_only_when" formatted="false">Ruhusa ya anwani huombwa tu unapofungua kichaguzi cha anwani. Unaweza kuandika jina wakati wowote. Dhibiti ruhusa katika Mipangilio ya programu › Ruhusa › Anwani.</string>
+    <string name="ui_send" formatted="false">Tuma</string>
+    <string name="ui_speak" formatted="false">Sema</string>
+    <string name="ui_nothing_in_this_range" formatted="false">Hakuna kitu katika kipindi hiki</string>
+    <string name="ui_at_ms">Kwenye ms %1$s</string>
+    <string name="ui_no_analysis_jobs_use_media" formatted="false">Hakuna kazi za uchanganuzi. Tumia mipangilio ya Akili ya media ili kupanga maktaba.</string>
+    <string name="ui_progress_attempts">Maendeleo %1$s · majaribio %2$s</string>
+    <string name="ui_request_media_read" formatted="false">Omba ruhusa ya kusoma media</string>
+    <string name="ui_prefer_idle_device" formatted="false">Pendelea kifaa kisichotumika</string>
+    <string name="ui_pause_when_warm" formatted="false">Simamisha kikiwa na joto</string>
+    <string name="ui_pause_when_storage_is_low" formatted="false">Simamisha hifadhi ikiwa chini</string>
+    <string name="ui_wi_fi_for_network_transfers" formatted="false">Wi-Fi kwa uhamishaji wa mtandao</string>
+    <string name="ui_local_analysis_does_not_use_the" formatted="false">Uchanganuzi wa ndani hautumii mtandao, kwa hivyo hili haulizuii.</string>
+    <string name="ui_transcribe_audio" formatted="false">Nukuu sauti</string>
+    <string name="ui_minimum_battery">Betri ya chini kabisa %1$s%%</string>
+    <string name="ui_jobs_per_run">Kazi kwa kila endesho %1$s</string>
+    <string name="ui_language_speech_embeddings">Lugha: %1$s. Hotuba: %2$s. Vekta: %3$s.</string>
+    <string name="ui_adult_labels_are_uncertain_and_never" formatted="false">Lebo za maudhui ya watu wazima si za uhakika na hazichukuliwi kamwe kuwa zimethibitishwa. Hakuna umri, ridhaa au utambulisho unaokisiwa. Hakuna kinachopakuliwa kiotomatiki.</string>
+    <string name="ui_open_on_device_models" formatted="false">Fungua modeli za kwenye kifaa</string>
+    <string name="ui_import_adult_classifier" formatted="false">Leta kiainishi cha maudhui ya watu wazima</string>
+    <string name="ui_import_classifier_labels" formatted="false">Leta lebo za kiainishi</string>
+    <string name="ui_genre_name" formatted="false">Jina la aina</string>
+    <string name="ui_add_genre" formatted="false">Ongeza aina</string>
+    <string name="ui_genres_are_matched_to_container_tags" formatted="false">Aina hulinganishwa na vitambulisho vya faili pekee. Utambuzi wa nyimbo haujatekelezwa.</string>
+    <string name="ui_no_categories_yet" formatted="false">Hakuna kategoria bado.</string>
+    <string name="ui_next_policy" formatted="false">Sera inayofuata</string>
+    <string name="ui_reanalyse_with_installed_models" formatted="false">Changanua upya kwa modeli zilizosakinishwa</string>
+    <string name="ui_run_diagnostic" formatted="false">Endesha uchunguzi</string>
+    <string name="ui_tap_a_failed_or_unread_message_to_fix" formatted="false">Gusa ujumbe ulioshindwa au ambao haujasomeka ili kuurekebisha.</string>
+    <string name="ui_not_understood_messages_that_look_like" formatted="false">Haujaeleweka: ujumbe unaofanana na malipo lakini haukutoa kitu cha kuthibitisha. Ufungue kutoka kwenye jedwali ili kuurekebisha.</string>
+    <string name="ui_this_record_is_no_longer_available" formatted="false">Rekodi hii haipatikani tena.</string>
+    <string name="ui_try_again" formatted="false">Jaribu tena</string>
+    <string name="ui_show_raw_message" formatted="false">Onyesha ujumbe ghafi</string>
+    <string name="ui_the_original_message_is_kept_as_proof" formatted="false">Ujumbe wa asili huhifadhiwa kama uthibitisho na haubadilishwi kamwe.</string>
+    <string name="ui_filter_tasks" formatted="false">Chuja kazi</string>
+    <string name="ui_show_tasks">Onyesha kazi %1$s</string>
+    <string name="ui_still_waiting_sent_but_not_yet">%1$s bado zinasubiri · %2$s zimetumwa lakini hazijathibitishwa · %3$s zimeshindwa au hazijathibitishwa.</string>
+    <string name="ui_uses_the_prices_you_entered_your" formatted="false">Hutumia bei ulizoweka. Bili ya mtoa huduma wako ndiyo halisi. Kazi, modeli, muda, tokeni na gharama pekee ndivyo hurekodiwa. Maelekezo na majibu hayahifadhiwi kamwe.</string>
+    <string name="ui_only_task_model_time_tokens_and_cost" formatted="false">Kazi, modeli, muda, tokeni na gharama pekee ndivyo hurekodiwa. Maelekezo na majibu hayahifadhiwi kamwe.</string>
+    <string name="ui_east_africa_time">%1$s · Saa za Afrika Mashariki</string>
+    <string name="ui_every_report_opens_with_this_date" formatted="false">Kila ripoti hufunguka na kipindi hiki cha tarehe. Kila moja ina chati na jedwali, na unaweza kugusa safu ili kuona rekodi zilizo nyuma yake.</string>
+    <string name="ui_no_confirmed_expenses_in_this_range" formatted="false">Hakuna matumizi yaliyothibitishwa katika kipindi hiki.</string>
+    <string name="ui_no_confirmed_expenses_in_this_range_2" formatted="false">Hakuna matumizi yaliyothibitishwa katika kipindi hiki.</string>
+    <string name="ui_only_confirmed_payments_count_own" formatted="false">Malipo yaliyothibitishwa pekee ndiyo huhesabiwa. Uhamisho wako mwenyewe haujumuishwi; gusa kategoria kuona malipo yake.</string>
+    <string name="ui_tap_a_column_to_sort_group_by_category" formatted="false">Gusa safuwima ili kupanga. Kusanya kwa kategoria, akaunti, wiki au siku.</string>
+    <string name="ui_filter_money" formatted="false">Chuja Pesa</string>
+    <string name="ui_reset" formatted="false">Weka upya</string>
+    <string name="ui_amount_tzs_2" formatted="false">Kiasi · TZS</string>
+    <string name="ui_apply_filters" formatted="false">Tumia vichujio</string>
+    <string name="ui_transactions_in_the_current_view">Miamala %1$s katika mwonekano wa sasa.</string>
+    <string name="ui_each_line_has_its_own_scale_so_small" formatted="false">Kila mstari una kipimo chake, kwa hivyo akaunti ndogo zinabaki kusomeka.</string>
+    <string name="ui_no_confirmed_payments_in_this_range" formatted="false">Hakuna malipo yaliyothibitishwa katika kipindi hiki.</string>
+    <string name="ui_check_for_every_row_opening_in_out" formatted="false">Kagua kila safu: salio la kuanzia + yaliyoingia − yaliyotoka − ada = salio la kufunga. Gusa akaunti kuona taarifa yake yenye salio linalokwenda.</string>
+    <string name="ui_running_balance_from_confirmed_entries" formatted="false">Salio linalokwenda kutoka maingizo yaliyothibitishwa pekee, ya zamani kwanza.</string>
+    <string name="ui_spent_received">%1$s: imetumika %2$s, imepokelewa %3$s</string>
+    <string name="ui_darker_days_had_more_spending_tap_a">Siku zenye rangi nzito zilikuwa na matumizi zaidi. Gusa siku%1$s kuona malipo yake. Ada na uhamisho wako mwenyewe haujumuishwi.</string>
+    <string name="ui_use_these_dates" formatted="false">Tumia tarehe hizi</string>
+    <string name="ui_choose_dates" formatted="false">Chagua tarehe</string>
+    <string name="ui_date_range" formatted="false">Kipindi cha tarehe</string>
+    <string name="ui_east_africa_time_every_report_uses">%1$s · Saa za Afrika Mashariki. Kila ripoti hutumia kipindi hiki.</string>
+    <string name="ui_export_this_view" formatted="false">Safirisha mwonekano huu</string>
+    <string name="ui_include_source_record_ids" formatted="false">Jumuisha vitambulisho vya rekodi za chanzo</string>
+    <string name="ui_you_pick_where_to_save_it_nothing_is" formatted="false">Unachagua mahali pa kuihifadhi. Hakuna kinachopakiwa.</string>
+    <string name="ui_choose_which_records_your_own_server" formatted="false">Chagua rekodi ambazo seva yako mwenyewe inaweza kunakili kwa ufikiaji wa kivinjari. Simu inabaki na mamlaka; amri zinazotumika za kivinjari huthibitishwa hapa. Kutuma na kuweka pesa bado kunahitaji idhini ya simu.</string>
+    <string name="ui_the_selected_records_are_sent_over" formatted="false">Rekodi zilizochaguliwa hutumwa kupitia HTTPS na kuhifadhiwa BILA KUSIMBWA kwenye hifadhidata ya seva yako na nakala zake rudufu. Hii ni tofauti na maktaba iliyosimbwa kwa nywila. Majina na maandishi binafsi ya ujumbe yanaweza kusomeka na mwendeshaji wa seva.</string>
+    <string name="ui_web_uploads_are_paused_until_you_save" formatted="false">Upakiaji wa wavuti umesimamishwa hadi uhifadhi uchaguzi wa kategoria. Rekodi zilizonakiliwa awali hubaki kwenye seva hadi usawazishaji wa kufuta ufanikiwe.</string>
+    <string name="ui_categories_selected_selecting_none">Kategoria %1$s zimechaguliwa. Kutochagua yoyote huondoa nakala ya kawaida ya wavuti kwenye usawazishaji unaofuata uliofanikiwa. Usawazishaji wa maktaba iliyosimbwa una vidhibiti tofauti na haubadilishwi hapa.</string>
+    <string name="ui_never_copied_by_this_mirror_security" formatted="false">Havinakiliwi kamwe na kioo hiki: misimbo ya usalama na maudhui yaliyonaswa pamoja nayo, asili za rekodi, picha/video, nywila/tokeni, modeli au vekta za utafutaji. Nakala zilizotengwa hufutwa kwenye hifadhidata hai ya seva kwenye usawazishaji unaofuata uliofanikiwa; nakala rudufu za seva zinaweza kubakiza nakala za zamani.</string>
+    <string name="ui_changing_the_selection_rebuilds_the" formatted="false">Kubadilisha uchaguzi hujenga upya nakala ya kawaida ya wavuti na kufuta amri za kivinjari/machaguo ya habari yanayosubiri. Rekodi ambazo tayari zimetumika kwenye simu na maktaba iliyosimbwa hazibadilishwi.</string>
+    <string name="ui_save_selection_and_rebuild_web_copy" formatted="false">Hifadhi uchaguzi na ujenge upya nakala ya wavuti</string>
+    <string name="ui_syncs_about_every_15_minutes_when_the" formatted="false">Husawazisha takriban kila dakika 15 simu ikiwa mtandaoni na betri haiko chini. Android inaweza kuchelewesha.</string>
+    <string name="ui_sync_now" formatted="false">Sawazisha sasa</string>
+    <string name="ui_rebuild_the_selected_web_copy" formatted="false">Jenga upya nakala ya wavuti iliyochaguliwa</string>
+    <string name="ui_turn_off_and_delete_the_web_copy" formatted="false">Zima na ufute nakala ya wavuti…</string>
+    <string name="ui_anyone_holding_your_unlocked_phone_can" formatted="false">Yeyote anayeshika simu yako ikiwa imefunguliwa anaweza kuona skrini ya mwanzo. Kiasi na hakiki za ujumbe huanza zikiwa zimefichwa (•••••). Wijeti hazitumi wala kuweka kitu chochote; majibu, majina na ukaguzi hufunguka hapa kwa idhini yako.</string>
+    <string name="ui_hide_all_amounts" formatted="false">Ficha kiasi chote</string>
+    <string name="ui_overrides_every_widget_below" formatted="false">Hupita kila wijeti iliyo hapa chini</string>
+    <string name="ui_show_amounts_and_previews_on" formatted="false">Onyesha kiasi na hakiki kwenye</string>
+    <string name="ui_category_shown_on_the_budget_widget" formatted="false">Kategoria inayoonyeshwa kwenye wijeti ya Bajeti. Weka vikomo katika Pesa › Bajeti.</string>
+    <string name="ui_add_to_home_screen" formatted="false">Ongeza kwenye skrini ya mwanzo</string>
+    <string name="ui_add_2" formatted="false">Ongeza</string>
+    <string name="ui_this_launcher_does_not_let_apps_add" formatted="false">Kizindua hiki hakiruhusu programu kuongeza wijeti. Bonyeza kwa muda skrini ya mwanzo na uchague Wijeti badala yake.</string>
+    <string name="ui_widgets_refresh_when_your_payments" formatted="false">Wijeti husasishwa malipo, kazi, ujumbe au rekodi zako zinapobadilika, si kwa kipima muda. Kila moja huonyesha iliposasishwa mara ya mwisho. Wijeti ya Rekodi huomba ridhaa mara ya kwanza katika kikao na daima huonyesha arifa ya kurekodi.</string>
+    <string name="ui_of_turned_on">%1$s kati ya %2$s zimewashwa</string>
+    <string name="ui_turn_on_only_what_you_want_everything" formatted="false">Washa tu unachotaka. Kila kitu hubaki kwenye simu hii, na unaweza kubadilisha wakati wowote.</string>
+    <string name="ui_enroll_fingerprints_in_android" formatted="false">Sajili alama za vidole katika Mipangilio ya Android. Unasaji wa nyuma na nakala rudufu zilizopangwa huendelea simu ikiwa imefungwa. Uonekanaji wa wijeti hudhibitiwa tofauti katika Wijeti za skrini ya mwanzo.</string>
+    <string name="ui_briefings_sources_and_interests" formatted="false">Muhtasari, vyanzo na mambo unayopenda</string>
+    <string name="ui_theftguard" formatted="false">TheftGuard</string>
+    <string name="ui_biometric_arming_encrypted_evidence" formatted="false">Kuwasha kwa kibayometriki, ushahidi uliosimbwa na arifa za mmiliki</string>
+    <string name="ui_of_turned_on_2">%1$s kati ya %2$s zimewashwa</string>
+    <string name="ui_usd_of_used">USD %1$s kati ya %2$s zimetumika</string>
+    <string name="ui_originals_kept_import_exclusions">Asili %1$s zimehifadhiwa · kuleta, vighairi, ufuatiliaji</string>
+    <string name="ui_android_assistant_role_timezone" formatted="false">Android, jukumu la msaidizi, saa za eneo</string>
+    <string name="ui_storage_per_item_backup_state" formatted="false">Hifadhi, hali ya nakala rudufu kwa kila kipengee, uhifadhi, kurejesha kwa kuchagua</string>
+    <string name="ui_analysis_sync_backup_models_errors" formatted="false">Uchanganuzi, usawazishaji, nakala rudufu, modeli, hitilafu</string>
+    <string name="ui_on_device_analysis_jobs" formatted="false">Kazi za uchanganuzi kwenye kifaa</string>
+    <string name="ui_media_settings" formatted="false">Mipangilio ya media</string>
+    <string name="ui_analysis_transcription_and_categories" formatted="false">Uchanganuzi, unukuzi na kategoria</string>
+    <string name="ui_this_tests_normalising_encryption_and" formatted="false">Hii hujaribu usanifishaji, usimbaji na hifadhidata. Haithibitishi kwamba Android hutuma arifa.</string>
+    <string name="ui_turn_off_notification_access_and_sms" formatted="false">Zima ruhusa ya arifa na unasaji wa SMS kwanza. Rekodi zilizounganishwa na Pesa, Kazi au Media hubaki kama ushahidi.</string>
+    <string name="ui_read_the_screen_when_i_call_hellfire" formatted="false">Soma skrini ninapomwita HellFire</string>
+    <string name="ui_off_by_default_only_when_you_call" formatted="false">Imezimwa kwa chaguomsingi. Ni pale tu unapomwita HellFire, na tu ikiwa \"Tumia maandishi kutoka skrini\" ya Android imewashwa. Programu zinazolinda skrini zao hazishiriki chochote. Hakuna kinachohifadhiwa isipokuwa ugonge Hifadhi.</string>
+    <string name="ui_hotword_lock_screen_and_oem_gesture" formatted="false">Neno la kuamsha, skrini iliyofungwa na ishara za mtengenezaji vinahitaji kujaribiwa kwenye simu.</string>
+    <string name="ui_performance_developer" formatted="false">Utendaji (msanidi)</string>
+    <string name="ui_counters_only_no_message_text_amounts" formatted="false">Vihesabu pekee: hakuna maandishi ya ujumbe, kiasi, manukuu wala maelekezo. Kasi ya kifaa haidaiwi hadi ipimwe kwenye simu hii.</string>
+    <string name="ui_the_model_name_comes_from_android" formatted="false">Jina la modeli linatoka Android. Toleo la ColorOS, ishara za mtengenezaji, kuita kutoka skrini iliyofungwa, kukatizwa kwa maikrofoni na tabia ya usiku kucha lazima vikaguliwe kwenye simu halisi. Hakuna uthibitisho wa kimwili unaodaiwa hapa.</string>
+    <string name="ui_revision_n">%1$s · %2$s · toleo %3$s\n%4$s</string>
+    <string name="ui_source_app">Programu chanzo: %1$s</string>
+    <string name="ui_this_item_is_no_longer_available" formatted="false">Kipengee hiki hakipatikani tena.</string>
+    <string name="ui_reading_stored_facts" formatted="false">Inasoma taarifa zilizohifadhiwa…</string>
+    <string name="ui_this_prepares_a_new_copy_the_original" formatted="false">Hii huandaa nakala mpya. Faili ya asili haikubadilishwa. Metadata iliyopachikwa huondolewa tu uthibitishaji ukifanikiwa. Maudhui yanayoonekana au kusikika bado yanaweza kutambulisha watu na maeneo. HellFire Ass haichapishi chapisho.</string>
+    <string name="ui_the_sanitized_copy_is_kept_in_app" formatted="false">Nakala iliyosafishwa huhifadhiwa kwenye akiba ya programu na si asili iliyosimbwa.</string>
+    <string name="ui_rebuild_from_stored_facts" formatted="false">Jenga upya kutoka taarifa zilizohifadhiwa</string>
+    <string name="ui_use_suggestion" formatted="false">Tumia pendekezo</string>
+    <string name="ui_suggest_with_local_model" formatted="false">Pendekeza kwa modeli ya ndani</string>
+    <string name="ui_local_model_text_is_a_suggestion_it_is" formatted="false">Maandishi ya modeli ya ndani ni pendekezo. Hayatumiki hadi uyatumie, na hayajathibitishwa.</string>
+    <string name="ui_some_apps_ignore_captions_or_reject_a" formatted="false">Baadhi ya programu hupuuza manukuu au kukataa faili ya JSON ya ziada. Hilo si chapisho lililochapishwa.</string>
+    <string name="ui_scan_text" formatted="false">Changanua maandishi</string>
+    <string name="ui_add_region" formatted="false">Ongeza eneo</string>
+    <string name="ui_region_s_will_be_applied_only_to_the">Maeneo %1$s yatatumika kwenye nakala pekee.</string>
+    <string name="ui_mute">Nyamazisha %1$s</string>
+    <string name="ui_add_mute_range" formatted="false">Ongeza kipindi cha kunyamazisha</string>
+    <string name="ui_mute_range_s_on_the_exported_copy_only">Vipindi %1$s vya kunyamazisha kwenye nakala iliyosafirishwa pekee.</string>
+    <string name="ui_voice_transformation_is_not" formatted="false">Ubadilishaji wa sauti haujatekelezwa.</string>
+    <string name="ui_each_extra_image_is_sanitized_on_its" formatted="false">Kila picha ya ziada husafishwa yenyewe. Majina ya faili za asili hayatumiki.</string>
+    <string name="ui_loan_or_repayment" formatted="false">Mkopo au marejesho</string>
+    <string name="ui_linked_to_the_payment_you_opened_its" formatted="false">Imeunganishwa na malipo uliyofungua. Kiasi na akaunti yake hubaki kama ilivyo kwenye Pesa.</string>
+    <string name="ui_what_happened" formatted="false">Nini kilitokea</string>
+    <string name="ui_remind">Mkumbushe %1$s</string>
+    <string name="ui_share" formatted="false">Shiriki…</string>
+    <string name="ui_save_as_email_draft_to">Hifadhi kama rasimu ya barua pepe kwa %1$s</string>
+    <string name="ui_share_opens_your_own_apps_whatsapp_sms" formatted="false">Kushiriki hufungua programu zako mwenyewe (WhatsApp, SMS, barua pepe) na maandishi haya. Unachagua mtu na kubonyeza tuma huko.</string>
+    <string name="ui_record_a_loan_or_repayment" formatted="false">Rekodi mkopo au marejesho</string>
+    <string name="ui_looks_like_a_repayment">Inaonekana ni marejesho · %1$s</string>
+    <string name="ui_record_it" formatted="false">Irekodi</string>
+    <string name="ui_not_this" formatted="false">Si hii</string>
+    <string name="ui_tzs_2">%1$s TZS %2$s</string>
+    <string name="ui_older_entries_not_shown">Maingizo %1$s ya zamani hayaonyeshwi.</string>
+    <string name="ui_add_entry" formatted="false">Ongeza ingizo</string>
+    <string name="ui_remind_2" formatted="false">Kumbusha</string>
+    <string name="ui_these_are_your_own_notes_they_never" formatted="false">Haya ni madokezo yako mwenyewe. Hayabadilishi kamwe salio katika Pesa. Gusa ingizo ili kuliondoa; \"Malipo\" hufungua malipo yaliyounganishwa nalo. Watu waliomaliza hawaonyeshwi.</string>
+    <string name="ui_eat">%1$s – %2$s EAT</string>
+    <string name="ui_built_on_this_phone_from_your_tasks" formatted="false">Imejengwa kwenye simu hii kutoka kwa kazi zako, malipo yaliyothibitishwa na ujumbe uliohifadhiwa. Siku na saa ziko katika Mipangilio › Vikumbusho.</string>
+    <string name="ui_reading_what_is_saved_on_this_phone" formatted="false">Inasoma kilichohifadhiwa kwenye simu hii…</string>
+    <string name="ui_built_on_this_phone_from_payments_you" formatted="false">Imejengwa kwenye simu hii kutoka kwa malipo uliyothibitisha, kazi zako na ujumbe uliohifadhiwa. Saa ya arifa ya asubuhi iko katika Mipangilio › Vikumbusho.</string>
+    <string name="ui_ago">%1$s · %2$s iliyopita · %3$s</string>
+    <string name="ui_reading_your_recent_messages" formatted="false">Inasoma ujumbe wako wa hivi karibuni…</string>
+    <string name="ui_everything_with_one_person_in_one" formatted="false">Kila kitu na mtu mmoja mahali pamoja</string>
+    <string name="ui_reading_your_messages_from_the_last_6" formatted="false">Inasoma ujumbe wako wa miezi 6 iliyopita…</string>
+    <string name="ui_built_from_saved_sms_email_and" formatted="false">Imejengwa kutoka SMS, barua pepe na ujumbe wa WhatsApp uliohifadhiwa. Fungua mtu na umpe jina ili kuunganisha namba na barua pepe yake kuwa mtu mmoja.</string>
+    <string name="ui_a_contact_joins_all_its_numbers_and" formatted="false">Anwani huunganisha namba zake zote na barua pepe kuwa mtu huyu. Chagua mtu sahihi aliyehifadhiwa majina yanaporudiwa.</string>
+    <string name="ui_manage_linked_identities" formatted="false">Dhibiti vitambulisho vilivyounganishwa…</string>
+    <string name="ui_tzs_3">%1$s · TZS %2$s</string>
+    <string name="ui_loans_and_repayments" formatted="false">Mikopo na marejesho</string>
+    <string name="ui_open_the_debt_record" formatted="false">Fungua rekodi ya deni</string>
+    <string name="ui_recordings_are_matched_by_file_name" formatted="false">Rekodi hulinganishwa kwa jina la faili: jina au namba ya mtu huyu. Simu na mazungumzo bado hayaunganishwi na watu kwa njia nyingine yoyote.</string>
+    <string name="ui_linked_identities" formatted="false">Vitambulisho vilivyounganishwa</string>
+    <string name="ui_names_can_repeat_merge_only_when_both" formatted="false">Majina yanaweza kurudiwa. Unganisha tu rekodi zote mbili zikiwa za mtu yuleyule. Tenganisha kitambulisho na uchague rekodi zipi zinaenda nacho.</string>
+    <string name="ui_separate">Tenganisha %1$s…</string>
+    <string name="ui_merge_into_2">Unganisha kwenye %1$s · %2$s…</string>
+    <string name="ui_separate_identity" formatted="false">Tenganisha kitambulisho</string>
+    <string name="ui_only_checked_records_move_all_other" formatted="false">Rekodi zilizotiwa alama pekee ndizo huhamia. Miunganisho mingine yote hubaki na mtu wa awali.</string>
+    <string name="ui_separate_selected_identity_and_records" formatted="false">Tenganisha kitambulisho na rekodi zilizochaguliwa</string>
+    <string name="ui_no_bills_in_the_next_30_days_add_one" formatted="false">Hakuna bili katika siku 30 zijazo. Ongeza moja kutoka Kazi: chagua \"Bili ya kulipa\" na \"Inajirudia kila mwezi\".</string>
+    <string name="ui_paid_months_in_a_row">Imelipwa miezi %1$s mfululizo · %2$s</string>
+    <string name="ui_track_as_monthly_bill" formatted="false">Fuatilia kama bili ya kila mwezi</string>
+    <string name="ui_not_a_bill" formatted="false">Si bili</string>
+    <string name="ui_last_paid_next_around">%1$s %2$s · ililipwa mwisho %3$s · inayofuata karibu %4$s</string>
+    <string name="ui_forecast_assumptions_confirmed_ledger" formatted="false">Dhana za makadirio: salio la leja lililothibitishwa pekee; hakuna mapato ya baadaye yanayodhaniwa. Bili zisizo na kiasi hazijumuishwi kwenye jumla. Matukio yaliyopangwa pekee ndiyo yanajumuishwa; marudio ya baadaye bado hayajaundwa.</string>
+    <string name="ui_found_by_rule_from_payments_you" formatted="false">Imepatikana kwa kanuni kutoka malipo uliyothibitisha: maelezo yaleyale, mara moja au mbili kwa mwezi, kwa miezi mitatu mfululizo. Kiasi cha bili ni vikumbusho tu na hakibadilishi leja yako kamwe.</string>
+    <string name="ui_new_template" formatted="false">Kiolezo kipya</string>
+    <string name="ui_add_several_things_in_one_go" formatted="false">Ongeza vitu kadhaa kwa mara moja</string>
+    <string name="ui_use" formatted="false">Tumia</string>
+    <string name="ui_you_can_also_say_or_type_use_template" formatted="false">Unaweza pia kusema au kuandika \"tumia kiolezo &lt;jina&gt;\" katika Uliza. Hakuna kinachoongezwa hadi uthibitishe.</string>
+    <string name="ui_0_days_means_the_day_you_use_the" formatted="false">Siku 0 inamaanisha siku unayotumia kiolezo.</string>
+    <string name="ui_none_confirm_later" formatted="false">Hakuna · thibitisha baadaye</string>
+    <string name="ui_without_an_account_the_line_waits_in" formatted="false">Bila akaunti, mstari husubiri katika Pesa › Za kuthibitisha kila mara.</string>
+    <string name="ui_use_no_account" formatted="false">Usitumie akaunti</string>
+    <string name="ui_add_line" formatted="false">Ongeza mstari</string>
+    <string name="ui_save_template" formatted="false">Hifadhi kiolezo</string>
+    <string name="ui_the_line_you_are_typing_is_not_in_the" formatted="false">Mstari unaoandika bado haumo kwenye kiolezo. Gusa Ongeza mstari kwanza.</string>
+    <string name="ui_delete_template" formatted="false">Futa kiolezo</string>
+    <string name="ui_tap_a_line_to_change_it_saving_a" formatted="false">Gusa mstari ili kuubadilisha. Kuhifadhi kiolezo hakuongezi chochote kwenye Pesa au Kazi; hilo hutokea unapokitumia.</string>
+    <string name="ui_use_2">Tumia %1$s</string>
+    <string name="ui_payments_with_an_account_are_added_to" formatted="false">Malipo yenye akaunti huongezwa kwenye Pesa mara moja na hii kama rekodi yake. Kazi hupata vikumbusho. Unaweza kubatilisha malipo au kuweka kazi kuwa imekamilika baadaye.</string>
+    <string name="ui_done_2">Imekamilika: %1$s</string>
+    <string name="ui_why_suggested_time_commitment_wording" formatted="false">Kwa nini inapendekezwa: maneno ya muda/ahadi yalipatikana kwenye chanzo. Kagua ni nani aliyeahidi, na tarehe.</string>
+    <string name="ui_suggested_time">%1$s · muda unaopendekezwa · %2$s</string>
+    <string name="ui_reminder_sound_exact_alarms_and_the" formatted="false">Sauti ya kikumbusho, kengele sahihi na mapitio ya usiku viko katika Mipangilio › Vikumbusho.</string>
+    <string name="ui_open_2">Fungua %1$s</string>
+    <string name="ui_add_a_task_call_neema_tomorrow_15_00" formatted="false">Ongeza kazi — \'mpigie Neema kesho 15:00\'</string>
+    <string name="ui_this_task_is_no_longer_available" formatted="false">Kazi hii haipatikani tena.</string>
+    <string name="ui_snooze_min">Ahirisha dakika %1$s</string>
+    <string name="ui_without_exact_access_reminders_use" formatted="false">Bila ruhusa sahihi, vikumbusho hutumia kengele za Android za juhudi nzuri. Doze, Usinisumbue, vikwazo vya betri na kusimamisha kwa nguvu bado vinaweza kuchelewesha au kuzuia kufikishwa.</string>
+    <string name="ui_quiet_hours_for_heads_up" formatted="false">Saa za utulivu kwa arifa za haraka</string>
+    <string name="ui_22_00_06_30_early_reminders_and" formatted="false">22:00–06:30: vikumbusho vya mapema na arifa za matatizo ya unasaji husubiri hadi asubuhi. Ahadi zinazostahili bado hulia.</string>
+    <string name="ui_a_quiet_notification_with_today_s" formatted="false">Arifa tulivu yenye kazi, bili na majibu ya leo</string>
+    <string name="ui_tell_me_when_notifications_sms_email" formatted="false">Niambie arifa, SMS, barua pepe au WhatsApp zinapoacha kuhifadhiwa</string>
+    <string name="ui_advanced_source_proposal_tools" formatted="false">Zana za hali ya juu za chanzo/pendekezo</string>
+    <string name="ui_only_create_task_and_prepare_reply" formatted="false">JSON ya create_task na prepare_reply pekee (schema_version 1) yenye kitambulisho cha chanzo kilichopo na ushahidi neno kwa neno ndiyo hukubaliwa. Kuhifadhi huunda kipengee cha ukaguzi; kupanga na kutuma bado kunahitaji idhini yako.</string>
+    <string name="ui_validate_and_keep_for_review" formatted="false">Thibitisha na uhifadhi kwa ukaguzi…</string>
+    <string name="ui_a_b">A–B %1$s–%2$s</string>
+    <string name="ui_share_a_b_clip" formatted="false">Shiriki kipande cha A–B</string>
+    <string name="ui_share_current_scene" formatted="false">Shiriki tukio la sasa</string>
+    <string name="ui_showing_of_markers">Inaonyesha alama %1$s kati ya %2$s.</string>
+    <string name="ui_share_clip" formatted="false">Shiriki kipande</string>
+    <string name="ui_subtitles" formatted="false">Manukuu</string>
+    <string name="ui_sources_that_failed" formatted="false">Vyanzo vilivyoshindwa</string>
+    <string name="ui_critical_and_high_importance_stories" formatted="false">Habari muhimu sana na za umuhimu wa juu za saa 24 zilizopita.</string>
+    <string name="ui_refresh_sources" formatted="false">Sasisha vyanzo</string>
+    <string name="ui_loading" formatted="false">Inapakia…</string>
+    <string name="ui_loading_2" formatted="false">Inapakia…</string>
+    <string name="ui_news_briefings" formatted="false">Muhtasari wa habari</string>
+    <string name="ui_fetch_public_news_and_build_scheduled" formatted="false">Leta habari za umma na uunde muhtasari uliopangwa</string>
+    <string name="ui_add_3" formatted="false">Ongeza</string>
+    <string name="ui_length" formatted="false">Urefu</string>
+    <string name="ui_breaking_news_alerts" formatted="false">Arifa za habari za dharura</string>
+    <string name="ui_followed_story_updates" formatted="false">Masasisho ya habari unazofuata</string>
+    <string name="ui_a_what_changed_alert_when_a_story_you" formatted="false">Arifa ya \"Kilichobadilika\" habari unayofuata inapobadilika kwa kiasi kikubwa</string>
+    <string name="ui_critical_alerts_during_quiet_hours" formatted="false">Arifa muhimu sana wakati wa saa za utulivu</string>
+    <string name="ui_emergencies_and_public_safety_news_may" formatted="false">Habari za dharura na usalama wa umma bado zinaweza kuleta arifa</string>
+    <string name="ui_autoplay" formatted="false">Cheza kiotomatiki</string>
+    <string name="ui_keep_reading_the_next_story_aloud_and" formatted="false">Endelea kusoma habari inayofuata kwa sauti na ugeuze ukurasa nayo</string>
+    <string name="ui_summary_language" formatted="false">Lugha ya muhtasari</string>
+    <string name="ui_ai_summaries" formatted="false">Muhtasari wa AI</string>
+    <string name="ui_uses_your_ai_routing_cloud_only_if" formatted="false">Hutumia upangaji wako wa AI; mtandaoni tu ikiwa AI ya mtandaoni imewashwa; matumizi huhesabiwa kwenye kikomo cha kila mwezi</string>
+    <string name="ui_kiswahili_summaries_of_english_reports" formatted="false">Muhtasari wa Kiswahili wa ripoti za Kiingereza unahitaji muhtasari wa AI; vinginevyo lugha ya asili huonyeshwa.</string>
+    <string name="ui_wi_fi_only" formatted="false">Wi-Fi pekee</string>
+    <string name="ui_fetch_news_only_on_unmetered_networks" formatted="false">Leta habari kwenye mitandao isiyo na kikomo tu</string>
+    <string name="ui_how_much_each_factor_counts_toward_a" formatted="false">Kiasi ambacho kila kigezo kinahesabiwa katika nafasi ya habari. Uzito ni wa kulinganisha; asilimia zinaonyesha sehemu yake.</string>
+    <string name="ui_reset_to_defaults" formatted="false">Rudisha chaguomsingi</string>
+    <string name="ui_feeds_x_accounts_health_and" formatted="false">Mitiririko, akaunti za X, afya na uaminifu</string>
+    <string name="ui_interests" formatted="false">Mambo unayopenda</string>
+    <string name="ui_topics_you_follow_learned_preferences" formatted="false">Mada unazofuata, mapendeleo yaliyojifunzwa na mada zilizofichwa</string>
+    <string name="ui_news_health" formatted="false">Afya ya habari</string>
+    <string name="ui_fetch_errors_ai_cost_and_corrections" formatted="false">Hitilafu za kuleta, gharama ya AI na masahihisho</string>
+    <string name="ui_save_news_settings" formatted="false">Hifadhi mipangilio ya habari</string>
+    <string name="ui_loading_3" formatted="false">Inapakia…</string>
+    <string name="ui_tap_a_topic_to_follow_it_then_set_how" formatted="false">Gusa mada ili kuifuata, kisha weka umuhimu wake. Habari za maslahi ya umma bado huonekana kwa mada usizofuata.</string>
+    <string name="ui_add_4" formatted="false">Ongeza</string>
+    <string name="ui_hellfire_learns_from_what_you_open" formatted="false">HellFire hujifunza kutokana na unachofungua, kumaliza, kuruka na kukadiria. Haya hubadilisha kidogo nafasi; hayafichi kamwe habari muhimu za umma.</string>
+    <string name="ui_nothing_learned_yet" formatted="false">Hakuna kilichojifunzwa bado.</string>
+    <string name="ui_reset_learned_preferences" formatted="false">Weka upya mapendeleo yaliyojifunzwa</string>
+    <string name="ui_no_hidden_subjects_hide_one_from_a" formatted="false">Hakuna mada zilizofichwa. Ficha moja kutoka kwenye kadi ya habari.</string>
+    <string name="ui_unhide" formatted="false">Onyesha tena</string>
+    <string name="ui_the_last_7_days_on_this_phone" formatted="false">Siku 7 zilizopita kwenye simu hii.</string>
+    <string name="ui_loading_4" formatted="false">Inapakia…</string>
+    <string name="ui_no_source_is_failing" formatted="false">Hakuna chanzo kinachoshindwa.</string>
+    <string name="ui_ai_cost_is_an_estimate_from_your_ai" formatted="false">Gharama ya AI ni makadirio kutoka upangaji wako wa AI na huhesabiwa kwenye kikomo cha kila mwezi.</string>
+    <string name="ui_loading_5" formatted="false">Inapakia…</string>
+    <string name="ui_what_changed" formatted="false">Kilichobadilika</string>
+    <string name="ui_why_this_rank" formatted="false">Kwa nini nafasi hii?</string>
+    <string name="ui_loading_6" formatted="false">Inapakia…</string>
+    <string name="ui_no_score_has_been_recorded_for_this" formatted="false">Hakuna alama iliyorekodiwa kwa habari hii bado.</string>
+    <string name="ui_public_interest_story_it_is_never" formatted="false">Habari ya maslahi ya umma: haiondolewi kamwe kwa ubinafsishaji, hata kwa mada zilizofichwa.</string>
+    <string name="ui_wrong_grouping" formatted="false">Mkusanyiko usio sahihi</string>
+    <string name="ui_choose_the_report_that_is_about_a" formatted="false">Chagua ripoti inayohusu tukio tofauti. Itatenganishwa na kuwekwa mbali na habari hii.</string>
+    <string name="ui_split_this_report_out" formatted="false">Tenganisha ripoti hii</string>
+    <string name="ui_this_story_has_only_one_report_so" formatted="false">Habari hii ina ripoti moja tu, kwa hivyo hakuna cha kutenganisha.</string>
+    <string name="ui_hide_a_subject" formatted="false">Ficha mada</string>
+    <string name="ui_stories_about_this_subject_leave_your" formatted="false">Habari kuhusu mada hii huondoka kwenye muhtasari wako wa kawaida. Habari muhimu sana za maslahi ya umma bado huonekana. Ionyeshe tena katika Habari › Mambo unayopenda.</string>
+    <string name="ui_no_subjects_were_recognized_for_this" formatted="false">Hakuna mada zilizotambuliwa kwa habari hii.</string>
+    <string name="ui_what_changed_2" formatted="false">Kilichobadilika</string>
+    <string name="ui_listen_to_updates_only" formatted="false">Sikiliza masasisho pekee</string>
+    <string name="ui_listen" formatted="false">Sikiliza</string>
+    <string name="ui_skip" formatted="false">Ruka</string>
+    <string name="ui_what_changed_3" formatted="false">Kilichobadilika</string>
+    <string name="ui_plays_on_the_publisher_s_site_app" formatted="false">Inachezwa kwenye tovuti/programu ya mchapishaji</string>
+    <string name="ui_summaries_come_only_from_the_listed" formatted="false">Muhtasari hutoka kwenye ripoti zilizoorodheshwa pekee. Fungua chanzo ili kusoma asili.</string>
+    <string name="ui_loading_7" formatted="false">Inapakia…</string>
+    <string name="ui_this_briefing_has_no_stories" formatted="false">Muhtasari huu hauna habari.</string>
+    <string name="ui_listen_to_briefing" formatted="false">Sikiliza muhtasari</string>
+    <string name="ui_loading_8" formatted="false">Inapakia…</string>
+    <string name="ui_this_story_is_no_longer_available" formatted="false">Habari hii haipatikani tena.</string>
+    <string name="ui_x_api_access_is_paid_and_tiered_add" formatted="false">Ufikiaji wa API ya X ni wa kulipia na wa madaraja. Ongeza tokeni yako ya bearer ili kufuata akaunti au utafutaji wa X. Machapisho huonyeshwa kama machapisho ya kijamii yasiyothibitishwa na hayachukuliwi kamwe kuwa uthibitisho.</string>
+    <string name="ui_save_token" formatted="false">Hifadhi tokeni</string>
+    <string name="ui_remove_token" formatted="false">Ondoa tokeni</string>
+    <string name="ui_loading_9" formatted="false">Inapakia…</string>
+    <string name="ui_no_sources_yet_built_in_sources_are" formatted="false">Hakuna vyanzo bado. Vyanzo vilivyojengewa huongezwa habari zinaposasishwa mara ya kwanza.</string>
+    <string name="ui_reliability_is_your_own_estimate_of" formatted="false">Uaminifu ni makadirio yako mwenyewe ya ubora wa uripoti; huathiri nafasi, si kile kinachohesabiwa kuwa kimethibitishwa. Vyanzo vyenye leseni huorodheshwa lakini havilettwi kamwe bila leseni.</string>
+    <string name="ui_mute_2" formatted="false">Nyamazisha</string>
+    <string name="ui_unmute" formatted="false">Rudisha sauti</string>
+    <string name="ui_image">Picha: %1$s</string>
+    <string name="ui_empty_trash" formatted="false">Mwaga tupio</string>
+    <string name="ui_permanently_delete_every_item_in_the" formatted="false">Kufuta kabisa kila kipengee kwenye tupio? Mazungumzo yake, historia ya vitendo na maeneo yaliyohifadhiwa huondolewa. Asili zinazotumiwa na kipengee kingine cha kikasha, mkusanyiko au maktaba hubaki. Hili haliwezi kutenduliwa.</string>
+    <string name="ui_empty_trash_2" formatted="false">Mwaga tupio</string>
+    <string name="ui_this_saved_item_is_not_on_this_phone" formatted="false">Kipengee hiki kilichohifadhiwa hakipo kwenye simu hii.</string>
+    <string name="ui_qr_codes_are_not_decoded_no_on_device" formatted="false">Misimbo ya QR haisomwi: hakuna kisomaji cha msimbopau kwenye kifaa.</string>
+    <string name="ui_actions" formatted="false">Vitendo</string>
+    <string name="ui_saving_the_original_before_analysis" formatted="false">Inahifadhi asili kabla ya uchanganuzi.</string>
+    <string name="ui_drop_paste_or_choose_files_nothing_is" formatted="false">Dondosha, bandika au chagua faili. Hakuna kinachosomwa kutoka ubao wa kunakili hadi ugonge Bandika.</string>
+    <string name="ui_qr_codes_are_not_decoded_no_on_device_2" formatted="false">Misimbo ya QR haisomwi: hakuna kisomaji cha msimbopau kwenye kifaa.</string>
+    <string name="ui_selected_folder" formatted="false">Folda iliyochaguliwa</string>
+    <string name="ui_remove_folder" formatted="false">Ondoa folda</string>
+    <string name="ui_media_permission_is_not_granted_device" formatted="false">Ruhusa ya media haijatolewa. Picha, video na sauti za kifaa hazionyeshwi. Nakala zinazosimamiwa tayari kwenye programu bado huonekana.</string>
+    <string name="ui_partial_media_access_only_items_you" formatted="false">Ufikiaji wa sehemu wa media. Vitu ulivyochagua pekee ndivyo vinavyoonekana. Vitu visivyoorodheshwa havikufutwa wala kuwekwa alama kuwa vimepotea.</string>
+    <string name="ui_no_indexed_media_for_this_filter" formatted="false">Hakuna media iliyoorodheshwa kwa kichujio hiki.</string>
+    <string name="ui_selected_managed_sync_copies_originals">%1$s zimechaguliwa. Usawazishaji unaosimamiwa hunakili asili kwenye hifadhi iliyosimbwa. Haupakii wenyewe.</string>
+    <string name="ui_this_copies_each_selected_original" formatted="false">Hii hunakili kila asili iliyochaguliwa kwenye hifadhi inayosimamiwa iliyosimbwa na kuiweka alama ya kusawazishwa. Uorodheshaji wa nje hubaki hadi nakala ifanikiwe.</string>
+    <string name="ui_user_assignments_and_exclusions_are" formatted="false">Mgawanyo na vighairi vya mtumiaji hubaki uorodheshaji unapoendeshwa tena. Mapendekezo ya AI hayawezi kuvibadilisha.</string>
+    <string name="ui_position">Nafasi %1$s</string>
+    <string name="ui_no_exact_hash_duplicates_in_the" formatted="false">Hakuna nakala zenye heshi inayofanana kabisa kwenye seti iliyoorodheshwa.</string>
+    <string name="ui_similar_pictures_are_not_guessed" formatted="false">Picha zinazofanana hazikisiwi. Kulinganisha husoma picha unazoweza kufungua na huhifadhi heshi ya mwonekano pekee.</string>
+    <string name="ui_hide_this_copy" formatted="false">Ficha nakala hii</string>
+    <string name="ui_keep_both" formatted="false">Weka zote mbili</string>
+    <string name="ui_this_item_is_not_in_the_library" formatted="false">Kipengee hiki hakimo kwenye maktaba.</string>
+    <string name="ui_location_permission_is_not_granted_so" formatted="false">Ruhusa ya eneo haijatolewa, kwa hivyo metadata ya GPS haisomwi.</string>
+    <string name="ui_confidence">Uhakika %1$s</string>
+    <string name="ui_no_categories_assigned" formatted="false">Hakuna kategoria zilizopangwa.</string>
+    <string name="ui_indexed_only_the_original_was_not" formatted="false">Imeorodheshwa tu. Asili haikunakiliwa na haijachaguliwa kusawazishwa.</string>
+    <string name="ui_embedded_metadata_has_not_been_read" formatted="false">Metadata iliyopachikwa bado haijasomwa.</string>
+    <string name="ui_send_from" formatted="false">Tuma kutoka</string>
+    <string name="ui_improve_on_this_phone" formatted="false">Boresha kwenye simu hii</string>
+    <string name="ui_this_message_is_no_longer_available" formatted="false">Ujumbe huu haupatikani tena.</string>
+    <string name="ui_prepare_reply" formatted="false">Andaa jibu</string>
+    <string name="ui_source_record" formatted="false">Rekodi ya chanzo</string>
+    <string name="ui_whatsapp_web_capture_is_read_only" formatted="false">Unasaji wa WhatsApp Web ni wa kusoma tu. Majibu yanahitaji muunganisho wa Business.</string>
+    <string name="ui_telegram_capture_is_read_only_reply_in" formatted="false">Unasaji wa Telegram ni wa kusoma tu. Jibu ndani ya Telegram.</string>
+    <string name="ui_incoming_email_uses_imap_sending_uses">Barua pepe zinazoingia hutumia IMAP; kutuma hutumia SMTP. Gmail inahitaji nywila ya programu pale Google inaporuhusu. Nywila husimbwa kwenye simu hii. Hadi vikasha %1$s.</string>
+    <string name="ui_smtp_tls_port" formatted="false">Lango la SMTP TLS</string>
+    <string name="ui_save_and_connect" formatted="false">Hifadhi na uunganishe</string>
+    <string name="ui_disconnect_this_inbox" formatted="false">Ondoa muunganisho wa kikasha hiki</string>
+    <string name="ui_sync_all_inboxes_now" formatted="false">Sawazisha vikasha vyote sasa</string>
+    <string name="ui_start_live_mail_imap_idle_10_minutes" formatted="false">Anza barua pepe za moja kwa moja (IMAP IDLE) · dakika 10, kila kikasha</string>
+    <string name="ui_stop_live_mail" formatted="false">Acha barua pepe za moja kwa moja</string>
+    <string name="ui_a_new_inbox_imports_its_most_recent">Kikasha kipya huleta ujumbe %1$s wa hivi karibuni zaidi kwa kila folda; barua za zamani hubaki kwenye seva.</string>
+    <string name="ui_sign_in_with_microsoft" formatted="false">Ingia kwa Microsoft</string>
+    <string name="ui_each_whatsapp_account_needs_its_own">Kila akaunti ya WhatsApp inahitaji lango lake lililopangishwa na wewe (URL ya relei na tokeni ya kifaa). Malango yote hutumia ufunguo wa umma wa simu hii. Hadi akaunti %1$s.</string>
+    <string name="ui_connection_type" formatted="false">Aina ya muunganisho</string>
+    <string name="ui_telegram_capture_runs_on_its_own_relay" formatted="false">Unasaji wa Telegram huendeshwa kwenye relei yake (hellfire-relay-telegram) kwa api_id/api_hash yako kutoka my.telegram.org. Unasaji pekee; kutuma kumezimwa. Oanisha kwenye ukurasa wa /pair wa relei hiyo, kisha changanua kwa Telegram › Mipangilio › Vifaa › Unganisha Kifaa cha Kompyuta.</string>
+    <string name="ui_export_device_public_key" formatted="false">Safirisha ufunguo wa umma wa kifaa</string>
+    <string name="ui_save_and_connect_2" formatted="false">Hifadhi na uunganishe</string>
+    <string name="ui_disconnect_this_account" formatted="false">Ondoa muunganisho wa akaunti hii</string>
+    <string name="ui_sync_all_whatsapp_accounts_now" formatted="false">Sawazisha akaunti zote za WhatsApp sasa</string>
+    <string name="ui_last_attempt">Jaribio la mwisho: %1$s</string>
+    <string name="ui_captured_item_s_in_loaded_history_more">Vitu %1$s vilivyonaswa kwenye historia iliyopakiwa. Historia zaidi inapatikana hapa chini.</string>
+    <string name="ui_to_2">Kwa %1$s</string>
+    <string name="ui_drawer_and_share_captures_are_queued" formatted="false">Unasaji wa droo na ushiriki huwekwa kwenye foleni ufikiaji wa wavuti ukiwa umewashwa. Picha na video zilizopatikana kwenye simu hubaki za ndani hadi uziwekee alama. Asili na uchanganuzi husimbwa kwenye simu hii; seva huhifadhi maandishi yaliyosimbwa na utafutaji hufanyika tu baada ya kusimbuliwa kwenye kifaa chako.</string>
+    <string name="ui_save_passphrase" formatted="false">Hifadhi nywila</string>
+    <string name="ui_sync_now_2" formatted="false">Sawazisha sasa</string>
+    <string name="ui_the_same_field_changed_on_two_devices" formatted="false">Sehemu ileile ilibadilishwa kwenye vifaa viwili. Thamani ya baadaye ndiyo inayoonyeshwa kwa sasa. Chagua thamani zipi zinazopingana za kuhifadhi; mabadiliko yasiyohusiana hubaki.</string>
+    <string name="ui_keep_this_phone_s_edit" formatted="false">Weka mabadiliko ya simu hii</string>
+    <string name="ui_keep_the_other_device_s_edit" formatted="false">Weka mabadiliko ya kifaa kingine</string>
+    <string name="ui_these_items_were_indexed_from_the" formatted="false">Vitu hivi viliorodheshwa kutoka kwenye simu na havijapakiwa. Sawazisha asili hunakili faili kwenye hifadhi inayosimamiwa na kuiweka kwenye foleni.</string>
+    <string name="ui_no_discovered_items_are_waiting" formatted="false">Hakuna vitu vilivyogunduliwa vinavyosubiri.</string>
+    <string name="ui_not_synced" formatted="false">Haijasawazishwa</string>
+    <string name="ui_sync_original" formatted="false">Sawazisha asili</string>
+    <string name="ui_device_calendar" formatted="false">Kalenda ya kifaa</string>
+    <string name="ui_read_write">Kusoma: %1$s · Kuandika: %2$s</string>
+    <string name="ui_reads_appointments_from_calendars" formatted="false">Husoma miadi kutoka kalenda zilizosawazishwa kwenye simu hii. Kila kuunda, kuhariri na kughairi kunahitaji idhini yako. Dhibiti ruhusa zilizobatilishwa katika Mipangilio ya programu ya Android › Ruhusa › Kalenda.</string>
+    <string name="ui_calendar_permissions" formatted="false">Ruhusa za kalenda</string>
+    <string name="ui_check_calendar_result" formatted="false">Angalia matokeo ya kalenda</string>
+    <string name="ui_times_above_are_entered_in_eat_the" formatted="false">Saa zilizo hapo juu huwekwa kwa EAT; saa za eneo la tukio hudhibiti uonyeshaji wa kalenda. Kalenda iliyosawazishwa inaweza kupakia mabadiliko yaliyoidhinishwa kwenye akaunti yake. Vikumbusho vya HellFire hubaki tofauti.</string>
+    <string name="ui_review_calendar_cancellation" formatted="false">Kagua kughairiwa kwa kalenda</string>
+    <string name="ui_repeat_off" formatted="false">Rudia: imezimwa</string>
+    <string name="ui_repeat_one" formatted="false">Rudia: moja</string>
+    <string name="ui_repeat_all" formatted="false">Rudia: zote</string>
+    <string name="ui_shuffle_on" formatted="false">Changanya: imewashwa</string>
+    <string name="ui_shuffle_off" formatted="false">Changanya: imezimwa</string>
+    <string name="ui_model_gemma4_e2b_desc" formatted="false">Chaguomsingi · LiteRT-LM · CPU/GPU. Kasi ya kifaa na ubora wa Kiswahili vinahitaji uthibitisho.</string>
+    <string name="ui_model_qwen3_desc" formatted="false">Modeli ndogo ya lugha · fomati ya kawaida ya LiteRT-LM. Ubora na utangamano wa uendeshaji vinahitaji ukaguzi wa kupakia.</string>
+    <string name="ui_model_gemma4_e4b_desc" formatted="false">Modeli kubwa ya lugha · hifadhi na kumbukumbu ya kazi zaidi. Hakuna madai ya utendaji wa kifaa.</string>
+    <string name="ui_model_whisper_base_desc" formatted="false">Modeli ndogo ya unukuzi wa lugha nyingi; inaruhusu kuchagua Kiingereza/Kiswahili. Usahihi unahitaji majaribio.</string>
+    <string name="ui_model_whisper_small_desc" formatted="false">Modeli kubwa ya unukuzi wa lugha nyingi; kumbukumbu na muda zaidi wa uchanganuzi.</string>
+    <string name="ui_model_use_desc" formatted="false">MediaPipe TextEmbedder · utafutaji wa maana kwa Kiingereza. Utafutaji wa Kiswahili haujathibitishwa; utafutaji wa maneno unaendelea kupatikana.</string>
+    <string name="ui_model_embeddinggemma_desc" formatted="false">Utafutaji wa maana wa lugha nyingi (zaidi ya lugha 100) · ONNX Runtime, biti 4, vekta za namba 256 · takriban MB 200 katika faili 3. Hutumika badala ya Universal Sentence Encoder ikiwa imesakinishwa; vyanzo vilivyohifadhiwa huorodheshwa upya wakati wa kuchaji. Utafutaji wa Kiswahili: tathmini kwenye simu yako (AI ya kwenye simu &gt; Tathmini). Kasi na kumbukumbu kwenye kifaa hiki hazijajaribiwa.</string>
+    <string name="ui_send_only_to" formatted="false">Tuma kwa huyu pekee</string>
+    <string name="ui_choose_a_model" formatted="false">Chagua modeli</string>
+    <string name="ui_question" formatted="false">Swali</string>
+    <string name="ui_monthly_estimated_spending_cap_usd" formatted="false">Kikomo cha makadirio ya matumizi ya kila mwezi (USD)</string>
+    <string name="ui_configure_provider" formatted="false">Weka mtoa huduma</string>
+    <string name="ui_add_to_route" formatted="false">Ongeza kwenye njia</string>
+    <string name="ui_select_provider_model" formatted="false">Chagua mtoa huduma / modeli</string>
+    <string name="ui_discovered_model" formatted="false">Modeli iliyogunduliwa</string>
+    <string name="ui_search_index_rebuilt_from_saved" formatted="false">Orodha ya utafutaji imejengwa upya kutoka rekodi zilizohifadhiwa.</string>
+    <string name="ui_reindexed_items_from_saved_records">Vitu %1$d vimeorodheshwa upya kutoka rekodi zilizohifadhiwa.</string>
+    <string name="ui_library_sync_paused_running_uploads" formatted="false">Usawazishaji wa maktaba umesimamishwa; upakiaji uliokuwa unaendelea umesimamishwa.</string>
+    <string name="ui_library_sync_resumed" formatted="false">Usawazishaji wa maktaba umeendelea.</string>
+    <string name="ui_saved_drive_settings_unavailable" formatted="false">Mipangilio ya Drive iliyohifadhiwa haipatikani. Unganisha tena ili kuweka nakala rudufu.</string>
+    <string name="ui_google_drive_access_was_not_granted" formatted="false">Ruhusa ya Google Drive haikutolewa. Unganisha tena ukiwa tayari.</string>
+    <string name="ui_google_drive_connection_cancelled" formatted="false">Muunganisho wa Google Drive umeghairiwa.</string>
+    <string name="ui_google_authorization_failed_check" formatted="false">Uidhinishaji wa Google umeshindwa. Angalia huduma za Google Play na usanidi wa OAuth.</string>
+    <string name="ui_google_authorization_failed_check_play" formatted="false">Uidhinishaji wa Google umeshindwa. Angalia huduma za Play, mtandao na cheti cha kusaini kilichosajiliwa cha programu.</string>
+    <string name="ui_google_account_chooser_unavailable" formatted="false">Kichaguzi cha akaunti ya Google hakipatikani. Kifaa hiki kinahitaji huduma za Google Play na akaunti ya Google.</string>
+    <string name="ui_could_not_enable_daily_backups_check" formatted="false">Imeshindwa kuwasha nakala rudufu za kila siku. Angalia hifadhi iliyosimbwa na ujaribu tena.</string>
+    <string name="ui_backup_queued_under_wi_fi_battery_and" formatted="false">Nakala rudufu imewekwa kwenye foleni chini ya masharti ya Wi-Fi, betri na hifadhi.</string>
+    <string name="ui_could_not_disable_backup_try_again" formatted="false">Imeshindwa kuzima nakala rudufu. Jaribu tena kabla ya kuondoka kwenye skrini hii.</string>
+    <string name="ui_reconnect_google_drive_to_list_backups" formatted="false">Unganisha tena Google Drive ili kuorodhesha nakala rudufu.</string>
+    <string name="ui_could_not_list_drive_backups_check" formatted="false">Imeshindwa kuorodhesha nakala rudufu za Drive. Angalia muunganisho, usanidi wa Google au unganisha tena.</string>
+    <string name="ui_reconnect_google_drive_and_try_restore" formatted="false">Unganisha tena Google Drive na ujaribu kurejesha tena.</string>
+    <string name="ui_restore_failed_check_passphrase_empty" formatted="false">Kurejesha kumeshindwa: angalia nywila, hifadhidata tupu ya ndani, unasaji/akaunti zilizoondolewa na nafasi ya hifadhi. Data ya ndani iliyopo imehifadhiwa.</string>
+    <string name="ui_import_as" formatted="false">Leta kama</string>
+    <string name="ui_import_as_2" formatted="false">Leta kama</string>
+    <string name="ui_transcription_language" formatted="false">Lugha ya unukuzi</string>
+    <string name="ui_balance_tzs_whole_shillings" formatted="false">Salio TZS (shilingi nzima)</string>
+    <string name="ui_as_of_east_africa_time" formatted="false">Kufikia · Saa za Afrika Mashariki</string>
+    <string name="ui_leave_empty_to_start_at_zero_you_can" formatted="false">Acha tupu ili kuanza na sifuri. Unaweza kuliweka baadaye.</string>
+    <string name="ui_limit_per_payment_tzs" formatted="false">Kikomo kwa kila malipo (TZS)</string>
+    <string name="ui_larger_payments_always_wait_for_you" formatted="false">Malipo makubwa daima husubiri uthibitisho wako. Batilisha chapisho lolote ili kulitengua.</string>
+    <string name="ui_reply_to">Jibu kwa %1$s</string>
+    <string name="ui_limit_tzs" formatted="false">Kikomo TZS</string>
+    <string name="ui_transfer_to" formatted="false">Hamisha kwenda</string>
+    <string name="ui_name_for_lipa_namba">Jina la Lipa namba %1$s</string>
+    <string name="ui_merchant_name" formatted="false">Jina la mfanyabiashara</string>
+    <string name="ui_e_g_bodaboda_elfu_tatu_na_chakula_elfu" formatted="false">mf. bodaboda elfu tatu na chakula elfu saba</string>
+    <string name="ui_when_east_africa_time" formatted="false">Lini · Saa za Afrika Mashariki</string>
+    <string name="ui_payment_is_back_in_to_confirm" formatted="false">Malipo yamerudi kwenye Za kuthibitisha.</string>
+    <string name="ui_nightly_review_for_marked_done">Mapitio ya usiku ya %1$s yamewekwa kuwa yamekamilika.</string>
+    <string name="ui_saved_message" formatted="false">Ujumbe uliohifadhiwa</string>
+    <string name="ui_min" formatted="false">Chini</string>
+    <string name="ui_max" formatted="false">Juu</string>
+    <string name="ui_name_it" formatted="false">Ipe jina</string>
+    <string name="ui_group" formatted="false">Kundi</string>
+    <string name="ui_server_address" formatted="false">Anwani ya seva</string>
+    <string name="ui_https_address_of_your_hellfire_web" formatted="false">Anwani ya https:// ya tovuti yako ya HellFire</string>
+    <string name="ui_sync_token" formatted="false">Tokeni ya usawazishaji</string>
+    <string name="ui_sync_token_from_the_server_s_settings" formatted="false">SYNC_TOKEN kutoka mipangilio ya seva</string>
+    <string name="ui_sync_queued" formatted="false">Usawazishaji umewekwa kwenye foleni.</string>
+    <string name="ui_short_summary" formatted="false">Muhtasari mfupi</string>
+    <string name="ui_detailed_summary" formatted="false">Muhtasari wa kina</string>
+    <string name="ui_caption" formatted="false">Maelezo mafupi</string>
+    <string name="ui_hashtags" formatted="false">Hashtagi</string>
+    <string name="ui_timestamps" formatted="false">Alama za muda</string>
+    <string name="ui_transcript_excerpts" formatted="false">Vipande vya manukuu</string>
+    <string name="ui_include_transcript" formatted="false">Jumuisha manukuu</string>
+    <string name="ui_omit_transcript" formatted="false">Usijumuishe manukuu</string>
+    <string name="ui_left_0_1000" formatted="false">Kushoto 0–1000</string>
+    <string name="ui_top_0_1000" formatted="false">Juu 0–1000</string>
+    <string name="ui_right_0_1000" formatted="false">Kulia 0–1000</string>
+    <string name="ui_bottom_0_1000" formatted="false">Chini 0–1000</string>
+    <string name="ui_mute_from_ms" formatted="false">Nyamazisha kuanzia ms</string>
+    <string name="ui_mute_until_ms" formatted="false">Nyamazisha hadi ms</string>
+    <string name="ui_when_east_africa_time_2" formatted="false">Lini · Saa za Afrika Mashariki</string>
+    <string name="ui_pay_back_by_east_africa_time" formatted="false">Lipa kabla ya · Saa za Afrika Mashariki</string>
+    <string name="ui_note_optional" formatted="false">Dokezo (si lazima)</string>
+    <string name="ui_entry_removed" formatted="false">Ingizo limeondolewa.</string>
+    <string name="ui_search_a_name_number_or_address" formatted="false">Tafuta jina, namba au anwani</string>
+    <string name="ui_merge_failed_no_changes_committed" formatted="false">Kuunganisha kumeshindwa; hakuna mabadiliko yaliyohifadhiwa.</string>
+    <string name="ui_name_for_the_separate_person" formatted="false">Jina la mtu aliyetenganishwa</string>
+    <string name="ui_template_name_e_g_month_start" formatted="false">Jina la kiolezo, mf. Mwanzo wa mwezi</string>
+    <string name="ui_task_e_g_pay_the_water_bill" formatted="false">Kazi, mf. Lipa bili ya maji</string>
+    <string name="ui_description_e_g_rent" formatted="false">Maelezo, mf. Kodi</string>
+    <string name="ui_amount_tzs_optional_shown_on_the_task" formatted="false">Kiasi TZS (si lazima, kinaonyeshwa kwenye kazi)</string>
+    <string name="ui_amount_tzs_leave_empty_to_enter_each" formatted="false">Kiasi TZS (acha tupu ili kuandika kila mara)</string>
+    <string name="ui_due_after_days" formatted="false">Inastahili baada ya siku</string>
+    <string name="ui_at_hh_mm" formatted="false">Saa HH:mm</string>
+    <string name="ui_when_east_africa_time_3" formatted="false">Lini · Saa za Afrika Mashariki</string>
+    <string name="ui_could_not_mark_done_check_storage" formatted="false">Imeshindwa kuweka kuwa imekamilika. Angalia hifadhi.</string>
+    <string name="ui_repeat_every_5_1440_minutes" formatted="false">Rudia kila · dakika 5–1440</string>
+    <string name="ui_source_record_id" formatted="false">Kitambulisho cha rekodi ya chanzo</string>
+    <string name="ui_proposal_json" formatted="false">JSON ya pendekezo</string>
+    <string name="ui_search_past_stories" formatted="false">Tafuta habari zilizopita</string>
+    <string name="ui_morning_briefing_hh_mm" formatted="false">Muhtasari wa asubuhi (HH:mm)</string>
+    <string name="ui_use_24_hour_time_e_g_07_00" formatted="false">Tumia saa za saa 24, mf. 07:00</string>
+    <string name="ui_evening_briefing_hh_mm" formatted="false">Muhtasari wa jioni (HH:mm)</string>
+    <string name="ui_use_24_hour_time_e_g_19_00" formatted="false">Tumia saa za saa 24, mf. 19:00</string>
+    <string name="ui_time_zone" formatted="false">Saa za eneo</string>
+    <string name="ui_unknown_time_zone_e_g_africa_dar_es" formatted="false">Saa za eneo hazijulikani, mf. Africa/Dar_es_Salaam</string>
+    <string name="ui_extra_briefing_hh_mm" formatted="false">Muhtasari wa ziada (HH:mm)</string>
+    <string name="ui_quiet_from" formatted="false">Utulivu kuanzia</string>
+    <string name="ui_quiet_until" formatted="false">Utulivu hadi</string>
+    <string name="ui_enter_a_number_0_or_more" formatted="false">Weka namba, 0 au zaidi</string>
+    <string name="ui_custom_term_e_g_tanesco" formatted="false">Neno maalum, mf. TANESCO</string>
+    <string name="ui_no_app_can_open_this_link" formatted="false">Hakuna programu inayoweza kufungua kiungo hiki.</string>
+    <string name="ui_no_app_can_open_this_link_2" formatted="false">Hakuna programu inayoweza kufungua kiungo hiki.</string>
+    <string name="ui_bookmarked" formatted="false">Imewekwa alamisho</string>
+    <string name="ui_read_later" formatted="false">Soma baadaye</string>
+    <string name="ui_following" formatted="false">Unafuata</string>
+    <string name="ui_follow_story" formatted="false">Fuata habari</string>
+    <string name="ui_share_2" formatted="false">Shiriki</string>
+    <string name="ui_more_like_this" formatted="false">Zaidi kama hii</string>
+    <string name="ui_less_like_this" formatted="false">Pungufu kama hii</string>
+    <string name="ui_hide_subject" formatted="false">Ficha mada</string>
+    <string name="ui_feed_url_website_handle_or_x_query" formatted="false">URL ya mtiririko, tovuti, @jina au x:swali</string>
+    <string name="ui_rss_atom_or_json_feed_a_website_its" formatted="false">Mtiririko wa RSS, Atom au JSON; tovuti (mtiririko wake hutafutwa); akaunti ya X (@jina) au utafutaji wa X (x:swali)</string>
+    <string name="ui_bearer_token" formatted="false">Tokeni ya bearer</string>
+    <string name="ui_file_name" formatted="false">Jina la faili</string>
+    <string name="ui_tag" formatted="false">Lebo</string>
+    <string name="ui_date_taken" formatted="false">Tarehe ya kupigwa</string>
+    <string name="ui_date_modified" formatted="false">Tarehe ya kubadilishwa</string>
+    <string name="ui_exclude_category" formatted="false">Ondoa kategoria</string>
+    <string name="ui_unassign_category" formatted="false">Ondoa kategoria iliyopangwa</string>
+    <string name="ui_imap_tls_host_port_993" formatted="false">Mwenyeji wa IMAP TLS · lango 993</string>
+    <string name="ui_smtp_host" formatted="false">Mwenyeji wa SMTP</string>
+    <string name="ui_microsoft_email_address" formatted="false">Barua pepe ya Microsoft</string>
+    <string name="ui_application_client_id" formatted="false">Kitambulisho cha programu (client)</string>
+    <string name="ui_tenant" formatted="false">Tenant</string>
+    <string name="ui_common_for_most_accounts_your" formatted="false">common kwa akaunti nyingi; kitambulisho cha tenant cha shirika lako ikiwa kinahitajika</string>
+    <string name="ui_name_e_g_personal_or_shop" formatted="false">Jina, mf. Binafsi au Duka</string>
+    <string name="ui_self_hosted_gateway_https_url" formatted="false">URL ya HTTPS ya lango ulilopangisha mwenyewe</string>
+    <string name="ui_paired_device_token" formatted="false">Tokeni ya kifaa kilichooanishwa</string>
+    <string name="ui_new_device_token_leave_blank_to_keep" formatted="false">Tokeni mpya ya kifaa (acha tupu ili kubaki na ya sasa)</string>
+    <string name="ui_library_passphrase" formatted="false">Nywila ya maktaba</string>
+    <string name="ui_at_least_12_characters_it_never_leaves" formatted="false">Angalau herufi 12. Haitoki kamwe kwenye simu hii. Tovuti huomba nywila ileile ili kusimbua.</string>
+    <string name="ui_library_sync_queued" formatted="false">Usawazishaji wa maktaba umewekwa kwenye foleni.</string>
+    <string name="ui_phone_edit_queued" formatted="false">Mabadiliko ya simu yamewekwa kwenye foleni.</string>
+    <string name="ui_other_device_s_edit_queued" formatted="false">Mabadiliko ya kifaa kingine yamewekwa kwenye foleni.</string>
+    <string name="ui_could_not_complete_the_guard_change" formatted="false">Imeshindwa kukamilisha mabadiliko ya ulinzi. Angalia usanidi, ruhusa na hali ya relei.</string>
+    <string name="ui_relay_https_origin" formatted="false">Chanzo cha HTTPS cha relei</string>
+    <string name="ui_https_your_relay_example" formatted="false">https://your-relay.example</string>
+    <string name="ui_device_bearer_token" formatted="false">Tokeni ya bearer ya kifaa</string>
+    <string name="ui_guard_transport_key_base64" formatted="false">Ufunguo wa usafirishaji wa ulinzi (base64)</string>
+    <string name="ui_trigger_recorded_evidence_runs_on_the" formatted="false">Kichochezi kimerekodiwa. Ushahidi utakusanywa katika mzunguko ujao wa ulinzi.</string>
+    <string name="ui_event_title" formatted="false">Kichwa cha tukio</string>
+    <string name="ui_start_yyyy_mm_dd_hh_mm_eat" formatted="false">Kuanza · yyyy-MM-dd HH:mm EAT</string>
+    <string name="ui_end_yyyy_mm_dd_hh_mm_eat" formatted="false">Kuisha · yyyy-MM-dd HH:mm EAT</string>
+    <string name="ui_event_timezone_e_g_africa_dar_es" formatted="false">Saa za eneo la tukio · mf. Africa/Dar_es_Salaam</string>
+    <string name="ui_people_present_you_type_them" formatted="false">Watu waliopo (unawaandika wewe)</string>
+    <string name="ui_where_you_are" formatted="false">Ulipo</string>
+</resources>

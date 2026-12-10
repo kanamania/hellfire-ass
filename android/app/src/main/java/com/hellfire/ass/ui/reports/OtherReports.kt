@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.reports
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -72,7 +76,7 @@ fun CaptureReport(arg: String) {
                     listOf(r.e.event.receivedAt, r.source, r.e.label, r.e.state), highlight = r.unread || r.failed,
                     onClick = { if (r.unread || r.failed) nav.push(Screen.FixSms, r.e.event.id) else nav.push(Screen.Source, r.e.event.id) }) }, firstWidth = 112.dp)
             TableFooter("${mine.size} events", null)
-            Note("Tap a failed or unread message to fix it.")
+            Note(stringResource(R.string.ui_tap_a_failed_or_unread_message_to_fix))
         })
         return
     }
@@ -98,7 +102,7 @@ fun CaptureReport(arg: String) {
             ChartCard("By source") { HorizontalBars(bySource.map { it.key to it.value.toLong() }, { Fmt.amount(it) }, color = Hf.colors.seriesBlue) }
             DotSummary(listOf("${rows.count { it.failed }} failed" to Hf.colors.overdue, "${rows.count { it.pending }} pending" to Hf.colors.late,
                 "${rows.count { it.unread }} not understood" to Hf.colors.seriesOrange))
-            Note("Not understood: messages that look like payments but produced nothing to confirm. Open them from the table to fix.")
+            Note(stringResource(R.string.ui_not_understood_messages_that_look_like))
         }, table = {
             DataTable(listOf(TableColumn(if (group == "App") "App / sender" else "Source"), TableColumn("Source", width = 104.dp), TableColumn("Events", true, 80.dp),
                 TableColumn("Failed", true, 72.dp), TableColumn("Pending", true, 80.dp), TableColumn("Unread", true, 76.dp)),
@@ -132,7 +136,7 @@ fun FixSmsPage(id: String) {
     val e = event
     val guess = guessMoney(text)
     PushedPage("Fix a captured message", breadcrumb = "Capture › $sender") {
-        if (e == null) { Note("This record is no longer available."); return@PushedPage }
+        if (e == null) { Note(stringResource(R.string.ui_this_record_is_no_longer_available)); return@PushedPage }
         message?.let { Banner(it) }
         Banner(if (state == "FAILED") "Processing failed · not in your totals" else "Could not be read · not in your totals", Tone.Danger, null)
         EvidenceCard("${EventText.sourceLabel(e)} from $sender · ${Fmt.dayTime(e.occurredAt)}", text.ifBlank { "No readable text." }.take(2000))
@@ -149,13 +153,13 @@ fun FixSmsPage(id: String) {
                         reference = null, kind = guess.first, amount = guess.second, fee = 0, merchant = null, evidence = text.take(2000), occurredAt = e.occurredAt))
                 } }.fold({ linked = 1; "Added to Money › To confirm. It counts once you confirm it there." }, { "Could not add this record." })
             } })
-            SecondaryButton("Try again", { scope.launch {
+            SecondaryButton(stringResource(R.string.ui_try_again), { scope.launch {
                 message = runCatching { withContext(Dispatchers.IO) { app.database.events().retry(id) }; CaptureWork.process(app) }
                     .fold({ "Queued for processing again." }, { "Could not queue processing." })
             } })
         }
-        QuietButton("Show raw message", { nav.push(Screen.Source, id) })
-        Note("The original message is kept as proof and never edited.")
+        QuietButton(stringResource(R.string.ui_show_raw_message), { nav.push(Screen.Source, id) })
+        Note(stringResource(R.string.ui_the_original_message_is_kept_as_proof))
     }
 }
 
@@ -186,9 +190,9 @@ fun TasksReport() {
         listOf("Task", "Due", "State", "Outcome", "Alerts", "Source ID"), rows.map { (t, o) -> listOf(t.title, TaskTimeFmt.iso(t.dueAt), t.state, o.label, t.alertCount.toString(), t.sourceId) }, 5)
     val b = buckets(range)
     ReportScaffold("tasks", "Tasks", "Reminders and commitments", outcomes.map { o -> ActiveFilter(o) { outcomes = outcomes - o } },
-        filterSheet = { close -> Text("Filter tasks", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        filterSheet = { close -> Text(stringResource(R.string.ui_filter_tasks), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
             FilterGroup("Outcome", TaskOutcome.entries.filter { it != TaskOutcome.Rejected }.map { it.label }, outcomes) { outcomes = it }
-            PrimaryButton("Show ${shown.size} tasks", close, Modifier.fillMaxWidth()) },
+            PrimaryButton(stringResource(R.string.ui_show_tasks, shown.size), close, Modifier.fillMaxWidth()) },
         export = spec, group = "None" to listOf("None"), chart = {
             KpiGrid(listOf(Triple("Done on time", "${count[TaskOutcome.OnTime] ?: 0}", if (due > 0) "${(count[TaskOutcome.OnTime] ?: 0) * 100 / due}% of tasks due" else "No tasks due"),
                 Triple("Waiting for you", "${count[TaskOutcome.Waiting] ?: 0}", "Not scheduled yet")))
@@ -249,7 +253,7 @@ fun MessagesReport() {
             val confirmed = drafts.count { it.state in setOf("SENT_CONFIRMED", "DELIVERED", "READ") }
             HorizontalBars(listOf("Drafted" to drafts.size.toLong(), "Approved" to approved.toLong(), "Sent" to sent.size.toLong(), "Confirmed" to confirmed.toLong()),
                 { it.toString() }, color = Hf.colors.seriesTeal)
-            Note("${drafts.count { it.state == "DRAFT" }} still waiting · ${sent.size - confirmed} sent but not yet confirmed · ${drafts.count { it.state in setOf("UNKNOWN", "FAILED") }} failed or unconfirmed.")
+            Note(stringResource(R.string.ui_still_waiting_sent_but_not_yet, drafts.count { it.state == "DRAFT" }, sent.size - confirmed, drafts.count { it.state in setOf("UNKNOWN", "FAILED") }))
         }
     }, table = {
         DataTable(listOf(TableColumn(group), TableColumn("Channel", width = 96.dp), TableColumn("In", true, 72.dp), TableColumn("Out", true, 72.dp)),
@@ -336,11 +340,11 @@ fun AiReport() {
         ChartCard("Estimated USD by provider") {
             HorizontalBars(rows.groupBy { it.provider }.map { (k, l) -> k to l.sumOf { it.microUsd } }.sortedByDescending { it.second }, { "$" + usdMicro(it) }, color = Hf.colors.seriesBlue)
         }
-        Note("Uses the prices you entered. Your provider's bill is the real figure. Only task, model, time, tokens and cost are recorded. Prompts and answers are never stored.")
+        Note(stringResource(R.string.ui_uses_the_prices_you_entered_your))
     }, table = {
         DataTable(listOf(TableColumn(group), TableColumn("Requests", true, 84.dp), TableColumn("Failed", true, 72.dp), TableColumn("Tokens in", true, 100.dp), TableColumn("Tokens out", true, 100.dp), TableColumn("USD", true, 80.dp)),
             groups.mapIndexed { i, g -> TableRow(g[0] as String, spec.rows[i], g) }, totals = spec.totals, sort = sort, onSort = { sort = it })
         TableFooter("Group by model for one row per model", "Swipe →")
-        Note("Only task, model, time, tokens and cost are recorded. Prompts and answers are never stored.")
+        Note(stringResource(R.string.ui_only_task_model_time_tokens_and_cost))
     })
 }

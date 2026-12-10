@@ -44,7 +44,7 @@ fun ReviewPage() {
     var account by remember { mutableStateOf<String?>(null) }
     var category by remember { mutableStateOf<String?>(null) }
     PushedPage(stringResource(R.string.ui_daily_review), breadcrumb = "Home") {
-        Text("$total left · ${reviewed} reviewed this visit", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_left_reviewed_this_visit, total, reviewed), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         message?.let { Banner(it) }
         Note(stringResource(R.string.ui_payments_tasks_and_replies_in_one_place))
         CaptureClarificationSection()
@@ -62,13 +62,13 @@ fun ReviewPage() {
             proposed.isNotEmpty() -> SectionCard(stringResource(R.string.ui_next_task)) {
                 val next = proposed.minBy { it.dueAt }
                 Text(next.title, color = Hf.colors.onSurface)
-                Note("Suggested: ${Fmt.full(next.dueAt)}")
+                Note(stringResource(R.string.ui_suggested, Fmt.full(next.dueAt)))
                 PrimaryButton(stringResource(R.string.ui_review_task), { task = TaskDraft.of(next) })
                 QuietButton(stringResource(R.string.ui_not_a_task), { scope.launch { withContext(Dispatchers.IO) { TaskScheduler.action(app, next.id, "REJECTED"); app.skills.feedbackFor(app, "IGNORE_TASK", next.sourceId, "You rejected this task in Daily review. Review this rule before using it.") }; reviewed++ } })
             }
             pendingDrafts.isNotEmpty() -> SectionCard(stringResource(R.string.ui_next_reply)) {
                 val next = pendingDrafts.minBy { it.createdAt }
-                Text("To ${next.recipient}", color = Hf.colors.onSurface)
+                Text(stringResource(R.string.ui_to, next.recipient), color = Hf.colors.onSurface)
                 Note(next.body.take(400))
                 PrimaryButton(stringResource(R.string.ui_review_reply_in_inbox), { nav.tab(MainTab.Inbox, "draft:${next.id}") })
             }
@@ -80,7 +80,7 @@ fun ReviewPage() {
         }
         if (payments.size > 1) SecondaryButton(stringResource(R.string.ui_set_account_category_for_pending), { batch = true })
         if (nightly.isNotEmpty()) SectionCard(stringResource(R.string.ui_cash_check_in)) {
-            Note("Anything you spent in cash and have not logged? ${nightly.size} daily check-in(s) are still open.")
+            Note(stringResource(R.string.ui_anything_you_spent_in_cash_and_have, nightly.size))
             PrimaryButton(stringResource(R.string.ui_add_cash), { nav.tab(MainTab.Money, "cash") })
             SecondaryButton(stringResource(R.string.ui_i_have_finished_these_cash_check_ins), {
                 scope.launch {
@@ -96,10 +96,10 @@ fun ReviewPage() {
         Text(stringResource(R.string.ui_suggest_account_and_category), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         ChoiceField(stringResource(R.string.ui_account), accounts.firstOrNull { it.id == account }, accounts, { it.label }, { account = it.id })
         ChipPicker(Categories, category, { categoryLabel(it) }) { category = it }
-        Note("Applies to the ${payments.size} payments listed below. Amounts, dates and evidence stay unchanged. Each payment still needs confirmation.")
-        if (payments.size > 50) Note("Showing the first 50; the suggestions apply to all ${payments.size} pending payments.")
+        Note(stringResource(R.string.ui_applies_to_the_payments_listed_below, payments.size))
+        if (payments.size > 50) Note(stringResource(R.string.ui_showing_the_first_50_the_suggestions, payments.size))
         payments.take(50).forEach { Note("${Fmt.amount(it.amount)} · ${it.evidence.take(60)}") }
-        PrimaryButton("Apply suggestions to ${payments.size} payments", {
+        PrimaryButton(stringResource(R.string.ui_apply_suggestions_to_payments, payments.size), {
             val ids = payments.map { it.id }
             scope.launch {
                 withContext(Dispatchers.IO) { app.database.withTransaction { ids.forEach { id ->

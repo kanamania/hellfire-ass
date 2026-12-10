@@ -47,9 +47,9 @@ fun NewsReaderPage(briefingId: String) {
         val r = stories
         val list = r?.getOrNull()
         when {
-            r == null -> Note("Loading…")
+            r == null -> Note(stringResource(R.string.ui_loading_7))
             r.isFailure -> Banner(failText(r.exceptionOrNull(), "Could not open this briefing"), Tone.Danger, null)
-            list.isNullOrEmpty() -> Note("This briefing has no stories.")
+            list.isNullOrEmpty() -> Note(stringResource(R.string.ui_this_briefing_has_no_stories))
             else -> Reader(briefingId, list, progress, settings)
         }
     }
@@ -103,11 +103,11 @@ private fun ColumnScope.Reader(briefingId: String, list: List<StoryView>, progre
             QuietButton(stringResource(R.string.ui_previous), { NewsAudio.previous() })
             QuietButton(if (audio.playing) stringResource(R.string.ui_pause) else stringResource(R.string.ui_intel_resume), { if (audio.playing) NewsAudio.pause() else NewsAudio.resume() })
             QuietButton(stringResource(R.string.ui_next), { NewsAudio.next() })
-            QuietButton("Stop", { NewsAudio.stop() })
+            QuietButton(stringResource(R.string.news_stop), { NewsAudio.stop() })
             Spacer(Modifier.weight(1f))
             HfChip("${audio.rate}×", { NewsAudio.setRate(NewsUi.nextSpeed(audio.rate, NewsAudio.speedSteps)) })
         }
-    } else PrimaryButton("Listen to briefing", { listen(page, continuous = true) }, Modifier.fillMaxWidth(), icon = HfIcons.Waveform)
+    } else PrimaryButton(stringResource(R.string.ui_listen_to_briefing), { listen(page, continuous = true) }, Modifier.fillMaxWidth(), icon = HfIcons.Waveform)
     audio.note?.let { Note(it) }
 
     HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 16.dp, key = { list[it].event.id }) { i ->
@@ -143,14 +143,14 @@ fun NewsStoryPage(eventId: String) {
         val r = story
         val v = r?.getOrNull()
         when {
-            r == null -> Note("Loading…")
+            r == null -> Note(stringResource(R.string.ui_loading_8))
             r.isFailure -> Banner(failText(r.exceptionOrNull(), "Could not open this story"), Tone.Danger, null)
-            v == null -> Note("This story is no longer available.")
+            v == null -> Note(stringResource(R.string.ui_this_story_is_no_longer_available))
             else -> {
                 if (audio.active && audio.briefingId == null) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Listening" + " · ${audio.title}", Modifier.weight(1f), style = Hf.type.rowSubtitle, color = Hf.colors.muted, maxLines = 1)
                     QuietButton(if (audio.playing) stringResource(R.string.ui_pause) else stringResource(R.string.ui_intel_resume), { if (audio.playing) NewsAudio.pause() else NewsAudio.resume() })
-                    QuietButton("Stop", { NewsAudio.stop() })
+                    QuietButton(stringResource(R.string.news_stop), { NewsAudio.stop() })
                 }
                 audio.note?.let { Note(it) }
                 StoryCard(v, settings, read = read, onListen = {

@@ -57,10 +57,10 @@ fun TemplatesPage() {
     var message by remember { mutableStateOf<String?>(null) }
     PushedPage(stringResource(R.string.ui_templates), breadcrumb = "Home") {
         message?.let { Banner(it, modifier = Modifier.clickableRow { message = null }) }
-        PrimaryButton("New template", { nav.push(Screen.TemplateEdit, "new") }, Modifier.fillMaxWidth(), icon = HfIcons.Plus, height = 52.dp)
+        PrimaryButton(stringResource(R.string.ui_new_template), { nav.push(Screen.TemplateEdit, "new") }, Modifier.fillMaxWidth(), icon = HfIcons.Plus, height = 52.dp)
         if (templates.isEmpty()) HfCard(padding = PaddingValues(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Add several things in one go", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+                Text(stringResource(R.string.ui_add_several_things_in_one_go), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
                 Text("Save a set once, for example \"Month start\": rent, LUKU and school fees as expenses, salary as income, and a task to pay the water bill in 5 days. " +
                     "Later, tap Use, adjust any amounts and add them all together.", style = Hf.type.rowSubtitle.copy(fontSize = 13.sp), color = Hf.colors.muted)
             }
@@ -70,7 +70,7 @@ fun TemplatesPage() {
             val out = items.filter { it.type == "EXPENSE" }.sumOf { it.amount ?: 0 }
             val income = items.filter { it.type == "INCOME" }.sumOf { it.amount ?: 0 }
             ActionCard(context = counts(items) + (t.lastUsedAt?.let { " · used ${Fmt.relativeDay(it)}" } ?: ""), contextIcon = HfIcons.Bolt, contextTone = Tone.Primary, actions = {
-                PrimaryButton("Use", { using = t }, enabled = items.isNotEmpty())
+                PrimaryButton(stringResource(R.string.ui_use), { using = t }, enabled = items.isNotEmpty())
                 SecondaryButton(stringResource(R.string.ui_edit), { nav.push(Screen.TemplateEdit, t.id) })
             }) {
                 Text(t.name, style = Hf.type.cardTitle.copy(fontSize = 16.sp), color = Hf.colors.onSurface)
@@ -79,7 +79,7 @@ fun TemplatesPage() {
                 Text(items.take(4).joinToString(" · ") { it.title } + if (items.size > 4) " · +${items.size - 4}" else "", style = Hf.type.rowSubtitle, color = Hf.colors.muted, maxLines = 2)
             }
         }
-        if (templates.isNotEmpty()) Note("You can also say or type \"use template <name>\" in Ask. Nothing is added until you confirm.")
+        if (templates.isNotEmpty()) Note(stringResource(R.string.ui_you_can_also_say_or_type_use_template))
     }
     using?.let { t -> TemplateRunSheet(t, accounts) { msg -> using = null; if (msg != null) message = msg } }
 }
@@ -115,42 +115,42 @@ fun TemplateEditPage(id: String) {
         accountId = item.accountId; days = item.dueInDays.toString(); time = item.dueTime; bill = item.bill
     }
     PushedPage(if (id == "new") "New template" else "Edit template", breadcrumb = "Templates") {
-        HfTextField(name, { name = it.take(80) }, "Template name, e.g. Month start")
+        HfTextField(name, { name = it.take(80) }, stringResource(R.string.ui_template_name_e_g_month_start))
         if (items.isNotEmpty()) ListCard(title = "Lines", count = items.size) {
             items.forEachIndexed { i, item ->
                 if (i > 0) ListDivider()
                 val (icon, tone) = typeStyle(item.type)
                 ListRow(item.title, subtitle = "${typeLabel(item.type)} · ${lineDetail(item, accounts)}", icon = icon, tone = tone,
-                    trailing = { QuietButton("Remove", { items.removeAt(i) }) }, onClick = { load(item); items.removeAt(i) })
+                    trailing = { QuietButton(stringResource(R.string.ui_remove), { items.removeAt(i) }) }, onClick = { load(item); items.removeAt(i) })
             }
             Spacer(Modifier.height(6.dp))
         }
         SectionCard(if (items.isEmpty()) "First line" else "Add a line") {
             ChipPicker(TemplateItems.types, type, { typeLabel(it) }) { type = it; if (it == "INCOME") category = "Income" else if (category == "Income") category = "Other" }
-            HfTextField(title, { title = it.take(200) }, if (type == "TASK") "Task, e.g. Pay the water bill" else "Description, e.g. Rent")
-            HfTextField(amount, { amount = it.filter(Char::isDigit) }, if (type == "TASK") "Amount TZS (optional, shown on the task)" else "Amount TZS (leave empty to enter each time)", number = true)
+            HfTextField(title, { title = it.take(200) }, if (type == "TASK") stringResource(R.string.ui_task_e_g_pay_the_water_bill) else stringResource(R.string.ui_description_e_g_rent))
+            HfTextField(amount, { amount = it.filter(Char::isDigit) }, if (type == "TASK") stringResource(R.string.ui_amount_tzs_optional_shown_on_the_task) else stringResource(R.string.ui_amount_tzs_leave_empty_to_enter_each), number = true)
             if (type == "TASK") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HfTextField(days, { days = it.filter(Char::isDigit).take(4) }, "Due after days", Modifier.weight(1f), number = true)
-                    HfTextField(time, { time = it.take(5) }, "At HH:mm", Modifier.weight(1f))
+                    HfTextField(days, { days = it.filter(Char::isDigit).take(4) }, stringResource(R.string.ui_due_after_days), Modifier.weight(1f), number = true)
+                    HfTextField(time, { time = it.take(5) }, stringResource(R.string.ui_at_hh_mm), Modifier.weight(1f))
                 }
                 CheckRow(stringResource(R.string.ui_bill_to_pay), bill, onChange = { bill = it })
-                Note("0 days means the day you use the template.")
+                Note(stringResource(R.string.ui_0_days_means_the_day_you_use_the))
             } else {
                 ChoiceField(stringResource(R.string.ui_category), category, Categories, { it }, { category = it })
-                ChoiceField(stringResource(R.string.ui_account), accounts.firstOrNull { it.id == accountId }, accounts, { it.label }, { accountId = it.id }, placeholder = "None · confirm later")
-                if (accountId == null) Note("Without an account the line waits in Money › To confirm each time.")
-                else QuietButton("Use no account", { accountId = null })
+                ChoiceField(stringResource(R.string.ui_account), accounts.firstOrNull { it.id == accountId }, accounts, { it.label }, { accountId = it.id }, placeholder = stringResource(R.string.ui_none_confirm_later))
+                if (accountId == null) Note(stringResource(R.string.ui_without_an_account_the_line_waits_in))
+                else QuietButton(stringResource(R.string.ui_use_no_account), { accountId = null })
             }
             error?.let { Banner(it, Tone.Danger, null) }
-            SecondaryButton("Add line", {
+            SecondaryButton(stringResource(R.string.ui_add_line), {
                 val item = TemplateItem(type, title.trim(), amount.toLongOrNull()?.takeIf { it > 0 }, if (type == "TASK") null else category,
                     if (type == "TASK") null else accountId, if (type == "TASK") days.toIntOrNull() ?: 0 else 0, if (type == "TASK") time else "09:00", type == "TASK" && bill)
                 error = runCatching { TemplateItems.validate(item); require(items.size < TemplateItems.MAX) { "A template holds up to ${TemplateItems.MAX} lines" } }.exceptionOrNull()?.message
                 if (error == null) { items.add(item); title = ""; amount = "" }
             }, Modifier.fillMaxWidth(), enabled = title.isNotBlank(), icon = HfIcons.Plus)
         }
-        PrimaryButton("Save template", {
+        PrimaryButton(stringResource(R.string.ui_save_template), {
             scope.launch {
                 val saved = io {
                     val now = System.currentTimeMillis()
@@ -160,9 +160,9 @@ fun TemplateEditPage(id: String) {
                 if (saved == null) error = "The template could not be saved." else nav.pop()
             }
         }, Modifier.fillMaxWidth(), enabled = name.isNotBlank() && items.isNotEmpty(), height = 52.dp)
-        if (title.isNotBlank()) Note("The line you are typing is not in the template yet. Tap Add line first.")
-        if (existing != null) QuietButton("Delete template", { confirmDelete = true }, Modifier.fillMaxWidth())
-        Note("Tap a line to change it. Saving a template adds nothing to Money or Tasks; that happens when you use it.")
+        if (title.isNotBlank()) Note(stringResource(R.string.ui_the_line_you_are_typing_is_not_in_the))
+        if (existing != null) QuietButton(stringResource(R.string.ui_delete_template), { confirmDelete = true }, Modifier.fillMaxWidth())
+        Note(stringResource(R.string.ui_tap_a_line_to_change_it_saving_a))
     }
     if (confirmDelete) ConfirmDialog("Delete ${existing?.name}?", "Tasks and payments already added from it stay as they are.", "Delete", onConfirm = {
         confirmDelete = false
@@ -185,8 +185,8 @@ fun TemplateRunSheet(template: ActionTemplate, accounts: List<FinanceAccount>, o
     val chosen = items.indices.filter { selected[it] }
     fun total(type: String) = chosen.filter { items[it].type == type }.sumOf { amounts[it].toLongOrNull() ?: 0 }
     HfBottomSheet({ onDone(null) }) {
-        Text("Use ${template.name}", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        DateTimeField(date, { date = it }, "When · East Africa Time")
+        Text(stringResource(R.string.ui_use_2, template.name), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        DateTimeField(date, { date = it }, stringResource(R.string.ui_when_east_africa_time_3))
         items.forEachIndexed { i, item ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 CheckRow("${typeLabel(item.type)} · ${item.title}", selected[i], onChange = { selected[i] = it })
@@ -216,6 +216,6 @@ fun TemplateRunSheet(template: ActionTemplate, accounts: List<FinanceAccount>, o
                 if (result == null) error = "Not added. Check the amounts and date, and that the accounts still exist." else onDone("${template.name}: ${result.message}.")
             }
         }, Modifier.fillMaxWidth(), enabled = ready, height = 52.dp)
-        Note("Payments with an account are added to Money straight away with this as their record. Tasks get reminders. You can reverse a payment or mark a task done afterwards.")
+        Note(stringResource(R.string.ui_payments_with_an_account_are_added_to))
     }
 }

@@ -41,7 +41,7 @@ fun BudgetsPage() {
     var message by remember { mutableStateOf<String?>(null) }
     PushedPage("Budgets", breadcrumb = "Money · ${month.month.getDisplayName(java.time.format.TextStyle.FULL, UiLanguage.locale)}") {
         message?.let { Banner(it) }
-        Note("Set a monthly limit for any category. Spending counts confirmed payments only. Pick the category the Budget widget shows in Settings › Home screen widgets.")
+        Note(stringResource(R.string.ui_set_a_monthly_limit_for_any_category))
         HfCard {
             Categories.filter { it != "Income" }.forEachIndexed { i, category ->
                 if (i > 0) ListDivider(16.dp)
@@ -52,7 +52,7 @@ fun BudgetsPage() {
                         Text(category, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                         Text("Spent ${Fmt.amount(spent[category] ?: 0)}" + (current?.let { " of ${Fmt.amount(it.amount)}" } ?: ""), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                     }
-                    HfTextField(text, { text = it.filter(Char::isDigit) }, "Limit TZS", Modifier.width(132.dp), number = true)
+                    HfTextField(text, { text = it.filter(Char::isDigit) }, stringResource(R.string.ui_limit_tzs), Modifier.width(132.dp), number = true)
                     QuietButton(stringResource(R.string.ui_save), { scope.launch {
                         val amount = text.toLongOrNull()
                         withContext(Dispatchers.IO) { if (amount == null || amount == 0L) dao.clearBudget(category, month.toString()) else dao.budget(CategoryBudget(category, month.toString(), amount)) }
@@ -61,7 +61,7 @@ fun BudgetsPage() {
                 }
             }
         }
-        SecondaryButton("Copy last month's limits", { scope.launch {
+        SecondaryButton(stringResource(R.string.ui_copy_last_month_s_limits), { scope.launch {
             val copied = withContext(Dispatchers.IO) {
                 val last = dao.budgetsFor(month.minusMonths(1).toString())
                 last.forEach { dao.budget(it.copy(month = month.toString())) }; last.size

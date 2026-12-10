@@ -68,10 +68,10 @@ fun SharePage() {
         parsed.exceptionOrNull()?.let { Note(it.message ?: "Unsupported shared content") }
         Note(stringResource(R.string.ui_review_this_share_before_saving_nothing))
         HfTextField(text, { text = it.take(60000) }, stringResource(R.string.ui_shared_text), singleLine = false, minLines = 3, enabled = !busy)
-        if (files.isNotEmpty()) Note("${files.size} shared file(s). Originals will be encrypted on this phone; local analysis may wait for charging.")
+        if (files.isNotEmpty()) Note(stringResource(R.string.ui_shared_file_s_originals_will_be, files.size))
         if (SharedContent.text(incoming).length > 60000) Note(stringResource(R.string.ui_only_the_first_60_000_characters_are))
         if (!busy) ChipPicker(listOf("Save note", "Create reminder", "Review expense"), action, { when (it) { "Save note" -> stringResource(R.string.ui_save_note); "Create reminder" -> stringResource(R.string.ui_create_reminder); "Review expense" -> stringResource(R.string.ui_review_expense); else -> it } }) { action = it } else Note(action)
-        if (action == "Save note" && text.length > 4000) Note("The memory note keeps the first 4,000 characters; the shared source retains up to 60,000.")
+        if (action == "Save note" && text.length > 4000) Note(stringResource(R.string.ui_the_memory_note_keeps_the_first_4_000))
         if (action == "Save note") HfTextField(subject, { subject = it.take(200) }, stringResource(R.string.ui_person_or_subject), enabled = !busy)
         message?.let { Banner(it) }
         SecondaryButton(stringResource(R.string.drawer_save), {
@@ -134,6 +134,6 @@ private fun NewsCheck(text: String, busy: Boolean) {
     error?.let { Banner(it, Tone.Danger, null) }
     result?.let { r ->
         Banner(r.message, Tone.Info, HfIcons.Info)
-        r.eventId?.let { id -> QuietButton("Open story", { nav.push(Screen.NewsStory, id) }) }
+        r.eventId?.let { id -> QuietButton(stringResource(R.string.ui_open_story), { nav.push(Screen.NewsStory, id) }) }
     }
 }

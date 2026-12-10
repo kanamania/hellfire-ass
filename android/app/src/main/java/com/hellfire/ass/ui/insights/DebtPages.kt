@@ -53,19 +53,19 @@ fun DebtSheet(prefill: DebtPrefill, onDone: (String?) -> Unit) {
         known = io { (app.database.debts().all().map { it.person.trim() } + app.database.people().all().map { it.name.trim() }).distinctBy(Debts::key) } ?: emptyList()
     }
     HfBottomSheet({ onDone(null) }) {
-        Text("Loan or repayment", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        if (prefill.ledgerId != null) Note("Linked to the payment you opened. Its amount and account stay as they are in Money.")
+        Text(stringResource(R.string.ui_loan_or_repayment), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        if (prefill.ledgerId != null) Note(stringResource(R.string.ui_linked_to_the_payment_you_opened_its))
         ContactPersonField(person, { person = it; picked = null }, stringResource(R.string.ui_person), known, onPick = { picked = it; person = it.displayName })
         SavedContactStatus(People.namedKey(person))
-        GroupLabel("What happened")
+        GroupLabel(stringResource(R.string.ui_what_happened))
         ChipPicker(Debts.kinds, kind, { Debts.label(it) }) { kind = it }
         HfTextField(amount, { amount = it.filter(Char::isDigit) }, stringResource(R.string.ui_amount_tzs), number = true)
-        DateTimeField(occurred, { occurred = it }, "When · East Africa Time")
+        DateTimeField(occurred, { occurred = it }, stringResource(R.string.ui_when_east_africa_time_2))
         if (kind == "LENT" || kind == "BORROWED") {
             CheckRow("A date was agreed to pay it back", hasDue, onChange = { hasDue = it })
-            if (hasDue) DateTimeField(due, { due = it }, "Pay back by · East Africa Time")
+            if (hasDue) DateTimeField(due, { due = it }, stringResource(R.string.ui_pay_back_by_east_africa_time))
         }
-        HfTextField(note, { note = it.take(300) }, "Note (optional)")
+        HfTextField(note, { note = it.take(300) }, stringResource(R.string.ui_note_optional))
         error?.let { Banner(it, Tone.Danger, null) }
         PrimaryButton(stringResource(R.string.ui_save), {
             scope.launch {
@@ -100,15 +100,15 @@ private fun ReminderSheet(balance: DebtBalance, onDone: (String?) -> Unit) {
         }
     }
     HfBottomSheet({ onDone(null) }) {
-        Text("Remind ${balance.person}", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        ChipPicker(listOf("Kiswahili", "English"), if (swahili) "Kiswahili" else "English", { languageLabel(it) }) { swahili = it == "Kiswahili" }
+        Text(stringResource(R.string.ui_remind, balance.person), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        ChipPicker(listOf("Kiswahili", "English"), if (swahili) stringResource(R.string.ui_kiswahili) else stringResource(R.string.ui_english), { languageLabel(it) }) { swahili = it == "Kiswahili" }
         HfTextField(text, { text = it.take(1000) }, stringResource(R.string.ui_message), singleLine = false, minLines = 3)
-        PrimaryButton("Share…", {
+        PrimaryButton(stringResource(R.string.ui_share), {
             context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Send reminder"))
             onDone(null)
         }, Modifier.fillMaxWidth(), enabled = text.isNotBlank(), height = 52.dp)
         email?.let { (account, address) ->
-            SecondaryButton("Save as email draft to $address", {
+            SecondaryButton(stringResource(R.string.ui_save_as_email_draft_to, address), {
                 scope.launch {
                     val saved = io {
                         val now = System.currentTimeMillis(); val id = UUID.randomUUID().toString()
@@ -121,7 +121,7 @@ private fun ReminderSheet(balance: DebtBalance, onDone: (String?) -> Unit) {
                 }
             }, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
         }
-        Note("Share opens your own apps (WhatsApp, SMS, email) with this text. You choose the person and press send there.")
+        Note(stringResource(R.string.ui_share_opens_your_own_apps_whatsapp_sms))
     }
 }
 
@@ -154,17 +154,17 @@ fun DebtsPage() {
             { m -> KpiTile("Owed to you", Fmt.amount(balances.filter { it.balance > 0 }.sumOf { it.balance }), m, "TZS", Hf.colors.success) },
             { m -> KpiTile("You owe", Fmt.amount(-balances.filter { it.balance < 0 }.sumOf { it.balance }), m, "TZS") },
         ))
-        PrimaryButton("Record a loan or repayment", { sheet = DebtPrefill() }, Modifier.fillMaxWidth(), icon = HfIcons.Plus, height = 52.dp)
+        PrimaryButton(stringResource(R.string.ui_record_a_loan_or_repayment), { sheet = DebtPrefill() }, Modifier.fillMaxWidth(), icon = HfIcons.Plus, height = 52.dp)
         suggestions.take(5).forEach { s ->
-            ActionCard(context = "Looks like a repayment · ${Fmt.relativeDay(s.candidate.occurredAt)}", contextIcon = HfIcons.Money, contextTone = Tone.Info,
+            ActionCard(context = stringResource(R.string.ui_looks_like_a_repayment, Fmt.relativeDay(s.candidate.occurredAt)), contextIcon = HfIcons.Money, contextTone = Tone.Info,
                 quote = s.candidate.evidence.take(200), actions = {
-                    PrimaryButton("Record it", { scope.launch {
+                    PrimaryButton(stringResource(R.string.ui_record_it), { scope.launch {
                         val ledger = io { app.database.finances().entriesFor(s.candidate.sourceId).firstOrNull { it.id == it.groupId && it.reversesId == null }?.id }
                         sheet = DebtPrefill(s.person, s.kind, s.candidate.amount, s.candidate.occurredAt, ledger)
                     } })
-                    QuietButton("Not this", { dismissed = dismissed + s.candidate.sourceId; prefs.edit().putStringSet("dismissed", dismissed).apply() })
+                    QuietButton(stringResource(R.string.ui_not_this), { dismissed = dismissed + s.candidate.sourceId; prefs.edit().putStringSet("dismissed", dismissed).apply() })
                 }) {
-                Text("${if (s.kind == "REPAID_TO_ME") "${s.person} paid you" else "You paid ${s.person}"} TZS ${Fmt.amount(s.candidate.amount)}",
+                Text(stringResource(R.string.ui_tzs_2, if (s.kind == "REPAID_TO_ME") "${s.person} paid you" else "You paid ${s.person}", Fmt.amount(s.candidate.amount)),
                     style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
             }
         }
@@ -188,23 +188,23 @@ fun DebtsPage() {
                         Row(Modifier.fillMaxWidth().clickableRow { removing = e }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("${Fmt.day(e.occurredAt)} · ${Debts.label(e.kind)}" + (e.note.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
                                 Modifier.weight(1f).padding(vertical = 6.dp), style = Hf.type.rowSubtitle, color = Hf.colors.bodySecondary, maxLines = 2)
-                            if (e.ledgerId != null) Text("Payment", Modifier.clickableRow { nav.push(Screen.Transaction, e.ledgerId) }.padding(vertical = 6.dp),
+                            if (e.ledgerId != null) Text(stringResource(R.string.clarify_type_payment), Modifier.clickableRow { nav.push(Screen.Transaction, e.ledgerId) }.padding(vertical = 6.dp),
                                 style = Hf.type.rowSubtitle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Hf.colors.primary)
                             Text(Fmt.amount(kotlin.math.abs(e.amount)), style = Hf.type.rowSubtitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.bodySecondary)
                         }
                     }
-                    if (mine.size > 6) Note("${mine.size - 6} older entries not shown.")
+                    if (mine.size > 6) Note(stringResource(R.string.ui_older_entries_not_shown, mine.size - 6))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SecondaryButton("Add entry", { sheet = DebtPrefill(b.person, if (b.balance > 0) "REPAID_TO_ME" else "I_REPAID", kotlin.math.abs(b.balance), personKey = b.personKey) })
-                        if (b.balance > 0) SecondaryButton("Remind", { reminding = b })
+                        SecondaryButton(stringResource(R.string.ui_add_entry), { sheet = DebtPrefill(b.person, if (b.balance > 0) "REPAID_TO_ME" else "I_REPAID", kotlin.math.abs(b.balance), personKey = b.personKey) })
+                        if (b.balance > 0) SecondaryButton(stringResource(R.string.ui_remind_2), { reminding = b })
                     }
                 }
             }
         }
-        Note("These are your own notes. They never change balances in Money. Tap an entry to remove it; \"Payment\" opens the payment it is linked to. People who are settled are hidden.")
+        Note(stringResource(R.string.ui_these_are_your_own_notes_they_never))
     }
     sheet?.let { p -> DebtSheet(p) { msg -> sheet = null; if (msg != null) message = msg } }
     reminding?.let { b -> ReminderSheet(b) { msg -> reminding = null; if (msg != null) message = msg } }
     removing?.let { e -> ConfirmDialog("Remove this entry?", "${Debts.label(e.kind)} TZS ${Fmt.amount(kotlin.math.abs(e.amount))} · ${e.person} · ${Fmt.day(e.occurredAt)}. Money is not affected.",
-        "Remove", onConfirm = { removing = null; scope.launch { io { app.database.debts().delete(e.id) }; message = "Entry removed." } }, onDismiss = { removing = null }, destructive = true) }
+        "Remove", onConfirm = { removing = null; scope.launch { io { app.database.debts().delete(e.id) }; message = UiLanguage.context(app).getString(R.string.ui_entry_removed) } }, onDismiss = { removing = null }, destructive = true) }
 }

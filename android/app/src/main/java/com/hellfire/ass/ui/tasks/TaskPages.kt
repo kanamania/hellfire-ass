@@ -35,7 +35,7 @@ fun TaskPage(id: String) {
     }
     val t = task
     PushedPage(stringResource(R.string.ui_task), breadcrumb = "Tasks") {
-        if (t == null) { Note("This task is no longer available."); return@PushedPage }
+        if (t == null) { Note(stringResource(R.string.ui_this_task_is_no_longer_available)); return@PushedPage }
         message?.let { Banner(it) }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(t.title, style = Hf.type.reportTitle, color = Hf.colors.onSurface)
@@ -58,7 +58,7 @@ fun TaskPage(id: String) {
                 }
                 "ACTIVE" -> {
                     PrimaryButton(stringResource(R.string.ui_done), { act("Marked done.") { TaskScheduler.action(app, t.id, "DONE") } })
-                    SecondaryButton("Snooze ${t.snoozeMinutes} min", { act("Snoozed for ${t.snoozeMinutes} minutes.") { TaskScheduler.action(app, t.id, "SNOOZE") } })
+                    SecondaryButton(stringResource(R.string.ui_snooze_min, t.snoozeMinutes), { act("Snoozed for ${t.snoozeMinutes} minutes.") { TaskScheduler.action(app, t.id, "SNOOZE") } })
                     SecondaryButton(stringResource(R.string.ui_reschedule), { editing = true })
                 }
                 "DONE" -> SecondaryButton(stringResource(R.string.ui_not_done_yet), { act("Task is active again.") { TaskScheduler.reopen(app, t.id) } })
@@ -111,7 +111,7 @@ fun RemindersPage() {
         SectionCard(stringResource(R.string.ui_access)) {
             SecondaryButton(stringResource(R.string.ui_allow_reminder_notifications), env.actions.onNotifications, Modifier.fillMaxWidth())
             if (Build.VERSION.SDK_INT >= 31) SecondaryButton(stringResource(R.string.ui_manage_exact_alarm_access), { env.actions.onSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM) }, Modifier.fillMaxWidth())
-            Note("Without exact access reminders use best-effort Android alarms. Doze, Do Not Disturb, battery restrictions and force-stop can still delay or block delivery.")
+            Note(stringResource(R.string.ui_without_exact_access_reminders_use))
         }
         HfCard {
             var clarify by remember { mutableStateOf(com.hellfire.ass.clarification.Clarifications.enabled(app)) }
@@ -143,16 +143,16 @@ fun RemindersPage() {
                 }
             }
             ListDivider(16.dp)
-            SwitchRow("Quiet hours for heads-up", quiet, { enabled ->
+            SwitchRow(stringResource(R.string.ui_quiet_hours_for_heads_up), quiet, { enabled ->
                 quiet = enabled
                 prefs.edit().putBoolean("quiet_hours", enabled).apply()
-            }, subtitle = "22:00–06:30: early reminders and capture-problem alerts wait until morning. Due commitments still ring.")
+            }, subtitle = stringResource(R.string.ui_22_00_06_30_early_reminders_and))
             ListDivider(16.dp)
             SwitchRow(stringResource(R.string.ui_morning_brief), morning, { enabled ->
                 morning = enabled
                 prefs.edit().putBoolean("morning_brief", enabled).apply()
                 scope.launch { runCatching { TaskScheduler.restore(app) } }
-            }, subtitle = "A quiet notification with today's tasks, bills and replies")
+            }, subtitle = stringResource(R.string.ui_a_quiet_notification_with_today_s))
             if (morning) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 ChipPicker((5..9).map { it.toString() }, briefHour.toString(), { "%02d:00".format(it.toInt()) }) { picked ->
                     briefHour = picked.toInt()
@@ -164,7 +164,7 @@ fun RemindersPage() {
             SwitchRow(stringResource(R.string.ui_capture_problem_alerts), gapAlerts, { enabled ->
                 gapAlerts = enabled
                 prefs.edit().putBoolean("gap_alerts", enabled).apply()
-            }, subtitle = "Tell me when notifications, SMS, email or WhatsApp stop being saved")
+            }, subtitle = stringResource(R.string.ui_tell_me_when_notifications_sms_email))
         }
         HfCard {
             suggestReview?.let { hour ->
@@ -206,7 +206,7 @@ fun RemindersPage() {
         }
         HolidaysCard()
         SectionCard(stringResource(R.string.ui_overdue_reminders)) {
-            HfTextField(repeat, { repeat = it }, "Repeat every · 5–1440 minutes", number = true)
+            HfTextField(repeat, { repeat = it }, stringResource(R.string.ui_repeat_every_5_1440_minutes), number = true)
             PrimaryButton(stringResource(R.string.ui_save_interval), {
                 val minutes = repeat.toIntOrNull()
                 status = if (minutes == null || minutes !in 5..1440) "Choose a whole interval from 5 to 1440 minutes."

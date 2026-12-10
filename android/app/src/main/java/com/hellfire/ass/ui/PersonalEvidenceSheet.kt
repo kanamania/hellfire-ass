@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
@@ -48,22 +52,22 @@ fun PersonalEvidenceSheet(sourceId: String, onDismiss: () -> Unit) {
     }
     LaunchedEffect(preview) { permitted = false }
     HfBottomSheet({ operation?.cancel(); onDismiss() }) {
-        Text("Preview a cloud request", Modifier.semantics { heading() }, style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_preview_a_cloud_request), Modifier.semantics { heading() }, style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         Note(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        Note("This is a one-request exception for the source and category shown here. Automatic capture stays local. Redaction removes security content, emails and long numbers; names and sensitive prose may remain. Your provider can receive and retain this text and may charge for it.")
+        Note(stringResource(R.string.ui_this_is_a_one_request_exception_for))
         if (ai?.cloudEnabled != true || choices.isEmpty()) {
-            Note("Cloud AI is off or no cloud model is configured. Nothing will be uploaded.")
-            SecondaryButton("Open cloud AI settings", { onDismiss(); nav.push(Screen.CloudAi) })
+            Note(stringResource(R.string.ui_cloud_ai_is_off_or_no_cloud_model_is))
+            SecondaryButton(stringResource(R.string.ui_open_cloud_ai_settings), { onDismiss(); nav.push(Screen.CloudAi) })
         } else {
-            AiChoice("Send only to", destination?.label() ?: "Choose a model", choices.map { it to it.label() }, enabled = operation == null) { destination = it }
-            HfTextField(question, { question = it; answer = null }, "Question", singleLine = false, enabled = operation == null)
-            record?.let { Note("Selected source: ${it.sourceId}\nCategory: ${it.category.name}\nText excerpt: up to the first 6,000 characters. Originals and other sources are excluded.") }
+            AiChoice(stringResource(R.string.ui_send_only_to), destination?.label() ?: stringResource(R.string.ui_choose_a_model), choices.map { it to it.label() }, enabled = operation == null) { destination = it }
+            HfTextField(question, { question = it; answer = null }, stringResource(R.string.ui_question), singleLine = false, enabled = operation == null)
+            record?.let { Note(stringResource(R.string.ui_selected_source_ncategory_ntext, it.sourceId, it.category.name)) }
             preview?.let { shown ->
-                Text("Exact request text", style = Hf.type.rowTitle, color = Hf.colors.onSurface)
+                Text(stringResource(R.string.ui_exact_request_text), style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                 SelectionContainer { Text(shown.prompt, style = Hf.type.body, color = Hf.colors.onSurface) }
-                SwitchRow("Allow ${shown.categories.joinToString { it.name }} for this selected source and this request only", permitted,
+                SwitchRow(stringResource(R.string.ui_allow_for_this_selected_source_and, shown.categories.joinToString { it.name }), permitted,
                     { permitted = it }, enabled = operation == null)
-                PrimaryButton("Approve and send this request", {
+                PrimaryButton(stringResource(R.string.ui_approve_and_send_this_request), {
                     val approval = shown.approve(shown.sourceIds, shown.categories, System.currentTimeMillis())
                     permitted = false
                     operation = scope.launch {
@@ -86,9 +90,9 @@ fun PersonalEvidenceSheet(sourceId: String, onDismiss: () -> Unit) {
                         finally { operation = null }
                     }
                 }, Modifier.fillMaxWidth(), enabled = permitted && operation == null)
-            } ?: Note("Choose a model and enter a question of up to 1,500 characters to prepare a preview.")
+            } ?: Note(stringResource(R.string.ui_choose_a_model_and_enter_a_question_of))
         }
-        if (operation != null) SecondaryButton("Cancel request", { operation?.cancel() })
+        if (operation != null) SecondaryButton(stringResource(R.string.ui_cancel_request), { operation?.cancel() })
         answer?.let { SelectionContainer { Text(it, style = Hf.type.body, color = Hf.colors.onSurface) } }
     }
 }

@@ -350,10 +350,10 @@ fun DateTimeField(value: String, onValueChange: (String) -> Unit, label: String?
         GroupLabel(label ?: androidx.compose.ui.res.stringResource(R.string.ui_date_and_time_east_africa_time))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { picking = 1 }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                Text(current.toLocalDate().toString(), Modifier.semantics { contentDescription = "Choose date: ${current.toLocalDate()}" })
+                Text(current.toLocalDate().toString(), Modifier.describedBy(R.string.ui_choose_date, current.toLocalDate()))
             }
             OutlinedButton(onClick = { picking = 2 }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                Text(Fmt.time(current.toInstant().toEpochMilli()), Modifier.semantics { contentDescription = "Choose time: ${Fmt.time(current.toInstant().toEpochMilli())} East Africa Time" })
+                Text(Fmt.time(current.toInstant().toEpochMilli()), Modifier.describedBy(R.string.ui_choose_time_east_africa_time, Fmt.time(current.toInstant().toEpochMilli())))
             }
         }
     }

@@ -33,7 +33,7 @@ fun PerfScreen() {
         }
     }
     PushedPage("Performance", breadcrumb = "This device") {
-        Note("Local counters refresh on request. Stage times include failed attempts; completion counters end in _ok. These are not controlled device benchmarks.")
+        Note(stringResource(R.string.ui_local_counters_refresh_on_request))
         SectionCard("Hardware") {
             KvList(DeviceProbe.hardwareSummary(app) + listOf(
                 "Thermal / battery / memory" to runCatching {
@@ -48,14 +48,14 @@ fun PerfScreen() {
             val samples = PerfLog.samples().takeLast(12).map { "${it.name} ${it.value}" }
             val queries = QueryTrace.snapshot().map { "${it.name} n=${it.count} max=${it.maxMs} ms rows=${it.rows}" }
             val resident = ModelSlots.snapshot().joinToString().ifEmpty { "none" }
-            if (samples.isEmpty() && queries.isEmpty()) Note("No samples yet. Open the app, run a search, or start a benchmark.")
+            if (samples.isEmpty() && queries.isEmpty()) Note(stringResource(R.string.ui_no_samples_yet_open_the_app_run_a))
             samples.forEach { Text(it) }
             queries.forEach { Text(it) }
-            Text("Cached heavy runtimes: $resident")
-            Text("Waiting: ${ExecutionScheduler.waitingSnapshot().joinToString().ifEmpty { "none" }}")
+            Text(stringResource(R.string.ui_cached_heavy_runtimes, resident))
+            Text(stringResource(R.string.ui_waiting, ExecutionScheduler.waitingSnapshot().joinToString().ifEmpty { "none" }))
             PerfLog.details().takeLast(6).forEach { Text("${it.first} ${it.second}") }
-            timingSummaries(PerfLog.samples()).forEach { Text("${it.name}: n=${it.count} p50=${it.p50} p95=${it.p95} ms") }
-            SecondaryButton("Refresh counters", { tick++ })
+            timingSummaries(PerfLog.samples()).forEach { Text(stringResource(R.string.ui_n_p50_p95_ms, it.name, it.count, it.p50, it.p95)) }
+            SecondaryButton(stringResource(R.string.ui_refresh_counters), { tick++ })
         }
         SectionCard(stringResource(R.string.perf_backend_title)) {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -81,8 +81,8 @@ fun PerfScreen() {
             }
         }
         SectionCard("Not measured here") {
-            Note("Use the benchmark module for startup/frame timing and Baseline Profile collection. No generated app profile or OnePlus 16 measurements are installed yet. Battery, thermals and codecs need the DEVICE_FEASIBILITY.md protocol.")
-            Note("Web sync stays uncompressed. The server does not advertise gzip, so compressing requests would break sync.")
+            Note(stringResource(R.string.ui_use_the_benchmark_module_for_startup))
+            Note(stringResource(R.string.ui_web_sync_stays_uncompressed_the_server))
         }
     }
 }

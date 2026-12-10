@@ -2,6 +2,8 @@ package com.hellfire.ass.ai
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.hellfire.ass.R
 import androidx.work.*
 import com.hellfire.ass.HellFireApp
 import kotlinx.coroutines.*
@@ -14,22 +16,22 @@ import com.hellfire.ass.memory.EmbeddingGemma
 
 /** Curated runtime formats; an arbitrary Hugging Face model is not necessarily compatible. */
 data class CatalogModel(val id: String, val name: String, val role: String, val publisher: String, val license: String,
-    val url: String, val source: String, val release: ModelRelease, val description: String, val extra: List<CatalogFile> = emptyList())
+    val url: String, val source: String, val release: ModelRelease, @StringRes val description: Int, val extra: List<CatalogFile> = emptyList())
 
 /** A further file of a multi-file model; the main file is [CatalogModel.url]. */
 data class CatalogFile(val name: String, val url: String, val release: ModelRelease)
 
 object ModelCatalog {
     const val WORK = "catalog-model-download"
-    private fun hf(id: String, name: String, role: String, repo: String, file: String, commit: String, hash: String, size: Long, license: String, description: String) =
+    private fun hf(id: String, name: String, role: String, repo: String, file: String, commit: String, hash: String, size: Long, license: String, @StringRes description: Int) =
         CatalogModel(id, name, role, repo.substringBefore('/'), license, "https://huggingface.co/$repo/resolve/$commit/$file", "https://huggingface.co/$repo", ModelRelease(commit, hash, size), description)
     val entries = listOf(
-        hf("gemma4-e2b", GemmaModel.NAME, "LANGUAGE", GemmaModel.REPO, GemmaModel.FILE, GemmaModel.PINNED.commit, GemmaModel.PINNED.sha256, GemmaModel.PINNED.size, "Apache-2.0", "Default · LiteRT-LM · CPU/GPU. Device speed and Kiswahili quality need verification."),
-        hf("qwen3-06b", "Qwen3 0.6B", "LANGUAGE", "litert-community/Qwen3-0.6B", "Qwen3-0.6B.litertlm", "8d42ab5f1db14cad987fac57aeb17d070f9e180d", "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108", 613722264, "Apache-2.0", "Smaller language model · generic LiteRT-LM format. Quality and runtime compatibility require a load check."),
-        hf("gemma4-e4b", "Gemma 4 E4B", "LANGUAGE", "litert-community/gemma-4-E4B-it-litert-lm", "gemma-4-E4B-it.litertlm", "f254b5ba6e36f7d89cc7892e268e9877bc20f0a0", "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0", 3659530240, "Apache-2.0", "Larger language model · more storage and working memory. No device performance claim."),
-        hf("whisper-base", "Whisper Base multilingual", "SPEECH", "ggerganov/whisper.cpp", "ggml-base.bin", "5359861c739e955e79d9a303bcbc70fb988958b1", "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe", 147951465, "MIT", "Smaller multilingual transcription model; supports English/Kiswahili selection. Accuracy needs testing."),
-        hf("whisper-small", "Whisper Small multilingual", "SPEECH", "ggerganov/whisper.cpp", "ggml-small.bin", "5359861c739e955e79d9a303bcbc70fb988958b1", "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b", 487601967, "MIT", "Larger multilingual transcription model; more memory and analysis time."),
-        CatalogModel("use", "Universal Sentence Encoder", "EMBEDDING", "Google MediaPipe", "See publisher model terms", "https://storage.googleapis.com/mediapipe-models/text_embedder/universal_sentence_encoder/float32/1/universal_sentence_encoder.tflite", "https://ai.google.dev/edge/mediapipe/solutions/text/text_embedder", ModelRelease("1", "89ad3c74175dd8caa398cc22b657296d94302d20c525c12b58b29420f7249749", 6120274), "MediaPipe TextEmbedder · English semantic search. Kiswahili retrieval is not established; literal search remains available."),
+        hf("gemma4-e2b", GemmaModel.NAME, "LANGUAGE", GemmaModel.REPO, GemmaModel.FILE, GemmaModel.PINNED.commit, GemmaModel.PINNED.sha256, GemmaModel.PINNED.size, "Apache-2.0", R.string.ui_model_gemma4_e2b_desc),
+        hf("qwen3-06b", "Qwen3 0.6B", "LANGUAGE", "litert-community/Qwen3-0.6B", "Qwen3-0.6B.litertlm", "8d42ab5f1db14cad987fac57aeb17d070f9e180d", "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108", 613722264, "Apache-2.0", R.string.ui_model_qwen3_desc),
+        hf("gemma4-e4b", "Gemma 4 E4B", "LANGUAGE", "litert-community/gemma-4-E4B-it-litert-lm", "gemma-4-E4B-it.litertlm", "f254b5ba6e36f7d89cc7892e268e9877bc20f0a0", "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0", 3659530240, "Apache-2.0", R.string.ui_model_gemma4_e4b_desc),
+        hf("whisper-base", "Whisper Base multilingual", "SPEECH", "ggerganov/whisper.cpp", "ggml-base.bin", "5359861c739e955e79d9a303bcbc70fb988958b1", "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe", 147951465, "MIT", R.string.ui_model_whisper_base_desc),
+        hf("whisper-small", "Whisper Small multilingual", "SPEECH", "ggerganov/whisper.cpp", "ggml-small.bin", "5359861c739e955e79d9a303bcbc70fb988958b1", "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b", 487601967, "MIT", R.string.ui_model_whisper_small_desc),
+        CatalogModel("use", "Universal Sentence Encoder", "EMBEDDING", "Google MediaPipe", "See publisher model terms", "https://storage.googleapis.com/mediapipe-models/text_embedder/universal_sentence_encoder/float32/1/universal_sentence_encoder.tflite", "https://ai.google.dev/edge/mediapipe/solutions/text/text_embedder", ModelRelease("1", "89ad3c74175dd8caa398cc22b657296d94302d20c525c12b58b29420f7249749", 6120274), R.string.ui_model_use_desc),
         embeddingGemma()
     )
     private fun embeddingGemma(): CatalogModel {
@@ -37,7 +39,7 @@ object ModelCatalog {
         val data = file(EmbeddingGemma.DATA, EmbeddingGemma.DATA_SHA256, EmbeddingGemma.DATA_SIZE)
         return CatalogModel("embeddinggemma", "EmbeddingGemma 300M (Kiswahili + English)", "EMBEDDING", "Google (ONNX export by onnx-community)",
             "Gemma Terms of Use (ai.google.dev/gemma/terms)", data.url, "https://huggingface.co/${EmbeddingGemma.REPO}", data.release,
-            "Multilingual meaning search (100+ languages) · ONNX Runtime, 4-bit, ${EmbeddingGemma.DIMS}-number vectors · about 200 MB in 3 files. Used instead of Universal Sentence Encoder while installed; saved sources are re-indexed while charging. Kiswahili retrieval: evaluate on your phone (Local AI > Evaluate). Speed and memory on this device are not tested.",
+            R.string.ui_model_embeddinggemma_desc,
             listOf(file(EmbeddingGemma.GRAPH, EmbeddingGemma.GRAPH_SHA256, EmbeddingGemma.GRAPH_SIZE), file(EmbeddingGemma.TOKENIZER, EmbeddingGemma.TOKENIZER_SHA256, EmbeddingGemma.TOKENIZER_SIZE)))
     }
     fun entry(id: String) = entries.single { it.id == id }

@@ -32,7 +32,7 @@ fun SourceActions(sourceId: String, evidence: String) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryButton(stringResource(R.string.ui_remember_this), { note = true })
         SecondaryButton(stringResource(R.string.ui_create_task), { task = true })
-        SecondaryButton("Preview cloud question…", { cloud = true })
+        SecondaryButton(stringResource(R.string.ui_preview_cloud_question), { cloud = true })
     }
     result?.let { Note(it) }
     if (note) HfBottomSheet({ note = false }) {

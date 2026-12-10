@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.reports
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import com.hellfire.ass.ui.UiLanguage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,7 +103,7 @@ fun MoneyCalendar(items: List<Posted>) {
                                             .background(if (heat > 0f) Hf.colors.seriesOrange.copy(alpha = 0.12f + 0.45f * heat) else Hf.colors.subtle)
                                             .then(if (d == today) Modifier.border(1.5.dp, Hf.colors.primary, RoundedCornerShape(10.dp)) else Modifier)
                                             .clickableRow { nav.push(Screen.ReportCategory, "day:$d") }
-                                            .semantics { contentDescription = "${d.dayOfMonth}: spent ${t?.spent ?: 0}, received ${t?.received ?: 0}" }
+                                            .describedBy(R.string.ui_spent_received, d.dayOfMonth, t?.spent ?: 0, t?.received ?: 0)
                                             .padding(vertical = 5.dp, horizontal = 2.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
@@ -137,7 +141,7 @@ fun MoneyCalendar(items: List<Posted>) {
         }
         val spent = inPeriod.values.sumOf { it.spent }; val received = inPeriod.values.sumOf { it.received }
         KpiGrid(listOf(Triple("Spent", Fmt.amount(spent), "TZS · confirmed only"), Triple("Received", Fmt.amount(received), "TZS · net ${Fmt.signed(received - spent)}")))
-        Note("Darker days had more spending. Tap a day${if (scope == "Year") " or month" else ""} to see its payments. Fees and own transfers are left out.")
+        Note(stringResource(R.string.ui_darker_days_had_more_spending_tap_a, if (scope == "Year") " or month" else ""))
     }
 }
 

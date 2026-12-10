@@ -72,7 +72,7 @@ fun ReportsHub() {
     if (pickDates) RangeSheet(startCustom = true) { pickDates = false }
     PushedPage(stringResource(R.string.ui_reports)) {
         SegmentedControl(listOf("Today", "Week", "Month", "Custom"), ReportRange.preset, { p -> if (p == "Custom") pickDates = true else ReportRange.set(p) }, label = { if (it == "Today") stringResource(R.string.ui_today) else it })
-        Note("${range.label} · East Africa Time")
+        Note(stringResource(R.string.ui_east_africa_time, range.label))
         ListCard {
             listOf(Triple("Money", "money", Screen.ReportMoney) to (HfIcons.Money to Tone.Info), Triple("Accounts and merchants", "accounts", Screen.ReportAccounts) to (HfIcons.Bank to Tone.Neutral),
                 Triple("Capture", "capture", Screen.ReportCapture) to (HfIcons.Inbox to Tone.Success), Triple("Tasks", "tasks", Screen.ReportTasks) to (HfIcons.Task to Tone.Primary),
@@ -82,7 +82,7 @@ fun ReportsHub() {
                 ListRow(r.first, subtitle = lines[r.second] ?: "…", icon = style.first, tone = style.second, chevron = true, minHeight = 66.dp, onClick = { nav.push(r.third) })
             }
         }
-        Note("Every report opens with this date range. Each one has a chart and a table, and you can tap a row to see the records behind it.")
+        Note(stringResource(R.string.ui_every_report_opens_with_this_date))
     }
 }
 
@@ -143,18 +143,18 @@ fun MoneyReport(arg: String) {
             ChartCard("Expenses by category") {
                 val cats = expenseGroups(current, previous, MoneyGroup.Category, range)
                 SegmentedControl(listOf("Pie", "Bars"), catStyle, { catStyle = it }, compact = true)
-                if (cats.isEmpty()) Note("No confirmed expenses in this range.")
+                if (cats.isEmpty()) Note(stringResource(R.string.ui_no_confirmed_expenses_in_this_range))
                 else if (catStyle == "Pie") PieChart(cats.map { it.key to it.amount }, Fmt::compact, centerLabel = Fmt.compact(cats.sumOf { it.amount }),
                     onClick = { nav.push(Screen.ReportCategory, it) }, description = "Expenses by category")
                 else HorizontalBars(cats.take(8).map { it.key to it.amount }, Fmt::compact, onClick = { nav.push(Screen.ReportCategory, it) })
             }
             ChartCard("Spending by account") {
                 val byAccount = expenseGroups(current, previous, MoneyGroup.Account, range)
-                if (byAccount.isEmpty()) Note("No confirmed expenses in this range.")
+                if (byAccount.isEmpty()) Note(stringResource(R.string.ui_no_confirmed_expenses_in_this_range_2))
                 else PieChart(byAccount.map { it.key to it.amount }, Fmt::compact, centerLabel = "${byAccount.size} acct",
                     onClick = { label -> accounts.firstOrNull { it.label == label }?.let { nav.push(Screen.ReportCategory, "account:${it.id}") } }, description = "Spending by account")
             }
-            Note("Only confirmed payments count. Own transfers are left out; tap a category to see its payments.")
+            Note(stringResource(R.string.ui_only_confirmed_payments_count_own))
         },
         table = {
             DataTable(listOf(TableColumn(group.label), TableColumn("Txns", true, 64.dp), TableColumn("Amount", true, 104.dp), TableColumn("Share", true, 70.dp), TableColumn("vs prev", true, 80.dp)),
@@ -167,7 +167,7 @@ fun MoneyReport(arg: String) {
                     }) },
                 totals = spec.totals, sort = sort, onSort = { sort = it })
             TableFooter("Amounts in TZS · fees not included", "Swipe →")
-            Note("Tap a column to sort. Group by category, account, week or day.")
+            Note(stringResource(R.string.ui_tap_a_column_to_sort_group_by_category))
         }, calendar = { MoneyCalendar(all.filter { filter.accepts(it) }) })
 }
 
@@ -179,8 +179,8 @@ private fun MoneyFilterSheet(initial: MoneyFilter, accounts: List<FinanceAccount
     var min by remember { mutableStateOf(initial.min?.toString().orEmpty()) }
     var max by remember { mutableStateOf(initial.max?.toString().orEmpty()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Filter Money", Modifier.weight(1f), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        QuietButton("Reset", { f = MoneyFilter(); min = ""; max = "" })
+        Text(stringResource(R.string.ui_filter_money), Modifier.weight(1f), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        QuietButton(stringResource(R.string.ui_reset), { f = MoneyFilter(); min = ""; max = "" })
     }
     FilterGroup(stringResource(R.string.ui_type), listOf("Expense", "Income", "Transfer", "Fee", "Refund"), f.types) { f = f.copy(types = it) }
     GroupLabel(stringResource(R.string.ui_accounts))
@@ -188,13 +188,13 @@ private fun MoneyFilterSheet(initial: MoneyFilter, accounts: List<FinanceAccount
         accounts.forEach { a -> CheckRow(a.label, a.id in f.accounts, onChange = { on -> f = f.copy(accounts = if (on) f.accounts + a.id else f.accounts - a.id) }) }
     }
     FilterGroup(stringResource(R.string.ui_category), Categories + "Fees", f.categories) { f = f.copy(categories = it) }
-    GroupLabel("Amount · TZS")
+    GroupLabel(stringResource(R.string.ui_amount_tzs_2))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        HfTextField(min, { min = it.filter(Char::isDigit) }, "Min", Modifier.weight(1f), number = true)
-        HfTextField(max, { max = it.filter(Char::isDigit) }, "Max", Modifier.weight(1f), number = true)
+        HfTextField(min, { min = it.filter(Char::isDigit) }, stringResource(R.string.ui_min), Modifier.weight(1f), number = true)
+        HfTextField(max, { max = it.filter(Char::isDigit) }, stringResource(R.string.ui_max), Modifier.weight(1f), number = true)
     }
-    PrimaryButton("Apply filters", { onApply(f.copy(min = min.toLongOrNull(), max = max.toLongOrNull())) }, Modifier.fillMaxWidth(), height = 52.dp)
-    Note("$count transactions in the current view.")
+    PrimaryButton(stringResource(R.string.ui_apply_filters), { onApply(f.copy(min = min.toLongOrNull(), max = max.toLongOrNull())) }, Modifier.fillMaxWidth(), height = 52.dp)
+    Note(stringResource(R.string.ui_transactions_in_the_current_view, count))
 }
 
 /** Payments behind a drill-down: a category ("Food"), a day ("day:2026-11-14"), a month ("month:2026-11") or an account ("account:<id>"). */
@@ -292,7 +292,7 @@ fun AccountsReport() {
                 Note(MoneyInsights.feeText(r, "", UiLanguage.code == "sw").substringAfter(": "))
             }
             ChartCard("Balance per account") {
-                Note("Each line has its own scale, so small accounts stay readable.")
+                Note(stringResource(R.string.ui_each_line_has_its_own_scale_so_small))
                 figures.forEach { f ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.clickableRow { nav.push(Screen.ReportStatement, f.account.id) }) {
                         Column(Modifier.width(110.dp)) {
@@ -307,7 +307,7 @@ fun AccountsReport() {
                 }
             }
             ChartCard("Who you pay most") {
-                if (payees.isEmpty()) Note("No confirmed payments in this range.")
+                if (payees.isEmpty()) Note(stringResource(R.string.ui_no_confirmed_payments_in_this_range))
                 payees.forEach { (name, list, amount) ->
                     val till = Regex("Lipa namba ([0-9]{3,12})").find(name)?.groupValues?.get(1)
                     val provider = list.mapNotNull { receiptSources[it.entry.id] }.distinct().singleOrNull()
@@ -317,7 +317,7 @@ fun AccountsReport() {
                             Text(if (till != null && known) aliases.first { it.number == till && it.provider == provider }.name else name.take(40), style = Hf.type.rowTitle.copy(fontSize = 14.sp), color = Hf.colors.onSurface, maxLines = 1)
                             Text("${list.first().entry.category} · ${list.size}", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                         }
-                        if (till != null && !known && provider != null) HfChip("Name it", { naming = provider to till })
+                        if (till != null && !known && provider != null) HfChip(stringResource(R.string.ui_name_it), { naming = provider to till })
                         Text(Fmt.amount(amount), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface)
                     }
                 }
@@ -328,7 +328,7 @@ fun AccountsReport() {
                     listOf(f.account.label, f.opening, f.inflow, f.outflow, f.fees, f.closing), onClick = { nav.push(Screen.ReportStatement, f.account.id) }) },
                 totals = spec.totals, sort = sort, onSort = { sort = it })
             TableFooter("In and out include ${Fmt.amount(transfers)} of transfers", "Swipe →")
-            Note("Check for every row: opening + in − out − fees = closing. Tap an account for its statement with a running balance.")
+            Note(stringResource(R.string.ui_check_for_every_row_opening_in_out))
         })
     naming?.let { (provider, till) -> MerchantSheet(provider, till, null) { msg -> naming = null; message = msg } }
 }
@@ -355,6 +355,6 @@ fun StatementReport(accountId: String) {
             rows.map { (e, bal) -> TableRow(e.id, listOf(Fmt.day(e.occurredAt), e.description, Fmt.signed(e.amount), Fmt.amount(bal)),
                 listOf(e.occurredAt, e.description, e.amount, bal), onClick = { nav.push(Screen.Transaction, e.id) }) },
             totals = spec.totals, firstWidth = 84.dp)
-        Note("Running balance from confirmed entries only, oldest first.")
+        Note(stringResource(R.string.ui_running_balance_from_confirmed_entries))
     })
 }
