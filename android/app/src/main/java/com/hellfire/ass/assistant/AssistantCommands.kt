@@ -76,6 +76,7 @@ object AssistantCommands {
     private val done = Regex("(?is)^(?:mark\\s+(?:task\\s+)?(.+?)(?:\\s+as)?\\s+(?:done|complete|completed)|(?:complete|finish|maliza)\\s+(?:task\\s+)?(.+))$")
     private val snooze = Regex("(?is)^(?:snooze|ahirisha)\\s+(?:task\\s+)?(.+)$")
     private val reschedule = Regex("(?is)^(?:reschedule|move|hamisha)\\s+(?:task\\s+)?(.+?)\\s+(?:to|hadi)\\s+(.+)$")
+    private val explicitTime = Regex("\\d|\\bsaa\\b|noon|midnight|morning|afternoon|evening|night|asubuhi|mchana|jioni|usiku|alasiri|adhuhuri")
     private const val WHEN_HINT = "Say when: today, tomorrow, a weekday, the 1st or yyyy-MM-dd, optionally with a time (17:00, 5pm, saa tisa alasiri), or in 20 minutes."
 
     /** Returns null when the text is a question rather than a command. Throws IllegalArgumentException with an owner-facing message for malformed commands. */
@@ -89,6 +90,9 @@ object AssistantCommands {
             // A place reminder needs no time; it stays armed for 30 days unless the owner gives an end time.
             val due = TaskExtractor.extract(rest, now.toEpochMilli(), outgoing = true, requireCommitment = false)?.dueAt
                 ?: if (place) now.toEpochMilli() + 30L * 86_400_000L else throw IllegalArgumentException(WHEN_HINT)
+            // "remind me today" has only the default 09:00: when that is gone, ask for a time instead of failing.
+            if (due < now.toEpochMilli() - 60_000 && TaskTime.display(due).endsWith(" 09:00") && !explicitTime.containsMatchIn(rest.lowercase()))
+                throw IllegalArgumentException("What time today? Say it again with a time, for example: remind me to ${stripWhen(rest).ifEmpty { "call Asha" }} today at 17:00.")
             require(due >= now.toEpochMilli() - 60_000) { "That time has already passed (${TaskTime.display(due)} EAT)." }
             val title = stripWhen(rest).also { require(it.isNotEmpty() && it.length <= 300) { "Say what to be reminded about (up to 300 characters)." } }
             return OwnerCommand.Remind(input, title, due, conditional.condition)

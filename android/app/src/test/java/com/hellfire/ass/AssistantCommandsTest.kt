@@ -48,6 +48,12 @@ class AssistantCommandsTest {
         fails("remind me to call Asha today 06:00") // already passed
         fails("remind me tomorrow")                 // no title
     }
+    @Test fun `remind today without a time after 09_00 asks for a time`() {
+        val e = runCatching { parse("remind me to call Asha today") }.exceptionOrNull()
+        assertTrue(e is IllegalArgumentException); assertTrue(e!!.message!!.startsWith("What time today?"))
+        assertTrue(runCatching { parse("remind me to call Asha today at 9am") }.exceptionOrNull()!!.message!!.contains("already passed"))
+        assertTrue(AssistantCommands.parse("remind me to call Asha today", Instant.parse("2026-11-13T04:00:00Z")) is OwnerCommand.Remind) // 07:00 EAT: 09:00 still ahead
+    }
     @Test fun `memory notes split optional subject`() {
         val m = parse("remember Asha: prefers calls after 17:00") as OwnerCommand.Remember
         assertEquals("Asha", m.subject); assertEquals("prefers calls after 17:00", m.text)
