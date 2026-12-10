@@ -35,9 +35,9 @@ object DeviceProbe {
     /** Every backend the LiteRT-LM Backend class can construct. NPU additionally needs [BackendChoice.blocker] to be null. */
     fun litertBackends(): List<String> = listOf("CPU", "GPU", "NPU")
 
-    fun backend(name: String): Backend = when (name) {
+    fun backend(context: Context, name: String): Backend = when (name) {
         "GPU" -> Backend.GPU()
-        "NPU" -> Backend.NPU()
+        "NPU" -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
         else -> Backend.CPU()
     }
 
@@ -53,6 +53,7 @@ object DeviceProbe {
             "SoC model" to (BackendChoice.deviceSoc() ?: "not reported"),
             "Language backend choice" to BackendChoice.choice(context),
             "NPU" to (BackendChoice.blocker(context)?.english ?: "usable by this build"),
+            "NPU bundle" to (BackendChoice.installedBundleSoc(context)?.let { "$it (${BackendChoice.bundleFit(context) ?: "does not fit this phone"})" } ?: "none installed"),
             "GPU / NPU speed" to if (BenchmarkStore.load(context).second.isEmpty()) "NOT MEASURED until the owner runs the language backend benchmark" else "Measured by the owner: see the benchmark section",
             "whisper.cpp / ONNX / MediaPipe" to "CPU session reuse only; no accelerator switch",
         )

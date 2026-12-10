@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.R
 import com.hellfire.ass.performance.BackendChoice
+import com.hellfire.ass.performance.NpuBundles
 import kotlinx.coroutines.*
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.media.LocalOcr
@@ -52,6 +53,8 @@ fun LocalAiScreen(app: HellFireApp) {
     }
     Text(stringResource(R.string.ai_backend_help))
     if (npuBlocker != null) Text(stringResource(R.string.ai_backend_npu_unavailable, stringResource(blockerText(npuBlocker))))
+    if (npuBlocker == null && BackendChoice.bundleFit(context) == NpuBundles.Fit.COMPATIBILITY_ATTEMPT)
+        Text(stringResource(R.string.ai_backend_npu_attempt, BackendChoice.installedBundleSoc(context).orEmpty(), BackendChoice.deviceSoc().orEmpty()))
     BackendChoice.lastFallback(context).takeIf { it.isNotEmpty() }?.let { Text(stringResource(R.string.ai_backend_last_fallback, it)) }
     OutlinedTextField(prompt, { prompt = it }, label = { Text("Local question or extraction prompt") }, modifier = Modifier.fillMaxWidth())
     Button(enabled = !busy && prompt.isNotBlank(), onClick = {
@@ -110,6 +113,7 @@ private fun backendName(choice: String) = when (choice) {
 
 private fun blockerText(blocker: BackendChoice.NpuBlocker) = when (blocker) {
     BackendChoice.NpuBlocker.NO_DISPATCH_LIBRARY -> R.string.ai_backend_npu_no_library
+    BackendChoice.NpuBlocker.NO_QNN_RUNTIME -> R.string.ai_backend_npu_no_qnn
     BackendChoice.NpuBlocker.NOT_NPU_BUNDLE -> R.string.ai_backend_npu_no_bundle
     BackendChoice.NpuBlocker.SOC_MISMATCH -> R.string.ai_backend_npu_soc_mismatch
 }
