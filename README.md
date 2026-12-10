@@ -110,15 +110,19 @@ Implemented and unit-tested on the host only; nothing below ran on the phone or 
 - **NPU on previous Snapdragon flagship bundles:** the app now ships Qualcomm's LiteRT NPU
   runtime (`litert-npu-runtime-qualcomm` 2.3.2, Apache-2.0) and QNN HTP libraries
   (`qnn-runtime` 2.53.0, Qualcomm AI Stack License, which allows distribution inside an app)
-  for Hexagon v79, v81 and v85. No NPU model is downloaded by the app: the Gemma 3 bundles for
+  for Hexagon v81 and v85, i.e. Snapdragon 8 Elite Gen 5 (SM8850) and newer, the owner's target;
+  SM8750 and older chips are told their HTP libraries are not included. No NPU model is downloaded by the app: the Gemma 3 bundles for
   SM8550/SM8650/SM8750/SM8850 on Hugging Face are gated, so accept the Gemma terms there,
-  download the `.litertlm` file named for your chip (or the newest one older than your chip) and
-  import it with **Use my own .litertlm model**. An exact chip match is used as is; on a newer
+  download the `.litertlm` file named for your chip (`…_sm8850.litertlm` for the 8 Elite Gen 5; on
+  the Gen 6 use the same SM8850 file) and import it with **Use my own .litertlm model**. An exact chip match is used as is; on a newer
   Snapdragon the newest earlier bundle is tried as a "compatibility attempt". Whether an older
   bundle runs on a newer NPU is not established; a failed or interrupted NPU load is recorded and
   Auto falls back to GPU, then CPU. LiteRT-LM stays at 0.12.0 (0.19+ needs a Kotlin upgrade).
   Native libraries are now extracted on install, so the installed app is larger (about 76 MB of
   Qualcomm libraries) while the APK is smaller.
+- **Open-source licences:** Settings › Open-source licences lists every library the app ships with its
+  licence and, where required, the full text and notices (including Qualcomm's AI Stack License and
+  NOTICE, and SQLCipher's licence). A unit test fails if a shipped dependency has no entry.
 - **Money:** fees count as spending everywhere (owner decision F7; Reports also show "Of which
   fees"). New SMS formats: "transferred", "payment of … successful", "TZS 5.000,00", "1.5M". A GePG
   bill notice proposes a bill. Money › Groups › **New group** creates the group person, its monthly
@@ -947,10 +951,11 @@ the server and forward ports 80 and 443.
    **Capture WhatsApp Web**, **Capture Telegram** (with your Telegram API id and hash). Choose the
    website password (12+ characters, typed twice; leave it empty on a re-run to keep the current one).
 2. On the first connection the phone shows the server's SHA-256 host-key fingerprint; confirm it
-   only if it matches the server (for example `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub`). It
-   is pinned; a different key later is refused. The server must offer an ECDSA or RSA host key.
-3. The first login uses the server password; the phone then installs its own SSH key (ECDSA P-256,
-   kept in the phone's encrypted store) and uses that afterwards. The server password and the sudo
+   only if it matches the server (check with `ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub` on the
+   server). It is pinned; a different key later is refused. Ed25519, ECDSA and RSA (SHA-2) host keys
+   are accepted.
+3. The first login uses the server password; the phone then installs its own SSH key (Ed25519, kept
+   in the phone's encrypted store; an ECDSA P-256 key made by an earlier version keeps working) and uses that afterwards. The server password and the sudo
    password are asked for each run, held only in memory and sent only to the server. The website
    password is hashed on the phone and never leaves it.
 4. The server clones `https://github.com/kanamania/hellfire-ass.git` (editable) into
