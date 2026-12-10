@@ -55,6 +55,7 @@ import com.hellfire.ass.ui.settings.RecoveryPage
 import com.hellfire.ass.ui.settings.SettingsHub
 import com.hellfire.ass.ui.settings.SetupScreen
 import com.hellfire.ass.ui.settings.SkillsPage
+import com.hellfire.ass.ui.settings.LicencesPage
 import com.hellfire.ass.ui.settings.ServerSetupPage
 import com.hellfire.ass.ui.settings.WebAccessPage
 import com.hellfire.ass.ui.settings.WidgetsPage
@@ -103,6 +104,7 @@ fun RouteContent(route: Route) {
         Screen.Performance -> PerfScreen()
         Screen.WebAccess -> WebAccessPage()
         Screen.ServerSetup -> ServerSetupPage()
+        Screen.Licences -> LicencesPage()
         Screen.AskAccuracy -> AskAccuracyPage()
         Screen.Reminders -> RemindersPage()
         Screen.Email -> EmailPage()

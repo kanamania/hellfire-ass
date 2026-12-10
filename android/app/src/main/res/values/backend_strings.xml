@@ -10,6 +10,7 @@
     <string name="ai_backend_npu_no_qnn">the Qualcomm QNN HTP libraries are missing from this install.</string>
     <string name="ai_backend_npu_attempt">NPU is a compatibility attempt: the installed bundle was compiled for %1$s and this phone reports %2$s. It may fail to load, in which case Auto falls back to GPU or CPU. Not measured.</string>
     <string name="ai_backend_npu_no_bundle">the installed model is not an NPU-compiled bundle (its file name names no Snapdragon chip).</string>
+    <string name="ai_backend_npu_no_htp">the HTP libraries for this chip are not included in this app (only Snapdragon 8 Elite Gen 5 and newer).</string>
     <string name="ai_backend_npu_soc_mismatch">the installed NPU bundle targets a different chip than this phone reports.</string>
     <string name="ai_backend_last_fallback">Last fallback: %1$s</string>
     <string name="perf_backend_title">Language backend benchmark</string>

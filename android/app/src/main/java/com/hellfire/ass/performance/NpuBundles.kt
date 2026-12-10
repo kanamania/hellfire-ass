@@ -26,6 +26,12 @@ object NpuBundles {
         return if (newer) Choice(flagships.last(), Fit.COMPATIBILITY_ATTEMPT) else null
     }
 
+    /** False for a Snapdragon SM chip older than the first one whose Hexagon HTP libraries the app ships (SM8850, v81); anything else defers to [choose]. */
+    fun htpLibrariesShipped(deviceSoc: String?): Boolean {
+        val device = deviceSoc?.trim()?.uppercase()?.takeIf { soc.matches(it) } ?: return true
+        return device.drop(2).toInt() >= flagships.last().drop(2).toInt()
+    }
+
     /** How [bundleSoc] relates to this phone, or null when it must not be tried. */
     fun fit(bundleSoc: String, deviceSoc: String?): Fit? =
         choose(deviceSoc)?.takeIf { it.bundleSoc.equals(bundleSoc.trim(), ignoreCase = true) }?.fit

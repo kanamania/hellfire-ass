@@ -56,18 +56,24 @@ class BackendChoiceTest {
     }
 
     @Test fun `NPU is blocked without dispatch library, QNN runtime, bundle or matching SoC`() {
-        assertEquals(NpuBlocker.NO_DISPATCH_LIBRARY, BackendChoice.npuBlocker(false, true, "SM8550", "SM8550"))
-        assertEquals(NpuBlocker.NO_QNN_RUNTIME, BackendChoice.npuBlocker(true, false, "SM8550", "SM8550"))
-        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, true, null, "SM8550"))
-        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", "SM8750"))
-        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", null))
-        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", "Tensor G5"))
-        assertNull(BackendChoice.npuBlocker(true, true, "sm8550", " SM8550 "))
+        assertEquals(NpuBlocker.NO_DISPATCH_LIBRARY, BackendChoice.npuBlocker(false, true, "SM8850", "SM8850"))
+        assertEquals(NpuBlocker.NO_QNN_RUNTIME, BackendChoice.npuBlocker(true, false, "SM8850", "SM8850"))
+        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, true, null, "SM8850"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8750", "SM8850"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8850", null))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8850", "Tensor G5"))
+        assertNull(BackendChoice.npuBlocker(true, true, "sm8850", " SM8850 "))
+    }
+
+    @Test fun `chips whose HTP libraries are no longer shipped are blocked with their own reason`() {
+        for (soc in listOf("SM8750", "SM8650", "SM8550", "SM8450")) assertEquals(soc, NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, soc, soc))
+        assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, null, "SM8750"))
     }
 
     @Test fun `a newer Snapdragon phone may attempt the newest previous flagship bundle only`() {
         assertNull(BackendChoice.npuBlocker(true, true, "SM8850", "SM8975"))
         assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8750", "SM8975"))
+        assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, "SM8850", "SM8750"))
     }
 
     @Test fun `an NPU load that ended the process counts as an NPU failure for that file only`() {

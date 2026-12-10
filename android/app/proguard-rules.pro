@@ -12,3 +12,5 @@
 -dontwarn org.ietf.jgss.**
 -dontwarn org.newsclub.net.unix.**
 -dontwarn org.slf4j.**
+# Bouncy Castle is reached only from jsch's com.jcraft.jsch.bc classes (kept above); no JCA provider is registered.
+-dontwarn org.bouncycastle.**

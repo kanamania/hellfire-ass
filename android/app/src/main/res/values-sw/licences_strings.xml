@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lic_title">Leseni za chanzo huria</string>
+    <string name="lic_subtitle">Maktaba zilizotumika kujenga programu hii</string>
+    <string name="lic_intro">HellFire Ass imejengwa kwa programu za watu wengine zilizo hapa chini. Maandishi ya leseni yako kwa Kiingereza, kama yalivyochapishwa na waandishi wake.</string>
+    <string name="lic_show">Onyesha maandishi ya leseni</string>
+    <string name="lic_hide">Ficha maandishi ya leseni</string>
+    <string name="lic_note_qualcomm">Inasambazwa ndani ya programu hii chini ya Qualcomm AI Stack License. Faili ya notisi inataja notisi nyingine za watu wengine ambazo Qualcomm inazitaka.</string>
+    <string name="lic_note_gemma">Miundo ya Gemma unayopakua au kuingiza si sehemu ya programu hii. Matumizi yake yanafuata Gemma Terms of Use na Prohibited Use Policy, unazokubali kwenye ukurasa wa muundo.</string>
+    <string name="lic_footer">Maktaba ndogo zinazotegemewa na hizi (kwa mfano maktaba sanifu ya Kotlin na Google Play services base) zina familia zilezile za leseni.</string>
+</resources>

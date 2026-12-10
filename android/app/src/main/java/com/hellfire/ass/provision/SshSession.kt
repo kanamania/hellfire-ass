@@ -35,13 +35,27 @@ object HostKeys {
     }
 }
 
-/** The app's own SSH key pair. ECDSA P-256: jsch's Ed25519 needs JDK 15+ classes that Android 10-12 do not have. */
+/**
+ * jsch's default Ed25519 classes need the JDK 15+ EdDSA API, which Android 10-12 lack. jsch ships alternatives in `com.jcraft.jsch.bc`
+ * that call Bouncy Castle's lightweight API directly (no JCA provider is registered); selecting them is a config change.
+ */
+internal fun useBouncyCastleEd25519() {
+    JSch.setConfig("keypairgen.eddsa", "com.jcraft.jsch.bc.KeyPairGenEdDSA")
+    JSch.setConfig("ssh-ed25519", "com.jcraft.jsch.bc.SignatureEd25519")
+}
+
+internal const val HOST_KEY_ALGORITHMS = "ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256"
+/** New app keys are Ed25519; an ECDSA P-256 key made by an earlier version is still accepted for login. */
+internal const val PUBKEY_ALGORITHMS = "ssh-ed25519,ecdsa-sha2-nistp256"
+
+/** The app's own SSH key pair (Ed25519 for new keys). */
 object SshKeys {
     class Pair(val privatePem: String, val publicLine: String)
     fun generate(): Pair {
-        val kp = KeyPair.genKeyPair(JSch(), KeyPair.ECDSA, 256)
+        useBouncyCastleEd25519()
+        val kp = KeyPair.genKeyPair(JSch(), KeyPair.ED25519)
         try {
-            val priv = ByteArrayOutputStream().also { kp.writePrivateKey(it) }
+            val priv = ByteArrayOutputStream().also { kp.writeOpenSSHv1PrivateKey(it, null as ByteArray?) }
             val pub = ByteArrayOutputStream().also { kp.writePublicKey(it, "hellfire-ass") }
             return Pair(String(priv.toByteArray(), Charsets.UTF_8), String(pub.toByteArray(), Charsets.UTF_8).trim())
         } finally { kp.dispose() }
@@ -83,13 +97,14 @@ class SshSession(
     }
 
     private fun open(auth: (JSch, Session) -> Unit) {
+        useBouncyCastleEd25519()
         val jsch = JSch()
         val s = jsch.getSession(user, host, port)
         jsch.setHostKeyRepository(repository)
         s.setConfig("StrictHostKeyChecking", "yes")
         // Algorithms every Android 10+ device can verify.
-        s.setConfig("server_host_key", "ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256")
-        s.setConfig("PubkeyAcceptedAlgorithms", "ecdsa-sha2-nistp256")
+        s.setConfig("server_host_key", HOST_KEY_ALGORITHMS)
+        s.setConfig("PubkeyAcceptedAlgorithms", PUBKEY_ALGORITHMS)
         auth(jsch, s)
         try { s.connect(connectTimeoutMs) } catch (e: JSchException) {
             s.disconnect(); hostKeyFailure?.let { throw it }; throw e

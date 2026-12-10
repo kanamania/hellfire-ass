@@ -89,7 +89,7 @@
 
 %1$s
 
-Continue only if it matches your server (on the server: ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub). It is remembered, and a different one later is refused.</string>
+Continue only if it matches your server (on the server: ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub). It is remembered, and a different one later is refused.</string>
     <string name="ui_server_trust_yes">Trust and continue</string>
     <string name="ui_server_step_connect">Connect</string>
     <string name="ui_server_step_key">Install this app\'s SSH key</string>

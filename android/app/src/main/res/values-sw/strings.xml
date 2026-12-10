@@ -91,7 +91,7 @@
 
 %1$s
 
-Endelea tu ikiwa inalingana na seva yako (kwenye seva: ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub). Itakumbukwa, na tofauti baadaye itakataliwa.</string>
+Endelea tu ikiwa inalingana na seva yako (kwenye seva: ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub). Itakumbukwa, na tofauti baadaye itakataliwa.</string>
     <string name="ui_server_trust_yes">Amini na uendelee</string>
     <string name="ui_server_step_connect">Unganisha</string>
     <string name="ui_server_step_key">Sakinisha ufunguo wa SSH wa programu hii</string>
