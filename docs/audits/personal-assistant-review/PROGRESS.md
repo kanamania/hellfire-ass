@@ -104,3 +104,18 @@ account or on the owner's domain.
 S6 token rotation, NPU via a LiteRT-LM bump + QNN licence + SoC bundle), the owner's domain and router forward for
 `tools/server-setup.sh`, installing the updated nginx config after trusting the certificate, and every device check
 listed in DEVICE_FEASIBILITY.md.
+
+## Follow-up run (started 2026-12-10)
+
+Owner, 2026-12-10: "Proceed with what you recommend; server provisioning must be done on the phone, no PC."
+Recommendations adopted: F7 fees count as spending everywhere (Brief and Reports agree, fee breakdown kept);
+S6 relay token rotation started from the phone; NPU stays parked until a bundle for the phone's SoC exists.
+Same rules as the review fixes run (worktrees, ≤2 concurrent Gradle builds, Co-Authored-By trailer, no new
+dependency without the owner's approval). Schema changes: only one group at a time, next number 27.
+
+| Group | Branch | Items | Status |
+|---|---|---|---|
+| R2 assistant polish | `fix/assistant-polish` | MicrophoneService startForeground on early-return paths; "balance" routing no longer hijacks other questions; AiRouter does not hold its lock across slow cloud calls; "remind me today" after 09:00 asks for a time; alarms re-armed when notifications are re-enabled; untouched reply drafts expire after 3 days (edited ones kept) | OPEN |
+| R3 money polish | `fix/money-polish` | F7 fees as spending everywhere; "transferred", "payment of … successful", "TZS 5.000,00", "1.5M" formats; GePG bill notices propose a bill; create-group flow for VICOBA/kibati/mchango; unarchive savings goals | OPEN |
+| R1 UI polish | `fix/ui-polish` | Mini-player seeks on release; repeat/shuffle state shown; "Original is not available" flash; remaining hard-coded Compose `Text` literals to EN+SW resources; model catalog descriptions localized | OPEN |
+| P phone provisioning | `feat/phone-provisioning` | Provision the server from the phone over SSH (no PC): install, certificates, units, secrets generated on the phone and auto-pairing; S6 token rotation from the phone. Waiting on owner answers (code source, SSH library) | OPEN |
