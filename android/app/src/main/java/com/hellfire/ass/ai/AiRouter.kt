@@ -75,13 +75,13 @@ class AiRouter(
 
     private suspend fun generateRequest(task: AiTask, text: String, manual: ModelRef?, kind: InputKind,
         required: Set<Capability>, personal: PersonalEvidencePreview? = null, approval: PersonalEvidenceApproval? = null,
-        currentSources: (suspend () -> List<SourceEvent>)? = null): RoutedGeneration = inference.withLock {
+        currentSources: (suspend () -> List<SourceEvent>)? = null): RoutedGeneration = run {
         if (text.isBlank() || text.toByteArray(Charsets.UTF_8).size > 32_000) throw AiException(AiError.INVALID_REQUEST)
         if (personal != null) requireNotNull(approval).consume(personal, clock.millis())
         val initial = try { store.read() } catch (e: AiException) {
             if (task != AiTask.CHAT || personal != null) throw e
-            val generated = providers.getValue(ProviderId.LOCAL).generate("", GenerationRequest(OfflineProvider.MODEL, text, required = required))
-            return@withLock RoutedGeneration(UUID.randomUUID().toString(), ProviderId.LOCAL, generated,
+            val generated = inference.withLock { providers.getValue(ProviderId.LOCAL).generate("", GenerationRequest(OfflineProvider.MODEL, text, required = required)) }
+            return@run RoutedGeneration(UUID.randomUUID().toString(), ProviderId.LOCAL, generated,
                 listOf(RouteAttempt(OfflineProvider.ref, AiError.STORAGE)))
         }
         // A manual choice becomes preferred; the saved fallback list remains visible and ordered.
@@ -143,7 +143,9 @@ class AiRouter(
                             audit = (latest.audit + AiAudit(requestId, clock.millis(), task, ref.provider, ref.model, "STARTED", estimatedMicroUsd = reservation)).takeLast(100))
                     }
                 }
-                val generated = provider!!.generate(config.apiKey, request)
+                // Only local inference is serialized; budget reservation above and settlement below are atomic store updates,
+                // so a slow cloud call never blocks local requests.
+                val generated = if (local) inference.withLock { provider!!.generate(config.apiKey, request) } else provider!!.generate(config.apiKey, request)
                 val cost = if (local) 0 else generated.usage?.let { price!!.estimate(it.input, it.output) } ?: reservation
                 if (!local) store.update { latest ->
                     val total = latest.usage.getValue(key)
@@ -152,7 +154,7 @@ class AiRouter(
                         charged = total.charged - reservation + cost)))
                 }
                 record(AiAudit(requestId, clock.millis(), task, ref.provider, ref.model, "SUCCESS", generated.usage?.input, generated.usage?.output, cost))
-                return@withLock RoutedGeneration(requestId, ref.provider, generated, failures, cost)
+                return@run RoutedGeneration(requestId, ref.provider, generated, failures, cost)
             } catch (e: CancellationException) {
                 withContext(NonCancellable) { runCatching { record(AiAudit(requestId, clock.millis(), task, ref.provider, ref.model, AiError.CANCELLED.name, estimatedMicroUsd = reservation)) } }
                 throw e

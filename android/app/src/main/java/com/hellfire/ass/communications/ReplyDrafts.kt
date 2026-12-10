@@ -28,7 +28,9 @@ data class ReplyTarget(val channel: String, val accountId: String, val recipient
  */
 object ReplyDrafts {
     private const val AUDIT = "AUTO_REPLY_DRAFT"
+    const val EDITED = "DRAFT_EDITED"
     private const val PER_RUN = 5
+    private const val EXPIRY_MS = 3 * 86_400_000L
     private val greeting = Regex("^(hi|hello|hey|habari|hujambo|mambo|salaam|shikamoo|dear|mpendwa|poa)\\b", RegexOption.IGNORE_CASE)
 
     private fun prefs(context: Context) = context.getSharedPreferences("capture", 0)
@@ -100,10 +102,27 @@ object ReplyDrafts {
                 com.hellfire.ass.assistant.ReplyTriage.Item(item.messageId, item.name, item.channel, safe(item.preview).take(120), message != null && target(app, message) != null)
             }
 
+    /**
+     * Deletes drafts the worker wrote that sat untouched for 3 days. Edited drafts (an [EDITED] audit row), approved or sent drafts and
+     * drafts written before expiry was first run on this install are kept. Returns how many were deleted.
+     */
+    suspend fun expire(context: Context, dao: CommunicationDao, now: Long = System.currentTimeMillis()): Int {
+        val since = prefs(context).getLong("reply_draft_expiry_since", 0).takeIf { it > 0 } ?: now.also { prefs(context).edit().putLong("reply_draft_expiry_since", it).apply() }
+        val edited = dao.audits(EDITED).map { it.draftId }.toSet()
+        var removed = 0
+        for (audit in dao.audits(AUDIT)) {
+            if (audit.occurredAt < since || now - audit.occurredAt < EXPIRY_MS || audit.draftId in edited) continue
+            val draft = dao.draft(audit.draftId) ?: continue
+            if (draft.state == "DRAFT" && draft.error == null) removed += dao.deleteUnsentDraft(draft.id)
+        }
+        return removed
+    }
+
     /** Writes up to [PER_RUN] drafts for replies owed that have none yet. Returns how many. Call off the main thread. */
     suspend fun prepare(app: HellFireApp, now: Long = System.currentTimeMillis()): Int {
         if (!enabled(app)) return 0
         val dao = app.database.communications()
+        runCatching { expire(app, dao, now) }.onFailure { if (it is CancellationException) throw it; Diagnostics.warn(it) }
         val owed = Waiting.compute(loadInteractions(app, now - Waiting.WINDOW), loadAliases(app), now, WaitingPrefs.dismissed(app), loadIdentities(app)).iOwe
         val drafted = dao.allDrafts().mapNotNull { it.replyToMessageId }.toSet()
         val history = dao.messagesIn(now - 90 * 86_400_000L, now + 1).filter { it.direction == "OUTGOING" }

@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private var permissions by mutableStateOf(PermissionStatus())
     private var message by mutableStateOf<String?>(null)
     private var schedulerRestored = false
+    private var alertsBlocked = false
     private var deepLink by mutableStateOf<Uri?>(null)
     private fun t(id: Int) = UiLanguage.context(this).getString(id)
     private val requestPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -192,7 +193,13 @@ class MainActivity : ComponentActivity() {
         com.hellfire.ass.insights.AppPresence.resumed(this, System.currentTimeMillis())
         val app = application as HellFireApp
         app.refreshSmsCapture()
-        if (!schedulerRestored) {
+        // Re-arm alarms as soon as the owner re-enables notifications or the alarm channel, not at the next maintenance run.
+        val notices = getSystemService(android.app.NotificationManager::class.java)
+        val blockedNow = !notices.areNotificationsEnabled() ||
+            notices.getNotificationChannel(com.hellfire.ass.tasks.TaskAlerts.ALARM)?.importance == android.app.NotificationManager.IMPORTANCE_NONE
+        val reenabled = alertsBlocked && !blockedNow
+        alertsBlocked = blockedNow
+        if (!schedulerRestored || reenabled) {
             schedulerRestored = true
             app.captureScope.launch { runCatching { TaskScheduler.restore(app) }; runCatching { com.hellfire.ass.sharing.ShareSession.cleanup(app) } }
         }

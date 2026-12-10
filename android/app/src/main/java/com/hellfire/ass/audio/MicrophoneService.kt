@@ -49,22 +49,15 @@ class MicrophoneService : Service() {
             if (job == null) stopSelf()
             return START_NOT_STICKY
         }
-        if (intent?.action != ACTION_START || job?.isActive == true) return START_NOT_STICKY
-        val blocked = startBlock(this, intent)
-        if (blocked != null) {
-            MicrophoneStatus.state.value = blocked
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        if (intent?.action != ACTION_START) return START_NOT_STICKY
+        // Started with startForegroundService: always call startForeground first, even when refusing,
+        // so Android never raises ForegroundServiceDidNotStartInTimeException.
         val monitoring = intent.getBooleanExtra("monitoring", false)
+        val running = job?.isActive == true
+        val blocked = if (running) null else startBlock(this, intent)
         try {
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Microphone recording", NotificationManager.IMPORTANCE_LOW))
-            if (manager.getNotificationChannel(CHANNEL).importance == NotificationManager.IMPORTANCE_NONE) {
-                MicrophoneStatus.state.value = "Recording channel blocked. Enable it in notification settings."
-                stopSelf()
-                return START_NOT_STICKY
-            }
             val stop = PendingIntent.getService(this, 1,
                 Intent(this, MicrophoneService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
             val open = PendingIntent.getActivity(this, 2,
@@ -79,8 +72,21 @@ class MicrophoneService : Service() {
             } else {
                 startForeground(41, notification)
             }
+            if (running) return START_NOT_STICKY
+            if (blocked != null) {
+                MicrophoneStatus.state.value = blocked
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            if (manager.getNotificationChannel(CHANNEL).importance == NotificationManager.IMPORTANCE_NONE) {
+                MicrophoneStatus.state.value = "Recording channel blocked. Enable it in notification settings."
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+                return START_NOT_STICKY
+            }
         } catch (caught: Exception) { Diagnostics.warn(caught);
-            MicrophoneStatus.state.value = "Recording unavailable: Android denied the foreground microphone service."
+            MicrophoneStatus.state.value = blocked ?: "Recording unavailable: Android denied the foreground microphone service."
             stopSelf()
             return START_NOT_STICKY
         }

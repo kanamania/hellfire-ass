@@ -55,7 +55,7 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             AskRouting.brief(lower) -> brief(lower.contains("evening") || lower.contains("jioni"))
             com.hellfire.ass.insights.MoneyInsights.route(lower) != null ->
                 Answer(com.hellfire.ass.insights.MoneyInsights.answer(com.hellfire.ass.insights.MoneyInsights.route(lower)!!, com.hellfire.ass.insights.MoneyInsights.load(app), lower, clock.millis()))
-            lower.contains(Regex("\\b(balance|balances|salio)\\b")) -> {
+            AskRouting.balance(lower) -> {
                 val accounts = app.database.finances().allAccounts()
                 Answer(if (accounts.isEmpty()) "No accounts saved." else accounts.map { "${it.label}: ${Money.display(app.database.finances().balance(it.id))}" }.joinToString("\n") + "\nBalances reflect approved ledger entries only; opening balances require evidence and review.")
             }
