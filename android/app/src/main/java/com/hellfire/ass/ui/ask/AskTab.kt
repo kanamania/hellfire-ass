@@ -121,6 +121,11 @@ fun AskTab() {
         val q = text.trim(); if (q.isEmpty() || running != null) return
         voice.cancel(); voiceStatus = ""; voicePartial = ""
         items += ChatItem.Question(q); input = ""
+        if (com.hellfire.ass.insights.MoneyInsights.wantsNewGroup(q.lowercase())) {
+            items += ChatItem.Reply(AssistantEngine.Answer(context.getString(R.string.mi_group_opened)), context.getString(R.string.ui_on_this_phone))
+            nav.tab(MainTab.Money, "group")
+            return
+        }
         val route = AskSession.route
         running = scope.launch {
             AskStats.count(app, AskStats.ASKS)

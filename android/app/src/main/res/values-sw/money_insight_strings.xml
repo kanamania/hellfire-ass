@@ -8,4 +8,12 @@
     <string name="mi_bills_ahead">Bili zijazo (makadirio)</string>
     <string name="mi_cheaper">Njia nafuu, kutoka ada zako</string>
     <string name="mi_groups">Vikundi (VICOBA, kibati, mchango)</string>
+    <string name="mi_group_new">Kikundi kipya</string>
+    <string name="mi_group_name">Jina la kikundi</string>
+    <string name="mi_group_monthly">Mchango wa kila mwezi (TZS)</string>
+    <string name="mi_group_day">Siku ya mwezi (1-28)</string>
+    <string name="mi_group_opening">Ulishachangia (TZS, si lazima)</string>
+    <string name="mi_group_note">Huunda kikundi, ukumbusho wa kila mwezi na, ukiweka kiasi, mchango wako wa awali. Hakuna kinacholipwa.</string>
+    <string name="mi_group_invalid">Angalia jina, kiasi na siku.</string>
+    <string name="mi_group_opened">Ninafungua fomu ya kikundi kipya kwenye Pesa.</string>
 </resources>

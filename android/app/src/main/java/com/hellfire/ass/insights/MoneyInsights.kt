@@ -4,6 +4,11 @@ import android.content.Context
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.FinanceQuestion
 import com.hellfire.ass.assistant.QueryDates
+import androidx.room.withTransaction
+import com.hellfire.ass.contacts.ContactChoice
+import com.hellfire.ass.contacts.ContactLinks
+import com.hellfire.ass.data.EventDatabase
+import com.hellfire.ass.communications.ActionAudit
 import com.hellfire.ass.finance.FinanceAccount
 import com.hellfire.ass.finance.GoalProgress
 import com.hellfire.ass.finance.SavingsGoals
@@ -37,7 +42,7 @@ object MoneyInsights {
 
     // ---------- Ask routing ----------
 
-    enum class Ask { FEES, CHEAPER, UNUSUAL, ENVELOPE, LUKU, GROUPS, GOALS }
+    enum class Ask { FEES, CHEAPER, UNUSUAL, ENVELOPE, LUKU, GROUPS, NEW_GROUP, GOALS }
 
     private val cheaper = Regex("\\b(cheaper|cheapest|cheap way|nafuu|rahisi zaidi|gharama ndogo)\\b")
     private val unusual = Regex("\\b(unusual|suspicious|double[- ]charg\\w*|charged twice|duplicate charges?|(?:isiyo|yasiyo|zisizo) (?:ya|za) kawaida|mara mbili)\\b")
@@ -49,12 +54,17 @@ object MoneyInsights {
     private val feeWords = Regex("\\b(fees?|ada|makato|tozo|charges)\\b")
     private val notFees = Regex("\\bschool fees?\\b|\\bada ya shule\\b")
 
+    private val startVerb = Regex("\\b(anzisha|anzishe|unda|fungua|ongeza|new|create|add|start|open)\\b")
+    /** "anzisha kikundi", "new vicoba group": the owner wants the create-group form, not a list of groups. */
+    fun wantsNewGroup(lower: String) = startVerb.containsMatchIn(lower) && groups.containsMatchIn(lower) && lower.none(Char::isDigit)
+
     /** Which money-insight question this is, or null. Spending questions that merely mention fees keep their normal route. */
     fun route(lower: String): Ask? = when {
         unusual.containsMatchIn(lower) -> Ask.UNUSUAL
         cheaper.containsMatchIn(lower) -> Ask.CHEAPER
         envelope.containsMatchIn(lower) -> Ask.ENVELOPE
         luku.containsMatchIn(lower) && lukuWhen.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.LUKU
+        wantsNewGroup(lower) -> Ask.NEW_GROUP
         groups.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.GROUPS
         goals.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.GOALS
         feeWords.containsMatchIn(lower) && !notFees.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower) -> Ask.FEES
@@ -246,11 +256,38 @@ object MoneyInsights {
     }
 
     fun groupText(list: List<GroupContribution>, sw: Boolean): String = if (list.isEmpty())
-        (if (sw) "Hakuna kikundi bado. Ongeza bili ya kila mwezi yenye jina la kikundi (VICOBA, kibati, mchango) na andika michango kwenye Madeni kama \"Nimemkopesha\"." else "No group yet. Add a monthly bill named for the group (VICOBA, kibati, mchango) and record contributions under Debts as \"I lent\".")
+        (if (sw) "Hakuna kikundi bado. Bonyeza \"Kikundi kipya\" (VICOBA, kibati, mchango), kisha andika michango kwenye Madeni kama \"Nimemkopesha\"." else "No group yet. Tap \"New group\" (VICOBA, kibati, mchango), then record contributions under Debts as \"I lent\".")
     else list.joinToString("\n") { g ->
         val paid = if (g.contributed >= 0) (if (sw) "umechangia ${Money.display(g.contributed)}" else "contributed ${Money.display(g.contributed)}")
             else (if (sw) "unadaiwa ${Money.display(-g.contributed)}" else "you owe ${Money.display(-g.contributed)}")
         "${g.name}: " + listOfNotNull(g.monthly?.let { (if (sw) "kila mwezi " else "monthly ") + Money.display(it) }, g.nextAt?.let { (if (sw) "inayofuata " else "next ") + Fmt.day(it) }, paid).joinToString(" · ")
+    }
+
+    /** A new group: [monthly] contribution due on [dueAt] and an optional [opening] amount already contributed. */
+    data class NewGroup(val name: String, val monthly: Long, val dueAt: Long, val opening: Long? = null)
+
+    /** The bill title always carries a group word, so the group is recognised even before any contribution is recorded. */
+    fun groupTitle(name: String) = name.trim().let { if (groupWords.containsMatchIn(it)) it else "$it (kikundi)" }
+
+    /** Next [day] of the month (1-28) at 09:00 East Africa Time, after [now]. */
+    fun firstDue(day: Int, now: Long): Long {
+        val today = Instant.ofEpochMilli(now).atZone(TaskTime.zone).toLocalDate()
+        var due = today.withDayOfMonth(day.coerceIn(1, 28)).atTime(9, 0).atZone(TaskTime.zone)
+        if (due.toInstant().toEpochMilli() <= now) due = due.plusMonths(1)
+        return due.toInstant().toEpochMilli()
+    }
+
+    /** One confirmation: the person entry, the monthly contribution bill and, if given, the opening contribution as "I lent". */
+    suspend fun createGroup(db: EventDatabase, group: NewGroup, sourceId: String, now: Long = System.currentTimeMillis()) = db.withTransaction {
+        val name = group.name.trim()
+        require(name.isNotEmpty() && name.length <= 200 && group.monthly > 0 && (group.opening ?: 1) > 0)
+        val personKey = ContactLinks(db).save(ContactChoice(name))
+        val id = java.util.UUID.randomUUID().toString()
+        val title = groupTitle(name)
+        db.tasks().insert(AssistantTask(id, sourceId, title, group.dueAt, party = "OWNER", evidence = title, state = "ACTIVE", createdAt = now, updatedAt = now,
+            nextAlertAt = TaskTime.firstAlert(group.dueAt, now), direction = "I_OWE", amount = group.monthly, kind = "BILL", repeatMonthly = true, personKey = personKey))
+        db.communications().audit(ActionAudit(java.util.UUID.randomUUID().toString(), id, "OWNER_GROUP_CREATED", "ACTIVE", now))
+        group.opening?.let { db.debts().insert(DebtEntry(java.util.UUID.randomUUID().toString(), name, Debts.signed("LENT", it), "LENT", "Opening balance", now, null, null, now, personKey)) }
     }
 
     // ---------- Answers, loading ----------
@@ -275,6 +312,7 @@ object MoneyInsights {
         Ask.LUKU -> cycles(data.entries, now).firstOrNull { it.kind == BillKind.LUKU.name }?.let { cycleText(it, sw) }
             ?: (if (sw) "Sina manunuzi ya LUKU ya kutosha kukadiria (yanahitajika angalau 3)." else "Not enough LUKU top-ups yet to estimate (at least 3 are needed).")
         Ask.GROUPS -> groupText(groups(data.tasks, data.debts), sw)
+        Ask.NEW_GROUP -> if (sw) "Fungua Pesa › Vikundi › Kikundi kipya ili kukiunda." else "Open Money › Groups › New group to create it."
         Ask.GOALS -> SavingsGoals.answer(data.goals, lower, now, sw)
     }
 

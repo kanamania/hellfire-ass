@@ -8,4 +8,12 @@
     <string name="mi_bills_ahead">Bills ahead (estimates)</string>
     <string name="mi_cheaper">Cheaper route, from your own fees</string>
     <string name="mi_groups">Groups (VICOBA, kibati, mchango)</string>
+    <string name="mi_group_new">New group</string>
+    <string name="mi_group_name">Group name</string>
+    <string name="mi_group_monthly">Monthly contribution (TZS)</string>
+    <string name="mi_group_day">Day of the month (1-28)</string>
+    <string name="mi_group_opening">Already contributed (TZS, optional)</string>
+    <string name="mi_group_note">Creates the group, its monthly reminder and, if you give an amount, your opening contribution. Nothing is paid.</string>
+    <string name="mi_group_invalid">Check the name, amount and day.</string>
+    <string name="mi_group_opened">Opening the new group form on Money.</string>
 </resources>
