@@ -152,11 +152,42 @@ class ProvisionTest {
         assertTrue(e.message!!.contains(fp) && e.message!!.contains(other))
     }
 
-    @Test fun `generated ssh key is ECDSA P-256 in OpenSSH form`() {
+    @Test fun `generated ssh key is Ed25519 in OpenSSH form and signs and verifies through jsch`() {
         val pair = SshKeys.generate()
-        assertTrue(pair.publicLine.startsWith("ecdsa-sha2-nistp256 AAAA"))
-        assertTrue(pair.privatePem.contains("BEGIN EC PRIVATE KEY"))
+        assertTrue(pair.publicLine.startsWith("ssh-ed25519 AAAA"))
+        assertTrue(pair.privatePem.contains("BEGIN OPENSSH PRIVATE KEY"))
         assertFalse(pair.publicLine.contains("\n"))
+        val kp = com.jcraft.jsch.KeyPair.load(com.jcraft.jsch.JSch(), pair.privatePem.toByteArray(), null)
+        assertEquals(com.jcraft.jsch.KeyPair.ED25519, kp.keyType)
+        com.jcraft.jsch.JSch().addIdentity("hellfire", pair.privatePem.toByteArray(), null, null)
+        val data = "hello".toByteArray()
+        val sig = kp.getSignature(data)
+        val pub = kp.publicKeyBlob.let { it.copyOfRange(it.size - 32, it.size) }
+        fun signedBy(message: ByteArray): Boolean {
+            val v = com.jcraft.jsch.bc.SignatureEd25519()
+            v.init(); v.setPubKey(pub); v.update(message)
+            return v.verify(sig)
+        }
+        assertTrue(signedBy(data))
+        assertFalse(signedBy("other".toByteArray()))
+        kp.dispose()
+    }
+
+    @Test fun `an ECDSA key from an earlier version still loads and signs`() {
+        val ec = com.jcraft.jsch.KeyPair.genKeyPair(com.jcraft.jsch.JSch(), com.jcraft.jsch.KeyPair.ECDSA, 256)
+        val pem = java.io.ByteArrayOutputStream().also { ec.writePrivateKey(it) }.toByteArray()
+        val loaded = com.jcraft.jsch.KeyPair.load(com.jcraft.jsch.JSch(), pem, null)
+        assertEquals(com.jcraft.jsch.KeyPair.ECDSA, loaded.keyType)
+        assertTrue(loaded.getSignature("x".toByteArray()).isNotEmpty())
+        assertTrue(PUBKEY_ALGORITHMS.split(",").contains("ecdsa-sha2-nistp256"))
+    }
+
+    @Test fun `host key algorithms prefer Ed25519 and keep ECDSA and RSA-SHA2`() {
+        val list = HOST_KEY_ALGORITHMS.split(",")
+        assertEquals("ssh-ed25519", list.first())
+        assertTrue(list.containsAll(listOf("ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "rsa-sha2-512", "rsa-sha2-256")))
+        assertFalse(list.contains("ssh-rsa"))
+        assertEquals("ssh-ed25519", PUBKEY_ALGORITHMS.split(",").first())
     }
 
     @Test fun `scrypt matches the RFC and node vectors`() {

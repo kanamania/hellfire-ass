@@ -124,6 +124,7 @@ dependencies {
     implementation(libs.onnxruntime)
     implementation(libs.sqlcipher)
     implementation(libs.jsch)
+    implementation(libs.bouncycastle)
     implementation(libs.android.mail)
     implementation(libs.android.activation)
     implementation(libs.work.runtime)
