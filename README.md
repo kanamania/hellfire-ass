@@ -58,7 +58,7 @@ and no gateway was deployed.
   the 2026-11-16 review findings, **multiple email inboxes and WhatsApp accounts**, and
   **Gemma 4 E2B downloaded on first launch with on-device update checks**, and the
   **daily brief, waiting-on, people, debts, bills, expiry reminders, capture alerts and
-  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.13.0** (code 13), Room schema **26**, backup schema **26** (restores 8 and 10–26).
+  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.14.0** (code 14), Room schema **26**, backup schema **26** (restores 8 and 10–26).
 - **News and media:** scheduled/readable/spoken news, source controls, saved stories and news Ask; device library, media playback, local analysis/search, capture drawer, sanitized sharing, encrypted library sync and backup coverage. See the setup notes below.
 - **Web access:** an optional web copy (NestJS API, Postgres, Next.js site in `web/`)
   synced from the phone. The site can ask the phone for a few reversible changes, which the

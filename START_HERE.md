@@ -1,9 +1,10 @@
 # Start HellFire Ass with Codex
 
-Current software baseline: version 0.13.0 (code 13), Room/backup schema 26 (2026-12-08).
-Latest host checks: Android unit 857 tests, 0 failures, 6 skipped; lint 0 errors. See the
-"2026-12-08 review fixes and features" checkpoint at the top of
+Current software baseline: version 0.14.0 (code 14), Room/backup schema 26 (2026-12-10).
+Latest host checks: Android unit 894 tests, 0 failures, 6 skipped; lint 0 errors. See the
+"2026-12-10 follow-up run" checkpoint at the top of
 [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for what is verified and what is NOT TESTED.
+The server can now be set up from the phone (Settings › Server); see README.
 The owner authorized all phases and keeps physical device testing for last.
 The owner-selected target is now a OnePlus 16, described as Snapdragon 8 Elite Gen 6;
 read actual firmware, ABI and CPU/accelerator capabilities from the connected phone.
