@@ -33,6 +33,20 @@ class AiRouterTest {
     private fun router(store: AiStore, a: AiProvider = provider(first.provider), b: AiProvider = provider(second.provider)) =
         AiRouter(store, listOf(a, b, OfflineProvider()), clock)
 
+    @Test fun `slow cloud call does not block a local request and budget is reserved first`() = runBlocking {
+        val store = MemoryStore(state())
+        val gate = CompletableDeferred<Unit>()
+        val started = CompletableDeferred<Unit>()
+        val ai = router(store, provider(first.provider) { started.complete(Unit); gate.await(); Generation("slow", it.model, TokenUsage(10, 4)) })
+        val slow = async(Dispatchers.Default) { ai.generate(AiTask.CHAT, "Hello") }
+        started.await()
+        assertTrue(store.read().usage.values.single().charged > 18L) // reservation already recorded while in flight
+        val local = withTimeout(5_000) { ai.generate(AiTask.CHAT, "time", ModelRef(ProviderId.LOCAL, OfflineProvider.MODEL)) }
+        assertEquals(ProviderId.LOCAL, local.provider)
+        gate.complete(Unit)
+        assertEquals(18L, slow.await().estimatedMicroUsd)
+        assertEquals(18L, store.read().usage.values.single().charged)
+    }
     @Test fun `unconfigured app stays offline with original local response`() = runBlocking {
         val result = router(MemoryStore(AiState())).generate(AiTask.CHAT, "habari")
         assertEquals(ProviderId.LOCAL, result.provider); assertTrue(result.generation.text.contains("Habari")); assertTrue(calls.isEmpty())
