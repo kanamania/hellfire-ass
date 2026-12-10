@@ -94,24 +94,25 @@ data class MoneyFilter(val types: Set<String> = emptySet(), val accounts: Set<St
     }
 }
 
+/** [expenses] include [fees] (owner decision 2026-12-10); [fees] is the "of which" part. */
 data class MoneyTotals(val income: Long, val expenses: Long, val fees: Long, val transfers: Long, val count: Int) {
-    val net get() = income - expenses - fees
+    val net get() = income - expenses
 }
 
-/** Income, expenses (net of refunds, without fees), fees and own transfers. Only confirmed ledger entries are ever passed in. */
+/** Income, expenses (net of refunds, including fees), the fees among them, and own transfers. Only confirmed ledger entries are ever passed in. */
 fun moneyTotals(items: List<Posted>): MoneyTotals {
     var income = 0L; var expenses = 0L; var fees = 0L; var transfers = 0L
     for (p in items) when (p.kind) {
         "INCOME" -> income = Math.addExact(income, p.entry.amount)
         "EXPENSE", "REFUND" -> expenses = Math.subtractExact(expenses, p.entry.amount)
-        "FEE" -> fees = Math.subtractExact(fees, p.entry.amount)
+        "FEE" -> { fees = Math.subtractExact(fees, p.entry.amount); expenses = Math.subtractExact(expenses, p.entry.amount) }
         "OWN_TRANSFER" -> if (p.entry.amount > 0) transfers = Math.addExact(transfers, p.entry.amount)
     }
     return MoneyTotals(income, expenses, fees, transfers, items.count { it.entry.reversesId == null && it.kind in setOf("EXPENSE", "INCOME", "REFUND") })
 }
 
-/** Expense flow of one entry: positive for spending, negative for refunds and reversals of spending. */
-fun spend(p: Posted): Long = if (p.kind == "EXPENSE" || p.kind == "REFUND") -p.entry.amount else 0
+/** Expense flow of one entry (fees included): positive for spending, negative for refunds and reversals of spending. */
+fun spend(p: Posted): Long = if (p.kind == "EXPENSE" || p.kind == "REFUND" || p.kind == "FEE") -p.entry.amount else 0
 
 enum class MoneyGroup(val label: String) { Category("Category"), Account("Account"), Week("Week"), Day("Day") }
 

@@ -27,10 +27,10 @@ class ReportDataTest {
         )
         val t = moneyTotals(posted(entries, accounts))
         assertEquals(150_000, t.income)
-        assertEquals(15_000, t.expenses) // 20,000 + 7,000 − 5,000 refund − 7,000 reversal
-        assertEquals(300, t.fees)
+        assertEquals(15_300, t.expenses) // 20,000 + 7,000 − 5,000 refund − 7,000 reversal + 300 fee
+        assertEquals(300, t.fees) // of which fees
         assertEquals(50_000, t.transfers)
-        assertEquals(150_000 - 15_000 - 300, t.net)
+        assertEquals(150_000 - 15_300, t.net)
     }
 
     @Test fun `expense groups give shares and change against the previous period`() {

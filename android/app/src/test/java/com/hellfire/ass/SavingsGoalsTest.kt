@@ -77,6 +77,22 @@ class SavingsGoalsTest {
         } finally { db.close() }
     }
 
+    @Test fun `an archived goal is listed and unarchiving brings it back with its tagged payments`() = runBlocking<Unit> {
+        val db = newDb()
+        try {
+            seed(db)
+            val repo = FinanceRepository(db)
+            repo.saveGoal(SavingsGoal("g", "Phone", 100_000, null, "acc", 1))
+            repo.tagGoal("in1", "g")
+            repo.archiveGoal("g", true)
+            assertEquals(listOf("g"), db.goals().archived().map { it.id })
+            repo.archiveGoal("g", false)
+            assertTrue(db.goals().archived().isEmpty())
+            assertEquals(listOf("g"), db.goals().active().map { it.id })
+            assertEquals(30_000L, SavingsGoals.load(db.goals()).single().saved)
+        } finally { db.close() }
+    }
+
     @Test fun `needed per month and week use integer rounding up and handle past or absent dates`() {
         val date = now + 59 * day   // the target day plus the rest of today is 60 days
         val need = SavingsGoals.need(600_000, date, now)!!

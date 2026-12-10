@@ -148,6 +148,151 @@
         "fee": 0,
         "reference": "SYNTHCENTS"
       }
+    },
+    {
+      "id": "fmt-0",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "You have transferred TZS 120,000 to JOHN DOE ref SYNTH1001. Synthetic fixture.",
+      "expected": {
+        "provider": "CRDB",
+        "kind": "EXPENSE",
+        "amount": 120000,
+        "fee": 0,
+        "reference": "SYNTH1001"
+      }
+    },
+    {
+      "id": "fmt-1",
+      "language": "en",
+      "sender": "NMB",
+      "text": "TZS 45,000 transferred from your account to SYNTH SHOP ref SYNTH1002.",
+      "expected": {
+        "provider": "NMB",
+        "kind": "EXPENSE",
+        "amount": 45000,
+        "fee": 0,
+        "reference": "SYNTH1002"
+      }
+    },
+    {
+      "id": "fmt-2",
+      "language": "en",
+      "sender": "NMB",
+      "text": "TZS 45,000 has been transferred to your account ref SYNTH1003.",
+      "expected": {
+        "provider": "NMB",
+        "kind": "INCOME",
+        "amount": 45000,
+        "fee": 0,
+        "reference": "SYNTH1003"
+      }
+    },
+    {
+      "id": "fmt-3",
+      "language": "en",
+      "sender": "SELCOM",
+      "text": "Payment of TZS 15,000 to SYNTH UTILITY successful ref SYNTH1004.",
+      "expected": {
+        "provider": "SELCOM",
+        "kind": "EXPENSE",
+        "amount": 15000,
+        "fee": 0,
+        "reference": "SYNTH1004"
+      }
+    },
+    {
+      "id": "fmt-4",
+      "language": "en",
+      "sender": "SELCOM",
+      "text": "Umelipa TZS 5.000,00 kwa SYNTH SHOP ref SYNTH1005.",
+      "expected": {
+        "provider": "SELCOM",
+        "kind": "EXPENSE",
+        "amount": 5000,
+        "fee": 0,
+        "reference": "SYNTH1005"
+      }
+    },
+    {
+      "id": "fmt-5",
+      "language": "en",
+      "sender": "DTB",
+      "text": "Debited TZS 1.250.000,50 ref SYNTH1006.",
+      "expected": {
+        "provider": "DTB",
+        "kind": "EXPENSE",
+        "amount": 1250001,
+        "fee": 0,
+        "reference": "SYNTH1006"
+      }
+    },
+    {
+      "id": "fmt-6",
+      "language": "en",
+      "sender": "DTB",
+      "text": "Paid TZS 1.5M ref SYNTH1007.",
+      "expected": {
+        "provider": "DTB",
+        "kind": "EXPENSE",
+        "amount": 1500000,
+        "fee": 0,
+        "reference": "SYNTH1007"
+      }
+    },
+    {
+      "id": "fmt-7",
+      "language": "en",
+      "sender": "DTB",
+      "text": "Received 2.3K TZS ref SYNTH1008.",
+      "expected": {
+        "provider": "DTB",
+        "kind": "INCOME",
+        "amount": 2300,
+        "fee": 0,
+        "reference": "SYNTH1008"
+      }
+    },
+    {
+      "id": "fmt-neg-0",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "Payment of TZS 15,000 to SYNTH UTILITY ref SYNTH1009.",
+      "expected": null
+    },
+    {
+      "id": "fmt-8",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "Payment of TZS 15,000 received from SYNTH PERSON successful ref SYNTH1010.",
+      "expected": {
+        "provider": "CRDB",
+        "kind": "INCOME",
+        "amount": 15000,
+        "fee": 0,
+        "reference": "SYNTH1010"
+      }
+    },
+    {
+      "id": "fmt-neg-2",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "Transferred TZS 9,000 for SYNTH order ref SYNTH1011.",
+      "expected": null
+    },
+    {
+      "id": "fmt-neg-3",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "You have transferred to 0712 345 678 on 12.10.2026 ref SYNTH1012.",
+      "expected": null
+    },
+    {
+      "id": "fmt-neg-4",
+      "language": "en",
+      "sender": "CRDB",
+      "text": "Paid to 255712345678 on 2026.12.10 ref SYNTH1013 for 1.5M offers.",
+      "expected": null
     }
   ],
   "queries": [

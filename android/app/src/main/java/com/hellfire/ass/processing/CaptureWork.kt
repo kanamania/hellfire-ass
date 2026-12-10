@@ -51,7 +51,9 @@ class ProcessEventsWorker(context: Context, params: WorkerParameters) : Coroutin
             EventProcessor(app.database.events(), { id, at, sender, text ->
                     app.finances.collect(id, at, sender, text)
                     com.hellfire.ass.finance.AutoPost.consider(app, id, sender)
-                }, { id, time, text, outgoing -> TaskScheduler.collect(app, id, time, text, outgoing) },
+                }, { id, time, text, outgoing ->
+                    if (outgoing || !com.hellfire.ass.finance.GepgBill.collect(app, id, time, text)) TaskScheduler.collect(app, id, time, text, outgoing)
+                },
                 { id, time, caller -> TaskScheduler.missedCall(app, id, time, caller) },
                 { event, label -> com.hellfire.ass.clarification.Clarifications.collect(app, event, label) },
                 { id, at, sender, text -> if (com.hellfire.ass.memory.ReferenceBook.enabled(app)) app.references.collect(id, at, sender, text) }) { app.cipher }.drain()

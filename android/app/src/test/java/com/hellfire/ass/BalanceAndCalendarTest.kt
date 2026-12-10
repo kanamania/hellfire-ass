@@ -80,7 +80,20 @@ class BalanceAndCalendarTest {
         )
         val days = totalsByDay(posted(entries, accounts))
         assertEquals(7_000L, days[d1]!!.spent); assertEquals(0L, days[d1]!!.received)
-        assertEquals("fees and balances are not spending or income", 0L, days[d2]!!.spent)
+        assertEquals("fees are spending; balances are not", 300L, days[d2]!!.spent)
         assertEquals(150_000L, days[d2]!!.received)
+    }
+
+    @Test fun `the Brief summary and the Reports totals agree and count fees as spending`() = runBlocking {
+        db.finances().addAccount(FinanceAccount("m", "M-Pesa", "MPESA"))
+        evidence("e1")
+        listOf(LedgerEntry("a", "m", "a", "EXPENSE", -7_000, "Food", "Lunch", 100, 0, "a"),
+            LedgerEntry("b", "m", "b", "INCOME", 150_000, "Income", "Neema", 200, 0, "b"),
+            LedgerEntry("c", "m", "c", "FEE", -300, "Fees", "Fee", 300, 0, "c"),
+            LedgerEntry("d", "m", "d", "REFUND", 1_000, "Food", "Refund", 400, 0, "d")).forEach { db.finances().post(it); db.finances().evidence(LedgerEvidence(it.id, "e1")) }
+        val brief = repo.summary(0, 10_000)
+        val reports = moneyTotals(posted(db.finances().allEntries(), db.finances().allAccounts()))
+        assertEquals(brief.expenses, reports.expenses); assertEquals(brief.income, reports.income)
+        assertEquals(6_300L, reports.expenses); assertEquals(300L, reports.fees)
     }
 }

@@ -34,7 +34,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-/** Spent (expenses net of refunds, no fees) and received (income) for one calendar cell. Confirmed entries only. */
+/** Spent (expenses net of refunds, fees included) and received (income) for one calendar cell. Confirmed entries only. */
 data class DayTotals(val spent: Long, val received: Long)
 
 fun totalsByDay(items: List<Posted>): Map<LocalDate, DayTotals> = items.groupBy { java.time.Instant.ofEpochMilli(it.entry.occurredAt).atZone(TaskTime.zone).toLocalDate() }

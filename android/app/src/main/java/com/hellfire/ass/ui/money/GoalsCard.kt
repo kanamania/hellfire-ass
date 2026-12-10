@@ -31,7 +31,11 @@ fun GoalsCard() {
     var goals by remember { mutableStateOf<List<GoalProgress>>(emptyList()) }
     var editing by remember { mutableStateOf<SavingsGoal?>(null) }
     var creating by remember { mutableStateOf(false) }
-    LaunchedEffect(refresh) { goals = withContext(Dispatchers.IO) { runCatching { SavingsGoals.load(app.database.goals()) }.getOrDefault(emptyList()) } }
+    var archived by remember { mutableStateOf<List<SavingsGoal>>(emptyList()) }
+    LaunchedEffect(refresh) {
+        goals = withContext(Dispatchers.IO) { runCatching { SavingsGoals.load(app.database.goals()) }.getOrDefault(emptyList()) }
+        archived = withContext(Dispatchers.IO) { runCatching { app.database.goals().archived() }.getOrDefault(emptyList()) }
+    }
     val now = System.currentTimeMillis()
     val sw = UiLanguage.code == "sw"
     SectionCard(stringResource(R.string.goal_title)) {
@@ -42,6 +46,15 @@ fun GoalsCard() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuietButton(stringResource(R.string.ui_edit), { editing = p.goal })
                 QuietButton(stringResource(R.string.goal_archive), { scope.launch { withContext(Dispatchers.IO) { app.finances.archiveGoal(p.goal.id, true) }; refresh++ } })
+            }
+        }
+        if (archived.isNotEmpty()) {
+            Note(stringResource(R.string.goal_archived))
+            archived.forEach { g ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(g.name, style = Hf.type.rowSubtitle, color = Hf.colors.onSurface, modifier = Modifier.weight(1f))
+                    QuietButton(stringResource(R.string.goal_unarchive), { scope.launch { withContext(Dispatchers.IO) { app.finances.archiveGoal(g.id, false) }; refresh++ } })
+                }
             }
         }
         SecondaryButton(stringResource(R.string.goal_add), { creating = true })
