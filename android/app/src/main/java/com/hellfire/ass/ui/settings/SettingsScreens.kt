@@ -214,6 +214,7 @@ fun SettingsHub() {
                 icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.WebAccess) })
             ListRow(stringResource(R.string.ui_server), subtitle = stringResource(R.string.ui_server_subtitle), icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.ServerSetup) })
             ListRow(stringResource(R.string.ui_this_device), subtitle = stringResource(R.string.ui_android_assistant_role_timezone), icon = HfIcons.Phone, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Device) })
+            ListRow(stringResource(R.string.lic_title), subtitle = stringResource(R.string.lic_subtitle), icon = HfIcons.Reports, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Licences) })
         }
         Group("Library and status") {
             ListRow(stringResource(R.string.ui_backup_dashboard), subtitle = stringResource(R.string.ui_storage_per_item_backup_state), icon = HfIcons.Download, tone = Tone.Neutral,

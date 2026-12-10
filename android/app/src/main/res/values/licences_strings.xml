@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lic_title">Open-source licences</string>
+    <string name="lic_subtitle">Libraries this app is built with</string>
+    <string name="lic_intro">HellFire Ass is built with the third-party software below. Licence texts are in English, as published by their authors.</string>
+    <string name="lic_show">Show licence text</string>
+    <string name="lic_hide">Hide licence text</string>
+    <string name="lic_note_qualcomm">Distributed inside this app under the Qualcomm AI Stack License. The notice file lists further third-party notices that Qualcomm requires.</string>
+    <string name="lic_note_gemma">Gemma models you download or import are not part of this app. Using them is subject to the Gemma Terms of Use and Prohibited Use Policy, which you accept on the model page.</string>
+    <string name="lic_footer">Smaller libraries that these ones depend on (for example the Kotlin standard library and Google Play services base) come with the same licence families.</string>
+</resources>
