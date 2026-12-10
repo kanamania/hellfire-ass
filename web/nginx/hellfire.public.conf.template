@@ -1,8 +1,9 @@
-# HellFire web access — public site template. Not installed as-is: tools/server-setup.sh renders @HELLFIRE_DOMAIN@ from its
-# --domain argument (the only place the domain is set) and installs the result as /etc/nginx/sites-available/hellfire.public.conf.
+# HellFire web access — public site template. Not installed as-is: tools/provision-remote.sh renders the domain placeholder from its
+# --domain argument (the only place the domain is set) and installs the result as hellfire.public.conf in /etc/nginx.
 # The "# BEGIN TLS" .. "# END TLS" part is left out until the Let's Encrypt certificate exists (first run only).
-# This file relies on the catch-all default_server blocks in hellfire.local.conf (keep that site enabled); every name
-# defined here is prefixed hf_pub_ so the two files can be loaded together.
+# The "# BEGIN DEFAULT" .. "# END DEFAULT" catch-all makes this file self-sufficient on a fresh server; the script leaves it
+# out when another enabled site (for example hellfire.local.conf) already declares a default_server. Every other name
+# defined here is prefixed hf_pub_ so the files can be loaded together.
 #
 # What the phone uses (one name, no extra DNS records or certificate names), with <domain> = the --domain value:
 #   Web mirror + sync   https://<domain>                    (/api/sync/*, /api/library/*)
@@ -10,6 +11,22 @@
 #   WhatsApp relay      https://<domain>/whatsapp           (127.0.0.1:8080)
 #   Telegram relay      https://<domain>/telegram           (127.0.0.1:8081)
 # Only the exact relay routes below are forwarded; /health, API docs and everything else on the relays return 404 here.
+
+# BEGIN DEFAULT
+# Catch-all: a request for any other Host (or by IP) gets nothing, not the site.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+# END DEFAULT
 
 server {
     listen 80;
@@ -60,7 +77,7 @@ server {
     server_tokens off;
 
     ssl_certificate     /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/privkey.pem;  
+    ssl_certificate_key /etc/letsencrypt/live/@HELLFIRE_DOMAIN@/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_session_tickets off;
     ssl_session_cache shared:hf_pub_ssl:1m;
