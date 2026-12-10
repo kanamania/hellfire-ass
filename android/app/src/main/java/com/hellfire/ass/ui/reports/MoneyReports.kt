@@ -107,7 +107,7 @@ fun MoneyReport(arg: String) {
     val rows = expenseGroups(current, previous, group, range)
     val b = buckets(range)
     val spec = ExportSpec("Money", "${range.label} · " + (if (filter.active) "filtered · " else "") + "confirmed payments only",
-        listOf("Income" to Fmt.amount(t.income), "Expenses" to Fmt.amount(t.expenses), "Fees" to Fmt.amount(t.fees), "Net" to Fmt.signed(t.net)),
+        listOf("Income" to Fmt.amount(t.income), "Expenses" to Fmt.amount(t.expenses), "Of which fees" to Fmt.amount(t.fees), "Net" to Fmt.signed(t.net)),
         listOf(group.label, "Txns", "Amount", "Share", "vs previous"), rows.map { listOf(it.key, it.count.toString(), Fmt.amount(it.amount), "${it.share}%", pct(it.change)) },
         listOf("Total", rows.sumOf { it.count }.toString(), Fmt.amount(rows.sumOf { it.amount }), "100%", pct(percentChange(t.expenses, p.expenses))),
         listOf("Date", "Account", "Type", "Category", "Description", "Amount", "Source IDs"),
@@ -125,7 +125,7 @@ fun MoneyReport(arg: String) {
         chart = {
             KpiGrid(listOf(Triple("Income", Fmt.amount(t.income), "TZS · ${pct(percentChange(t.income, p.income))} vs previous"),
                 Triple("Expenses", Fmt.amount(t.expenses), "TZS · ${pct(percentChange(t.expenses, p.expenses))} vs previous"),
-                Triple("Fees", Fmt.amount(t.fees), if (t.expenses > 0) "${"%.1f".format(t.fees * 100.0 / t.expenses)}% of spending" else "TZS"),
+                Triple("Of which fees", Fmt.amount(t.fees), if (t.expenses > 0) "${"%.1f".format(t.fees * 100.0 / t.expenses)}% of spending" else "TZS"),
                 Triple("Net", Fmt.signed(t.net), "TZS after fees")))
             ChartCard("Income vs expenses", legend = listOf("Income" to Hf.colors.seriesBlue, "Expenses" to Hf.colors.seriesOrange)) {
                 BarChart(b.map { it.label }, listOf(
