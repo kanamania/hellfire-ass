@@ -86,11 +86,11 @@ android {
     sourceSets.getByName("profile").manifest.srcFile("src/benchmark/AndroidManifest.xml")
     lint { abortOnError = true }
     // The Hexagon skel libraries are loaded by the DSP from files, so native libraries must be extracted into nativeLibraryDir.
-    // Only the HTP pieces for Snapdragon 8 Elite and newer are kept; JIT (Prepare), DSP, GPU and older-HTP libraries are not needed for ahead-of-time bundles.
+    // Only the HTP pieces for Snapdragon 8 Elite Gen 5 (v81) and newer are kept; JIT (Prepare), DSP, GPU and older-HTP libraries are not needed for ahead-of-time bundles.
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            excludes += setOf("**/libQnnHtpPrepare.so", "**/libQnnDsp*.so", "**/libQnnGpu.so", "**/libQnnHtpV6*.so", "**/libQnnHtpV7[35]*.so", "**/libLiteRtCompilerPlugin_Qualcomm.so")
+            excludes += setOf("**/libQnnHtpPrepare.so", "**/libQnnDsp*.so", "**/libQnnGpu.so", "**/libQnnHtpV6*.so", "**/libQnnHtpV7[359]*.so", "**/libLiteRtCompilerPlugin_Qualcomm.so")
         }
         resources { excludes += setOf("META-INF/NOTICE.md", "META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.txt") } }
 }

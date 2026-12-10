@@ -114,6 +114,7 @@ private fun backendName(choice: String) = when (choice) {
 private fun blockerText(blocker: BackendChoice.NpuBlocker) = when (blocker) {
     BackendChoice.NpuBlocker.NO_DISPATCH_LIBRARY -> R.string.ai_backend_npu_no_library
     BackendChoice.NpuBlocker.NO_QNN_RUNTIME -> R.string.ai_backend_npu_no_qnn
+    BackendChoice.NpuBlocker.NO_HTP_FOR_CHIP -> R.string.ai_backend_npu_no_htp
     BackendChoice.NpuBlocker.NOT_NPU_BUNDLE -> R.string.ai_backend_npu_no_bundle
     BackendChoice.NpuBlocker.SOC_MISMATCH -> R.string.ai_backend_npu_soc_mismatch
 }
