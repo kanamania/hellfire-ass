@@ -14,10 +14,13 @@ object Money {
      * (owner decision 2026-11-27); the original text stays in the evidence. Owner-typed amounts still use [tzs].
      */
     fun tzsRounded(text: String): Long {
-        val value = text.trim().replace(Regex("(?i)^(TZS|TSH|TShs)[ .]*"), "").trim()
+        var value = text.trim().replace(Regex("(?i)^(TZS|TSH|TShs)[ .]*"), "").trim()
+        // "5.000,00": dot thousands with comma decimals.
+        if (EUROPEAN.matches(value)) value = value.replace(".", "").replace(',', '.')
         require(Regex("(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]{1,2})?").matches(value)) { "Not an amount" }
         return BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact().also { require(it > 0) }
     }
+    private val EUROPEAN = Regex("[0-9]{1,3}(?:\\.[0-9]{3})+,[0-9]{1,2}")
     fun display(amount: Long): String = "TZS " + String.format(Locale.ENGLISH, "%,d", amount)
     fun delta(kind: String, amount: Long): Long {
         require(amount > 0)
@@ -47,8 +50,16 @@ object FinanceParser {
         aliases.firstOrNull { (alias, _) -> Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(alias) + "(?![\\p{L}\\p{N}])").containsMatchIn(text) }?.second
     // "TZS 5,000" or "5,000 TZS" / "5000/=".
     // Thousands groups are exact, so the comma in "TZS 300, tozo" is punctuation, not part of the number.
-    private const val NUMBER = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,2})?(?![0-9])"
-    private val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\.?\\s*($NUMBER)|(?<![\\p{L}\\p{N}])($NUMBER)\\s*(?:TZS|TShs?|Tsh|/=)")
+    private const val NUMBER = "(?:[0-9]{1,3}(?:\\.[0-9]{3})+,[0-9]{1,2}|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,2})?(?![0-9])"
+    // "1.5M" / "2.3K" shorthand counts only next to a currency word.
+    private const val SHORT = "[0-9]+(?:\\.[0-9]{1,2})?[KkMm](?![\\p{L}\\p{N}-])"
+    private val amount = Regex("(?i)\\b(?:TZS|TShs?|Tsh)\\.?\\s*($SHORT|$NUMBER)|(?<![\\p{L}\\p{N}])($SHORT|$NUMBER)\\s*(?:TZS|TShs?|Tsh|/=)")
+    /** Whole shillings of a matched amount: "5,000", "5 000", "5.000,00", "1.5M", "2.3K". */
+    private fun shillings(raw: String): Long {
+        val unit = when (raw.last().uppercaseChar()) { 'K' -> 1_000L; 'M' -> 1_000_000L; else -> 0L }
+        if (unit == 0L) return Money.tzsRounded(raw.replace(' ', ','))
+        return BigDecimal(raw.dropLast(1)).multiply(BigDecimal(unit)).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact().also { require(it > 0) }
+    }
     // Plain "Ref"/"Kumbukumbu" words may be followed by "number"/"namba"; the other keywords also precede ordinary words ("Transaction charges"), so their id needs a digit.
     private val reference = Regex("(?i)\\b(?:(?:ref(?:erence)?|kumbukumbu|muamala)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?!(?:number|namba|nambari|no|na|id)\\b)" +
         "|(?:tid|txn|trans(?:action)?|receipt|risiti|control|ctrl|namba\\s+ya\\s+malipo)(?:\\s+(?:number|namba|nambari|no|na|id))?[ :#.-]+(?=[A-Z0-9-]*[0-9]))([A-Z0-9-]{5,40})\\b")
@@ -95,10 +106,10 @@ object FinanceParser {
         val fees = feeRegex.findAll(text).filter { m -> !m.groupValues[1].equals("ada", ignoreCase = true) || m.range.first > firstAmount }.toList()
         val main = amounts.firstOrNull { hit -> fees.none { hit.range.first in it.range } } ?: return null
         return runCatching {
-            val total = Money.tzsRounded((main.groups[1]?.value ?: main.groups[2]!!.value).replace(' ', ','))
+            val total = shillings(main.groups[1]?.value ?: main.groups[2]!!.value)
             val fee = fees.fold(0L) { sum, m ->
-                val value = m.groupValues[2].replace(' ', ',')
-                Math.addExact(sum, if (BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).signum() == 0) 0 else Money.tzsRounded(value))
+                // A zero fee ("fee TZS 0.00") fails the positive-amount check and adds nothing.
+                Math.addExact(sum, runCatching { shillings(m.groupValues[2]) }.getOrDefault(0L))
             }
             ParsedFinance(provider, reference(text)?.uppercase(Locale.ROOT), kind,
                 total, fee, merchant.find(text)?.groupValues?.get(1), text)
@@ -109,8 +120,12 @@ object FinanceParser {
     private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada)" +
         "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\.?\\s*($NUMBER)")
     private val refund = Regex("(?i)\\b(reversal|reversed|imebatilishwa|refund|returned|umerejeshewa)\\b")
-    private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you|paid\\s+you|imelipwa\\s+na|umewekewa|umetumiwa|deposit(?:ed)?)\\b|\\bCr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))")
-    private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)")
+    private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you|paid\\s+you|imelipwa\\s+na|umewekewa|umetumiwa|deposit(?:ed)?)\\b|\\bCr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))|\\btransferred\\s+(?:\\S+\\s+){0,4}?to\\s+(?:your|ur|you)\\b")
+    private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)" +
+        // "transferred" / "payment of ... successful" only when the text also names the owner as sender or a payee.
+        "|\\byou(?:'ve|\\s+have)?\\s+transferred\\b|\\btransferred\\b(?=.{0,100}?\\bfrom\\s+(?:your|ur)\\s+(?:account|a/c|wallet)\\b)" +
+        "|\\btransferred\\s+(?:\\S+\\s+){0,4}?to\\s+(?!your\\b|ur\\b|you\\b|account\\b|a/c\\b)\\p{L}" +
+        "|\\bpayment\\s+of\\b(?=.{0,160}\\bsuccessful(?:ly)?\\b)(?!.{0,100}?\\b(?:received|credited|umepokea|from\\s+(?!your\\b|ur\\b)\\p{L}))(?=.{0,100}?(?:\\bto\\s+(?!your\\b|ur\\b|you\\b|account\\b|a/c\\b)\\p{L}|\\bfrom\\s+(?:your|ur)\\s+(?:account|a/c|wallet)\\b|\\bby\\s+you\\b))")
 
     /**
      * Direction from the owner's side. The earliest direction verb wins, so "debited TZS 50,000 and credited to JOHN"
