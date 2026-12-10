@@ -85,7 +85,7 @@ fun RecoveryPage() {
             if (connections.isEmpty()) Note(stringResource(R.string.ui_no_connection_results_recorded_optional))
             connections.forEach { state -> ListRow(state.adapter, subtitle = "${state.state} · ${Fmt.full(state.updatedAt)}\n${state.error.orEmpty()}", chevron = true,
                 onClick = { nav.push(if (state.adapter.startsWith("EMAIL") || state.adapter.startsWith("IMAP")) Screen.Email else Screen.WhatsApp) }) }
-            SecondaryButton("Email", { nav.push(Screen.Email) }); SecondaryButton("WhatsApp", { nav.push(Screen.WhatsApp) })
+            SecondaryButton(stringResource(R.string.ui_email), { nav.push(Screen.Email) }); SecondaryButton(stringResource(R.string.ui_whatsapp), { nav.push(Screen.WhatsApp) })
             Note(snapshot.second)
             SecondaryButton(stringResource(R.string.ui_web_access), { nav.push(Screen.WebAccess) })
         }

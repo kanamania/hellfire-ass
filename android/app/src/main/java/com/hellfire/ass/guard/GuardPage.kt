@@ -1,5 +1,11 @@
 package com.hellfire.ass.guard
 
+import com.hellfire.ass.ui.UiLanguage
+
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
@@ -69,7 +75,7 @@ fun GuardPage() {
         scope.launch {
             try { work() }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { message = "Could not complete the guard change. Check configuration, permissions and relay status." }
+            catch (_: Exception) { message = UiLanguage.context(app).getString(R.string.ui_could_not_complete_the_guard_change) }
             finally { busy = false; refresh++ }
         }
     }
@@ -78,7 +84,7 @@ fun GuardPage() {
         auth = AppLock.confirmGuard(activity, onSuccess = { auth = null; run(work) }, onError = { message = it; auth = null })
     }
     PushedPage("TheftGuard", breadcrumb = "Settings") {
-        Note("For your own device. Once armed, guard triggers can capture location and front/back photos and upload them to your relay without another prompt. Android indicators and this guard's notification stay visible.")
+        Note(stringResource(R.string.ui_for_your_own_device_once_armed_guard))
         if (message.isNotEmpty()) Banner(message, Tone.Info, null, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         KvList(listOf("State" to (state?.let { if (it.armed) if (it.active) "Active · ${it.trigger}" else "Armed" else "Disarmed" } ?: "Off"),
             "Service" to (state?.status ?: "OFF"), "Relay heartbeat" to (state?.lastHeartbeatAt?.let { Fmt.dayTime(it) } ?: "Never confirmed"),
@@ -90,30 +96,30 @@ fun GuardPage() {
             "Device Admin" to if (app.getSystemService(DevicePolicyManager::class.java).isAdminActive(GuardPolicies.admin(app))) "Enabled · callbacks require device verification" else "Disabled · unlock trigger unavailable",
             "Device Owner" to if (GuardPolicies.isOwner(app)) "Provisioned · policies require device verification" else "Not provisioned · Tier 2 unavailable"))
         SectionCard("Access") {
-            SecondaryButton("Grant camera, location and phone access", {
+            SecondaryButton(stringResource(R.string.ui_grant_camera_location_and_phone_access), {
                 permissions.launch((listOf(Manifest.permission.CAMERA, Manifest.permission.ACCESS_COARSE_LOCATION,
                     Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.READ_PHONE_STATE) +
                     if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()).toTypedArray())
             }, Modifier.fillMaxWidth())
-            SecondaryButton("Background location and notification settings", {
+            SecondaryButton(stringResource(R.string.ui_background_location_and_notification), {
                 activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}")))
             }, Modifier.fillMaxWidth())
-            Note("First allow precise location. In Android app permissions, choose Location → Allow all the time for location-only boot recovery. Camera recovery always needs a tap on stock Android.")
-            SecondaryButton("Enable Device Admin unlock alerts", {
+            Note(stringResource(R.string.ui_first_allow_precise_location_in))
+            SecondaryButton(stringResource(R.string.ui_enable_device_admin_unlock_alerts), {
                 activity.startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, GuardPolicies.admin(app)))
             }, Modifier.fillMaxWidth())
-            SecondaryButton("Request battery optimization exemption", {
+            SecondaryButton(stringResource(R.string.ui_request_battery_optimization_exemption), {
                 activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${app.packageName}")))
             }, Modifier.fillMaxWidth())
             Note(if (app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName)) "Battery exemption granted; OEM limits may still apply." else "Battery exemption not granted. Heartbeats are best effort; missed checks may cause alerts.")
         }
         if (state?.armed != true) SectionCard("Guard relay") {
             Note(if (configured) "Credentials saved in encrypted SecretStore. Replace all fields to change them." else "Use the existing HTTPS FastAPI relay and its device token. Configure the separate guard payload key and SMTP on that server first.")
-            if (state?.pendingDisarm == true) Note("Relay origin is fixed until cancellation is acknowledged. You can repair its token/key below.")
-            HfTextField(url, { if (state?.pendingDisarm != true) url = it }, "Relay HTTPS origin", supporting = "https://your-relay.example", enabled = state?.pendingDisarm != true)
-            HfTextField(token, { token = it }, "Device bearer token", password = true)
-            HfTextField(key, { key = it }, "Guard transport key (base64)", password = true)
-            PrimaryButton("Save guard relay", { run {
+            if (state?.pendingDisarm == true) Note(stringResource(R.string.ui_relay_origin_is_fixed_until))
+            HfTextField(url, { if (state?.pendingDisarm != true) url = it }, stringResource(R.string.ui_relay_https_origin), supporting = stringResource(R.string.ui_https_your_relay_example), enabled = state?.pendingDisarm != true)
+            HfTextField(token, { token = it }, stringResource(R.string.ui_device_bearer_token), password = true)
+            HfTextField(key, { key = it }, stringResource(R.string.ui_guard_transport_key_base64), password = true)
+            PrimaryButton(stringResource(R.string.ui_save_guard_relay), { run {
                 withContext(Dispatchers.IO) {
                     if (app.database.guard().state()?.pendingDisarm == true) check(url.trim().trimEnd('/') == app.database.guard().config()?.relayUrl)
                     GuardRelay.validate(url.trim(), token, key).fill(0)
@@ -126,7 +132,7 @@ fun GuardPage() {
             } }, Modifier.fillMaxWidth(), enabled = !busy)
         }
         SectionCard("Owner controls") {
-            if (state?.armed != true) PrimaryButton("Arm with biometric", { authenticated {
+            if (state?.armed != true) PrimaryButton(stringResource(R.string.ui_arm_with_biometric), { authenticated {
                 check(configured && camera && location && notifications)
                 withContext(Dispatchers.IO) {
                     app.database.openHelper.writableDatabase
@@ -138,14 +144,14 @@ fun GuardPage() {
                 message = "Guard armed locally. Relay protection starts after the first acknowledged heartbeat."
             } }, Modifier.fillMaxWidth(), enabled = !busy && configured && camera && location && notifications && state?.pendingDisarm != true)
             else {
-                SecondaryButton("Resume camera with biometric", { authenticated {
+                SecondaryButton(stringResource(R.string.ui_resume_camera_with_biometric), { authenticated {
                     check(camera && location && notifications)
                     activity.startForegroundService(Intent(activity, GuardService::class.java).putExtra("camera", true))
                 } }, Modifier.fillMaxWidth(), enabled = !busy)
-                SecondaryButton("Run a guard trigger now", { run { withContext(Dispatchers.IO) {
+                SecondaryButton(stringResource(R.string.ui_run_a_guard_trigger_now), { run { withContext(Dispatchers.IO) {
                     app.database.guard().activate("manual_test", System.currentTimeMillis())
-                }; message = "Trigger recorded. Evidence runs on the next guard cycle." } }, Modifier.fillMaxWidth(), enabled = !busy)
-                PrimaryButton("Disarm with biometric", { authenticated {
+                }; message = UiLanguage.context(app).getString(R.string.ui_trigger_recorded_evidence_runs_on_the) } }, Modifier.fillMaxWidth(), enabled = !busy)
+                PrimaryButton(stringResource(R.string.ui_disarm_with_biometric), { authenticated {
                     withContext(Dispatchers.IO) {
                         app.database.guard().disarm(System.currentTimeMillis())
                         GuardHeartbeatWork.enqueue(app)
@@ -156,10 +162,10 @@ fun GuardPage() {
                     message = "Disarmed locally. Relay cancellation is queued; a missing-heartbeat alert may still arrive while offline."
                 } }, Modifier.fillMaxWidth(), enabled = !busy)
             }
-            if (state?.pendingDisarm == true) Note("Relay disarm is pending. Re-arming waits for its acknowledgment. Connect to the network and check relay configuration.")
+            if (state?.pendingDisarm == true) Note(stringResource(R.string.ui_relay_disarm_is_pending_re_arming))
             if (state?.armed != true && GuardPolicies.isOwner(app)) {
-                Note("Device Owner blocks uninstalling HellFire and safe boot while armed. Removing it restores those settings; setting it up again needs a computer.")
-                SecondaryButton("Remove Device Owner with biometric", { authenticated {
+                Note(stringResource(R.string.ui_device_owner_blocks_uninstalling))
+                SecondaryButton(stringResource(R.string.ui_remove_device_owner_with_biometric), { authenticated {
                     withContext(Dispatchers.IO) {
                         check(app.database.guard().state()?.armed != true)
                         GuardPolicies.relinquish(app)
@@ -169,9 +175,9 @@ fun GuardPage() {
             }
         }
         SectionCard("Evidence log") {
-            if (evidence.isEmpty()) Note("No evidence captured.")
+            if (evidence.isEmpty()) Note(stringResource(R.string.ui_no_evidence_captured))
             evidence.forEach { row -> Note("${Fmt.dayTime(row.createdAt)} · ${if (row.uploadedAt != null) "Relay accepted · email queued" else row.error ?: "Encrypted locally · upload pending"}") }
-            Note("Local encrypted evidence has a 50 MiB cap. Full storage pauses new capture; heartbeats continue. Hardware power-off cannot be blocked. A server alert means a missed check-in, not confirmed theft.")
+            Note(stringResource(R.string.ui_local_encrypted_evidence_has_a_50_mib))
         }
     }
 }

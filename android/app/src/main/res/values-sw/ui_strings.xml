@@ -536,7 +536,6 @@
     <string name="ui_full_screen" formatted="false">Skrini nzima</string>
     <string name="ui_picture_in_picture" formatted="false">Picha ndani ya picha</string>
     <string name="ui_speed" formatted="false">Kasi</string>
-    <string name="ui_shuffle" formatted="false">Changanya</string>
     <string name="ui_unfavorite" formatted="false">Ondoa kipendwa</string>
     <string name="ui_favorite" formatted="false">Kipendwa</string>
     <string name="ui_sleep_timer" formatted="false">Kipima muda wa kulala</string>

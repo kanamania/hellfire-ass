@@ -76,24 +76,24 @@ fun MicTestSection(app: HellFireApp, permissions: PermissionStatus, onPermission
         }
     }
     Text(state, style = Hf.type.body)
-    Text("Records up to 60 seconds of mono PCM audio, encrypted directly on this device. Start only when everyone involved is aware. Samples remain until you delete them.")
+    Text(stringResource(R.string.ui_records_up_to_60_seconds_of_mono_pcm))
     if (!permissions.microphone || !permissions.notificationPosting) {
-        Button(onClick = onPermission) { Text("Allow recording permissions") }
+        Button(onClick = onPermission) { Text(stringResource(R.string.ui_allow_recording_permissions)) }
     }
     Button(enabled = !busy && playback == null && permissions.microphone && permissions.notificationPosting, onClick = {
         try {
             MicrophoneService.requestStart(app, Intent(app, MicrophoneService::class.java).setAction(MicrophoneService.ACTION_START))
         } catch (caught: Exception) { Diagnostics.warn(caught); MicrophoneStatus.state.value = "Android blocked recording. Keep the app visible and check permissions." }
-    }) { Text("Start 60-second recording") }
+    }) { Text(stringResource(R.string.ui_start_60_second_recording)) }
     OutlinedButton(enabled = busy, onClick = {
         app.startService(Intent(app, MicrophoneService::class.java).setAction(MicrophoneService.ACTION_STOP))
-    }) { Text("Stop recording") }
-    TextButton(onClick = { onSettings(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }) { Text("Recording notification settings") }
+    }) { Text(stringResource(R.string.ui_stop_recording)) }
+    TextButton(onClick = { onSettings(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }) { Text(stringResource(R.string.ui_recording_notification_settings)) }
     result?.let { Text(it) }
     if (playback != null) OutlinedButton(onClick = { playback?.cancel(); playback = null }) { Text(stringResource(R.string.ui_stop_playback)) }
-    Text("${files.size} encrypted samples retained", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.ui_encrypted_samples_retained, files.size), style = MaterialTheme.typography.titleMedium)
     files.forEach { file ->
-        Text("Sample · ${formatTime(file.lastModified())}")
+        Text(stringResource(R.string.ui_sample, formatTime(file.lastModified())))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TextButton(enabled = !busy && playback == null, onClick = {
                 playback = scope.launch {
@@ -105,13 +105,13 @@ fun MicTestSection(app: HellFireApp, permissions: PermissionStatus, onPermission
                     catch (caught: Exception) { Diagnostics.warn(caught); result = "Sample could not be played. It may be incomplete or its device key is unavailable." }
                     finally { playback = null }
                 }
-            }) { Text("Play sample") }
+            }) { Text(stringResource(R.string.ui_play_sample)) }
             TextButton(enabled = !busy && playback == null, onClick = {
                 scope.launch {
                     result = if (withContext(Dispatchers.IO) { file.delete() }) "Sample deleted." else "Sample could not be deleted."
                     refresh++
                 }
-            }) { Text("Delete sample") }
+            }) { Text(stringResource(R.string.ui_delete_sample)) }
         }
     }
 }

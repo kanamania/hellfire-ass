@@ -124,8 +124,8 @@ fun LibraryPage(route: Route) {
         PushedTopBar(title, { nav.pop() }, breadcrumb = "Library")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HfChip(stringResource(R.string.ui_intel_search), { nav.push(LibraryRoutes.search()) })
-            HfChip("Processing queue", { nav.push(LibraryRoutes.processingQueue()) })
-            HfChip("Media settings", { nav.push(LibraryRoutes.mediaSettings()) })
+            HfChip(stringResource(R.string.ui_intel_queue), { nav.push(LibraryRoutes.processingQueue()) })
+            HfChip(stringResource(R.string.ui_media_settings), { nav.push(LibraryRoutes.mediaSettings()) })
             HfChip(stringResource(R.string.ui_all), { kind = ""; offset = 0; mode = "browse" })
             HfChip(stringResource(R.string.ui_pictures), { kind = ContentKind.IMAGE.name; offset = 0; mode = "browse" })
             HfChip(stringResource(R.string.ui_videos), { kind = ContentKind.VIDEO.name; offset = 0; mode = "browse" })
@@ -135,11 +135,11 @@ fun LibraryPage(route: Route) {
             HfChip(stringResource(R.string.ui_duplicates), { mode = "duplicates" })
         }
         if (mode == "browse") {
-            HfTextField(nameFilter, { nameFilter = it; offset = 0 }, "File name")
-            HfTextField(tagFilter, { tagFilter = it; offset = 0 }, "Tag")
+            HfTextField(nameFilter, { nameFilter = it; offset = 0 }, stringResource(R.string.ui_file_name))
+            HfTextField(tagFilter, { tagFilter = it; offset = 0 }, stringResource(R.string.ui_tag))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HfChip("Date taken", { sort = LibrarySort.TAKEN.name; offset = 0 })
-                HfChip("Date modified", { sort = LibrarySort.MODIFIED.name; offset = 0 })
+                HfChip(stringResource(R.string.ui_date_taken), { sort = LibrarySort.TAKEN.name; offset = 0 })
+                HfChip(stringResource(R.string.ui_date_modified), { sort = LibrarySort.MODIFIED.name; offset = 0 })
                 HfChip(stringResource(R.string.ui_newest), { sort = LibrarySort.NEWEST.name; offset = 0 })
                 HfChip(stringResource(R.string.ui_name), { sort = LibrarySort.NAME.name; offset = 0 })
                 HfChip(stringResource(R.string.ui_size), { sort = LibrarySort.SIZE.name; offset = 0 })
@@ -154,19 +154,19 @@ fun LibraryPage(route: Route) {
                 if (LibraryAccess.missing(context).isNotEmpty()) SecondaryButton(stringResource(R.string.ui_media_access_needed), { permission.launch(LibraryAccess.missing(context)) })
             }
             folders.forEach { tree ->
-                ListRow(tree.substringAfterLast('/'), subtitle = "Selected folder", trailing = {
-                    SecondaryButton("Remove folder", { scope.launch {
+                ListRow(tree.substringAfterLast('/'), subtitle = stringResource(R.string.ui_selected_folder), trailing = {
+                    SecondaryButton(stringResource(R.string.ui_remove_folder), { scope.launch {
                         withContext(Dispatchers.IO) { LibraryIndex.removeTree(app, tree) }
                         folders = FolderImport.libraryTrees(app); reload()
                     } })
                 })
             }
-            if (!access.images && !access.videos && !access.audio) Note("Media permission is not granted. Device pictures, videos and audio are not listed. Managed copies already in the app still appear.")
-            else if (access.partialVisual) Note("Partial media access. Only items you selected are visible. Unlisted items were not deleted or marked missing.")
+            if (!access.images && !access.videos && !access.audio) Note(stringResource(R.string.ui_media_permission_is_not_granted_device))
+            else if (access.partialVisual) Note(stringResource(R.string.ui_partial_media_access_only_items_you))
             note?.let { Note(it) }
             if (selecting && selected.isNotEmpty()) BulkBar(selected.size, { action = it }, { selected = emptySet(); selecting = false })
             action?.let { BulkAction(it, draft, { draft = it }, selected, { action = null; draft = ""; reload() }) { note = it } }
-            if (rows.isEmpty()) Note("No indexed media for this filter.")
+            if (rows.isEmpty()) Note(stringResource(R.string.ui_no_indexed_media_for_this_filter))
             else if (grid) LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, { it.id }) { item -> MediaCell(item, statuses[item.id], grid = true, selected = item.id in selected, selecting = selecting, onClick = {
                     if (selecting) selected = toggle(selected, item.id) else nav.push(LibraryRoutes.mediaDetail(item.id))
@@ -205,13 +205,13 @@ private suspend fun scan(app: HellFireApp, report: (String) -> Unit) {
 @Composable
 private fun BulkBar(count: Int, onAction: (String) -> Unit, onClear: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Note("$count selected. Managed sync copies originals into encrypted storage. It does not upload by itself.")
+        Note(stringResource(R.string.ui_selected_managed_sync_copies_originals, count))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HfChip(stringResource(R.string.ui_mark_favorite), { onAction("favorite") })
             HfChip(stringResource(R.string.ui_tags), { onAction("tag") })
             HfChip(stringResource(R.string.ui_assign), { onAction("category") })
-            HfChip("Exclude category", { onAction("exclude") })
-            HfChip("Unassign category", { onAction("unassign") })
+            HfChip(stringResource(R.string.ui_exclude_category), { onAction("exclude") })
+            HfChip(stringResource(R.string.ui_unassign_category), { onAction("unassign") })
             HfChip(stringResource(R.string.ui_add_to_collection), { onAction("collection") })
             HfChip(stringResource(R.string.ui_managed_sync), { onAction("sync") })
             HfChip(stringResource(R.string.ui_queue_processing), { onAction("queue") })
@@ -245,7 +245,7 @@ private fun BulkAction(action: String, draft: String, onDraft: (String) -> Unit,
         else -> stringResource(R.string.ui_favorites)
     }) {
         if (action == "tag") HfTextField(draft, onDraft, stringResource(R.string.ui_tags))
-        if (action == "sync") Note("This copies each selected original into encrypted managed storage and marks it for sync. External indexing stays in place until the copy succeeds.")
+        if (action == "sync") Note(stringResource(R.string.ui_this_copies_each_selected_original))
         choices.forEach { (id, label) -> ListRow(label, onClick = {
             scope.launch {
                 withContext(Dispatchers.IO) {
@@ -331,7 +331,7 @@ private fun CategoryPane(note: (String) -> Unit) {
     var mergeFrom by remember { mutableStateOf<String?>(null) }
     fun load() { scope.launch { categories = withContext(Dispatchers.IO) { app.database.library().categoriesNow() } } }
     LaunchedEffect(Unit) { load() }
-    Note("User assignments and exclusions are kept when indexing runs again. AI suggestions cannot replace them.")
+    Note(stringResource(R.string.ui_user_assignments_and_exclusions_are))
     HfTextField(name, { name = it }, stringResource(R.string.ui_new_category))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SecondaryButton(stringResource(R.string.ui_new_category), {
@@ -428,7 +428,7 @@ private fun CollectionPane(note: (String) -> Unit) {
                 })
             }
             if (openId == row.id) members.forEachIndexed { index, item ->
-                ListRow(item.name, subtitle = "Position ${index + 1}", trailing = {
+                ListRow(item.name, subtitle = stringResource(R.string.ui_position, index + 1), trailing = {
                     Row {
                         Text("↑", Modifier.clickable {
                             if (index == 0) return@clickable
@@ -480,14 +480,14 @@ private fun DuplicatePane(note: (String) -> Unit) {
             note("Compared pictures. ${result.first} new hashes stored. ${result.second.size} similar pairs at distance ${LibraryDiscovery.SIMILAR_MAX_DISTANCE} or less. Hashes are not identities.")
         }
     })
-    if (exact.isEmpty()) Note("No exact hash duplicates in the indexed set.")
+    if (exact.isEmpty()) Note(stringResource(R.string.ui_no_exact_hash_duplicates_in_the))
     exact.groupBy { it.contentHash }.forEach { (hash, group) ->
         if (group.size < 2) return@forEach
         ListCard(title = "Exact ${hash.orEmpty().take(8)}") {
             group.forEach { item -> ListRow(item.name, subtitle = "${item.storage} · ${item.availability}", chevron = true, onClick = { nav.push(LibraryRoutes.mediaDetail(item.id)) }) }
         }
     }
-    if (similar.isEmpty() && compared == 0) Note("Similar pictures are not guessed. Compare reads pictures you can open and stores only a perceptual hash.")
+    if (similar.isEmpty() && compared == 0) Note(stringResource(R.string.ui_similar_pictures_are_not_guessed))
     similar.forEach { pair ->
         SectionCard("Similar pictures · distance ${pair.distance}") {
             Row {
@@ -496,7 +496,7 @@ private fun DuplicatePane(note: (String) -> Unit) {
                         var item by remember(id) { mutableStateOf<MediaItem?>(null) }
                         LaunchedEffect(id) { item = withContext(Dispatchers.IO) { app.database.library().item(id) } }
                         item?.let { MediaCell(it, null, grid = true, selected = false, selecting = false, onClick = { nav.push(LibraryRoutes.mediaDetail(id)) }) }
-                        SecondaryButton("Hide this copy", { scope.launch {
+                        SecondaryButton(stringResource(R.string.ui_hide_this_copy), { scope.launch {
                             LibraryOrganize.hide(app.database.library(), id, System.currentTimeMillis())
                             similar = similar.filter { it.leftId != id && it.rightId != id }
                             note("Hidden from the library. Original retained; filter by tag hidden to show it.")
@@ -504,7 +504,7 @@ private fun DuplicatePane(note: (String) -> Unit) {
                     }
                 }
             }
-            SecondaryButton("Keep both", { similar = similar.filter { it != pair } })
+            SecondaryButton(stringResource(R.string.ui_keep_both), { similar = similar.filter { it != pair } })
         }
     }
 }

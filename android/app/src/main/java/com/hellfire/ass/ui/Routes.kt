@@ -157,6 +157,6 @@ fun RouteContent(route: Route) {
         Screen.NewsSources -> NewsSourcesPage()
         Screen.NewsInterests -> NewsInterestsPage()
         Screen.NewsHealth -> NewsHealthPage()
-        else -> PushedPage(route.screen.name) { Note("This screen is not available yet.") }
+        else -> PushedPage(route.screen.name) { Note(stringResource(R.string.ui_this_screen_is_not_available_yet)) }
     }
 }

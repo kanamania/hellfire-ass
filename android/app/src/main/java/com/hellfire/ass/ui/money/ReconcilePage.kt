@@ -39,7 +39,7 @@ fun ReconcilePage() {
     }
     PushedPage(stringResource(R.string.ui_check_account_balance), breadcrumb = "Money") {
         message?.let { Banner(it) }
-        if (accounts.isEmpty()) { Note("Add an account in Money › Accounts first."); SecondaryButton("Add account", { nav.push(Screen.Accounts, "add") }) }
+        if (accounts.isEmpty()) { Note(stringResource(R.string.ui_add_an_account_in_money_accounts_first)); SecondaryButton(stringResource(R.string.ui_add_account_2), { nav.push(Screen.Accounts, "add") }) }
         ChoiceField(stringResource(R.string.ui_account), account, accounts, { it.label }, { savedAccount = it.id })
         HfTextField(observed, { observed = it.filter { c -> c.isDigit() || c == '-' } }, stringResource(R.string.ui_balance_shown_by_your_provider_tzs), number = true)
         DateTimeField(at, { at = it }, stringResource(R.string.ui_balance_as_of_east_africa_time))
@@ -52,13 +52,13 @@ fun ReconcilePage() {
         }
         val pending = candidates.filter { it.accountId == null || it.accountId == account?.id }
         SectionCard(stringResource(R.string.ui_before_making_an_adjustment)) {
-            Note("${pending.size} pending or unassigned payments may explain the difference. Confirm genuine payments first. Check missing income, cash withdrawals, fees and transfers; a balance difference does not prove which transaction is missing.")
+            Note(stringResource(R.string.ui_pending_or_unassigned_payments_may, pending.size))
             PrimaryButton(stringResource(R.string.ui_review_pending_payments), { nav.push(Screen.Review) })
-            pending.take(8).forEach { p -> Note("${Fmt.dayTime(p.occurredAt)} · ${Fmt.amount(p.amount)} + fee ${Fmt.amount(p.fee)} · ${p.category ?: "Uncategorized"}") }
+            pending.take(8).forEach { p -> Note(stringResource(R.string.ui_fee, Fmt.dayTime(p.occurredAt), Fmt.amount(p.amount), Fmt.amount(p.fee), p.category ?: "Uncategorized")) }
         }
         if (receipts.isNotEmpty()) SectionCard(stringResource(R.string.ui_latest_observed_sms_balances)) {
             Note(stringResource(R.string.ui_pick_a_receipt_only_if_it_belongs_to))
-            receipts.forEach { receipt -> ListRow("${receipt.provider} · TZS ${Fmt.amount(receipt.amount)}", subtitle = Fmt.full(receipt.observedAt),
+            receipts.forEach { receipt -> ListRow(stringResource(R.string.ui_tzs, receipt.provider, Fmt.amount(receipt.amount)), subtitle = Fmt.full(receipt.observedAt),
                 onClick = { observed = receipt.amount.toString(); at = TaskTime.display(receipt.observedAt) }, trailing = {
                     QuietButton(stringResource(R.string.ui_source), { nav.push(Screen.Source, receipt.sourceId) })
                 }) }

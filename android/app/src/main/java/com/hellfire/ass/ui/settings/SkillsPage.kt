@@ -74,7 +74,7 @@ fun SkillsPage() {
                 if (expanded == skill.id) {
                     if (history.isEmpty()) Note(stringResource(R.string.ui_this_skill_has_not_been_used))
                     history.forEach { use ->
-                        Note("${Fmt.full(use.occurredAt)} · ${use.context} · revision ${use.revision}\n${use.detail}")
+                        Note(stringResource(R.string.ui_revision_n, Fmt.full(use.occurredAt), use.context, use.revision, use.detail))
                         if (use.sourceId != null) QuietButton(stringResource(R.string.ui_open_where_used), { nav.push(Screen.Source, use.sourceId) })
                         else Note("${use.context} · ${use.recordId}")
                     }
@@ -120,7 +120,7 @@ fun SkillsPage() {
                 if (kind == "GUIDANCE") Note(stringResource(R.string.ui_all_meaningful_topic_words_must_match))
                 if (kind == "GUIDANCE") HfTextField(trigger, { trigger = it.take(300) }, stringResource(R.string.ui_related_words_or_topic))
                 if (kind.startsWith("IGNORE_")) {
-                    Note("Source app: $sourcePackage")
+                    Note(stringResource(R.string.ui_source_app, sourcePackage))
                     HfTextField(matchedText, { matchedText = it.take(1000) }, stringResource(R.string.ui_exact_text_to_recognize), singleLine = false)
                 }
                 if (kind == "PAYMENT_DEFAULT") {

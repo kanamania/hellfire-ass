@@ -152,9 +152,9 @@ fun DrawerHost() {
                     },
             )
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (busy) Note("Saving the original before analysis.")
+                if (busy) Note(stringResource(R.string.ui_saving_the_original_before_analysis))
                 DrawerController.status?.let { Banner(it) }
-                if (item == null) Note("Drop, paste or choose files. Nothing is read from the clipboard until you tap Paste.")
+                if (item == null) Note(stringResource(R.string.ui_drop_paste_or_choose_files_nothing_is))
                 item?.let { row ->
                     Text(row.title.ifBlank { stringResource(R.string.ui_saved) }, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                     Note(row.summary.ifBlank { row.captureError ?: stringResource(R.string.ui_saved) })
@@ -165,7 +165,7 @@ fun DrawerHost() {
                     Text(stringResource(R.string.ui_backup) + ": " + row.backupState, style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                     if (messages.isNotEmpty()) Text(stringResource(R.string.ui_saved) + " · " + messages.size, style = Hf.type.rowSubtitle, color = Hf.colors.muted)
                     messages.takeLast(4).forEach { Text("${it.role}: ${it.text.take(240)}", style = Hf.type.body, color = Hf.colors.onSurface) }
-                    if (row.contentKind == "IMAGE") Note("QR codes are not decoded: no on-device barcode decoder is included.")
+                    if (row.contentKind == "IMAGE") Note(stringResource(R.string.ui_qr_codes_are_not_decoded_no_on_device_2))
                     actions.filter { it.state in setOf("PROPOSED", "FAILED") }.distinctBy { it.actionType }.take(8).forEach { record ->
                         val needs = record.actionType in confirmTypes
                         val shown = record.label + when (record.state) { "EXECUTED" -> " · done"; "FAILED" -> " · failed"; else -> "" }

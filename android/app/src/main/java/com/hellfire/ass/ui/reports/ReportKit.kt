@@ -68,14 +68,14 @@ fun ReportScaffold(
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             HfChip(ReportRange.range.label, { sheet = "range" }, style = ChipStyle.Selected)
             filters.forEach { HfChip(it.label, it.remove, style = ChipStyle.Filter) }
-            if (filterSheet != null) HfChip("Filter", { sheet = "filter" }, style = ChipStyle.Add)
+            if (filterSheet != null) HfChip(stringResource(R.string.ui_filter), { sheet = "filter" }, style = ChipStyle.Add)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (chart != null) SegmentedControl(listOfNotNull("Chart", "Calendar".takeIf { calendar != null }, "Table"), view,
                 { view = it; prefs.edit().putString("view_$id", it).apply() }, compact = true,
                 label = { if (it == "Calendar") stringResource(R.string.ui_calendar) else it })
             Spacer(Modifier.weight(1f))
-            if (group != null && (view == "Table" || chart == null)) Dropdown("Group", group.first, group.second, { it }, onGroup)
+            if (group != null && (view == "Table" || chart == null)) Dropdown(stringResource(R.string.ui_group), group.first, group.second, { it }, onGroup)
         }
         when {
             view == "Chart" && chart != null -> chart()
@@ -104,16 +104,16 @@ fun RangeSheet(startCustom: Boolean = false, onDone: () -> Unit) {
                     ReportRange.set("Custom", DateRange.of(d(s), d(e)))
                 }
                 custom = false; onDone()
-            }) { Text("Use these dates") }
+            }) { Text(stringResource(R.string.ui_use_these_dates)) }
         }, dismissButton = { TextButton({ custom = false; if (startCustom) onDone() }) { Text(stringResource(R.string.ui_cancel)) } }) {
-            DateRangePicker(state, Modifier.heightIn(max = 520.dp), title = { Text("Choose dates", Modifier.padding(16.dp)) })
+            DateRangePicker(state, Modifier.heightIn(max = 520.dp), title = { Text(stringResource(R.string.ui_choose_dates), Modifier.padding(16.dp)) })
         }
         return
     }
     HfBottomSheet(onDone) {
-        Text("Date range", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_date_range), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
         SegmentedControl(listOf("Today", "Week", "Month", "Custom"), ReportRange.preset, { p -> if (p == "Custom") custom = true else { ReportRange.set(p); onDone() } }, label = { if (it == "Today") stringResource(R.string.ui_today) else it })
-        Note("${ReportRange.range.label} · East Africa Time. Every report uses this range.")
+        Note(stringResource(R.string.ui_east_africa_time_every_report_uses, ReportRange.range.label))
     }
 }
 
@@ -141,13 +141,13 @@ private fun ExportSheet(spec: ExportSpec, onDone: () -> Unit) {
         }
     }
     HfBottomSheet(onDone) {
-        Text("Export this view", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_export_this_view), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
         Text("${spec.title} · ${spec.subtitle}", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
         OptionCard("PDF report", "Chart, this table, filters and totals", format == "pdf", { format = "pdf" })
         OptionCard("CSV · this table", "${spec.rows.size} rows" + if (spec.totals != null) " plus totals" else "", format == "csv", { format = "csv" })
         OptionCard("CSV · every record", "${spec.recordRows.size} rows with ${spec.records.take(5).joinToString(", ").lowercase()}", format == "all", { format = "all" })
-        if (spec.sourceColumn != null) HfCard { SwitchRow("Include source record IDs", ids, { ids = it }) }
-        Note("You pick where to save it. Nothing is uploaded.")
+        if (spec.sourceColumn != null) HfCard { SwitchRow(stringResource(R.string.ui_include_source_record_ids), ids, { ids = it }) }
+        Note(stringResource(R.string.ui_you_pick_where_to_save_it_nothing_is))
         status?.let { Banner(it, Tone.Info, null) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton(stringResource(R.string.ui_cancel), onDone, Modifier.weight(1f))

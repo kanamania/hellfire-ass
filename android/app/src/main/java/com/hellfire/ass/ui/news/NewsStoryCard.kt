@@ -1,5 +1,6 @@
 package com.hellfire.ass.ui.news
 
+import com.hellfire.ass.ui.UiLanguage
 import com.hellfire.ass.ui.languageLabel
 
 import androidx.compose.ui.res.stringResource
@@ -88,7 +89,7 @@ fun StoryRow(view: StoryView, zone: ZoneId, onClick: () -> Unit) {
 @Composable
 fun StoryList(views: List<StoryView>?, empty: String, zone: ZoneId, onOpen: (StoryView) -> Unit) {
     when {
-        views == null -> Note("Loading…")
+        views == null -> Note(stringResource(R.string.ui_loading_5))
         views.isEmpty() -> HfCard(padding = PaddingValues(16.dp)) { Text(empty, style = Hf.type.body, color = Hf.colors.muted) }
         else -> ListCard {
             views.forEachIndexed { i, v -> if (i > 0) ListDivider(16.dp); StoryRow(v, zone) { onOpen(v) } }
@@ -133,7 +134,7 @@ fun WhatChangedCard(view: StoryView, zone: ZoneId) {
     val (bg, fg) = (if (correction) Tone.Warning else Tone.Primary).colors()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("What Changed", Modifier.weight(1f), style = Hf.type.cardTitle, color = fg)
+            Text(stringResource(R.string.ui_what_changed), Modifier.weight(1f), style = Hf.type.cardTitle, color = fg)
             StatusPill(NewsUi.classificationLabel(delta.classification), if (correction) Tone.Warning else Tone.Primary)
         }
         @Composable fun part(label: String, text: String) {
@@ -156,13 +157,13 @@ private fun RankSheet(eventId: String, onDismiss: () -> Unit) {
     var result by remember { mutableStateOf<Result<NewsScore?>?>(null) }
     LaunchedEffect(eventId) { result = newsCall { app.news.explain(eventId) } }
     HfBottomSheet(onDismiss) {
-        Text("Why this rank?", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_why_this_rank), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         val r = result
         val score = r?.getOrNull()
         when {
-            r == null -> Note("Loading…")
+            r == null -> Note(stringResource(R.string.ui_loading_6))
             r.isFailure -> Banner(failText(r.exceptionOrNull(), "Could not explain this rank"), Tone.Danger, HfIcons.Info)
-            score == null -> Note("No score has been recorded for this story yet.")
+            score == null -> Note(stringResource(R.string.ui_no_score_has_been_recorded_for_this))
             else -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${score.total}/100", style = Hf.type.figure, color = Hf.colors.onSurface)
@@ -178,7 +179,7 @@ private fun RankSheet(eventId: String, onDismiss: () -> Unit) {
                     }
                 }
                 if (score.reasons.isNotEmpty()) Bullets(score.reasons)
-                if (score.protectedPublic) Note("Public-interest story: it is never personalized away, even for hidden subjects.")
+                if (score.protectedPublic) Note(stringResource(R.string.ui_public_interest_story_it_is_never))
             }
         }
     }
@@ -191,19 +192,19 @@ private fun GroupingSheet(view: StoryView, onDone: (String) -> Unit, onDismiss: 
     val scope = rememberCoroutineScope()
     var chosen by remember { mutableStateOf<NewsArticle?>(null) }
     HfBottomSheet(onDismiss) {
-        Text("Wrong grouping", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
-        Note("Choose the report that is about a different event. It will be split out and kept apart from this story.")
+        Text(stringResource(R.string.ui_wrong_grouping), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Note(stringResource(R.string.ui_choose_the_report_that_is_about_a))
         view.articles.forEach { a ->
             OptionCard(a.title, publisherOf(view, a) + " · " + NewsUi.contentTypeLabel(a.contentType), chosen?.id == a.id, { chosen = a })
         }
-        PrimaryButton("Split this report out", {
+        PrimaryButton(stringResource(R.string.ui_split_this_report_out), {
             val a = chosen ?: return@PrimaryButton
             scope.launch {
                 val r = newsCall { app.news.feedback("NOT_SAME_EVENT", view.event.id, articleId = a.id) }
                 onDone(if (r.isSuccess) "Thanks. That report will be kept apart from this story." else failText(r.exceptionOrNull(), "Could not save the correction"))
             }
         }, Modifier.fillMaxWidth(), enabled = chosen != null && view.articles.size > 1)
-        if (view.articles.size <= 1) Note("This story has only one report, so there is nothing to split.")
+        if (view.articles.size <= 1) Note(stringResource(R.string.ui_this_story_has_only_one_report_so))
     }
 }
 
@@ -216,9 +217,9 @@ private fun HideSheet(view: StoryView, onDone: (String) -> Unit, onDismiss: () -
             listOfNotNull(view.event.place?.takeIf { it.isNotBlank() }?.let { "place:${it.lowercase()}" to it.replaceFirstChar { c -> c.uppercase() } })
     }
     HfBottomSheet(onDismiss) {
-        Text("Hide a subject", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
-        Note("Stories about this subject leave your ordinary briefings. Critical public-interest news still shows. Unhide it in News › Interests.")
-        if (subjects.isEmpty()) Note("No subjects were recognized for this story.")
+        Text(stringResource(R.string.ui_hide_a_subject), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Note(stringResource(R.string.ui_stories_about_this_subject_leave_your))
+        if (subjects.isEmpty()) Note(stringResource(R.string.ui_no_subjects_were_recognized_for_this))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             subjects.forEach { (key, label) ->
                 HfChip(label, {
@@ -243,10 +244,10 @@ private fun TimelineSheet(view: StoryView, settings: NewsSettings, onDismiss: ()
     LaunchedEffect(view.event.id) { updates = newsCall { app.news.timeline(view.event.id, sinceVersion = seen) } }
     val fresh = updates?.getOrNull() ?: view.versions.filter { it.version > seen }
     HfBottomSheet(onDismiss) {
-        Text("What changed", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_what_changed_2), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
         updates?.exceptionOrNull()?.let { Note(failText(it, "Could not load the latest updates") + " " + "Showing the versions saved with this story.") }
         Note(if (fresh.isEmpty()) "Nothing new since you last read this story." else "${fresh.size} " + "updates since you last read this story")
-        if (fresh.isNotEmpty()) SecondaryButton("Listen to updates only", {
+        if (fresh.isNotEmpty()) SecondaryButton(stringResource(R.string.ui_listen_to_updates_only), {
             NewsAudio.play(context, null, fresh.sortedBy { it.version }.map {
                 SpokenStory("${view.event.id}#${it.version}", view.event.headline, it.whatsNew.ifBlank { it.previously })
             }, rate = settings.speechRate, language = view.summary.language, continuous = true)
@@ -342,9 +343,9 @@ fun StoryCard(view: StoryView, settings: NewsSettings, read: Boolean, onListen: 
         if (summary.quick.isNotEmpty()) HfCard(padding = PaddingValues(16.dp)) { Bullets(summary.quick) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton("Listen", onListen, icon = HfIcons.Waveform)
-            if (onSkip != null) SecondaryButton("Skip", onSkip)
-            if (view.versions.size > 1) SecondaryButton("What changed", { sheet = "timeline" })
+            PrimaryButton(stringResource(R.string.ui_listen), onListen, icon = HfIcons.Waveform)
+            if (onSkip != null) SecondaryButton(stringResource(R.string.ui_skip), onSkip)
+            if (view.versions.size > 1) SecondaryButton(stringResource(R.string.ui_what_changed_3), { sheet = "timeline" })
         }
 
         HfCard(padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
@@ -370,8 +371,8 @@ fun StoryCard(view: StoryView, settings: NewsSettings, read: Boolean, onListen: 
             playable.forEachIndexed { i, (a, m) ->
                 if (i > 0) ListDivider(16.dp)
                 ListRow((if (m.type == "AUDIO") "Listen at" else "Watch at") + " " + publisherOf(view, a),
-                    subtitle = "Plays on the publisher's site/app", icon = HfIcons.Waveform, chevron = true,
-                    onClick = { if (!openLink(context, m.url)) message = "No app can open this link." })
+                    subtitle = stringResource(R.string.ui_plays_on_the_publisher_s_site_app), icon = HfIcons.Waveform, chevron = true,
+                    onClick = { if (!openLink(context, m.url)) message = UiLanguage.context(app).getString(R.string.ui_no_app_can_open_this_link) })
             }
         }
 
@@ -380,26 +381,26 @@ fun StoryCard(view: StoryView, settings: NewsSettings, read: Boolean, onListen: 
                 if (i > 0) ListDivider(16.dp)
                 ListRow(s.title.ifBlank { s.publisher }, subtitle = listOfNotNull(s.publisher, NewsUi.stamp(s.publishedAt, zone), NewsUi.contentTypeLabel(s.contentType),
                     s.agency?.let { "via $it" }).joinToString(" · "), chevron = true,
-                    onClick = { if (!openLink(context, s.url)) message = "No app can open this link." })
+                    onClick = { if (!openLink(context, s.url)) message = UiLanguage.context(app).getString(R.string.ui_no_app_can_open_this_link_2) })
             }
             Spacer(Modifier.height(6.dp))
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HfChip(if (bookmarked) "Bookmarked" else stringResource(R.string.ui_bookmark), { bookmarked = !bookmarked; val v = bookmarked; flag("bookmarked", v) { bookmarked = !v } },
+            HfChip(if (bookmarked) stringResource(R.string.ui_bookmarked) else stringResource(R.string.ui_bookmark), { bookmarked = !bookmarked; val v = bookmarked; flag("bookmarked", v) { bookmarked = !v } },
                 style = if (bookmarked) ChipStyle.Selected else ChipStyle.Outline)
-            HfChip("Read later", { readLater = !readLater; val v = readLater; flag("readLater", v) { readLater = !v } },
+            HfChip(stringResource(R.string.ui_read_later), { readLater = !readLater; val v = readLater; flag("readLater", v) { readLater = !v } },
                 style = if (readLater) ChipStyle.Selected else ChipStyle.Outline)
-            HfChip(if (followed) "Following" else "Follow story", { followed = !followed; val v = followed; flag("followed", v) { followed = !v } },
+            HfChip(if (followed) stringResource(R.string.ui_following) else stringResource(R.string.ui_follow_story), { followed = !followed; val v = followed; flag("followed", v) { followed = !v } },
                 style = if (followed) ChipStyle.Selected else ChipStyle.Outline)
-            HfChip("Share", { shareStory(context, view, summary) })
-            HfChip("More like this", { feedback("MORE_IMPORTANT", "Thanks. Similar stories will rank higher.") })
-            HfChip("Less like this", { feedback("LESS_IMPORTANT", "Thanks. Similar stories will rank lower.") })
-            HfChip("Hide subject", { sheet = "hide" })
-            HfChip("Wrong grouping", { sheet = "grouping" })
-            HfChip("Why this rank?", { sheet = "rank" })
+            HfChip(stringResource(R.string.ui_share_2), { shareStory(context, view, summary) })
+            HfChip(stringResource(R.string.ui_more_like_this), { feedback("MORE_IMPORTANT", "Thanks. Similar stories will rank higher.") })
+            HfChip(stringResource(R.string.ui_less_like_this), { feedback("LESS_IMPORTANT", "Thanks. Similar stories will rank lower.") })
+            HfChip(stringResource(R.string.ui_hide_subject), { sheet = "hide" })
+            HfChip(stringResource(R.string.ui_wrong_grouping), { sheet = "grouping" })
+            HfChip(stringResource(R.string.ui_why_this_rank), { sheet = "rank" })
         }
-        Note("Summaries come only from the listed reports. Open a source to read the original.")
+        Note(stringResource(R.string.ui_summaries_come_only_from_the_listed))
     }
 
     when (sheet) {

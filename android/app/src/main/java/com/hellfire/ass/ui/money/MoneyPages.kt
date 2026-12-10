@@ -65,18 +65,18 @@ fun BalanceSheet(account: FinanceAccount, initialAmount: String = "", initialAt:
         sms = if (account.provider == "CASH") null else app.database.widgetData().balance(account.provider)
     } }
     HfBottomSheet({ onDone(null) }) {
-        Text("Set balance", style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        Text("${account.label} · now ${current?.let { "TZS " + Fmt.amount(it) } ?: "…"} in your ledger", style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+        Text(stringResource(R.string.ui_set_balance), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        Text(stringResource(R.string.ui_now_in_your_ledger, account.label, current?.let { "TZS " + Fmt.amount(it) } ?: "…"), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
         sms?.let { b ->
             OptionCard("Use the balance from SMS", "TZS ${Fmt.amount(b.amount)} · message from ${Fmt.dayTime(b.observedAt)}", useSms, {
                 useSms = true; amount = b.amount.toString(); at = TaskTime.display(b.observedAt)
             })
         }
-        HfTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '-' }; useSms = false }, "Balance TZS (whole shillings)", number = true)
-        DateTimeField(at, { at = it; useSms = false }, "As of · East Africa Time")
-        Note("HellFire adds one confirmed balance entry for the difference. It changes this account's balance but never counts as income or spending, and you can reverse it later.")
+        HfTextField(amount, { amount = it.filter { c -> c.isDigit() || c == '-' }; useSms = false }, stringResource(R.string.ui_balance_tzs_whole_shillings), number = true)
+        DateTimeField(at, { at = it; useSms = false }, stringResource(R.string.ui_as_of_east_africa_time))
+        Note(stringResource(R.string.ui_hellfire_adds_one_confirmed_balance))
         error?.let { Banner(it, Tone.Danger, null) }
-        PrimaryButton("Review balance", { confirm = true }, Modifier.fillMaxWidth(), enabled = amount.toLongOrNull() != null, height = 52.dp)
+        PrimaryButton(stringResource(R.string.ui_review_balance), { confirm = true }, Modifier.fillMaxWidth(), enabled = amount.toLongOrNull() != null, height = 52.dp)
     }
     if (confirm) ConfirmDialog("Set ${account.label} to TZS ${amount.toLongOrNull()?.let(Fmt::amount) ?: amount}?",
         "As of $at East Africa Time. " + if (useSms) "Evidence: the saved SMS." else "Evidence: your statement, saved on this phone.", "Confirm balance",
@@ -115,8 +115,8 @@ fun AccountsPage(focusAdd: Boolean = false) {
         SectionCard("Add an account") {
             HfTextField(label, { label = it }, stringResource(R.string.ui_account_name_e_g_m_pesa_or_crdb_current))
             HfTextField(opening, { opening = it.filter { c -> c.isDigit() } }, stringResource(R.string.ui_current_balance_tzs_optional), number = true,
-                supporting = "Leave empty to start at zero. You can set it later.")
-            PrimaryButton("Add account", { if (opening.isBlank()) scope.launch {
+                supporting = stringResource(R.string.ui_leave_empty_to_start_at_zero_you_can))
+            PrimaryButton(stringResource(R.string.ui_add_account), { if (opening.isBlank()) scope.launch {
                 message = try { withContext(Dispatchers.IO) { dao.addAccount(FinanceAccount(label = label.trim())) }; label = ""; "Account added." }
                     catch (caught: Exception) { Diagnostics.warn(caught); "Account could not be saved." }
             } else confirmAdd = true }, Modifier.fillMaxWidth(), enabled = label.isNotBlank())
@@ -130,12 +130,12 @@ fun AccountsPage(focusAdd: Boolean = false) {
         var autoPost by remember { mutableStateOf(prefs.getBoolean("auto_post", false)) }
         var autoCap by remember { mutableStateOf(prefs.getLong("auto_post_cap", 50_000L).toString()) }
         SectionCard("Automatic posting") {
-            SwitchRow("Post trusted payments without asking", autoPost, { on -> autoPost = on; prefs.edit().putBoolean("auto_post", on).apply() },
+            SwitchRow(stringResource(R.string.ui_post_trusted_payments_without_asking), autoPost, { on -> autoPost = on; prefs.edit().putBoolean("auto_post", on).apply() },
                 subtitle = "Only SMS from the provider's own sender ID (for example SELCOM or DTB), with a reference, no duplicate, " +
                     "under the limit, and a payee whose account and category you told HellFire to remember. Everything else waits in To confirm.")
             if (autoPost) HfTextField(autoCap, { value -> autoCap = value.filter(Char::isDigit).take(9)
                 autoCap.toLongOrNull()?.takeIf { it > 0 }?.let { prefs.edit().putLong("auto_post_cap", it).apply() } },
-                "Limit per payment (TZS)", number = true, supporting = "Larger payments always wait for you. Reverse any posting to undo it.")
+                stringResource(R.string.ui_limit_per_payment_tzs), number = true, supporting = stringResource(R.string.ui_larger_payments_always_wait_for_you))
         }
         if (accounts.isNotEmpty()) ListCard {
             accounts.forEachIndexed { i, a ->
@@ -145,16 +145,16 @@ fun AccountsPage(focusAdd: Boolean = false) {
                     trailing = {
                         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                             Text(Fmt.amount(balances[a.id] ?: 0), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface)
-                            Text("Set balance", Modifier.clickableRow { setting = a }.padding(vertical = 6.dp), style = Hf.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Hf.colors.primary)
+                            Text(stringResource(R.string.ui_set_balance_2), Modifier.clickableRow { setting = a }.padding(vertical = 6.dp), style = Hf.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Hf.colors.primary)
                         }
                     })
             }
         }
-        Note("Balances come from confirmed ledger entries only. An opening balance needs its own evidence and review.")
+        Note(stringResource(R.string.ui_balances_come_from_confirmed_ledger))
         ListCard {
-            ListRow(stringResource(R.string.ui_check_account_balance), subtitle = "Compare evidence before adjusting", chevron = true, onClick = { nav.push(Screen.Reconcile) })
+            ListRow(stringResource(R.string.ui_check_account_balance), subtitle = stringResource(R.string.ui_compare_evidence_before_adjusting), chevron = true, onClick = { nav.push(Screen.Reconcile) })
             ListDivider()
-            ListRow("Monthly budgets", subtitle = "Limits per category for the Budget widget", icon = HfIcons.Reports, tone = Tone.Primary, chevron = true,
+            ListRow(stringResource(R.string.ui_monthly_budgets), subtitle = stringResource(R.string.ui_limits_per_category_for_the_budget), icon = HfIcons.Reports, tone = Tone.Primary, chevron = true,
                 onClick = { nav.push(Screen.Budgets) })
         }
         if (!formFirst) AddAccountCard()
@@ -223,7 +223,7 @@ fun TransactionPage(id: String) {
     }
     val e = entry
     PushedPage("Transaction", breadcrumb = e?.let { "Money › ${it.category} › ${Fmt.day(it.occurredAt)}" }) {
-        if (e == null) { Note("This transaction is no longer available."); return@PushedPage }
+        if (e == null) { Note(stringResource(R.string.ui_this_transaction_is_no_longer)); return@PushedPage }
         message?.let { Banner(it) }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${Fmt.kind(e.kind)} · ${e.category}", style = Hf.type.label, color = Hf.colors.muted)
@@ -243,7 +243,7 @@ fun TransactionPage(id: String) {
         SectionCard(stringResource(R.string.ui_person)) {
             if (personLoaded) ContactPersonField(person, { person = it; pickedPerson = null }, stringResource(R.string.ui_person_optional), onPick = { pickedPerson = it; person = it.displayName })
             SavedContactStatus(e.personKey)
-            PrimaryButton("Save person", {
+            PrimaryButton(stringResource(R.string.ui_save_person), {
                 scope.launch {
                     message = try {
                         withContext(Dispatchers.IO) { app.database.withTransaction {
@@ -254,7 +254,7 @@ fun TransactionPage(id: String) {
                     } catch (caught: Exception) { Diagnostics.warn(caught); "Person could not be saved." }
                 }
             }, enabled = personLoaded)
-            e.personKey?.let { key -> QuietButton("Open person", { nav.push(Screen.Person, key) }) }
+            e.personKey?.let { key -> QuietButton(stringResource(R.string.ui_open_person), { nav.push(Screen.Person, key) }) }
         }
         if (e.reversesId == null && e.kind != "FEE" && !reversed && goals.isNotEmpty()) SectionCard(stringResource(R.string.goal_tag_title)) {
             Note(stringResource(R.string.goal_tag_note))
@@ -274,13 +274,13 @@ fun TransactionPage(id: String) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (e.reversesId == null && e.kind != "FEE") SecondaryButton(stringResource(R.string.ui_change_category), { pickCategory = true })
-            source?.let { s -> SecondaryButton("Full source", { nav.push(Screen.Source, s.id) }) }
-            if (e.reversesId == null && e.id == e.groupId && e.kind in setOf("EXPENSE", "INCOME")) SecondaryButton("Record as debt", {
+            source?.let { s -> SecondaryButton(stringResource(R.string.ui_full_source), { nav.push(Screen.Source, s.id) }) }
+            if (e.reversesId == null && e.id == e.groupId && e.kind in setOf("EXPENSE", "INCOME")) SecondaryButton(stringResource(R.string.ui_record_as_debt), {
                 debt = DebtPrefill(kind = if (e.amount < 0) "LENT" else "REPAID_TO_ME", amount = kotlin.math.abs(e.amount), occurredAt = e.occurredAt, ledgerId = e.id)
             })
         }
-        if (e.reversesId == null && e.id == e.groupId && !reversed) QuietButton("Correct with a reversal", { confirmReverse = true })
-        Note("Amount, date and account come from the confirmed entry. The source message is kept as proof and is never edited.")
+        if (e.reversesId == null && e.id == e.groupId && !reversed) QuietButton(stringResource(R.string.ui_correct_with_a_reversal), { confirmReverse = true })
+        Note(stringResource(R.string.ui_amount_date_and_account_come_from_the))
     }
     debt?.let { p -> DebtSheet(p) { msg -> debt = null; if (msg != null) message = msg } }
     if (confirmReverse) ConfirmDialog("Correct with a reversal?", "Adds reversal entries for this payment, its fee and any transfer credit. The original entry and its evidence stay.",
@@ -290,7 +290,7 @@ fun TransactionPage(id: String) {
         }, onDismiss = { confirmReverse = false }, destructive = true)
     if (pickCategory && e != null) HfBottomSheet({ pickCategory = false }) {
         Text(stringResource(R.string.ui_change_category), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
-        Note("Only the label changes. The amount, account and balances stay the same.")
+        Note(stringResource(R.string.ui_only_the_label_changes_the_amount))
         ChipPicker(Categories, e.category, { categoryLabel(it) }) { chosen ->
             pickCategory = false
             scope.launch { message = try { withContext(Dispatchers.IO) { app.finances.recategorize(id, chosen) }; "Category changed to $chosen." } catch (caught: Exception) { Diagnostics.warn(caught); "Category could not be changed." } }
@@ -312,9 +312,9 @@ private fun NotificationReply(eventId: String, keyHash: String, sender: String?)
     var message by remember { mutableStateOf<String?>(null) }
     SectionCard("Reply in ${reply.app}") {
         message?.let { Note(it) }
-        HfTextField(draft, { draft = it.take(4000) }, "Reply to ${sender ?: reply.app}")
-        PrimaryButton("Send reply", { confirming = true }, Modifier.fillMaxWidth(), enabled = draft.isNotBlank())
-        Note("Uses ${reply.app}'s own reply button, so it works only while that notification is still showing.")
+        HfTextField(draft, { draft = it.take(4000) }, stringResource(R.string.ui_reply_to, sender ?: reply.app))
+        PrimaryButton(stringResource(R.string.ui_send_reply), { confirming = true }, Modifier.fillMaxWidth(), enabled = draft.isNotBlank())
+        Note(stringResource(R.string.ui_uses_s_own_reply_button_so_it_works, reply.app))
     }
     if (confirming) ConfirmDialog("Send this reply through ${reply.app}?", "To ${sender ?: "this chat"}:\n\n$draft", "Send", onConfirm = {
         confirming = false
@@ -354,7 +354,7 @@ fun SourcePage(id: String) {
     }
     val e = event
     PushedPage(stringResource(R.string.ui_source), breadcrumb = e?.let { EventText.sourceLabel(it) + " · " + Fmt.day(it.occurredAt) }) {
-        if (e == null) { Note("This source record is no longer available."); return@PushedPage }
+        if (e == null) { Note(stringResource(R.string.ui_this_source_record_is_no_longer)); return@PushedPage }
         EvidenceCard("${EventText.sourceLabel(e)} · ${sender ?: e.packageName} · ${Fmt.dayTime(e.occurredAt)}", text.ifBlank { "No readable text." }.take(4000))
         KvList(listOf("Source" to EventText.sourceLabel(e), "From" to (sender ?: e.packageName), "Received" to Fmt.full(e.receivedAt),
             "Content" to when { e.securitySensitive -> "Redacted (security code)"; !e.contentAvailable -> "Not shared by Android"; e.contentRedacted -> "Partly redacted"; else -> "As delivered" },
@@ -365,14 +365,14 @@ fun SourcePage(id: String) {
             SourceActions(e.id, text)
             com.hellfire.ass.ui.SourcePlanActions(e.id)
         }
-        if (raw == null) QuietButton("Show raw record", { raw = "loading" })
+        if (raw == null) QuietButton(stringResource(R.string.ui_show_raw_record), { raw = "loading" })
         else {
             LaunchedEffect(Unit) { raw = withContext(Dispatchers.IO) { AssistantEngine(app).source(id) } }
             EvidenceCard("Raw record", raw!!.take(16000))
         }
         var deleting by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
-        QuietButton("Delete this record", { deleting = true })
+        QuietButton(stringResource(R.string.ui_delete_this_record), { deleting = true })
         if (deleting) ConfirmDialog("Delete this record?", "It is removed from HellFire and its search. If a payment, task or note was made from it, " +
             "only its text is cleared and that link stays.", "Delete", destructive = true, onConfirm = {
             deleting = false
@@ -381,6 +381,6 @@ fun SourcePage(id: String) {
                 if (whole) nav.pop() else event = withContext(Dispatchers.IO) { app.database.events().find(e.id) }.also { text = "" }
             }
         }, onDismiss = { deleting = false })
-        Note("Captured records are read-only evidence. Nothing here can be edited.")
+        Note(stringResource(R.string.ui_captured_records_are_read_only))
     }
 }

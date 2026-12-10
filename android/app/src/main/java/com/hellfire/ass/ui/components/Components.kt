@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.components
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -198,6 +202,13 @@ fun PrimaryButton(
     ) { ButtonContent(text, icon) }
 }
 
+/** A content description read from a string resource; semantics lambdas are not composable, so it is resolved here. */
+@Composable
+fun Modifier.describedBy(@androidx.annotation.StringRes id: Int, vararg args: Any): Modifier {
+    val description = stringResource(id, *args)
+    return semantics { contentDescription = description }
+}
+
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null) {
     Button(
@@ -260,7 +271,7 @@ fun PushedTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(
             Modifier.offset(x = (-10).dp).size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack)
-                .semantics { contentDescription = "Back" },
+                .describedBy(R.string.ui_back),
             contentAlignment = Alignment.Center,
         ) { Icon(HfIcons.Back, null, Modifier.size(22.dp), tint = Hf.colors.onSurface) }
         Column(Modifier.weight(1f).offset(x = (-10).dp)) {
@@ -491,7 +502,7 @@ fun Composer(
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(placeholder, style = Hf.type.body.copy(fontSize = 15.sp), color = c.muted, maxLines = 1)
                     BasicTextField(
-                        value, onValueChange, Modifier.fillMaxWidth().semantics { contentDescription = "Message" },
+                        value, onValueChange, Modifier.fillMaxWidth().describedBy(R.string.ui_message),
                         enabled = enabled, singleLine = true, textStyle = Hf.type.body.copy(fontSize = 15.sp, color = c.onSurface),
                         cursorBrush = SolidColor(c.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -502,13 +513,13 @@ fun Composer(
                 Box(
                     Modifier.size(38.dp).clip(CircleShape).background(if (canSend) c.primary else c.fill)
                         .clickable(enabled = canSend, role = Role.Button, onClick = onSend)
-                        .semantics { contentDescription = "Send" },
+                        .describedBy(R.string.ui_send),
                     contentAlignment = Alignment.Center,
                 ) { Icon(HfIcons.ArrowUp, null, Modifier.size(18.dp), tint = if (canSend) c.onPrimary else c.muted) }
             }
             if (onMic != null) Box(
                 Modifier.size(50.dp).clip(CircleShape).background(c.inverse).clickable(enabled = enabled, role = Role.Button, onClick = onMic)
-                    .semantics { contentDescription = "Speak" },
+                    .describedBy(R.string.ui_speak),
                 contentAlignment = Alignment.Center,
             ) { Icon(HfIcons.Mic, null, Modifier.size(22.dp), tint = c.onInverse) }
         }

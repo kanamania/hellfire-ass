@@ -63,7 +63,7 @@ private fun SetupRows(steps: List<SetupStep>) {
     val on = steps.count { it.on }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row {
-            Text("$on of ${steps.size} turned on", Modifier.weight(1f), style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.onSurface)
+            Text(stringResource(R.string.ui_of_turned_on, on, steps.size), Modifier.weight(1f), style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.onSurface)
             Text(stringResource(R.string.ui_about_1_minute), style = Hf.type.label.copy(fontWeight = FontWeight.Normal), color = Hf.colors.muted)
         }
         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Hf.colors.outline)) {
@@ -102,7 +102,7 @@ fun SetupScreen() {
         ScrollPage(Modifier.weight(1f)) {
             PushedTopBar("", onBack = { finish() })
             Text(stringResource(R.string.ui_lets_set_up_hellfire), style = Hf.type.screenTitle.copy(fontSize = 28.sp), color = Hf.colors.onSurface)
-            Text("Turn on only what you want. Everything stays on this phone, and you can change it anytime.", style = Hf.type.body, color = Hf.colors.muted)
+            Text(stringResource(R.string.ui_turn_on_only_what_you_want_everything), style = Hf.type.body, color = Hf.colors.muted)
             SetupRows(setupSteps(env.permissions, env.actions))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -156,15 +156,15 @@ fun SettingsHub() {
         }
         SectionCard(stringResource(R.string.ui_fingerprint_app_lock)) {
             Note(if (env.permissions.appLockEnabled) "Enabled · fingerprint or device screen lock is required when reopening HellFire Ass." else "Disabled · enable to protect the app when you leave it.")
-            Note("Enroll fingerprints in Android Settings. Background capture and scheduled backups continue while locked. Widget visibility is controlled separately in Home screen widgets.")
+            Note(stringResource(R.string.ui_enroll_fingerprints_in_android))
             SecondaryButton(if (env.permissions.appLockEnabled) "Disable app lock…" else "Enable fingerprint app lock…",
                 { env.actions.onAppLockChange(!env.permissions.appLockEnabled) }, Modifier.fillMaxWidth())
         }
         ListCard { ListRow(stringResource(R.string.ui_language), subtitle = if (UiLanguage.code == "sw") "Kiswahili" else "English", chevron = true, onClick = { nav.push(Screen.Language) }) }
-        ListCard { ListRow("News", subtitle = "Briefings, sources and interests", chevron = true, onClick = { nav.push(Screen.News) }) }
-        ListCard { ListRow("TheftGuard", subtitle = "Biometric arming, encrypted evidence and owner alerts", chevron = true, onClick = { nav.push(Screen.Guard) }) }
+        ListCard { ListRow(stringResource(R.string.assistant_news), subtitle = stringResource(R.string.ui_briefings_sources_and_interests), chevron = true, onClick = { nav.push(Screen.News) }) }
+        ListCard { ListRow(stringResource(R.string.ui_theftguard), subtitle = stringResource(R.string.ui_biometric_arming_encrypted_evidence), chevron = true, onClick = { nav.push(Screen.Guard) }) }
         Group(stringResource(R.string.ui_access)) {
-            ListRow(stringResource(R.string.ui_permissions_and_capture), subtitle = "${steps.count { it.on }} of ${steps.size} turned on", icon = HfIcons.Lock, chevron = true, onClick = { nav.push(Screen.Permissions) })
+            ListRow(stringResource(R.string.ui_permissions_and_capture), subtitle = stringResource(R.string.ui_of_turned_on_2, steps.count { it.on }, steps.size), icon = HfIcons.Lock, chevron = true, onClick = { nav.push(Screen.Permissions) })
             ListDivider()
             ListRow(stringResource(R.string.ui_reminders), subtitle = when (states.firstOrNull { it.adapter == "REMINDERS" }?.state) {
                 "EXACT_ALLOWED" -> "On time"; "BEST_EFFORT" -> "Best effort"; "PERMISSION_MISSING" -> "Notifications blocked"; else -> "Nightly review, overdue repeats" },
@@ -184,7 +184,7 @@ fun SettingsHub() {
                 icon = HfIcons.Chip, tone = Tone.Success, chevron = true, onClick = { nav.push(Screen.LocalModels) })
             ListDivider()
             val spent = ai?.let { s -> s.usage.filterKeys { it.startsWith("${app.ai.month()}/") }.values.sumOf { it.charged } } ?: 0
-            ListRow(stringResource(R.string.ui_monthly_ai_budget), subtitle = "USD ${usd(spent)} of ${usd(ai?.monthlyCap ?: 0)} used", icon = HfIcons.Reports, tone = Tone.Primary,
+            ListRow(stringResource(R.string.ui_monthly_ai_budget), subtitle = stringResource(R.string.ui_usd_of_used, usd(spent), usd(ai?.monthlyCap ?: 0)), icon = HfIcons.Reports, tone = Tone.Primary,
                 chevron = true, onClick = { nav.push(Screen.CloudAi, "budget") })
         }
         Group(stringResource(R.string.ui_connected_accounts)) {
@@ -203,7 +203,7 @@ fun SettingsHub() {
             ListRow(stringResource(R.string.ui_memory_and_proposals), subtitle = if (memories == 0) "Nothing saved yet" else "$memories saved", icon = HfIcons.Key, tone = Tone.Neutral, chevron = true,
                 onClick = { nav.push(Screen.Memory) })
             ListDivider()
-            ListRow(stringResource(R.string.ui_recordings), subtitle = "$media originals kept · import, exclusions, monitoring", icon = HfIcons.Waveform, tone = Tone.Neutral, chevron = true,
+            ListRow(stringResource(R.string.ui_recordings), subtitle = stringResource(R.string.ui_originals_kept_import_exclusions, media), icon = HfIcons.Waveform, tone = Tone.Neutral, chevron = true,
                 onClick = { nav.push(Screen.Recordings) })
             ListDivider()
             ListRow(stringResource(R.string.ui_encrypted_backup), subtitle = if (lastBackup == 0L) "Never backed up" else "Last backup ${Fmt.dayTime(lastBackup)}", icon = HfIcons.Download, tone = Tone.Neutral,
@@ -213,19 +213,19 @@ fun SettingsHub() {
             ListRow(stringResource(R.string.ui_web_access), subtitle = if (!webAccess) "Off · read your data from a browser" else if (webLast == 0L) "On · not synced yet" else "On · synced ${Fmt.dayTime(webLast)}",
                 icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.WebAccess) })
             ListRow(stringResource(R.string.ui_server), subtitle = stringResource(R.string.ui_server_subtitle), icon = HfIcons.Cloud, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.ServerSetup) })
-            ListRow(stringResource(R.string.ui_this_device), subtitle = "Android, assistant role, timezone", icon = HfIcons.Phone, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Device) })
+            ListRow(stringResource(R.string.ui_this_device), subtitle = stringResource(R.string.ui_android_assistant_role_timezone), icon = HfIcons.Phone, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Device) })
         }
         Group("Library and status") {
-            ListRow(stringResource(R.string.ui_backup_dashboard), subtitle = "Storage, per-item backup state, retention, selective restore", icon = HfIcons.Download, tone = Tone.Neutral,
+            ListRow(stringResource(R.string.ui_backup_dashboard), subtitle = stringResource(R.string.ui_storage_per_item_backup_state), icon = HfIcons.Download, tone = Tone.Neutral,
                 chevron = true, onClick = { nav.push(LibraryRoutes.backupDashboard()) })
             ListDivider()
-            ListRow(stringResource(R.string.ui_status_dashboard), subtitle = "Analysis, sync, backup, models, errors", icon = HfIcons.Reports, tone = Tone.Neutral,
+            ListRow(stringResource(R.string.ui_status_dashboard), subtitle = stringResource(R.string.ui_analysis_sync_backup_models_errors), icon = HfIcons.Reports, tone = Tone.Neutral,
                 chevron = true, onClick = { nav.push(LibraryRoutes.statusDashboard()) })
             ListDivider()
-            ListRow(stringResource(R.string.ui_intel_queue), subtitle = "On-device analysis jobs", icon = HfIcons.Chip, tone = Tone.Neutral,
+            ListRow(stringResource(R.string.ui_intel_queue), subtitle = stringResource(R.string.ui_on_device_analysis_jobs), icon = HfIcons.Chip, tone = Tone.Neutral,
                 chevron = true, onClick = { nav.push(LibraryRoutes.processingQueue()) })
             ListDivider()
-            ListRow("Media settings", subtitle = "Analysis, transcription and categories", icon = HfIcons.Settings, tone = Tone.Neutral,
+            ListRow(stringResource(R.string.ui_media_settings), subtitle = stringResource(R.string.ui_analysis_transcription_and_categories), icon = HfIcons.Settings, tone = Tone.Neutral,
                 chevron = true, onClick = { nav.push(LibraryRoutes.mediaSettings()) })
         }
     }
@@ -307,9 +307,9 @@ fun PermissionsPage() {
                     if (inserted) "Synthetic event stored." else "Synthetic event already stored; duplicate ignored."
                 } catch (caught: Exception) { Diagnostics.warn(caught); "Local storage test failed. Check storage and encryption." }
             } }, Modifier.fillMaxWidth())
-            Note("This tests normalising, encryption and the database. It does not prove Android delivers notifications.")
+            Note(stringResource(R.string.ui_this_tests_normalising_encryption_and))
             QuietButton(stringResource(R.string.ui_delete_captured_events), { confirmClear = true }, Modifier.fillMaxWidth(), enabled = !p.notificationAccess && !p.smsEnabled)
-            Note("Turn off notification access and SMS capture first. Records linked to Money, Tasks or Media stay as evidence.")
+            Note(stringResource(R.string.ui_turn_off_notification_access_and_sms))
         }
     }
     if (confirmClear) ConfirmDialog("Delete all captured events?", "This removes stored captured events and their processing jobs from this phone.", "Delete events",
@@ -334,13 +334,13 @@ fun DevicePage() {
             SecondaryButton(stringResource(R.string.ui_test_the_assistant_session), env.actions.onSession, Modifier.fillMaxWidth())
             val prefs = remember { env.app.getSharedPreferences("capture", 0) }
             var screen by remember { mutableStateOf(prefs.getBoolean("assist_screen", false)) }
-            SwitchRow("Read the screen when I call HellFire", screen, { on -> screen = on; prefs.edit().putBoolean("assist_screen", on).apply() },
-                subtitle = "Off by default. Only when you call HellFire, and only if Android's \"Use text from screen\" is on. Apps that protect their screens share nothing. Nothing is saved unless you tap Save.")
-            Note("Hotword, lock-screen and OEM gesture behaviour need testing on the phone.")
+            SwitchRow(stringResource(R.string.ui_read_the_screen_when_i_call_hellfire), screen, { on -> screen = on; prefs.edit().putBoolean("assist_screen", on).apply() },
+                subtitle = stringResource(R.string.ui_off_by_default_only_when_you_call))
+            Note(stringResource(R.string.ui_hotword_lock_screen_and_oem_gesture))
         }
         SecondaryButton(stringResource(R.string.ui_ask_accuracy), { nav.push(Screen.AskAccuracy) }, Modifier.fillMaxWidth())
-        SecondaryButton("Performance (developer)", { nav.push(Screen.Performance) }, Modifier.fillMaxWidth())
-        Note("Counters only: no message text, amounts, transcripts or prompts. Device speed is not claimed until measured on this phone.")
-        Note("The model name comes from Android. ColorOS version, OEM gestures, lock-screen invocation, microphone interruptions and overnight behaviour must be checked on the physical phone. No physical verification is claimed here.")
+        SecondaryButton(stringResource(R.string.ui_performance_developer), { nav.push(Screen.Performance) }, Modifier.fillMaxWidth())
+        Note(stringResource(R.string.ui_counters_only_no_message_text_amounts))
+        Note(stringResource(R.string.ui_the_model_name_comes_from_android))
     }
 }

@@ -62,7 +62,7 @@ fun MemoryPage(arg: String) {
             ChipPicker(if (advanced) listOf("OWNER_NOTE", "SOURCE_EXCERPT", "INFERENCE") else listOf("OWNER_NOTE"), kind, { when (it) { "OWNER_NOTE" -> stringResource(R.string.ui_my_note); "SOURCE_EXCERPT" -> stringResource(R.string.ui_quote_from_a_record); else -> stringResource(R.string.ui_guess_to_check) } }) { kind = it }
             HfTextField(subject, { subject = it }, stringResource(R.string.ui_person_or_subject), enabled = !busy)
             HfTextField(text, { text = it }, stringResource(R.string.ui_what_to_remember), singleLine = false, minLines = 2, enabled = !busy)
-            if (kind != "OWNER_NOTE") HfTextField(sourceId, { sourceId = it }, "Source record ID", enabled = !busy)
+            if (kind != "OWNER_NOTE") HfTextField(sourceId, { sourceId = it }, stringResource(R.string.ui_source_record_id), enabled = !busy)
             PrimaryButton(stringResource(R.string.ui_save_with_provenance), { run {
                 require(subject.length in 1..200 && text.length in 1..4000)
                 val now = System.currentTimeMillis()
@@ -130,11 +130,11 @@ fun MemoryPage(arg: String) {
             }
         } }
         if (memories.size >= limit) SecondaryButton(stringResource(R.string.ui_load_older_memories), { limit += 50 })
-        QuietButton("Advanced source/proposal tools", { advanced = !advanced; if (!advanced) kind = "OWNER_NOTE" })
+        QuietButton(stringResource(R.string.ui_advanced_source_proposal_tools), { advanced = !advanced; if (!advanced) kind = "OWNER_NOTE" })
         if (advanced) SectionCard("Review a typed proposal") {
-            Note("Only create_task and prepare_reply JSON (schema_version 1) with an existing source ID and word-for-word evidence are accepted. Saving creates a review item; scheduling and sending still need your approval.")
-            HfTextField(proposal, { proposal = it }, "Proposal JSON", singleLine = false, minLines = 3)
-            SecondaryButton("Validate and keep for review…", { confirmProposal = true }, Modifier.fillMaxWidth(), enabled = !busy && proposal.isNotBlank())
+            Note(stringResource(R.string.ui_only_create_task_and_prepare_reply))
+            HfTextField(proposal, { proposal = it }, stringResource(R.string.ui_proposal_json), singleLine = false, minLines = 3)
+            SecondaryButton(stringResource(R.string.ui_validate_and_keep_for_review), { confirmProposal = true }, Modifier.fillMaxWidth(), enabled = !busy && proposal.isNotBlank())
         }
     }
     if (confirmProposal) ConfirmDialog("Keep this proposal for review?", proposal.take(2000), "Validate and keep",

@@ -1,5 +1,9 @@
 package com.hellfire.ass.calendar
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,10 +31,10 @@ fun CalendarPermissionRow() {
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
     ListCard {
-        ListRow("Device calendar", subtitle = "Read: ${if (read) "granted" else "missing"} · Write: ${if (write) "granted" else "missing"}",
+        ListRow(stringResource(R.string.ui_device_calendar), subtitle = stringResource(R.string.ui_read_write, if (read) "granted" else "missing", if (write) "granted" else "missing"),
             chevron = true, onClick = { request.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) })
     }
-    Note("Reads appointments from calendars synced on this phone. Every create, edit and cancellation needs your approval. Manage revoked access in Android App settings › Permissions › Calendar.")
+    Note(stringResource(R.string.ui_reads_appointments_from_calendars))
 }
 
 @Composable
@@ -74,8 +78,8 @@ fun TaskCalendarControls(task: AssistantTask, suggestedStart: Long? = null, sugg
         Note(when (link?.state) { "LINKED" -> "Linked event. Task changes need a separate calendar approval below."; "CANCELED" -> "Calendar event canceled.";
             "RESTORED" -> "Restored history. Calendar IDs and approvals from the old installation are disabled."; else -> "Confirm a task first, then choose a calendar and review its event." })
         message?.let { androidx.compose.material3.Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
-        SecondaryButton("Calendar permissions", { nav.push(Screen.Permissions) })
-        SecondaryButton("Check calendar result", { run { message = app.calendar.reconcile(task.id) } }, enabled = !busy)
+        SecondaryButton(stringResource(R.string.ui_calendar_permissions), { nav.push(Screen.Permissions) })
+        SecondaryButton(stringResource(R.string.ui_check_calendar_result), { run { message = app.calendar.reconcile(task.id) } }, enabled = !busy)
         SecondaryButton(if (expanded) "Refresh writable calendars" else "Choose calendar…", { run {
             choices = app.calendar.calendars(); chosen = link?.takeIf { it.state == "LINKED" }?.calendarId
             expanded = true
@@ -83,15 +87,15 @@ fun TaskCalendarControls(task: AssistantTask, suggestedStart: Long? = null, sugg
         } }, enabled = !busy)
         if (expanded) {
             choices.forEach { choice -> SecondaryButton((if (chosen == choice.id) "Selected: " else "") + choice.label, { chosen = choice.id }, enabled = !busy && link?.state != "LINKED") }
-            HfTextField(title, { title = it }, "Event title")
-            HfTextField(start, { start = it }, "Start · yyyy-MM-dd HH:mm EAT")
-            HfTextField(end, { end = it }, "End · yyyy-MM-dd HH:mm EAT")
-            HfTextField(zone, { zone = it }, "Event timezone · e.g. Africa/Dar_es_Salaam")
-            Note("Times above are entered in EAT; the event timezone controls calendar display. A synced calendar may upload approved changes to its account. HellFire reminders remain separate.")
+            HfTextField(title, { title = it }, stringResource(R.string.ui_event_title))
+            HfTextField(start, { start = it }, stringResource(R.string.ui_start_yyyy_mm_dd_hh_mm_eat))
+            HfTextField(end, { end = it }, stringResource(R.string.ui_end_yyyy_mm_dd_hh_mm_eat))
+            HfTextField(zone, { zone = it }, stringResource(R.string.ui_event_timezone_e_g_africa_dar_es))
+            Note(stringResource(R.string.ui_times_above_are_entered_in_eat_the))
             if (task.state == "ACTIVE") PrimaryButton(if (link?.state == "LINKED") "Review calendar edit" else "Review calendar event", {
                 review(if (link?.state == "LINKED") "UPDATE" else "CREATE")
             }, enabled = !busy)
-            if (link?.state == "LINKED") QuietButton("Review calendar cancellation", { review("CANCEL") }, enabled = !busy)
+            if (link?.state == "LINKED") QuietButton(stringResource(R.string.ui_review_calendar_cancellation), { review("CANCEL") }, enabled = !busy)
         }
     }
     proposal?.let { change ->

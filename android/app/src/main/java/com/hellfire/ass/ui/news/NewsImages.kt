@@ -1,5 +1,9 @@
 package com.hellfire.ass.ui.news
 
+import com.hellfire.ass.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -104,6 +108,6 @@ fun NewsImage(url: String, publisher: String, modifier: Modifier = Modifier) {
     val b = bitmap ?: return
     Column(modifier) {
         Image(b.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
-        Text("Image: $publisher", style = Hf.type.caption, color = Hf.colors.muted)
+        Text(stringResource(R.string.ui_image, publisher), style = Hf.type.caption, color = Hf.colors.muted)
     }
 }

@@ -31,15 +31,15 @@ fun ModelCatalogSection(app: HellFireApp) {
         Note(stringResource(R.string.ui_choose_a_compatible_format_from_a))
         ChoiceField(stringResource(R.string.ui_model), model, ModelCatalog.entries, { "${it.name} · ${roles[it.role]}" }, { selected = it.id })
         Text(model.name)
-        Note("${model.publisher} · ${model.license} · ${model.release.size / 1_000_000} MB\n${model.description}")
-        Note("SHA-256: ${model.release.sha256}\nRevision: ${model.release.commit}")
+        Note(stringResource(R.string.ui_mb_n, model.publisher, model.license, model.release.size / 1_000_000, stringResource(model.description)))
+        Note(stringResource(R.string.ui_sha_256_nrevision, model.release.sha256, model.release.commit))
         SecondaryButton(stringResource(R.string.ui_publisher_and_model_details), { app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(model.source)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
         PrimaryButton(stringResource(R.string.ui_download_and_use_selected_model), { ModelCatalog.download(app, model.id) }, enabled = !busy && !(managedRunning && selected == "gemma4-e2b"))
         if (managedRunning) SecondaryButton(stringResource(R.string.ui_pause_gemma_download), { ModelUpdates.cancel(app); ModelUpdates.suppressAutomaticDownload(app) })
         if (busy) SecondaryButton(stringResource(R.string.ui_pause_download), { androidx.work.WorkManager.getInstance(app).cancelUniqueWork(ModelCatalog.WORK) })
         if (status.isNotBlank()) Banner(status)
         if (managed.source == "managed") {
-            Note("Gemma 4 E2B installed revision: ${managed.installed?.commit} · SHA-256 ${managed.installed?.sha256}")
+            Note(stringResource(R.string.ui_gemma_4_e2b_installed_revision_sha_256, managed.installed?.commit.toString(), managed.installed?.sha256.toString()))
             if (update != null) SecondaryButton(stringResource(R.string.ui_install_published_gemma_update), { ModelUpdates.download(app, update) }, enabled = !busy)
         }
         if (managed.status.isNotBlank()) Note(managed.status)

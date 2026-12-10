@@ -139,7 +139,7 @@ fun InboxTab() {
                 }
                 if (d.subject.isNotBlank()) Text(d.subject, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
                 Text(d.body.take(1200), style = Hf.type.body.copy(fontSize = 15.sp, lineHeight = 21.sp), color = Hf.colors.onSurface)
-                d.error?.let { Text("Last attempt: $it", style = Hf.type.rowSubtitle, color = Hf.colors.warning) }
+                d.error?.let { Text(stringResource(R.string.ui_last_attempt, it), style = Hf.type.rowSubtitle, color = Hf.colors.warning) }
             }
         }
         val shown = items.filter { filter == "All" || it.channel.label == filter }
@@ -154,7 +154,7 @@ fun InboxTab() {
                     expanded = if (newest.thread in expanded) expanded - newest.thread else expanded + newest.thread
                 }
                 if (newest.thread in expanded) {
-                    Note("${group.size} captured item(s) in loaded history. More history is available below.")
+                    Note(stringResource(R.string.ui_captured_item_s_in_loaded_history_more, group.size))
                     group.distinctBy { it.sourceId }.sortedByDescending { it.at }.forEach { item -> MessageRow(item) { item.open?.let(nav::push) } }
                 }
             } else shown.forEach { item -> MessageRow(item) { item.open?.let(nav::push) } }
@@ -167,7 +167,7 @@ fun InboxTab() {
             ListCard {
                 history.forEachIndexed { i, d ->
                     if (i > 0) ListDivider(16.dp)
-                    ListRow("To ${d.recipient}", subtitle = d.body.take(80), trailing = {
+                    ListRow(stringResource(R.string.ui_to_2, d.recipient), subtitle = d.body.take(80), trailing = {
                         StatusPill(draftState(d.state), when (d.state) { "SENT_CONFIRMED", "DELIVERED", "READ" -> Tone.Success; "SUBMITTED", "SENDING", "APPROVED" -> Tone.Neutral; else -> Tone.Danger })
                     })
                 }

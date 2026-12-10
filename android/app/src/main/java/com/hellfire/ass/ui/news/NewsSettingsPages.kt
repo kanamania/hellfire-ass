@@ -48,74 +48,74 @@ fun NewsSettingsPage() {
     }
     PushedPage("News settings", breadcrumb = "News") {
         val r = loaded
-        if (r == null) { Note("Loading…"); return@PushedPage }
+        if (r == null) { Note(stringResource(R.string.ui_loading_2)); return@PushedPage }
         r.exceptionOrNull()?.let { Banner(failText(it, "Could not read news settings"), Tone.Danger, null); return@PushedPage }
         message?.let { (text, tone) -> Banner(text, tone, HfIcons.Info) }
 
         SectionCard("Briefings") {
-            SwitchRow("News briefings", s.enabled, { s = s.copy(enabled = it) }, subtitle = "Fetch public news and build scheduled briefings")
-            HfTextField(s.morning, { s = s.copy(morning = it.take(5)) }, "Morning briefing (HH:mm)",
-                supporting = if (NewsUi.validTime(s.morning)) null else "Use 24-hour time, e.g. 07:00")
-            HfTextField(s.evening, { s = s.copy(evening = it.take(5)) }, "Evening briefing (HH:mm)",
-                supporting = if (NewsUi.validTime(s.evening)) null else "Use 24-hour time, e.g. 19:00")
-            HfTextField(s.zone, { s = s.copy(zone = it.take(60)) }, "Time zone",
-                supporting = if (NewsUi.validZone(s.zone)) null else "Unknown time zone, e.g. Africa/Dar_es_Salaam")
+            SwitchRow(stringResource(R.string.ui_news_briefings), s.enabled, { s = s.copy(enabled = it) }, subtitle = stringResource(R.string.ui_fetch_public_news_and_build_scheduled))
+            HfTextField(s.morning, { s = s.copy(morning = it.take(5)) }, stringResource(R.string.ui_morning_briefing_hh_mm),
+                supporting = if (NewsUi.validTime(s.morning)) null else stringResource(R.string.ui_use_24_hour_time_e_g_07_00))
+            HfTextField(s.evening, { s = s.copy(evening = it.take(5)) }, stringResource(R.string.ui_evening_briefing_hh_mm),
+                supporting = if (NewsUi.validTime(s.evening)) null else stringResource(R.string.ui_use_24_hour_time_e_g_19_00))
+            HfTextField(s.zone, { s = s.copy(zone = it.take(60)) }, stringResource(R.string.ui_time_zone),
+                supporting = if (NewsUi.validZone(s.zone)) null else stringResource(R.string.ui_unknown_time_zone_e_g_africa_dar_es))
             if (s.extra.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 s.extra.forEach { t -> HfChip(t, { s = s.copy(extra = s.extra - t) }, style = ChipStyle.Filter) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HfTextField(extra, { extra = it.take(5) }, "Extra briefing (HH:mm)", Modifier.weight(1f))
-                SecondaryButton("Add", { if (NewsUi.validTime(extra) && extra !in s.extra) { s = s.copy(extra = (s.extra + extra).sorted()); extra = "" } },
+                HfTextField(extra, { extra = it.take(5) }, stringResource(R.string.ui_extra_briefing_hh_mm), Modifier.weight(1f))
+                SecondaryButton(stringResource(R.string.ui_add_3), { if (NewsUi.validTime(extra) && extra !in s.extra) { s = s.copy(extra = (s.extra + extra).sorted()); extra = "" } },
                     enabled = NewsUi.validTime(extra))
             }
-            GroupLabel("Length")
+            GroupLabel(stringResource(R.string.ui_length))
             SegmentedControl(NewsUi.lengths.map { it.second }, NewsUi.lengths.firstOrNull { it.first == s.length }?.second ?: "Standard",
                 { label -> s = s.copy(length = NewsUi.lengths.first { it.second == label }.first) })
             Stepper("Maximum stories", s.maxStories.toString(), { s = s.copy(maxStories = s.maxStories - 1) }, { s = s.copy(maxStories = s.maxStories + 1) },
                 minusEnabled = s.maxStories > 3, plusEnabled = s.maxStories < 30)
         }
         SectionCard("Alerts") {
-            SwitchRow("Breaking news alerts", s.breakingAlerts, { s = s.copy(breakingAlerts = it) })
-            SwitchRow("Followed story updates", s.updateAlerts, { s = s.copy(updateAlerts = it) }, subtitle = "A \"What Changed\" alert when a story you follow changes materially")
+            SwitchRow(stringResource(R.string.ui_breaking_news_alerts), s.breakingAlerts, { s = s.copy(breakingAlerts = it) })
+            SwitchRow(stringResource(R.string.ui_followed_story_updates), s.updateAlerts, { s = s.copy(updateAlerts = it) }, subtitle = stringResource(R.string.ui_a_what_changed_alert_when_a_story_you))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HfTextField(s.quietStart, { s = s.copy(quietStart = it.take(5)) }, "Quiet from", Modifier.weight(1f))
-                HfTextField(s.quietEnd, { s = s.copy(quietEnd = it.take(5)) }, "Quiet until", Modifier.weight(1f))
+                HfTextField(s.quietStart, { s = s.copy(quietStart = it.take(5)) }, stringResource(R.string.ui_quiet_from), Modifier.weight(1f))
+                HfTextField(s.quietEnd, { s = s.copy(quietEnd = it.take(5)) }, stringResource(R.string.ui_quiet_until), Modifier.weight(1f))
             }
-            SwitchRow("Critical alerts during quiet hours", s.criticalOverridesQuiet, { s = s.copy(criticalOverridesQuiet = it) },
-                subtitle = "Emergencies and public-safety news may still notify")
+            SwitchRow(stringResource(R.string.ui_critical_alerts_during_quiet_hours), s.criticalOverridesQuiet, { s = s.copy(criticalOverridesQuiet = it) },
+                subtitle = stringResource(R.string.ui_emergencies_and_public_safety_news_may))
         }
         SectionCard("Listening and reading") {
-            SwitchRow("Autoplay", s.autoplay, { s = s.copy(autoplay = it) }, subtitle = "Keep reading the next story aloud and turn the page with it")
+            SwitchRow(stringResource(R.string.ui_autoplay), s.autoplay, { s = s.copy(autoplay = it) }, subtitle = stringResource(R.string.ui_keep_reading_the_next_story_aloud_and))
             Stepper("Speech rate", "${s.speechRate}×", { s = s.copy(speechRate = (s.speechRate - 0.25f).coerceAtLeast(0.75f)) },
                 { s = s.copy(speechRate = (s.speechRate + 0.25f).coerceAtMost(2f)) }, minusEnabled = s.speechRate > 0.75f, plusEnabled = s.speechRate < 2f)
-            GroupLabel("Summary language")
+            GroupLabel(stringResource(R.string.ui_summary_language))
             SegmentedControl(listOf("English", "Kiswahili"), if (s.language == "sw") "Kiswahili" else "English", { s = s.copy(language = if (it == "Kiswahili") "sw" else "en") }, label = { languageLabel(it) })
-            SwitchRow("AI summaries", s.aiSummaries, { s = s.copy(aiSummaries = it) },
-                subtitle = "Uses your AI routing; cloud only if Cloud AI is on; spending counts toward the monthly cap")
-            if (s.language == "sw" && !s.aiSummaries) Note("Kiswahili summaries of English reports need AI summaries; otherwise the original language is shown.")
-            SwitchRow("Wi-Fi only", s.wifiOnly, { s = s.copy(wifiOnly = it) }, subtitle = "Fetch news only on unmetered networks")
+            SwitchRow(stringResource(R.string.ui_ai_summaries), s.aiSummaries, { s = s.copy(aiSummaries = it) },
+                subtitle = stringResource(R.string.ui_uses_your_ai_routing_cloud_only_if))
+            if (s.language == "sw" && !s.aiSummaries) Note(stringResource(R.string.ui_kiswahili_summaries_of_english_reports))
+            SwitchRow(stringResource(R.string.ui_wi_fi_only), s.wifiOnly, { s = s.copy(wifiOnly = it) }, subtitle = stringResource(R.string.ui_fetch_news_only_on_unmetered_networks))
         }
         SectionCard("Importance weights") {
-            Note("How much each factor counts toward a story's rank. Weights are relative; the percentages show their share.")
+            Note(stringResource(R.string.ui_how_much_each_factor_counts_toward_a))
             val parsed = weights.map { it.toDoubleOrNull() }
             val shares = NewsUi.percentages(ScoreWeights(parsed[0] ?: 0.0, parsed[1] ?: 0.0, parsed[2] ?: 0.0, parsed[3] ?: 0.0, parsed[4] ?: 0.0, parsed[5] ?: 0.0))
             NewsUi.weightNames.forEachIndexed { i, name ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HfTextField(weights[i], { v -> weights = weights.toMutableList().also { it[i] = v.take(6) } }, name, Modifier.weight(1f), number = true,
-                        supporting = if (parsed[i] == null || parsed[i]!! < 0) "Enter a number, 0 or more" else null)
+                        supporting = if (parsed[i] == null || parsed[i]!! < 0) stringResource(R.string.ui_enter_a_number_0_or_more) else null)
                     Text("${shares[i]}%", Modifier.widthIn(min = 48.dp), style = Hf.type.figure, color = Hf.colors.muted)
                 }
             }
-            QuietButton("Reset to defaults", { weights = weightText(ScoreWeights()) })
+            QuietButton(stringResource(R.string.ui_reset_to_defaults), { weights = weightText(ScoreWeights()) })
         }
         ListCard {
-            ListRow(stringResource(R.string.ui_sources), subtitle = "Feeds, X accounts, health and reliability", icon = HfIcons.Inbox, chevron = true, onClick = { nav.push(Screen.NewsSources) })
+            ListRow(stringResource(R.string.ui_sources), subtitle = stringResource(R.string.ui_feeds_x_accounts_health_and), icon = HfIcons.Inbox, chevron = true, onClick = { nav.push(Screen.NewsSources) })
             ListDivider()
-            ListRow("Interests", subtitle = "Topics you follow, learned preferences and hidden subjects", icon = HfIcons.Spark, chevron = true, onClick = { nav.push(Screen.NewsInterests) })
+            ListRow(stringResource(R.string.ui_interests), subtitle = stringResource(R.string.ui_topics_you_follow_learned_preferences), icon = HfIcons.Spark, chevron = true, onClick = { nav.push(Screen.NewsInterests) })
             ListDivider()
-            ListRow("News health", subtitle = "Fetch errors, AI cost and corrections", icon = HfIcons.Reports, chevron = true, onClick = { nav.push(Screen.NewsHealth) })
+            ListRow(stringResource(R.string.ui_news_health), subtitle = stringResource(R.string.ui_fetch_errors_ai_cost_and_corrections), icon = HfIcons.Reports, chevron = true, onClick = { nav.push(Screen.NewsHealth) })
         }
-        PrimaryButton("Save news settings", {
+        PrimaryButton(stringResource(R.string.ui_save_news_settings), {
             val parsed = weights.map { it.toDoubleOrNull() }
             val error = when {
                 !NewsUi.validTime(s.morning) || !NewsUi.validTime(s.evening) -> "Briefing times must be HH:mm."
@@ -150,10 +150,10 @@ fun NewsInterestsPage() {
         failed?.let { Banner(failText(it, "Could not read your interests"), Tone.Danger, null) }
         message?.let { Banner(it, Tone.Info, HfIcons.Info, Modifier.clickableRow { message = null }) }
         val all = prefs
-        if (all == null) { Note("Loading…"); return@PushedPage }
+        if (all == null) { Note(stringResource(R.string.ui_loading_3)); return@PushedPage }
         val explicit = all.filter { it.kind == "EXPLICIT" }.associateBy { it.key }
         SectionCard("Topics you follow") {
-            Note("Tap a topic to follow it, then set how much it counts. Public-interest news still shows for topics you don't follow.")
+            Note(stringResource(R.string.ui_tap_a_topic_to_follow_it_then_set_how))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NewsUi.topics.forEach { (key, label) ->
                     val on = key in explicit
@@ -170,8 +170,8 @@ fun NewsInterestsPage() {
             }
             custom.forEach { p -> QuietButton(stringResource(R.string.ui_remove) + " " + p.label, { act("Could not remove ${p.label}") { app.news.removeInterest(p.key, "EXPLICIT") } }) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HfTextField(term, { term = it.take(60) }, "Custom term, e.g. TANESCO", Modifier.weight(1f))
-                SecondaryButton("Add", {
+                HfTextField(term, { term = it.take(60) }, stringResource(R.string.ui_custom_term_e_g_tanesco), Modifier.weight(1f))
+                SecondaryButton(stringResource(R.string.ui_add_4), {
                     val t = term.trim()
                     act("Could not add $t") { app.news.setInterest("term:" + t.lowercase(), t, 1.0) }; term = ""
                 }, enabled = term.isNotBlank())
@@ -179,16 +179,16 @@ fun NewsInterestsPage() {
         }
         val learned = all.filter { it.kind == "INFERRED" }
         SectionCard("Learned from your reading") {
-            Note("HellFire learns from what you open, finish, skip and rate. These nudge ranking a little; they never hide critical public news.")
-            if (learned.isEmpty()) Note("Nothing learned yet.")
+            Note(stringResource(R.string.ui_hellfire_learns_from_what_you_open))
+            if (learned.isEmpty()) Note(stringResource(R.string.ui_nothing_learned_yet))
             learned.forEach { p -> ListRow(p.label.ifBlank { p.key }, subtitle = String.format(java.util.Locale.ROOT, "%+.2f", p.weight)) }
-            if (learned.isNotEmpty()) SecondaryButton("Reset learned preferences", { confirmReset = true }, Modifier.fillMaxWidth())
+            if (learned.isNotEmpty()) SecondaryButton(stringResource(R.string.ui_reset_learned_preferences), { confirmReset = true }, Modifier.fillMaxWidth())
         }
         val hidden = all.filter { it.kind == "HIDDEN" }
         SectionCard("Hidden subjects") {
-            if (hidden.isEmpty()) Note("No hidden subjects. Hide one from a story card.")
+            if (hidden.isEmpty()) Note(stringResource(R.string.ui_no_hidden_subjects_hide_one_from_a))
             hidden.forEach { p ->
-                ListRow(p.label.ifBlank { p.key }, trailing = { QuietButton("Unhide", { act("Could not unhide ${p.label}") { app.news.removeInterest(p.key, "HIDDEN") } }) })
+                ListRow(p.label.ifBlank { p.key }, trailing = { QuietButton(stringResource(R.string.ui_unhide), { act("Could not unhide ${p.label}") { app.news.removeInterest(p.key, "HIDDEN") } }) })
             }
         }
     }
@@ -208,11 +208,11 @@ fun NewsHealthPage() {
         corrections = newsCall { app.database.news().clusterCorrections() }.getOrNull()
     }
     PushedPage("News health", breadcrumb = "News settings") {
-        Note("The last 7 days on this phone.")
+        Note(stringResource(R.string.ui_the_last_7_days_on_this_phone))
         val r = health
         val rows = r?.getOrNull()
         when {
-            r == null -> Note("Loading…")
+            r == null -> Note(stringResource(R.string.ui_loading_4))
             rows == null -> Banner(failText(r.exceptionOrNull(), "Could not read news health"), Tone.Danger, null)
             else -> {
                 fun runs(stage: String, ok: Boolean) = rows.filter { it.stage == stage && it.ok == ok }.sumOf { it.runs }
@@ -231,7 +231,7 @@ fun NewsHealthPage() {
         failed?.let { Banner(failText(it, "Could not read sources"), Tone.Danger, null) }
         val failing = sources.filter { it.failures > 0 || it.lastError != null }
         SectionHeader("Sources with failures", trailing = failing.size.toString())
-        if (failing.isEmpty()) Note("No source is failing.")
+        if (failing.isEmpty()) Note(stringResource(R.string.ui_no_source_is_failing))
         else ListCard {
             failing.forEachIndexed { i, src ->
                 if (i > 0) ListDivider(16.dp)
@@ -239,6 +239,6 @@ fun NewsHealthPage() {
                     trailing = { StatusPill(NewsUi.sourceStateLabel(src.state), NewsUi.sourceStateTone(src.state)) })
             }
         }
-        Note("AI cost is an estimate from your AI routing and counts toward the monthly cap.")
+        Note(stringResource(R.string.ui_ai_cost_is_an_estimate_from_your_ai))
     }
 }

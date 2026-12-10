@@ -62,7 +62,7 @@ fun SyncDashboardPage() {
     }
     PushedPage(stringResource(R.string.drawer_sync), breadcrumb = stringResource(R.string.ui_settings)) {
         message?.let { Banner(it, Tone.Info, null) }
-        Note("Drawer and share captures are queued when web access is on. Photos and videos found on the phone stay local until you mark them. Originals and analysis are encrypted on this phone; the server stores ciphertext and search runs only after decryption on your device.")
+        Note(stringResource(R.string.ui_drawer_and_share_captures_are_queued))
         KvList(listOf(
             "Web access" to (server ?: "Off"),
             "Library sync" to if (paused) "Paused" else status,
@@ -71,8 +71,8 @@ fun SyncDashboardPage() {
         ) + counts.map { it.state to it.count.toString() })
         if (server == null) SecondaryButton(stringResource(R.string.ui_web_access), { nav.push(Screen.WebAccess) }, Modifier.fillMaxWidth())
         SectionCard("Passphrase") {
-            HfTextField(passphrase, { passphrase = it }, "Library passphrase", password = true, supporting = "At least 12 characters. It never leaves this phone. The website asks for the same passphrase to decrypt.")
-            PrimaryButton("Save passphrase", {
+            HfTextField(passphrase, { passphrase = it }, stringResource(R.string.ui_library_passphrase), password = true, supporting = stringResource(R.string.ui_at_least_12_characters_it_never_leaves))
+            PrimaryButton(stringResource(R.string.ui_save_passphrase), {
                 if (passphrase.length < 12) message = "Use at least 12 characters."
                 else scope.launch {
                     try {
@@ -95,7 +95,7 @@ fun SyncDashboardPage() {
                 LibrarySync.setWifiOnly(app, !wifi)
                 wifi = !wifi
             }, Modifier.fillMaxWidth())
-            SecondaryButton("Sync now", { LibrarySync.now(app); message = "Library sync queued." }, Modifier.fillMaxWidth(), enabled = server != null && !paused)
+            SecondaryButton(stringResource(R.string.ui_sync_now_2), { LibrarySync.now(app); message = UiLanguage.context(app).getString(R.string.ui_library_sync_queued) }, Modifier.fillMaxWidth(), enabled = server != null && !paused)
         }
         if (queue.isNotEmpty()) SectionCard("Items waiting to sync") {
             queue.forEach { row ->
@@ -104,29 +104,29 @@ fun SyncDashboardPage() {
             }
         }
         if (conflicts.isNotEmpty()) SectionCard("Conflicts") {
-            Note("The same field changed on two devices. The later value is currently shown. Choose which conflicting values to keep; unrelated edits are preserved.")
+            Note(stringResource(R.string.ui_the_same_field_changed_on_two_devices))
             conflicts.forEach { conflict ->
                 ListRow(conflict.entityType, subtitle = conflict.entityId)
-                SecondaryButton("Keep this phone's edit", {
+                SecondaryButton(stringResource(R.string.ui_keep_this_phone_s_edit), {
                     scope.launch {
-                        try { resolveConflict(app, conflict, true); message = "Phone edit queued." }
+                        try { resolveConflict(app, conflict, true); message = UiLanguage.context(app).getString(R.string.ui_phone_edit_queued) }
                         catch (e: Exception) { message = e.message ?: "Could not resolve this conflict." }
                     }
                 }, Modifier.fillMaxWidth())
-                SecondaryButton("Keep the other device's edit", {
+                SecondaryButton(stringResource(R.string.ui_keep_the_other_device_s_edit), {
                     scope.launch {
-                        try { resolveConflict(app, conflict, false); message = "Other device's edit queued." }
+                        try { resolveConflict(app, conflict, false); message = UiLanguage.context(app).getString(R.string.ui_other_device_s_edit_queued) }
                         catch (e: Exception) { message = e.message ?: "Could not resolve this conflict." }
                     }
                 }, Modifier.fillMaxWidth())
             }
         }
         SectionCard("Discovered library") {
-            Note("These items were indexed from the phone and are not uploaded. Sync original copies the file into managed storage and queues it.")
-            if (external.isEmpty()) Note("No discovered items are waiting.")
+            Note(stringResource(R.string.ui_these_items_were_indexed_from_the))
+            if (external.isEmpty()) Note(stringResource(R.string.ui_no_discovered_items_are_waiting))
             external.forEach { (id, name) ->
-                ListRow(name, subtitle = "Not synced", onClick = { nav.push(LibraryRoutes.mediaDetail(id)) })
-                SecondaryButton("Sync original", {
+                ListRow(name, subtitle = stringResource(R.string.ui_not_synced), onClick = { nav.push(LibraryRoutes.mediaDetail(id)) })
+                SecondaryButton(stringResource(R.string.ui_sync_original), {
                     scope.launch {
                         message = try {
                             withContext(Dispatchers.IO) { app.media.promote(id, true) }

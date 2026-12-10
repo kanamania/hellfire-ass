@@ -80,9 +80,9 @@ private fun ContactPicker(initial: String, onDismiss: () -> Unit, onPick: (Conta
                 })
             }
             if (!granted) {
-                Text("Allow contacts to find people already synced on this phone, including Google contacts. Only the person you pick is saved, with their numbers and emails to join your messages.")
+                Text(stringResource(R.string.ui_allow_contacts_to_find_people_already))
                 SecondaryButton(stringResource(R.string.ui_allow_contacts), { permission.launch(Manifest.permission.READ_CONTACTS) })
-                Text("If access is denied, type a name. To allow it later: App settings › Permissions › Contacts.")
+                Text(stringResource(R.string.ui_if_access_is_denied_type_a_name_to))
                 QuietButton(stringResource(R.string.ui_app_settings), { contactsSettings(context) })
             } else {
                 Text(when { loading -> "Searching…"; query.isBlank() -> "Type to search contacts on this phone."; matches.isEmpty() -> "No matching contacts. You can use the typed name."; else -> "Pick a contact. Up to ${PhoneContacts.LIMIT} results; refine your search if needed." })
@@ -134,8 +134,8 @@ fun ContactsPermissionRow() {
     var granted by remember { mutableStateOf(PhoneContacts(context).granted()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = PhoneContacts(context).granted() }
     ListCard {
-        ListRow("Contacts", subtitle = (if (granted) "Granted" else "Denied") + " · choose a person from contacts synced on this phone",
+        ListRow(stringResource(R.string.ui_contacts), subtitle = (if (granted) "Granted" else "Denied") + " · choose a person from contacts synced on this phone",
             chevron = true, onClick = { contactsSettings(context) })
     }
-    Note("Contacts access is requested only when you open a contact picker. You can always type a name. Manage access in App settings › Permissions › Contacts.")
+    Note(stringResource(R.string.ui_contacts_access_is_requested_only_when))
 }

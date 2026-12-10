@@ -172,13 +172,13 @@ fun ShareWithAiPage(route: Route) {
     }
 
     PushedPage(stringResource(R.string.ui_share_with_ai), breadcrumb = "Inbox") {
-        if (missing) { Note("This item is no longer available."); return@PushedPage }
-        if (facts == null) { Note("Reading stored facts…"); return@PushedPage }
+        if (missing) { Note(stringResource(R.string.ui_this_item_is_no_longer_available)); return@PushedPage }
+        if (facts == null) { Note(stringResource(R.string.ui_reading_stored_facts)); return@PushedPage }
         val plan = ShareFormats.plan("", facts!!.contentKind)
         SectionCard(stringResource(R.string.share_sanitized_copy)) {
-            Note("This prepares a new copy. The original file was not changed. Embedded metadata is removed only when verification succeeds. Visible or audible content can still identify people and places. HellFire Ass does not publish the post.")
+            Note(stringResource(R.string.ui_this_prepares_a_new_copy_the_original))
             Note(plan.note)
-            Note("The sanitized copy is kept in app cache and is not the encrypted original.")
+            Note(stringResource(R.string.ui_the_sanitized_copy_is_kept_in_app))
         }
         SectionCard("Range") {
             val choices = buildList {
@@ -206,25 +206,25 @@ fun ShareWithAiPage(route: Route) {
         SectionCard("Caption") {
             Note(notice)
             ChipPicker(CaptionStyle.entries.map { it.name }, style.name) { style = CaptionStyle.valueOf(it); prepared = null }
-            SecondaryButton("Rebuild from stored facts", { facts?.let { apply(ShareTemplates.fromFacts(it, style)) } }, enabled = !busy)
+            SecondaryButton(stringResource(R.string.ui_rebuild_from_stored_facts), { facts?.let { apply(ShareTemplates.fromFacts(it, style)) } }, enabled = !busy)
             HfTextField(title, { title = it.take(200); prepared = null }, stringResource(R.string.ui_title))
-            HfTextField(shortSummary, { shortSummary = it.take(500); prepared = null }, "Short summary", singleLine = false, minLines = 2)
-            HfTextField(detailed, { detailed = it.take(2000); prepared = null }, "Detailed summary", singleLine = false, minLines = 3)
-            HfTextField(caption, { caption = it.take(2000); prepared = null }, "Caption", singleLine = false, minLines = 3)
+            HfTextField(shortSummary, { shortSummary = it.take(500); prepared = null }, stringResource(R.string.ui_short_summary), singleLine = false, minLines = 2)
+            HfTextField(detailed, { detailed = it.take(2000); prepared = null }, stringResource(R.string.ui_detailed_summary), singleLine = false, minLines = 3)
+            HfTextField(caption, { caption = it.take(2000); prepared = null }, stringResource(R.string.ui_caption), singleLine = false, minLines = 3)
             HfTextField(categories, { categories = it.take(300); prepared = null }, stringResource(R.string.ui_categories))
             HfTextField(tags, { tags = it.take(300); prepared = null }, stringResource(R.string.ui_tags))
-            HfTextField(hashtags, { hashtags = it.take(300); prepared = null }, "Hashtags")
-            HfTextField(timestamps, { timestamps = it.take(1000); prepared = null }, "Timestamps", singleLine = false, minLines = 2)
-            HfTextField(excerpts, { excerpts = it.take(2000); prepared = null }, "Transcript excerpts", singleLine = false, minLines = 2)
-            ChipPicker(listOf("Omit transcript", "Include transcript"), if (includeTranscript) "Include transcript" else "Omit transcript") {
+            HfTextField(hashtags, { hashtags = it.take(300); prepared = null }, stringResource(R.string.ui_hashtags))
+            HfTextField(timestamps, { timestamps = it.take(1000); prepared = null }, stringResource(R.string.ui_timestamps), singleLine = false, minLines = 2)
+            HfTextField(excerpts, { excerpts = it.take(2000); prepared = null }, stringResource(R.string.ui_transcript_excerpts), singleLine = false, minLines = 2)
+            ChipPicker(listOf("Omit transcript", "Include transcript"), if (includeTranscript) stringResource(R.string.ui_include_transcript) else stringResource(R.string.ui_omit_transcript)) {
                 includeTranscript = it == "Include transcript"
                 prepared = null
             }
             if (suggestion.isNotBlank()) {
                 Note(suggestion)
-                SecondaryButton("Use suggestion", { caption = suggestion.take(2000); notice = ShareTemplates.MODEL_NOTICE; prepared = null })
+                SecondaryButton(stringResource(R.string.ui_use_suggestion), { caption = suggestion.take(2000); notice = ShareTemplates.MODEL_NOTICE; prepared = null })
             }
-            SecondaryButton("Suggest with local model", {
+            SecondaryButton(stringResource(R.string.ui_suggest_with_local_model), {
                 val current = facts ?: return@SecondaryButton
                 scope.launch {
                     busy = true
@@ -233,12 +233,12 @@ fun ShareWithAiPage(route: Route) {
                     busy = false
                 }
             }, enabled = !busy)
-            Note("Local model text is a suggestion. It is not applied until you use it, and it is not verified.")
+            Note(stringResource(R.string.ui_local_model_text_is_a_suggestion_it_is))
         }
         SectionCard("What is attached") {
             ChipPicker(ShareProfile.entries.map { it.name }, profile.name) { profile = ShareProfile.valueOf(it); prepared = null }
             Note(profileLabel(profile))
-            Note("Some apps ignore captions or reject a JSON sidecar. That is not a published post.")
+            Note(stringResource(R.string.ui_some_apps_ignore_captions_or_reject_a))
             approved()?.let { Note(MetadataExport.assemble(it).text.ifBlank { "No text will be attached." }) }
         }
         SectionCard("Redaction") {
@@ -246,7 +246,7 @@ fun ShareWithAiPage(route: Route) {
             Note(ShareSession.TRACKING)
             ChipPicker((if (facts!!.contentKind == "VIDEO") listOf(RedactMode.COVER) else RedactMode.entries).map { it.name }, mode.name) { mode = RedactMode.valueOf(it) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SecondaryButton("Scan text", {
+                SecondaryButton(stringResource(R.string.ui_scan_text), {
                     scope.launch {
                         busy = true
                         suggestions = withContext(Dispatchers.IO) {
@@ -273,34 +273,34 @@ fun ShareWithAiPage(route: Route) {
                     prepared = null
                 })
             }
-            HfTextField(left, { left = it.filter { ch -> ch.isDigit() }.take(4) }, "Left 0–1000")
-            HfTextField(top, { top = it.filter { ch -> ch.isDigit() }.take(4) }, "Top 0–1000")
-            HfTextField(right, { right = it.filter { ch -> ch.isDigit() }.take(4) }, "Right 0–1000")
-            HfTextField(bottom, { bottom = it.filter { ch -> ch.isDigit() }.take(4) }, "Bottom 0–1000")
-            SecondaryButton("Add region", {
+            HfTextField(left, { left = it.filter { ch -> ch.isDigit() }.take(4) }, stringResource(R.string.ui_left_0_1000))
+            HfTextField(top, { top = it.filter { ch -> ch.isDigit() }.take(4) }, stringResource(R.string.ui_top_0_1000))
+            HfTextField(right, { right = it.filter { ch -> ch.isDigit() }.take(4) }, stringResource(R.string.ui_right_0_1000))
+            HfTextField(bottom, { bottom = it.filter { ch -> ch.isDigit() }.take(4) }, stringResource(R.string.ui_bottom_0_1000))
+            SecondaryButton(stringResource(R.string.ui_add_region), {
                 val rect = RedactRect(left.toFloatOrNull()?.div(1000f) ?: -1f, top.toFloatOrNull()?.div(1000f) ?: -1f, right.toFloatOrNull()?.div(1000f) ?: -1f, bottom.toFloatOrNull()?.div(1000f) ?: -1f)
                 if (rect.valid()) { rects = rects + rect; prepared = null } else status = "Region must be inside the picture."
             })
-            if (rects.isNotEmpty()) Note("${rects.size} region(s) will be applied only to the copy.")
+            if (rects.isNotEmpty()) Note(stringResource(R.string.ui_region_s_will_be_applied_only_to_the, rects.size))
             if (facts!!.contentKind == "AUDIO" || facts!!.contentKind == "VIDEO") {
                 facts!!.transcriptExcerpts().forEach { excerpt ->
-                    SecondaryButton("Mute ${ShareTemplates.format(excerpt.first)}", {
+                    SecondaryButton(stringResource(R.string.ui_mute, ShareTemplates.format(excerpt.first)), {
                         muteRanges = muteRanges + excerpt
                         prepared = null
                     })
                 }
-                HfTextField(muteStart, { muteStart = it.filter { ch -> ch.isDigit() }.take(9) }, "Mute from ms")
-                HfTextField(muteEnd, { muteEnd = it.filter { ch -> ch.isDigit() }.take(9) }, "Mute until ms")
-                SecondaryButton("Add mute range", {
+                HfTextField(muteStart, { muteStart = it.filter { ch -> ch.isDigit() }.take(9) }, stringResource(R.string.ui_mute_from_ms))
+                HfTextField(muteEnd, { muteEnd = it.filter { ch -> ch.isDigit() }.take(9) }, stringResource(R.string.ui_mute_until_ms))
+                SecondaryButton(stringResource(R.string.ui_add_mute_range), {
                     val range = ClipRanges.clipRelative(facts!!.range, muteStart.toLongOrNull() ?: -1, muteEnd.toLongOrNull() ?: -1)
                     if (range == null) status = "Mute range is not inside the selected clip." else { muteRanges = muteRanges + range; prepared = null }
                 })
-                if (muteRanges.isNotEmpty()) Note("${muteRanges.size} mute range(s) on the exported copy only.")
-                Note("Voice transformation is not implemented.")
+                if (muteRanges.isNotEmpty()) Note(stringResource(R.string.ui_mute_range_s_on_the_exported_copy_only, muteRanges.size))
+                Note(stringResource(R.string.ui_voice_transformation_is_not))
             }
         }
         if (extras.isNotEmpty() && facts!!.contentKind == "IMAGE") SectionCard("More images") {
-            Note("Each extra image is sanitized on its own. Original filenames are not used.")
+            Note(stringResource(R.string.ui_each_extra_image_is_sanitized_on_its))
             extras.forEach { id ->
                 val on = id in extraIds
                 SecondaryButton(if (on) "Remove image ${id.take(4)}" else "Add image ${id.take(4)}", {

@@ -60,19 +60,19 @@ fun WebAccessPage() {
     }
     PushedPage(stringResource(R.string.ui_web_access), breadcrumb = "Settings") {
         message?.let { Banner(it, Tone.Info, null) }
-        Note("Choose which records your own server may copy for browser access. The phone remains authoritative; supported browser commands are validated here. Sending and posting money still require phone approval.")
+        Note(stringResource(R.string.ui_choose_which_records_your_own_server))
         KvList(listOf("Status" to if (server == null) "Off" else status, "Server" to (server ?: "Not set"),
             "Last successful sync" to if (last == 0L) "Never" else Fmt.dayTime(last)))
         SectionCard("Choose what the server may copy") {
-            Note("The selected records are sent over HTTPS and stored UNENCRYPTED in your server database and its backups. This is separate from the passphrase-encrypted library. Names and private message text can be readable by the server operator.")
-            if (legacySelection) Note("Web uploads are paused until you save a category selection. Previously copied records remain on the server until a deletion sync succeeds.")
+            Note(stringResource(R.string.ui_the_selected_records_are_sent_over))
+            if (legacySelection) Note(stringResource(R.string.ui_web_uploads_are_paused_until_you_save))
             WebProjectionPolicy.labels.forEach { (kind, label) ->
                 SwitchRow(label, kind in selected, { checked -> selected = if (checked) selected + kind else selected - kind })
             }
-            Note("${selected.size} categories selected. Selecting none removes the ordinary web copy on the next successful sync. Encrypted library sync has separate controls and is not changed here.")
-            Note("Never copied by this mirror: security codes and content captured alongside them, recording originals, photos/video, passwords/tokens, models or search vectors. Excluded copies are deleted from the active server database on the next successful sync; server backups may retain older copies.")
-            Note("Changing the selection rebuilds the ordinary web copy and clears pending browser commands/news choices. Records already applied on the phone and the encrypted library are preserved.")
-            if (server != null) SecondaryButton("Save selection and rebuild web copy", {
+            Note(stringResource(R.string.ui_categories_selected_selecting_none, selected.size))
+            Note(stringResource(R.string.ui_never_copied_by_this_mirror_security))
+            Note(stringResource(R.string.ui_changing_the_selection_rebuilds_the))
+            if (server != null) SecondaryButton(stringResource(R.string.ui_save_selection_and_rebuild_web_copy), {
                 val choices = selected.toSet()
                 act {
                     WebSync.select(app, choices); legacySelection = false
@@ -92,8 +92,8 @@ fun WebAccessPage() {
             Note(stringResource(R.string.ui_server_domain_note))
         }
         SectionCard(if (server == null) "Connect your server" else "Change server") {
-            HfTextField(url, { url = it }, "Server address", supporting = "https:// address of your HellFire web site")
-            HfTextField(token, { token = it }, "Sync token", password = true, supporting = "SYNC_TOKEN from the server’s settings")
+            HfTextField(url, { url = it }, stringResource(R.string.ui_server_address), supporting = stringResource(R.string.ui_https_address_of_your_hellfire_web))
+            HfTextField(token, { token = it }, stringResource(R.string.ui_sync_token), password = true, supporting = stringResource(R.string.ui_sync_token_from_the_server_s_settings))
             PrimaryButton(if (server == null) "Save and turn on" else "Save", {
                 val secret = token
                 act {
@@ -101,17 +101,17 @@ fun WebAccessPage() {
                     token = ""; legacySelection = false; "Web access is on. Only your selected categories will be copied; check the sync result."
                 }
             }, Modifier.fillMaxWidth(), enabled = !busy && url.isNotBlank() && token.isNotBlank())
-            Note("Syncs about every 15 minutes when the phone is online and the battery is not low. Android may delay it.")
+            Note(stringResource(R.string.ui_syncs_about_every_15_minutes_when_the))
         }
         if (server != null) SectionCard("Sync") {
-            SecondaryButton("Sync now", { WebSync.now(app); message = "Sync queued." }, Modifier.fillMaxWidth(), enabled = !busy)
-            SecondaryButton("Rebuild the selected web copy", { act {
+            SecondaryButton(stringResource(R.string.ui_sync_now), { WebSync.now(app); message = UiLanguage.context(app).getString(R.string.ui_sync_queued) }, Modifier.fillMaxWidth(), enabled = !busy)
+            SecondaryButton(stringResource(R.string.ui_rebuild_the_selected_web_copy), { act {
                 withContext(Dispatchers.IO) { WebSync.mutex.withLock { app.secrets.remove(WebSync.STATE) } }
                 WebSync.now(app); "The server copy will be replaced with a fresh copy of selected categories only."
             } }, Modifier.fillMaxWidth(), enabled = !busy)
             QuietButton(stringResource(R.string.ui_turn_off), { act { WebSync.disable(app, wipe = false); "Web access is off. The server keeps the copy from the last sync." } },
                 Modifier.fillMaxWidth(), enabled = !busy)
-            QuietButton("Turn off and delete the web copy…", { confirmWipe = true }, Modifier.fillMaxWidth(), enabled = !busy)
+            QuietButton(stringResource(R.string.ui_turn_off_and_delete_the_web_copy), { confirmWipe = true }, Modifier.fillMaxWidth(), enabled = !busy)
         }
     }
     if (confirmWipe) ConfirmDialog("Delete the web copy?", "This removes everything HellFire copied to your server and turns web access off. Nothing on this phone changes.",

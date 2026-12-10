@@ -107,7 +107,7 @@ internal fun TrackRow(controller: MediaController?, tracks: Tracks, scope: kotli
         choices(audio)
     }
     if (text.isNotEmpty()) {
-        Text("Subtitles", style = Hf.type.caption, color = Hf.colors.muted)
+        Text(stringResource(R.string.ui_subtitles), style = Hf.type.caption, color = Hf.colors.muted)
         choices(text)
         TextButton({
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()

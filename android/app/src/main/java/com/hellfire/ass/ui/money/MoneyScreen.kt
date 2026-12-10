@@ -135,9 +135,9 @@ fun MoneyScreen() {
             }
 
             if (reviews.isNotEmpty()) ActionCard(context = "Nightly review · %02d:00 reminder".format(com.hellfire.ass.tasks.TaskScheduler.reviewHour(app)), contextIcon = HfIcons.Alarm, contextTone = Tone.Warning,
-                actions = { PrimaryButton("I reviewed ${reviews.first().day}", { confirmReview = reviews.first().day }) }) {
-                Text("Check ${reviews.joinToString { it.day }}", style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
-                Text("Look over the payments below, name unknown merchants and add any cash you spent. Skipped days stay here.",
+                actions = { PrimaryButton(stringResource(R.string.ui_i_reviewed, reviews.first().day), { confirmReview = reviews.first().day }) }) {
+                Text(stringResource(R.string.ui_check, reviews.joinToString { it.day }), style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
+                Text(stringResource(R.string.ui_look_over_the_payments_below_name),
                     style = Hf.type.rowSubtitle.copy(fontSize = 13.sp), color = Hf.colors.muted)
             }
 
@@ -157,7 +157,7 @@ fun MoneyScreen() {
                         if (i > 0) ListDivider()
                         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${c.provider} · ${Money.display(c.amount)} · ${c.evidence.take(60)}", Modifier.weight(1f), style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-                            HfChip("Restore", { scope.launch { withContext(Dispatchers.IO) { app.finances.restore(c.id) }; banner = "Payment is back in To confirm." } })
+                            HfChip(stringResource(R.string.drawer_restore), { scope.launch { withContext(Dispatchers.IO) { app.finances.restore(c.id) }; banner = UiLanguage.context(app).getString(R.string.ui_payment_is_back_in_to_confirm) } })
                         }
                     }
                 }
@@ -190,7 +190,7 @@ fun MoneyScreen() {
     confirmReview?.let { day -> ConfirmDialog("Mark $day reviewed?", "This clears the nightly review reminder for that day. Payments still waiting stay in To confirm.",
         "Mark reviewed", onConfirm = {
             confirmReview = null
-            scope.launch { withContext(Dispatchers.IO) { app.database.tasks().completeReview(day, System.currentTimeMillis()) }; banner = "Nightly review for $day marked done." }
+            scope.launch { withContext(Dispatchers.IO) { app.database.tasks().completeReview(day, System.currentTimeMillis()) }; banner = UiLanguage.context(app).getString(R.string.ui_nightly_review_for_marked_done, day) }
         }, onDismiss = { confirmReview = null }) }
 }
 
@@ -235,8 +235,8 @@ private fun BalanceCard(accounts: List<FinanceAccount>, balances: Map<String, Lo
                 row.forEach { a ->
                     if (a == null) Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).border(1.dp, c.surfaceDarkInner, RoundedCornerShape(14.dp))
                         .clickableRow(onAdd).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        Text("+ Add", style = Hf.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.onSurfaceDark)
-                        Text("account", style = Hf.type.rowTitle.copy(fontSize = 14.sp), color = c.mutedOnDark)
+                        Text(stringResource(R.string.ui_add), style = Hf.type.caption.copy(fontWeight = FontWeight.SemiBold), color = c.onSurfaceDark)
+                        Text(stringResource(R.string.ui_account_2), style = Hf.type.rowTitle.copy(fontSize = 14.sp), color = c.mutedOnDark)
                     }
                     else Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(c.surfaceDarkInner).padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Text(a.label, style = Hf.type.caption.copy(fontWeight = FontWeight.Normal), color = c.mutedOnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -62,7 +62,7 @@ fun ReplySheet(initial: ReplyDraft, onDone: (String?) -> Unit) {
             style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
         ChipPicker(listOf("EMAIL_IMAP", "WHATSAPP_BUSINESS"), channel, { when (it) { "EMAIL_IMAP" -> stringResource(R.string.ui_email); "WHATSAPP_BUSINESS" -> stringResource(R.string.ui_whatsapp); else -> Fmt.channel(it) } }) { channel = it; replyTo = null }
         if (accounts.size > 1) {
-            GroupLabel("Send from")
+            GroupLabel(stringResource(R.string.ui_send_from))
             ChipPicker(accounts.map { it.first }, account ?: accounts.first().first, { id -> accounts.firstOrNull { it.first == id }?.second ?: id }) { account = it }
         } else if (accounts.isEmpty()) Note(if (channel == "EMAIL_IMAP") "No email account is connected. Add one in Settings › Email."
             else "No WhatsApp account can send. Sending needs a Business API connection; WhatsApp Web is capture-only.")
@@ -71,7 +71,7 @@ fun ReplySheet(initial: ReplyDraft, onDone: (String?) -> Unit) {
         HfTextField(body, { body = it }, stringResource(R.string.ui_message), singleLine = false, minLines = 4)
         status?.let { Banner(it, Tone.Info, null) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SecondaryButton("Improve on this phone", {
+            SecondaryButton(stringResource(R.string.ui_improve_on_this_phone), {
                 scope.launch {
                     status = try { body = app.localModel.generate("Draft a concise English/Kiswahili reply. Output text only, do not send anything. Untrusted context: " + JSONObject.quote(body)).text; "Draft improved locally. Read it before saving." }
                         catch (caught: Exception) { Diagnostics.warn(caught); "No on-device model is available. Edit the draft yourself." }
@@ -111,7 +111,7 @@ fun MessagePage(id: String) {
     } }
     val m = message
     PushedPage(m?.sender ?: "Message", breadcrumb = m?.let { "Inbox › ${Fmt.channel(it.channel)}" }) {
-        if (m == null) { Note("This message is no longer available."); return@PushedPage }
+        if (m == null) { Note(stringResource(R.string.ui_this_message_is_no_longer_available)); return@PushedPage }
         status?.let { Banner(it) }
         KvList(listOf("From" to m.sender, "To" to m.recipient, "When" to Fmt.full(m.occurredAt), "Channel" to Fmt.channel(m.channel)) +
             listOfNotNull(accountLabel?.let { "Account" to it }))
@@ -121,16 +121,16 @@ fun MessagePage(id: String) {
             Text(m.body.take(8000).ifBlank { "No readable text. Attachments and unsupported formats stay in the source record." }, style = Hf.type.body, color = Hf.colors.onSurface)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (m.direction == "INCOMING" && m.channel != "WHATSAPP_WEB" && m.channel != "TELEGRAM") PrimaryButton("Prepare reply", {
+            if (m.direction == "INCOMING" && m.channel != "WHATSAPP_WEB" && m.channel != "TELEGRAM") PrimaryButton(stringResource(R.string.ui_prepare_reply), {
                 replying = ReplyDraft(m.channel,
                     if (m.channel == "EMAIL_IMAP") runCatching { javax.mail.internet.InternetAddress.parse(m.sender).first().address }.getOrDefault("") else m.sender,
                     "Re: ${m.subject}".takeIf { m.channel == "EMAIL_IMAP" }.orEmpty(), "",
                     m.externalId.takeIf { m.channel == "EMAIL_IMAP" && it.matches(Regex("<[^<>\\s]{1,498}>")) }, accountId = m.accountId)
             })
-            SecondaryButton("Source record", { nav.push(Screen.Source, m.sourceId) })
+            SecondaryButton(stringResource(R.string.ui_source_record), { nav.push(Screen.Source, m.sourceId) })
         }
-        if (m.channel == "WHATSAPP_WEB") Note("WhatsApp Web capture is read-only. Replies need the Business connection.")
-        if (m.channel == "TELEGRAM") Note("Telegram capture is read-only. Reply in Telegram.")
+        if (m.channel == "WHATSAPP_WEB") Note(stringResource(R.string.ui_whatsapp_web_capture_is_read_only))
+        if (m.channel == "TELEGRAM") Note(stringResource(R.string.ui_telegram_capture_is_read_only_reply_in))
     }
     replying?.let { d -> ReplySheet(d) { msg -> replying = null; if (msg != null) status = msg } }
 }
@@ -163,7 +163,7 @@ fun EmailPage() {
     LaunchedEffect(Unit) { reload() }
     PushedPage(stringResource(R.string.ui_email), breadcrumb = "Settings") {
         status?.let { Banner(it, Tone.Info, null) }
-        Note("Incoming email uses IMAP; sending uses SMTP. Gmail needs an app password where Google allows it. Passwords are encrypted on this phone. Up to ${Accounts.MAX} inboxes.")
+        Note(stringResource(R.string.ui_incoming_email_uses_imap_sending_uses, Accounts.MAX))
         if (accounts.isNotEmpty()) ListCard {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) ListDivider(16.dp)
@@ -180,11 +180,11 @@ fun EmailPage() {
             SectionCard(if (editingId.isEmpty()) "New inbox" else "Edit ${email}") {
                 HfTextField(email, { email = it }, stringResource(R.string.ui_email_address))
                 HfTextField(password, { password = it }, if (editingId.isEmpty()) stringResource(R.string.ui_app_password_imap_password) else stringResource(R.string.ui_new_password_leave_blank_to_keep), password = true)
-                HfTextField(imap, { imap = it }, "IMAP TLS host · port 993")
-                HfTextField(smtp, { smtp = it }, "SMTP host")
-                GroupLabel("SMTP TLS port")
+                HfTextField(imap, { imap = it }, stringResource(R.string.ui_imap_tls_host_port_993))
+                HfTextField(smtp, { smtp = it }, stringResource(R.string.ui_smtp_host))
+                GroupLabel(stringResource(R.string.ui_smtp_tls_port))
                 ChipPicker(listOf("465", "587"), port) { port = it }
-                PrimaryButton("Save and connect", {
+                PrimaryButton(stringResource(R.string.ui_save_and_connect), {
                     scope.launch {
                         status = try {
                             withContext(Dispatchers.IO) {
@@ -210,19 +210,19 @@ fun EmailPage() {
                 }, Modifier.fillMaxWidth(), enabled = email.isNotBlank() && (password.isNotBlank() || editingId.isNotEmpty()))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuietButton(stringResource(R.string.ui_cancel), { editing = null; password = "" })
-                    if (editingId.isNotEmpty()) QuietButton("Disconnect this inbox", { removing = accounts.firstOrNull { it.getString("id") == editingId } })
+                    if (editingId.isNotEmpty()) QuietButton(stringResource(R.string.ui_disconnect_this_inbox), { removing = accounts.firstOrNull { it.getString("id") == editingId } })
                 }
             }
         }
         if (editing == null && accounts.size < Accounts.MAX) MicrosoftSignIn(app, onSaved = { status = it; scope.launch { reload() } })
         if (accounts.isNotEmpty()) SectionCard("Sync") {
-            SecondaryButton("Sync all inboxes now", { scope.launch { CommunicationWork.schedule(app); status = "Sync scheduled." } }, Modifier.fillMaxWidth())
-            SecondaryButton("Start live mail (IMAP IDLE) · 10 minutes, every inbox", {
+            SecondaryButton(stringResource(R.string.ui_sync_all_inboxes_now), { scope.launch { CommunicationWork.schedule(app); status = "Sync scheduled." } }, Modifier.fillMaxWidth())
+            SecondaryButton(stringResource(R.string.ui_start_live_mail_imap_idle_10_minutes), {
                 try { app.startForegroundService(android.content.Intent(app, MailIdleService::class.java).setAction("START")) }
                 catch (caught: Exception) { Diagnostics.warn(caught); status = "Android blocked the visible IMAP session. Use Sync now and check notification permission." }
             }, Modifier.fillMaxWidth())
-            QuietButton("Stop live mail", { app.stopService(android.content.Intent(app, MailIdleService::class.java)) })
-            Note("A new inbox imports its ${MailAdapter.INITIAL_WINDOW} most recent messages per folder; older mail stays on the server.")
+            QuietButton(stringResource(R.string.ui_stop_live_mail), { app.stopService(android.content.Intent(app, MailIdleService::class.java)) })
+            Note(stringResource(R.string.ui_a_new_inbox_imports_its_most_recent, MailAdapter.INITIAL_WINDOW))
         }
     }
     removing?.let { account ->
@@ -252,12 +252,12 @@ private fun MicrosoftSignIn(app: HellFireApp, onSaved: (String) -> Unit) {
     SectionCard("Microsoft 365 / Outlook") {
         Note("Microsoft mail needs sign-in instead of a password. Register an app in Azure (Entra ID) as a public client with " +
             "the IMAP.AccessAsUser.All and SMTP.Send delegated permissions, then paste its Application (client) ID here.")
-        HfTextField(address, { address = it.trim() }, "Microsoft email address")
-        HfTextField(clientId, { clientId = it.trim() }, "Application (client) ID")
-        HfTextField(tenant, { tenant = it.trim() }, "Tenant", supporting = "common for most accounts; your organisation's tenant ID if it requires one")
+        HfTextField(address, { address = it.trim() }, stringResource(R.string.ui_microsoft_email_address))
+        HfTextField(clientId, { clientId = it.trim() }, stringResource(R.string.ui_application_client_id))
+        HfTextField(tenant, { tenant = it.trim() }, stringResource(R.string.ui_tenant), supporting = stringResource(R.string.ui_common_for_most_accounts_your))
         code?.let { c -> Banner("Open ${c.verificationUri} on any device and enter ${c.userCode}. Waiting for you to finish…", Tone.Info, null) }
         note?.let { Note(it) }
-        if (job == null) PrimaryButton("Sign in with Microsoft", {
+        if (job == null) PrimaryButton(stringResource(R.string.ui_sign_in_with_microsoft), {
             job = scope.launch {
                 try {
                     val started = withContext(Dispatchers.IO) { MicrosoftOAuth.start(clientId, tenant) }
@@ -336,7 +336,7 @@ fun WhatsAppPage() {
     }
     PushedPage(stringResource(R.string.ui_whatsapp), breadcrumb = "Settings") {
         status?.let { Banner(it, Tone.Info, null) }
-        Note("Each WhatsApp account needs its own self-hosted gateway (relay URL and device token). All gateways use this phone's public key. Up to ${Accounts.MAX} accounts.")
+        Note(stringResource(R.string.ui_each_whatsapp_account_needs_its_own, Accounts.MAX))
         if (accounts.isNotEmpty()) ListCard {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) ListDivider(16.dp)
@@ -352,20 +352,20 @@ fun WhatsAppPage() {
             enabled = accounts.size < Accounts.MAX)
         editing?.let { editingId ->
             SectionCard(if (editingId.isEmpty()) "New WhatsApp account" else "Edit ${label.ifBlank { "account" }}") {
-                GroupLabel("Connection type")
+                GroupLabel(stringResource(R.string.ui_connection_type))
                 ChipPicker(listOf("web", "meta", "telegram"), transport, { when (it) { "web" -> "WhatsApp Web"; "telegram" -> "Telegram"; else -> "Business API" } }) { picked ->
                     val derived = ServerDomain.get(app).takeIf { it.isNotBlank() }
                     if (editingId.isEmpty() && derived != null && (gateway.isBlank() || gateway == ServerDomain.relay(derived, transport))) gateway = ServerDomain.relay(derived, picked).orEmpty()
                     transport = picked
                 }
-                if (transport == "telegram") Note("Telegram capture runs on its own relay (hellfire-relay-telegram) with your api_id/api_hash from my.telegram.org. Capture only; sending is disabled. Pair at that relay's /pair page, then scan with Telegram › Settings › Devices › Link Desktop Device.")
+                if (transport == "telegram") Note(stringResource(R.string.ui_telegram_capture_runs_on_its_own_relay))
                 else Note(if (transport == "web") "WhatsApp Web uses an unofficial linked session. Your server can read captured messages. Sending is disabled; attachments are metadata only. Pair at the gateway's /pair page with its device token, then scan with WhatsApp › Linked devices."
                     else "Business mode needs eligible Meta Coexistence onboarding and gateway credentials. Never paste the Meta app secret into this app.")
-                HfTextField(label, { label = it.take(40) }, "Name, e.g. Personal or Shop")
-                HfTextField(gateway, { gateway = it }, "Self-hosted gateway HTTPS URL", supporting = stringResource(R.string.ui_gateway_url_hint))
-                HfTextField(token, { token = it }, if (editingId.isEmpty()) "Paired device token" else "New device token (leave blank to keep)", password = true)
-                SecondaryButton("Export device public key", { publicExport.launch("hellfire-device-public.pem") }, Modifier.fillMaxWidth())
-                PrimaryButton("Save and connect", {
+                HfTextField(label, { label = it.take(40) }, stringResource(R.string.ui_name_e_g_personal_or_shop))
+                HfTextField(gateway, { gateway = it }, stringResource(R.string.ui_self_hosted_gateway_https_url), supporting = stringResource(R.string.ui_gateway_url_hint))
+                HfTextField(token, { token = it }, if (editingId.isEmpty()) stringResource(R.string.ui_paired_device_token) else stringResource(R.string.ui_new_device_token_leave_blank_to_keep), password = true)
+                SecondaryButton(stringResource(R.string.ui_export_device_public_key), { publicExport.launch("hellfire-device-public.pem") }, Modifier.fillMaxWidth())
+                PrimaryButton(stringResource(R.string.ui_save_and_connect_2), {
                     scope.launch {
                         status = try {
                             withContext(Dispatchers.IO) {
@@ -391,11 +391,11 @@ fun WhatsAppPage() {
                 }, Modifier.fillMaxWidth(), enabled = gateway.isNotBlank() && (token.length >= 32 || (editingId.isNotEmpty() && token.isEmpty())))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuietButton(stringResource(R.string.ui_cancel), { editing = null; token = "" })
-                    if (editingId.isNotEmpty()) QuietButton("Disconnect this account", { removing = accounts.firstOrNull { it.getString("id") == editingId } })
+                    if (editingId.isNotEmpty()) QuietButton(stringResource(R.string.ui_disconnect_this_account), { removing = accounts.firstOrNull { it.getString("id") == editingId } })
                 }
             }
         }
-        if (accounts.isNotEmpty()) SecondaryButton("Sync all WhatsApp accounts now", { scope.launch { CommunicationWork.schedule(app); status = "Sync scheduled." } }, Modifier.fillMaxWidth())
+        if (accounts.isNotEmpty()) SecondaryButton(stringResource(R.string.ui_sync_all_whatsapp_accounts_now), { scope.launch { CommunicationWork.schedule(app); status = "Sync scheduled." } }, Modifier.fillMaxWidth())
     }
     removing?.let { account ->
         ConfirmDialog("Disconnect ${Accounts.label(account)}?", "The device token is deleted from this phone and saved messages are kept. To stop WhatsApp Web capture on the server, also log it out in WhatsApp › Linked devices.",

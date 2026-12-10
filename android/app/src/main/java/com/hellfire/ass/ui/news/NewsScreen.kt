@@ -50,7 +50,7 @@ fun NewsScreen() {
         }
         message?.let { (text, tone) -> Banner(text, tone, HfIcons.Info, Modifier.clickableRow { message = null; refreshErrors = emptyList() }) }
         if (refreshErrors.isNotEmpty()) HfCard(padding = PaddingValues(14.dp)) {
-            Text("Sources that failed", style = Hf.type.cardTitle, color = Hf.colors.onSurface)
+            Text(stringResource(R.string.ui_sources_that_failed), style = Hf.type.cardTitle, color = Hf.colors.onSurface)
             refreshErrors.take(12).forEach { Text(it, style = Hf.type.rowSubtitle, color = Hf.colors.muted) }
             if (refreshErrors.size > 12) Note("+${refreshErrors.size - 12} " + "more")
         }
@@ -76,7 +76,7 @@ fun NewsScreen() {
                 }
             })
             "Breaking" -> Loaded("Breaking", { app.news.breaking() }) { list ->
-                Note("Critical and high-importance stories from the last 24 hours.")
+                Note(stringResource(R.string.ui_critical_and_high_importance_stories))
                 StoryList(list, "No breaking stories right now.", zone) { nav.push(Screen.NewsStory, it.event.id) }
             }
             "Saved" -> Loaded("Saved", { app.news.saved() }) { list ->
@@ -106,12 +106,12 @@ private fun Briefings(morning: Boolean, zone: java.time.ZoneId, busy: Boolean, o
         .collectAsStateWithLifecycle(null)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PrimaryButton(if (busy) stringResource(R.string.ui_working) else "Brief me now", onBriefNow, Modifier.weight(1f), enabled = !busy)
-        SecondaryButton("Refresh sources", onRefresh, Modifier.weight(1f), enabled = !busy)
+        SecondaryButton(stringResource(R.string.ui_refresh_sources), onRefresh, Modifier.weight(1f), enabled = !busy)
     }
     failed?.let { Banner(failText(it, "Could not read briefings"), Tone.Danger, null) }
     val list = all?.filter { NewsUi.isMorning(it, zone) == morning }
     when {
-        list == null -> Note("Loading…")
+        list == null -> Note(stringResource(R.string.ui_loading))
         list.isEmpty() -> HfCard(padding = PaddingValues(16.dp)) {
             Text(if (morning) "No morning briefings yet." else "No evening briefings yet.", style = Hf.type.body, color = Hf.colors.muted)
         }
@@ -142,7 +142,7 @@ private fun Archive(zone: java.time.ZoneId) {
         scope.launch { result = newsCall { app.news.archive(query.trim(), from, to) } }
     }
     LaunchedEffect(range) { search() }
-    HfTextField(query, { query = it.take(200) }, "Search past stories")
+    HfTextField(query, { query = it.take(200) }, stringResource(R.string.ui_search_past_stories))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Today", "This week", "30 days").forEach { chip ->
             HfChip(if (chip == "Today") stringResource(R.string.ui_today) else chip, { range = chip }, style = if (range == chip) ChipStyle.Selected else ChipStyle.Outline)

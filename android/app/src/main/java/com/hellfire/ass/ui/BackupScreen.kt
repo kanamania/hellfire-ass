@@ -122,31 +122,31 @@ fun BackupScreen(app: HellFireApp) {
                 "Backup verification" to if (verified == 0L) "No archive verified on this installation" else Fmt.full(verified))
         }
     }
-    SectionCard(stringResource(R.string.ui_recovery_readiness)) { KvList(readiness); Note("A backup includes registered originals. Archives are streamed with bounded memory, up to 500 GiB of originals; free storage and destination limits still apply.") }
+    SectionCard(stringResource(R.string.ui_recovery_readiness)) { KvList(readiness); Note(stringResource(R.string.ui_a_backup_includes_registered_originals)) }
     SectionCard(stringResource(R.string.ui_daily_google_drive_backup_and_restore)) { DriveBackupScreen(app) }
     result?.let { Banner(it, Tone.Info, null) }
     SectionCard(stringResource(R.string.ui_back_up_or_restore)) {
         HfTextField(password, { password = it }, stringResource(R.string.ui_backup_passphrase_at_least_12_characters), password = true)
         PrimaryButton(stringResource(R.string.ui_export_encrypted_backup), { pending.set(password); password = ""; exporter.launch("HellFire-Ass-backup.hfb") }, Modifier.fillMaxWidth(), enabled = !busy && password.length >= 12)
         QuietButton(if (incremental) "Incremental export on" else "Incremental export off", { incremental = !incremental }, enabled = !busy)
-        if (incremental) Note("Incremental archives omit originals already verified in a retained backup. Keep those older archives; to restore, select the incremental archive together with them. A full export is one file and restores alone.")
+        if (incremental) Note(stringResource(R.string.ui_incremental_archives_omit_originals))
         SecondaryButton(stringResource(R.string.ui_restore_into_empty_local_database), { confirmRestore = true }, Modifier.fillMaxWidth(), enabled = !busy && password.length >= 12)
         SecondaryButton(stringResource(R.string.ui_verify_an_archive_without_restoring), { pending.set(password); password = ""; verifier.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !busy && password.length >= 12)
-        SecondaryButton("Restore selected items…", { pending.set(password); password = ""; inspector.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !busy && password.length >= 12)
-        if (busy) { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Hf.colors.primary); Note("Working with encrypted storage. Keep this screen open until finished.") }
+        SecondaryButton(stringResource(R.string.ui_restore_selected_items), { pending.set(password); password = ""; inspector.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !busy && password.length >= 12)
+        if (busy) { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Hf.colors.primary); Note(stringResource(R.string.ui_working_with_encrypted_storage_keep)) }
     }
     inspected?.let { report ->
         SectionCard("Restore selected items") {
-            Note("Selected items are added to this phone with their bookmarks, categories, transcripts, scenes and drawer records. Existing items are kept. Choose by kind, collection or item.")
-            if (report.kinds.isNotEmpty()) Text("Kinds", style = Hf.type.label, color = Hf.colors.muted)
+            Note(stringResource(R.string.ui_selected_items_are_added_to_this_phone))
+            if (report.kinds.isNotEmpty()) Text(stringResource(R.string.ui_kinds), style = Hf.type.label, color = Hf.colors.muted)
             report.kinds.forEach { (kind, count) -> SelectRow("$kind · $count", kind in pickKinds) { pickKinds = pickKinds.toggle(kind) } }
-            if (report.collections.isNotEmpty()) Text("Collections", style = Hf.type.label, color = Hf.colors.muted)
+            if (report.collections.isNotEmpty()) Text(stringResource(R.string.ui_collections), style = Hf.type.label, color = Hf.colors.muted)
             report.collections.forEach { (id, name) -> SelectRow(name, id in pickCollections) { pickCollections = pickCollections.toggle(id) } }
-            if (report.items.isNotEmpty()) Text("Items (newest ${report.items.size})", style = Hf.type.label, color = Hf.colors.muted)
+            if (report.items.isNotEmpty()) Text(stringResource(R.string.ui_items_newest, report.items.size), style = Hf.type.label, color = Hf.colors.muted)
             report.items.forEach { (id, name) -> SelectRow(name, id in pickItems) { pickItems = pickItems.toggle(id) } }
-            if (report.missing.isNotEmpty()) Note("${report.missing.size} item(s) have no original in this archive and cannot be restored selectively.")
+            if (report.missing.isNotEmpty()) Note(stringResource(R.string.ui_item_s_have_no_original_in_this, report.missing.size))
             val chosen = pickKinds.isNotEmpty() || pickCollections.isNotEmpty() || pickItems.isNotEmpty()
-            PrimaryButton("Restore selected", {
+            PrimaryButton(stringResource(R.string.ui_restore_selected), {
                 val secret = password.toCharArray(); password = ""
                 val selection = BackupSelection(pickItems, pickKinds, pickCollections)
                 scope.launch {
@@ -157,14 +157,14 @@ fun BackupScreen(app: HellFireApp) {
                     finally { secret.fill('\u0000'); busy = false }
                 }
             }, Modifier.fillMaxWidth(), enabled = !busy && chosen && password.length >= 12)
-            if (chosen && password.length < 12) Note("Enter the backup passphrase above to restore.")
+            if (chosen && password.length < 12) Note(stringResource(R.string.ui_enter_the_backup_passphrase_above_to))
             QuietButton(stringResource(R.string.ui_cancel), { inspected = null })
         }
     }
     SectionCard(stringResource(R.string.ui_what_is_included)) {
-        Note("Portable backups include source events, finance, tasks, messages and drafts, memory, transcripts, library records and managed originals. The archive is encrypted with your passphrase. The passphrase and derived key are not stored in the archive or beside it. Restore re-encrypts originals with this phone's key. An incremental archive restores only together with the older archives it omitted.")
-        Note("Account passwords and tokens, Android permissions, the gateway private key, model weights, folder grants and microphone test samples are left out. Restore needs an empty database. It clears stale send approvals and marks interrupted sends unconfirmed.")
-        Note("Choose any Android document destination you trust. Manual export is separate from the daily Google Drive option above. Stop recording before export; turn off notification and SMS capture and disconnect mail and gateway accounts before restore.")
+        Note(stringResource(R.string.ui_portable_backups_include_source_events))
+        Note(stringResource(R.string.ui_account_passwords_and_tokens_android))
+        Note(stringResource(R.string.ui_choose_any_android_document))
     }
     if (confirmRestore) ConfirmDialog("Restore encrypted backup?", "Needs empty local data and disconnected capture and accounts. For an incremental backup, select it together with the older archives it builds on. After authentication, saved tasks can be re-armed under this phone's current alarm permissions. Existing local data is never overwritten.",
         "Select backup", onConfirm = { confirmRestore = false; pending.set(password); password = ""; importer.launch(arrayOf("*/*")) }, onDismiss = { confirmRestore = false })

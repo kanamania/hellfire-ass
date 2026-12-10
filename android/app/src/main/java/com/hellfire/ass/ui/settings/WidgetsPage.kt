@@ -43,12 +43,12 @@ fun WidgetsPage() {
     val shows = remember { mutableStateMapOf<String, Boolean>().apply { WidgetPrefs.widgets.forEach { (id, _) -> put(id, WidgetPrefs.shows(app, id)) } } }
     var budget by remember { mutableStateOf(WidgetPrefs.budgetCategory(app)) }
     PushedPage(stringResource(R.string.ui_home_screen_widgets), breadcrumb = "Settings") {
-        Note("Anyone holding your unlocked phone can see the home screen. Amounts and message previews start hidden (•••••). Widgets never send or post anything; replies, names and reviews open here for your approval.")
+        Note(stringResource(R.string.ui_anyone_holding_your_unlocked_phone_can))
         HfCard {
-            SwitchRow("Hide all amounts", hideAll, { hideAll = it; WidgetPrefs.setHideAll(app, it); app.requestWidgetRefresh() },
-                subtitle = "Overrides every widget below")
+            SwitchRow(stringResource(R.string.ui_hide_all_amounts), hideAll, { hideAll = it; WidgetPrefs.setHideAll(app, it); app.requestWidgetRefresh() },
+                subtitle = stringResource(R.string.ui_overrides_every_widget_below))
         }
-        GroupLabel("Show amounts and previews on")
+        GroupLabel(stringResource(R.string.ui_show_amounts_and_previews_on))
         HfCard {
             WidgetPrefs.widgets.forEachIndexed { i, (id, label) ->
                 if (i > 0) ListDivider(16.dp)
@@ -57,22 +57,22 @@ fun WidgetsPage() {
             }
         }
         SectionCard("Budget widget") {
-            Note("Category shown on the Budget widget. Set limits in Money › Budgets.")
+            Note(stringResource(R.string.ui_category_shown_on_the_budget_widget))
             ChipPicker(Categories.filter { it != "Income" }, budget, { categoryLabel(it) }) { budget = it; WidgetPrefs.setBudgetCategory(app, it); app.requestWidgetRefresh() }
         }
-        GroupLabel("Add to home screen")
+        GroupLabel(stringResource(R.string.ui_add_to_home_screen))
         val manager = remember { android.appwidget.AppWidgetManager.getInstance(app) }
         HfCard {
             pinnable.forEachIndexed { i, (label, receiver) ->
                 if (i > 0) ListDivider(16.dp)
                 ListRow(label, trailing = {
-                    QuietButton("Add", {
+                    QuietButton(stringResource(R.string.ui_add_2), {
                         if (manager.isRequestPinAppWidgetSupported) manager.requestPinAppWidget(android.content.ComponentName(app, receiver), null, null)
                     }, enabled = manager.isRequestPinAppWidgetSupported)
                 })
             }
         }
-        if (!manager.isRequestPinAppWidgetSupported) Note("This launcher does not let apps add widgets. Long-press the home screen and choose Widgets instead.")
-        Note("Widgets refresh when your payments, tasks, messages or recordings change, not on a timer. Each one shows when it was last updated. The Record widget asks for consent the first time in a session and always shows the recording notification.")
+        if (!manager.isRequestPinAppWidgetSupported) Note(stringResource(R.string.ui_this_launcher_does_not_let_apps_add))
+        Note(stringResource(R.string.ui_widgets_refresh_when_your_payments))
     }
 }

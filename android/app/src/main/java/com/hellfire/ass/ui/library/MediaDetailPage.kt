@@ -81,7 +81,7 @@ fun MediaDetailPage(route: Route) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PushedTopBar(current?.name ?: "Media", { nav.pop() }, breadcrumb = stringResource(R.string.ui_library))
             if (current == null) {
-                Note("This item is not in the library.")
+                Note(stringResource(R.string.ui_this_item_is_not_in_the_library))
                 return@Column
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -99,7 +99,7 @@ fun MediaDetailPage(route: Route) {
             note?.let { Note(it) }
             SectionCard(stringResource(R.string.ui_original_metadata)) {
                 MetadataBlock(current)
-                if (!LibraryAccess.read(env.app).location) Note("Location permission is not granted, so GPS metadata is not read.")
+                if (!LibraryAccess.read(env.app).location) Note(stringResource(R.string.ui_location_permission_is_not_granted_so))
                 SecondaryButton(stringResource(R.string.ui_scan), {
                     scope.launch {
                         val json = withContext(Dispatchers.IO) {
@@ -118,7 +118,7 @@ fun MediaDetailPage(route: Route) {
                 if (ai == null) Note(stringResource(R.string.ui_not_analysed_yet))
                 else {
                     Note("${ai.analyzer} · ${ai.modelId} ${ai.modelVersion} · ${ai.state}")
-                    if (ai.confidence != null) Note("Confidence ${ai.confidence}")
+                    if (ai.confidence != null) Note(stringResource(R.string.ui_confidence, ai.confidence))
                     if (ai.text.isNotBlank()) Note(ai.text)
                     Note(ai.rawJson.take(1500))
                 }
@@ -134,7 +134,7 @@ fun MediaDetailPage(route: Route) {
                 })
             }
             SectionCard(stringResource(R.string.ui_categories)) {
-                if (categories.isEmpty()) Note("No categories assigned.")
+                if (categories.isEmpty()) Note(stringResource(R.string.ui_no_categories_assigned))
                 categories.forEach { link ->
                     ListRow(link.category.name, subtitle = "${link.linkOrigin} · ${link.linkState}" + if (link.category.isPrivate) " · Private" else "")
                 }
@@ -208,7 +208,7 @@ fun MediaDetailPage(route: Route) {
                 })
             }
             SceneThumbnails(id)
-            if (current.storage == StorageMode.EXTERNAL.name && !current.syncEnabled) Note("Indexed only. The original was not copied and is not selected for sync.")
+            if (current.storage == StorageMode.EXTERNAL.name && !current.syncEnabled) Note(stringResource(R.string.ui_indexed_only_the_original_was_not))
         }
         if (viewing && current?.contentKind == ContentKind.IMAGE.name) {
             BackHandler { viewing = false; slideshow = false }
@@ -229,7 +229,7 @@ private data class Loaded(val item: MediaItem, val status: ItemStatus?, val anal
 private fun MetadataBlock(item: MediaItem) {
     val json = item.originalMetadata?.let { runCatching { JSONObject(it) }.getOrNull() }
     if (json == null) {
-        Note("Embedded metadata has not been read yet.")
+        Note(stringResource(R.string.ui_embedded_metadata_has_not_been_read))
         return
     }
     val rows = mutableListOf("Name" to item.name, "Kind" to item.contentKind, "Storage" to item.storage, "Size" to item.size.toString())
