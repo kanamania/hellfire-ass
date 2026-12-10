@@ -97,6 +97,36 @@ latest checkpoint in [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md). Passin
 builds are not evidence of successful playback, sharing, backup or sync on a phone.
 The current owner-selected target is a OnePlus 16; device checks remain NOT TESTED.
 
+## New in 2026-12-10
+
+Implemented and unit-tested on the host only; nothing below ran on the phone or a real server.
+
+- **Set up the server from the phone:** Settings › Server, no PC needed. See
+  [Set up the server from the phone](#set-up-the-server-from-the-phone).
+- **Relay and web token rotation from the phone (S6):** Settings › Server › Rotate tokens. The
+  phone makes a new token, writes it to the server over SSH, restarts that service, checks the
+  service accepts it, and only then updates its own account. If the check fails it puts the old
+  file back and restarts again.
+- **NPU on previous Snapdragon flagship bundles:** the app now ships Qualcomm's LiteRT NPU
+  runtime (`litert-npu-runtime-qualcomm` 2.3.2, Apache-2.0) and QNN HTP libraries
+  (`qnn-runtime` 2.53.0, Qualcomm AI Stack License, which allows distribution inside an app)
+  for Hexagon v79, v81 and v85. No NPU model is downloaded by the app: the Gemma 3 bundles for
+  SM8550/SM8650/SM8750/SM8850 on Hugging Face are gated, so accept the Gemma terms there,
+  download the `.litertlm` file named for your chip (or the newest one older than your chip) and
+  import it with **Use my own .litertlm model**. An exact chip match is used as is; on a newer
+  Snapdragon the newest earlier bundle is tried as a "compatibility attempt". Whether an older
+  bundle runs on a newer NPU is not established; a failed or interrupted NPU load is recorded and
+  Auto falls back to GPU, then CPU. LiteRT-LM stays at 0.12.0 (0.19+ needs a Kotlin upgrade).
+  Native libraries are now extracted on install, so the installed app is larger (about 76 MB of
+  Qualcomm libraries) while the APK is smaller.
+- **Money:** fees count as spending everywhere (owner decision F7; Reports also show "Of which
+  fees"). New SMS formats: "transferred", "payment of … successful", "TZS 5.000,00", "1.5M". A GePG
+  bill notice proposes a bill. Money › Groups › **New group** creates the group person, its monthly
+  bill and an opening balance in one step. Archived savings goals can be restored.
+- **Assistant:** "remind me today" after 09:00 asks for a time; "balance" no longer captures
+  unrelated questions; alarms are re-armed when notifications are turned back on; reply drafts
+  nobody touched expire after 3 days (edited drafts are kept and audited as DRAFT_EDITED).
+
 ## New in 2026-12-08
 
 All of this is implemented and unit-tested on the host only; each device-dependent part is
@@ -142,12 +172,11 @@ NOT TESTED. Ask phrases are matched in English and Swahili.
   the installed models.
 - **Local AI backend (FX6):** Settings picker Auto / CPU / GPU / NPU. Auto tries NPU (if usable),
   then GPU, then CPU, and records the last failure as "Last fallback". The Performance screen has an
-  owner-run backend benchmark. **NPU is blocked:** LiteRT-LM 0.12.0 ships no Qualcomm dispatch
-  libraries and no bundle targets the phone's chip.
+  owner-run backend benchmark. NPU support was added on 2026-12-10; see below.
 - **Savings goals (FX8):** Money › Savings goals (progress, amount per month or week to the
   target, on track or behind; create, edit, archive); tag a transaction to a goal on its page; Ask
   "how is my <goal> goal" / "lengo la akiba"; the Brief mentions a goal only when it is behind.
-  Phone only (not copied to the web); archived goals cannot be un-archived yet.
+  Phone only (not copied to the web); archived goals can be restored from the goals card (2026-12-10).
 - **Reference finder (FX7, schema 26):** keeps the owner's utility, ID, bank/wallet and property
   or policy numbers found in captured messages, with the person and source. Settings › Reference
   numbers lists them masked (last 4) with Reveal, source, relabel, delete and an on/off switch.
@@ -329,7 +358,8 @@ assistant is the Ask tab. [DECISIONS.md](DECISIONS.md) records where each contro
   never replaced by an update. These are the app's only Hugging Face requests; they
   carry no personal data.
 - **Local AI:** optionally use your own licensed `.litertlm` model instead, and choose
-  CPU/GPU. No NPU support or specific-model benchmark is asserted. Import a
+  CPU/GPU/NPU (NPU only with a chip bundle; see New in 2026-12-10). No NPU result or
+  specific-model benchmark is asserted. Import a
   multilingual whisper.cpp GGML model for English/Kiswahili transcription. Large
   inference requests are serialized and bounded; media analysis defaults to charging,
   waits for adequate battery, and pauses for severe thermal stress. Transcription
@@ -828,14 +858,16 @@ and two systemd units in `web/systemd/`. Both Node services listen on 127.0.0.1 
    characters), `SESSION_SECRET` (32+ random characters) and `OWNER_PASSWORD_HASH` (the
    `scrypt:` line). Generate secrets locally, for example with `openssl rand -base64 36`;
    do not paste them into commands, docs or Git.
-5. Install and start the units (paths assume this checkout and Node 24.13.0 under nvm):
+5. Install and start the units (the files in `web/systemd/` assume this checkout and Node 24.13.0
+   under nvm; `tools/provision-remote.sh` renders them with the real repo path, user and Node):
    `sudo cp web/systemd/*.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now hellfire-web-api hellfire-web-frontend`.
    After code changes rebuild both packages, then `sudo systemctl restart hellfire-web-api hellfire-web-frontend`.
 6. On the phone: **Settings › Web access**, enter `https://<your domain>` and the
    `SYNC_TOKEN`, then **Save and turn on**. Open the site and sign in with the password.
 
 The units use `ProtectHome=tmpfs` with explicit binds for the Node install and the app folders
-(installed 2026-12-08). Node is still pinned to the nvm v24.13.0 path in the unit files.
+(installed 2026-12-08). The unit files in the repo name this PC's nvm Node path; the provisioning
+script substitutes the server's own repo path, user and Node binary when it installs them.
 
 **On this machine (2026-11-16):** running at **https://hellfire.local** behind nginx
 (`web/nginx/hellfire.local.conf`, installed in `/etc/nginx/sites-available` and enabled), with a
@@ -881,19 +913,18 @@ certificate to install. The domain is a parameter; nothing in the repository har
 Live setup is pending the owner's domain and router.
 
 1. Point a DNS A record for the domain at the server and forward router ports 80 and 443 to it.
-2. Make sure `server/.env` and the other env files exist on the server, the web units run, and
-   `web/nginx/hellfire.local.conf` is installed and enabled (its catch-all blocks are required by
-   the public site; mind the HSTS note above).
-3. From a machine with SSH access (try `--dry-run` first):
+2. Easiest: set the server up from the phone (next section). From a PC instead, make sure the env
+   files exist on the server, then run (try `--dry-run` first):
 
    ```bash
    tools/server-setup.sh --host <ssh-alias> --domain <domain> --email <you> \
-     [--install-certbot] [--remote-repo PATH] [--dry-run]
+     [--install-certbot] [--remote-repo PATH] [--repo-url URL] [--ref REF] [--skip-cert] [--dry-run]
    ```
 
-   It renders `web/nginx/hellfire.public.conf.template` for the domain, obtains a Let's Encrypt
-   certificate (HTTP-01 webroot), enables the site and checks it. It is safe to run again. It does
-   not enable the relay or worker units.
+   It clones or updates the repository on the server over SSH (https by default) and runs
+   `tools/provision-remote.sh` there, the same script the phone uses. `--install-certbot` installs
+   all needed packages. The public site carries its own catch-all default servers, so a fresh server
+   does not need `hellfire.local.conf`. It is safe to run again.
 4. In the app set **Settings › Web access › Server domain** to the bare host name. It derives web
    sync `https://<domain>`, theft guard `https://<domain>`, WhatsApp Web relay
    `https://<domain>/whatsapp` and Telegram relay `https://<domain>/telegram`. Existing accounts
@@ -903,7 +934,42 @@ Live setup is pending the owner's domain and router.
    (`/health` is intentionally not public), and a sync works from the phone on mobile data.
 
 Tested so far: the rendered config passes `nginx -t` and a stub routing test; the Python tests for
-the script pass (3). Public reachability and a real certificate are NOT TESTED.
+the scripts pass. Public reachability and a real certificate are NOT TESTED.
+
+### Set up the server from the phone
+
+**Settings › Server › Set up server** provisions a Linux server (Debian/Ubuntu, Fedora or Arch,
+reachable over SSH, with sudo) without a PC. Before you start, point the domain's DNS A record at
+the server and forward ports 80 and 443.
+
+1. Enter host, SSH port and user, the domain (it also sets **Server domain**), an optional e-mail
+   for Let's Encrypt, and choose **Install packages (new server)** and **Get an HTTPS certificate**. Optional:
+   **Capture WhatsApp Web**, **Capture Telegram** (with your Telegram API id and hash). Choose the
+   website password (12+ characters, typed twice; leave it empty on a re-run to keep the current one).
+2. On the first connection the phone shows the server's SHA-256 host-key fingerprint; confirm it
+   only if it matches the server (for example `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub`). It
+   is pinned; a different key later is refused. The server must offer an ECDSA or RSA host key.
+3. The first login uses the server password; the phone then installs its own SSH key (ECDSA P-256,
+   kept in the phone's encrypted store) and uses that afterwards. The server password and the sudo
+   password are asked for each run, held only in memory and sent only to the server. The website
+   password is hashed on the phone and never leaves it.
+4. The server clones `https://github.com/kanamania/hellfire-ass.git` (editable) into
+   `~/hellfire-ass` and checks out the commit the app was built from. If that commit is not on
+   GitHub, it uses the default branch and the app warns you.
+5. The phone generates every token and key, writes the env files and `server/device-public.pem`
+   over SSH (mode 600, never in a command line or log), and runs `tools/provision-remote.sh`:
+   packages, Node (official nodejs.org build, checksum-checked, if the system one is too old),
+   PostgreSQL role and database, dependencies and builds, systemd units, nginx for the domain,
+   Let's Encrypt, health checks. Each step shows in a checklist.
+6. When it finishes the phone sets web sync and the WhatsApp and Telegram relays to the new server
+   (existing accounts are updated in place), and the theft guard relay too when the server has a
+   guard key and the guard is not armed. **Run again** is safe; existing secrets are kept unless you
+   tick **Make new secrets**. **Forget the pinned server fingerprint** resets the host-key pin.
+
+Host, port, user, repository URL, folder and the pinned fingerprint are backed up; the SSH key,
+tokens and passwords are not. To check the server's own IP before requesting the certificate, the
+script asks api.ipify.org or ifconfig.me and only warns on a mismatch. NOT TESTED: any of this on a
+phone or a real server.
 
 ### Develop and test
 
@@ -917,7 +983,7 @@ Phone side: `WebSyncTest` in the Android unit tests. Pinned: NestJS 12.3.2,
 
 ## Storage, recovery and boundaries
 
-Room schema **25** has non-destructive migrations from schema 1. Production uses
+Room schema **26** has non-destructive migrations from schema 1. Production uses
 SQLCipher plus Android Keystore-wrapped database credentials; captured payloads
 also use Keystore-backed AES-GCM. Legacy plaintext database conversion exports to
 an encrypted copy, checks it and atomically replaces the original; errors do not
