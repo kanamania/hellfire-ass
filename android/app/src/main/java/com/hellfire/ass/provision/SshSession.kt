@@ -43,7 +43,7 @@ object SshKeys {
         try {
             val priv = ByteArrayOutputStream().also { kp.writePrivateKey(it) }
             val pub = ByteArrayOutputStream().also { kp.writePublicKey(it, "hellfire-ass") }
-            return Pair(priv.toString(Charsets.UTF_8), pub.toString(Charsets.UTF_8).trim())
+            return Pair(String(priv.toByteArray(), Charsets.UTF_8), String(pub.toByteArray(), Charsets.UTF_8).trim())
         } finally { kp.dispose() }
     }
 }

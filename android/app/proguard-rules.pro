@@ -7,12 +7,8 @@
 -keep class com.sun.activation.** { *; }
 # jsch loads its ciphers, key exchanges and signatures by class name; its optional integrations are absent.
 -keep class com.jcraft.jsch.** { *; }
--dontwarn org.bouncycastle.**
--dontwarn org.slf4j.**
--dontwarn org.ietf.jgss.**
--dontwarn javax.security.auth.kerberos.**
+-dontwarn org.apache.logging.log4j.**
 -dontwarn com.sun.jna.**
--dontwarn java.lang.management.**
--dontwarn javax.naming.**
--dontwarn com.sun.security.**
+-dontwarn org.ietf.jgss.**
 -dontwarn org.newsclub.net.unix.**
+-dontwarn org.slf4j.**
