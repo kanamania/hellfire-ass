@@ -8,6 +8,13 @@ import org.junit.Test
 import java.time.Instant
 
 class AskRoutingTest {
+    @Test fun `balanceRoutesOnlyGenuineMoneyQuestions`() {
+        for (q in listOf("balance", "what is my balance", "what's the balance on my m-pesa", "show balances", "balance this week", "salio", "salio la m-pesa", "nionyeshe masalio yangu"))
+            assertTrue(q, AskRouting.balance(q))
+        for (q in listOf("balance my schedule", "please balance my day", "balance the calendar", "work-life balance tips", "what is the balance on the asha task",
+            "salio la muda", "balance my time between meetings"))
+            assertFalse(q, AskRouting.balance(q))
+    }
     @Test fun `taarifaYaMatumiziIsFinance`() {
         assertTrue(AskRouting.skipNews("nipe taarifa ya matumizi wiki hii"))
         assertTrue(AskRouting.skipNews("habari za kazi zangu leo"))

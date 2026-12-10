@@ -13,6 +13,11 @@ object AskRouting {
     /** "nipe taarifa ya matumizi wiki hii" is a spending question, not news. */
     fun skipNews(lower: String): Boolean = !explicitNews.containsMatchIn(lower) &&
         (FinanceQuestion.isQuestion(lower) || catchup(lower) || weekly(lower) || com.hellfire.ass.insights.MoneyInsights.route(lower) != null || tasks(lower) || CalendarAgendaLogic.question.containsMatchIn(lower))
+    private val balanceWord = Regex("\\b(balances?|salio|masalio)\\b")
+    private val balanceVerb = Regex("^(please )?balance (my|the|our|your|out)\\b")
+    private val notMoney = Regex("\\b(tasks?|schedule|calendar|meeting|time|work|life|diet|ratiba|kazi|mkutano|muda|maisha|ahadi)\\b")
+    /** Only a noun-use money question ("what is my balance", "salio la M-Pesa"), not "balance my schedule" or "balance of the task". */
+    fun balance(lower: String): Boolean = balanceWord.containsMatchIn(lower) && !balanceVerb.containsMatchIn(lower) && !notMoney.containsMatchIn(lower)
     private val weekly = Regex("\\b(weekly review|week in review|review (?:of )?(?:my|the) week|mapitio ya wiki|mapitio ya wiki hii)\\b")
     fun weekly(lower: String): Boolean = weekly.containsMatchIn(lower)
     fun catchup(lower: String): Boolean = com.hellfire.ass.insights.Catchup.asks(lower)
