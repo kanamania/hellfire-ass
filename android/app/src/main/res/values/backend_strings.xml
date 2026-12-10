@@ -6,8 +6,10 @@
     <string name="ai_backend_npu">NPU</string>
     <string name="ai_backend_help">Auto tries the fastest backend this phone and model support and falls back to CPU if it fails to load. Whether a backend is faster on this phone is NOT MEASURED until you run the benchmark in Performance.</string>
     <string name="ai_backend_npu_unavailable">NPU is unavailable: %1$s</string>
-    <string name="ai_backend_npu_no_library">this build ships no Qualcomm NPU dispatch library, so the runtime cannot reach the NPU.</string>
-    <string name="ai_backend_npu_no_bundle">the installed model is not an NPU-compiled bundle.</string>
+    <string name="ai_backend_npu_no_library">this build has no Qualcomm LiteRT dispatch library, so the runtime cannot reach the NPU.</string>
+    <string name="ai_backend_npu_no_qnn">the Qualcomm QNN HTP libraries are missing from this install.</string>
+    <string name="ai_backend_npu_attempt">NPU is a compatibility attempt: the installed bundle was compiled for %1$s and this phone reports %2$s. It may fail to load, in which case Auto falls back to GPU or CPU. Not measured.</string>
+    <string name="ai_backend_npu_no_bundle">the installed model is not an NPU-compiled bundle (its file name names no Snapdragon chip).</string>
     <string name="ai_backend_npu_soc_mismatch">the installed NPU bundle targets a different chip than this phone reports.</string>
     <string name="ai_backend_last_fallback">Last fallback: %1$s</string>
     <string name="perf_backend_title">Language backend benchmark</string>

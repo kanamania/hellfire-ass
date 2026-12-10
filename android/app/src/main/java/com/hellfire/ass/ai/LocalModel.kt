@@ -12,6 +12,7 @@ import com.hellfire.ass.performance.BenchmarkStore
 import com.hellfire.ass.performance.DeviceProbe
 import com.hellfire.ass.performance.ExecutionScheduler
 import com.hellfire.ass.performance.ModelSlots
+import com.hellfire.ass.performance.NpuBundles
 import com.hellfire.ass.performance.OperatingProfile
 import com.hellfire.ass.performance.PerfLog
 import com.hellfire.ass.performance.WorkPriority
@@ -58,10 +59,16 @@ class LocalModel(private val context: Context) {
                 require(temp.length() in 1024..(12L * 1024 * 1024 * 1024)) { "Select a compatible .litertlm model" }
                 java.nio.file.Files.move(temp.toPath(), modelFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 ModelUpdates.markImported(context)
+                BackendChoice.setInstalledBundleSoc(context, NpuBundles.socFromFileName(displayName(uri)))
+                BackendChoice.clearFailures(context)
                 context.getSharedPreferences("model-catalog", 0).edit().remove("installed-LANGUAGE").apply()
             } finally { temp.delete() }
         }
     }
+
+    private fun displayName(uri: Uri): String? = runCatching {
+        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull()
 
     /** True when the runtime can open [file] on CPU. Used before a downloaded model replaces the current one. */
     suspend fun loads(file: File): Boolean = withContext(Dispatchers.IO) {
@@ -79,6 +86,7 @@ class LocalModel(private val context: Context) {
             closeCached()
             modelFile.parentFile!!.mkdirs()
             java.nio.file.Files.move(file.toPath(), modelFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            BackendChoice.setInstalledBundleSoc(context, null)
         }
     }
     /** [priority] DEFERRED is for background work: it waits behind the owner's requests and never claims to be interactive. */
@@ -97,9 +105,10 @@ class LocalModel(private val context: Context) {
                 val profile = OperatingProfile.of(DeviceProbe.signals(context).copy(foreground = true))
                 val choice = backend ?: if (gpu) "GPU" else BackendChoice.choice(context)
                 val fileKey = DeviceProbe.fileKey(modelFile)
+                BackendChoice.settleInterruptedNpuLoad(context, fileKey)
                 val automatic = backend == null && !gpu && choice == BackendChoice.AUTO
                 val attempts = if (automatic && !profile.allowAccelerator) listOf("CPU")
-                    else BackendChoice.attempts(choice, BackendChoice.blocker(context) == null, if (automatic) BackendChoice.failedFor(context, fileKey) else emptySet())
+                    else BackendChoice.attempts(choice, BackendChoice.blocker(context) == null, if (automatic || choice == "NPU") BackendChoice.failedFor(context, fileKey) else emptySet())
                 releaseOthers("LANGUAGE", profile)
                 val started = SystemClock.elapsedRealtime()
                 var produced: Triple<String, String, List<ToolCall>>? = null
@@ -129,11 +138,13 @@ class LocalModel(private val context: Context) {
             for (name in DeviceProbe.litertBackends()) {
                 if (name == "NPU" && npuBlocker != null) { results += BackendBenchmark(name, false, note = "skipped: ${npuBlocker.english}"); continue }
                 closeCached()
+                if (name == "NPU") BackendChoice.markNpuLoading(context, DeviceProbe.fileKey(modelFile))
                 val batteryBefore = DeviceProbe.signals(context).batteryPercent
                 val started = SystemClock.elapsedRealtime()
                 results += try {
-                    Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(name), cacheDir = context.cacheDir.path, maxNumTokens = 256)).use { probe ->
+                    Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(context, name), cacheDir = context.cacheDir.path, maxNumTokens = 256)).use { probe ->
                         probe.initialize()
+                        if (name == "NPU") BackendChoice.clearNpuLoading(context)
                         val loadMs = SystemClock.elapsedRealtime() - started
                         var firstMs: Long? = null
                         var rate: Double? = null
@@ -146,6 +157,7 @@ class LocalModel(private val context: Context) {
                     }
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (error: Exception) { Diagnostics.warn(error); BackendBenchmark(name, false, note = "failed to load or run (${error.javaClass.simpleName})") }
+                finally { if (name == "NPU") BackendChoice.clearNpuLoading(context) }
             }
             } finally { ExperimentalFlags.enableBenchmark = false }
             BenchmarkStore.save(context, BackendChoice.deviceSoc(), results)
@@ -168,8 +180,9 @@ class LocalModel(private val context: Context) {
         val key = "${modelFile.path}:${DeviceProbe.fileKey(modelFile)}:$name"
         val opened = if (reuse && engineKey == key && engine?.isInitialized() == true) engine!! else {
             closeCached()
-            val created = Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(name), cacheDir = context.cacheDir.path, maxNumTokens = 4096))
-            val ready = runCatching { timedStage("language_load") { created.initialize() }; created }.onFailure { runCatching { created.close() }; Diagnostics.warn(it); BackendChoice.recordFailure(context, name, DeviceProbe.fileKey(modelFile), it) }.getOrNull() ?: return null
+            val created = Engine(EngineConfig(modelPath = modelFile.path, backend = DeviceProbe.backend(context, name), cacheDir = context.cacheDir.path, maxNumTokens = 4096))
+            if (name == "NPU") BackendChoice.markNpuLoading(context, DeviceProbe.fileKey(modelFile))
+            val ready = runCatching { timedStage("language_load") { created.initialize() }; created }.also { if (name == "NPU") BackendChoice.clearNpuLoading(context) }.onFailure { runCatching { created.close() }; Diagnostics.warn(it); BackendChoice.recordFailure(context, name, DeviceProbe.fileKey(modelFile), it) }.getOrNull() ?: return null
             if (reuse) { engine = ready; engineKey = key; ModelSlots.mark("LANGUAGE") }
             ready
         }
@@ -196,6 +209,7 @@ class LocalModel(private val context: Context) {
         if (context.getSharedPreferences("model-catalog", 0).getString("target-role", "") == "LANGUAGE")
             androidx.work.WorkManager.getInstance(context).cancelUniqueWork(ModelCatalog.WORK).result.get()
         mutex.withLock { closeCached(); modelFile.delete() }
+        BackendChoice.setInstalledBundleSoc(context, null)
         ModelUpdates.markRemoved(context)
     }
 }

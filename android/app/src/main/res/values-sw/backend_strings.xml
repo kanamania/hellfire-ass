@@ -6,8 +6,10 @@
     <string name="ai_backend_npu">NPU</string>
     <string name="ai_backend_help">Otomatiki hujaribu kichakataji cha haraka zaidi ambacho simu na modeli vinaunga mkono, na hurudi CPU kikishindwa kupakia. Kama kichakataji kinakuwa cha haraka kwenye simu hii HAIJAPIMWA hadi uendeshe jaribio la kipimo katika Utendaji.</string>
     <string name="ai_backend_npu_unavailable">NPU haipatikani: %1$s</string>
-    <string name="ai_backend_npu_no_library">toleo hili halina maktaba ya Qualcomm ya kufikia NPU, kwa hiyo mfumo hauwezi kuifikia.</string>
-    <string name="ai_backend_npu_no_bundle">modeli iliyosakinishwa si kifurushi kilichotayarishwa kwa NPU.</string>
+    <string name="ai_backend_npu_no_library">toleo hili halina maktaba ya Qualcomm LiteRT ya kufikia NPU, kwa hiyo mfumo hauwezi kuifikia.</string>
+    <string name="ai_backend_npu_no_qnn">maktaba za Qualcomm QNN HTP hazipo kwenye usakinishaji huu.</string>
+    <string name="ai_backend_npu_attempt">NPU ni jaribio la utangamano: kifurushi kilichosakinishwa kilitayarishwa kwa %1$s na simu hii inaripoti %2$s. Kinaweza kushindwa kupakia, na Otomatiki itarudi GPU au CPU. Haijapimwa.</string>
+    <string name="ai_backend_npu_no_bundle">modeli iliyosakinishwa si kifurushi kilichotayarishwa kwa NPU (jina la faili halitaji chipu ya Snapdragon).</string>
     <string name="ai_backend_npu_soc_mismatch">kifurushi cha NPU kilichosakinishwa kinalenga chipu tofauti na ile ambayo simu hii inaripoti.</string>
     <string name="ai_backend_last_fallback">Kurudi nyuma kwa mwisho: %1$s</string>
     <string name="perf_backend_title">Jaribio la kipimo cha kichakataji cha lugha</string>

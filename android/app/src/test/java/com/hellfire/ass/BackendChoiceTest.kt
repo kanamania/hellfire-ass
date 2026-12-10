@@ -55,15 +55,43 @@ class BackendChoiceTest {
         assertEquals("", BackendChoice.lastFallback(app))
     }
 
-    @Test fun `NPU is blocked without dispatch library, bundle or matching SoC`() {
-        assertEquals(NpuBlocker.NO_DISPATCH_LIBRARY, BackendChoice.npuBlocker(false, "SM8550", "SM8550"))
-        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, null, "SM8550"))
-        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, "SM8550", "SM8750"))
-        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, "SM8550", null))
-        assertNull(BackendChoice.npuBlocker(true, "sm8550", " SM8550 "))
+    @Test fun `NPU is blocked without dispatch library, QNN runtime, bundle or matching SoC`() {
+        assertEquals(NpuBlocker.NO_DISPATCH_LIBRARY, BackendChoice.npuBlocker(false, true, "SM8550", "SM8550"))
+        assertEquals(NpuBlocker.NO_QNN_RUNTIME, BackendChoice.npuBlocker(true, false, "SM8550", "SM8550"))
+        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, true, null, "SM8550"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", "SM8750"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", null))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8550", "Tensor G5"))
+        assertNull(BackendChoice.npuBlocker(true, true, "sm8550", " SM8550 "))
     }
 
-    @Test fun `this build reports NPU as blocked`() {
+    @Test fun `a newer Snapdragon phone may attempt the newest previous flagship bundle only`() {
+        assertNull(BackendChoice.npuBlocker(true, true, "SM8850", "SM8975"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8750", "SM8975"))
+    }
+
+    @Test fun `an NPU load that ended the process counts as an NPU failure for that file only`() {
+        BackendChoice.markNpuLoading(app, "5:1")
+        BackendChoice.settleInterruptedNpuLoad(app, "5:1")
+        assertEquals(setOf("NPU"), BackendChoice.failedFor(app, "5:1"))
+        assertEquals(listOf("GPU", "CPU"), BackendChoice.attempts("AUTO", true, BackendChoice.failedFor(app, "5:1")))
+        assertEquals(listOf("CPU"), BackendChoice.attempts("NPU", true, BackendChoice.failedFor(app, "5:1")))
+        assertTrue(BackendChoice.lastFallback(app).contains("NPU"))
+        BackendChoice.markNpuLoading(app, "6:2")
+        BackendChoice.settleInterruptedNpuLoad(app, "7:3")
+        assertTrue(BackendChoice.failedFor(app, "7:3").isEmpty())
+        BackendChoice.clearFailures(app)
+    }
+
+    @Test fun `the installed bundle chip is remembered and cleared`() {
+        assertNull(BackendChoice.installedBundleSoc(app))
+        BackendChoice.setInstalledBundleSoc(app, "SM8850")
+        assertEquals("SM8850", BackendChoice.installedBundleSoc(app))
+        BackendChoice.setInstalledBundleSoc(app, null)
+        assertNull(BackendChoice.installedBundleSoc(app))
+    }
+
+    @Test fun `this build reports NPU as blocked in the test environment`() {
         assertEquals(NpuBlocker.NO_DISPATCH_LIBRARY, BackendChoice.blocker(app))
     }
 
