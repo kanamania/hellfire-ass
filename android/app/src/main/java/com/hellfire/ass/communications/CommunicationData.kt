@@ -65,6 +65,7 @@ interface CommunicationDao {
     suspend fun editDraft(id: String, channel: String, accountId: String, recipient: String, subject: String, body: String, replyTo: String?): Int
     @Query("DELETE FROM integration_state WHERE adapter = :adapter") suspend fun clearIntegration(adapter: String)
     @Insert suspend fun audit(value: ActionAudit)
+    @Query("DELETE FROM outbound_draft WHERE id = :id AND state = 'DRAFT'") suspend fun deleteUnsentDraft(id: String): Int
     @Query("SELECT * FROM action_audit ORDER BY occurredAt DESC LIMIT 50") fun audit(): Flow<List<ActionAudit>>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun integration(value: IntegrationState)
     @Query("SELECT * FROM integration_state ORDER BY adapter") fun integrations(): Flow<List<IntegrationState>>

@@ -85,6 +85,8 @@ fun ReplySheet(initial: ReplyDraft, onDone: (String?) -> Unit) {
                         val from = requireNotNull(account?.takeIf { id -> sendingAccounts(app, channel).any { it.first == id } })
                         val dao = app.database.communications()
                         val edited = initial.draftId?.let { dao.editDraft(it, channel, from, recipient.trim(), subject, body, replyTo) } ?: 0
+                        // Marks the draft as owner-touched so reply-draft expiry keeps it.
+                        if (edited > 0) dao.audit(ActionAudit(UUID.randomUUID().toString(), initial.draftId!!, ReplyDrafts.EDITED, "DRAFT", System.currentTimeMillis()))
                         if (edited == 0) dao.draft(OutboundDraft(UUID.randomUUID().toString(), channel, from, recipient.trim(), subject, body,
                             System.currentTimeMillis(), replyToMessageId = replyTo))
                     }
