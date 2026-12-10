@@ -79,7 +79,14 @@ android {
     sourceSets.getByName("androidTest").assets.srcDir("schemas")
     sourceSets.getByName("profile").manifest.srcFile("src/benchmark/AndroidManifest.xml")
     lint { abortOnError = true }
-    packaging { resources { excludes += setOf("META-INF/NOTICE.md", "META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.txt") } }
+    // The Hexagon skel libraries are loaded by the DSP from files, so native libraries must be extracted into nativeLibraryDir.
+    // Only the HTP pieces for Snapdragon 8 Elite and newer are kept; JIT (Prepare), DSP, GPU and older-HTP libraries are not needed for ahead-of-time bundles.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += setOf("**/libQnnHtpPrepare.so", "**/libQnnDsp*.so", "**/libQnnGpu.so", "**/libQnnHtpV6*.so", "**/libQnnHtpV7[35]*.so", "**/libLiteRtCompilerPlugin_Qualcomm.so")
+        }
+        resources { excludes += setOf("META-INF/NOTICE.md", "META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.txt") } }
 }
 // Handover builds carry their version and variant (owner naming rule); test-only variants keep Gradle's names for tools/.
 @Suppress("DEPRECATION")
@@ -102,6 +109,8 @@ dependencies {
     implementation(libs.fused.location)
     implementation(libs.google.auth)
     implementation(libs.litertlm)
+    implementation(libs.litert.npu.qualcomm)
+    implementation(libs.qnn.runtime)
     implementation(libs.ocr)
     implementation(libs.image.labeling)
     implementation(libs.barcode.scanning)
