@@ -3,6 +3,8 @@
     <string name="goal_title">Savings goals</string>
     <string name="goal_empty">No goals yet. Tag confirmed payments to a goal from the payment page. Goals never move money.</string>
     <string name="goal_add">Add a goal</string>
+    <string name="goal_archived">Archived goals</string>
+    <string name="goal_unarchive">Unarchive</string>
     <string name="goal_archive">Archive</string>
     <string name="goal_name">Goal name</string>
     <string name="goal_target">Target (TZS)</string>

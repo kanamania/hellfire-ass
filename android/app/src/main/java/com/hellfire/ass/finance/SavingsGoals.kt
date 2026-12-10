@@ -26,6 +26,7 @@ interface GoalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun save(goal: SavingsGoal)
     @Query("SELECT * FROM savings_goal WHERE id = :id") suspend fun find(id: String): SavingsGoal?
     @Query("SELECT * FROM savings_goal WHERE archivedAt IS NULL ORDER BY createdAt") suspend fun active(): List<SavingsGoal>
+    @Query("SELECT * FROM savings_goal WHERE archivedAt IS NOT NULL ORDER BY archivedAt DESC") suspend fun archived(): List<SavingsGoal>
     @Query("UPDATE savings_goal SET archivedAt = :at WHERE id = :id") suspend fun archive(id: String, at: Long?)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun tag(tag: GoalEntry)
     @Query("DELETE FROM goal_entry WHERE ledgerId = :ledgerId") suspend fun untag(ledgerId: String)
