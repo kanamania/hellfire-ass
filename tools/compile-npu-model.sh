@@ -112,12 +112,14 @@ PY
     "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if (s.path_to_sdk_libs() / "libQnnHtp.so").is_file() else 1)' \
         || die "the QAIRT SDK libraries are missing from the venv; remove $venv and run again"
     rm -f "$qairt_zip"
-    # Qualcomm's x86_64 libraries need LLVM's libc++, libc++abi and libunwind (soname .so.1) on the host.
+    # Qualcomm's x86_64 libraries need LLVM's libc++, libc++abi and libunwind (soname .so.1) on the host,
+    # and LiteRT's Qualcomm compiler plugin needs libatomic.so.1.
     sdk_libs=$("$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s; print(s.path_to_sdk_libs())')
-    missing=$(LD_LIBRARY_PATH=$sdk_libs ldd "$sdk_libs/libQnnHtp.so" "$sdk_libs/libHtpPrepare.so" | grep 'not found' || true)
+    plugin=$("$venv/bin/python" -I -c 'import ai_edge_litert, pathlib; print(pathlib.Path(ai_edge_litert.__file__).parent / "vendors/qualcomm/compiler/libLiteRtCompilerPlugin_Qualcomm.so")')
+    missing=$(LD_LIBRARY_PATH=$sdk_libs ldd "$sdk_libs/libQnnHtp.so" "$sdk_libs/libHtpPrepare.so" "$plugin" | grep 'not found' || true)
     [ -z "$missing" ] || die "missing host libraries:
 $missing
-Install LLVM libc++1, libc++abi1 and libunwind (Debian: libc++1-19 libc++abi1-19 libunwind-19; Arch: libc++ libc++abi plus an LLVM libunwind.so.1), or copy those .so.1 files into $sdk_libs"
+Install LLVM libc++1, libc++abi1 and libunwind plus GCC's libatomic (Debian/Ubuntu: libc++1-19 libc++abi1-19 libunwind-19 libatomic1; Arch: libc++ libc++abi plus an LLVM libunwind.so.1; libatomic comes with gcc-libs), or copy those .so.1 files into $sdk_libs"
 fi
 
 step "3/5 download $SOURCE_FILE ($SOURCE_BYTES bytes) at revision $SOURCE_REV and check sha256 $SOURCE_SHA256"

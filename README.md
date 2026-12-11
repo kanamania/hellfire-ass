@@ -115,9 +115,10 @@ Implemented and unit-tested on the host only; nothing below ran on the phone or 
   `tools/compile-npu-model.sh` downloads Google's ungated, hash-pinned
   `gemma-4-E2B-it_NPU_Uncompiled.litertlm` and compiles it for SM8845 with Google's AOT tooling
   (ai-edge-litert 2.3.0, QAIRT 2.50, matching the runtime above), writing
-  `~/.cache/hellfire-ass/npu/out/gemma-4-E2B-it_qualcomm_sm8845.litertlm`. The compile needs more
-  than 5 GB of free RAM (it did not fit on this PC; try `--memory-max 14G` on a bigger machine, or
-  `--swap-max` with disk swap). Copy the file to the phone and import it with **Use my own .litertlm
+  `~/.cache/hellfire-ass/npu/out/gemma-4-E2B-it_qualcomm_sm8845.litertlm`. The compile peaks at about
+  9.3 GB of RAM and takes about 11 minutes (measured 2026-12-11 under WSL2 Ubuntu 24.04 with
+  `--memory-max 12G --swap-max 20G`); it needs `python3-venv`, LLVM libc++ and `libatomic1`, which
+  the script checks for. Use `--swap-max` only with disk swap, not zram. Copy the file to the phone and import it with **Use my own .litertlm
   model**. A file for the same chip is used as is; an SM8850 file on SM8845 is only a "compatibility
   attempt" (LiteRT issue #7516 reports that failing). A failed or interrupted NPU load is recorded
   and Auto falls back to GPU, then CPU. LiteRT-LM stays at 0.12.0: newer Qualcomm dispatch (2.4.x)
