@@ -1,38 +1,74 @@
 package com.hellfire.ass.performance
 
 /**
- * Snapdragon flagship chips that have a published NPU-compiled LiteRT-LM bundle, oldest to newest.
- * A bundle is compiled for one chip (one Hexagon HTP architecture). Google documents "download the model for your SoC" and does not say
- * an older chip's bundle runs on a newer chip, so a bundle of an older chip on a newer phone is only a compatibility attempt.
+ * Which Snapdragon chips have which Hexagon HTP version (from the LiteRT Qualcomm `supported_soc.csv`), and when a bundle compiled for one chip is
+ * tried on another. A bundle is compiled for one chip; Google documents "download the model for your SoC", so a bundle of a different chip is
+ * never more than a compatibility attempt. Chips not listed here are unknown: [choose] treats an SM chip newer than SM8850 as a newer phone and
+ * every other unknown chip as unsupported.
  */
 object NpuBundles {
     enum class Fit { EXACT, COMPATIBILITY_ATTEMPT }
 
     data class Choice(val bundleSoc: String, val fit: Fit)
 
-    val flagships = listOf("SM8550", "SM8650", "SM8750", "SM8850")
+    /** Hexagon HTP version per chip. SM8845P shares SM8845's QNN SoC id (97), so it is treated as SM8845. No chip is known for HTP v85, which qnn-runtime 2.50.0 does not contain anyway. */
+    private val hexagonVersion = mapOf(
+        "SM8350" to 68, "SM8450" to 69, "SM8475" to 69, "SM8550" to 73, "SM8650" to 75, "SM8750" to 79,
+        "SM8845" to 81, "SM8850" to 81,
+    )
 
-    private val soc = Regex("""SM(\d{4})""", RegexOption.IGNORE_CASE)
+    /** HTP versions whose libraries (libQnnHtpV*Stub/Skel) the app ships: qnn-runtime 2.50.0 has v81 as its newest, and 2.50.0 is the QAIRT the bundle is compiled with. */
+    private val shippedHexagon = setOf(81)
+
+    private const val NEWEST_KNOWN = "SM8850"
+
+    /** A bundle of a different chip that is worth trying on this one, with a known upstream failure (google-ai-edge/LiteRT issue 7516). */
+    private val knownFailingAttempt = mapOf("SM8845" to "SM8850")
+
+    private val chip = Regex("""SM\d{4}P?""")
 
     /** The chip named in a bundle file name such as `Gemma3-1B-IT_q4_ekv1280_sm8750.litertlm`, or null. */
     fun socFromFileName(name: String?): String? =
         name?.let { Regex("""(?<![A-Za-z0-9])sm\d{4}(?![A-Za-z0-9])""", RegexOption.IGNORE_CASE).find(it) }?.value?.uppercase()
 
-    /** Exact match first. A Snapdragon SM-series chip newer than every known flagship is offered the newest previous bundle. Anything else gets none. */
+    /** Upper case, trimmed, with SM8845P folded into SM8845; null when it is not an SM-series chip name. */
+    private fun normalize(soc: String?): String? =
+        soc?.trim()?.uppercase()?.takeIf { chip.matches(it) }?.let { if (it == "SM8845P") "SM8845" else it }
+
+    private fun number(soc: String) = soc.drop(2).take(4).toInt()
+
+    /** The Hexagon HTP version of a known chip, or null. */
+    fun hexagon(deviceSoc: String?): Int? = normalize(deviceSoc)?.let { hexagonVersion[it] }
+
+    /** The bundle to prefer on this phone: the phone's own chip when its HTP libraries are shipped; for an unknown chip newer than SM8850 the SM8850 bundle as an attempt. */
     fun choose(deviceSoc: String?): Choice? {
-        val device = deviceSoc?.trim()?.uppercase()?.takeIf { soc.matches(it) } ?: return null
-        if (device in flagships) return Choice(device, Fit.EXACT)
-        val newer = device.drop(2).toInt() > flagships.last().drop(2).toInt()
-        return if (newer) Choice(flagships.last(), Fit.COMPATIBILITY_ATTEMPT) else null
+        val device = normalize(deviceSoc) ?: return null
+        val version = hexagonVersion[device]
+        return when {
+            version != null -> if (version in shippedHexagon) Choice(device, Fit.EXACT) else null
+            number(device) > number(NEWEST_KNOWN) -> Choice(NEWEST_KNOWN, Fit.COMPATIBILITY_ATTEMPT)
+            else -> null
+        }
     }
 
-    /** False for a Snapdragon SM chip older than the first one whose Hexagon HTP libraries the app ships (SM8850, v81); anything else defers to [choose]. */
+    /** False for an SM chip whose HTP libraries are not shipped (a known older chip, or an unknown one not newer than SM8850); anything else defers to [choose]. */
     fun htpLibrariesShipped(deviceSoc: String?): Boolean {
-        val device = deviceSoc?.trim()?.uppercase()?.takeIf { soc.matches(it) } ?: return true
-        return device.drop(2).toInt() >= flagships.last().drop(2).toInt()
+        val device = normalize(deviceSoc) ?: return true
+        return hexagonVersion[device]?.let { it in shippedHexagon } ?: (number(device) > number(NEWEST_KNOWN))
     }
 
     /** How [bundleSoc] relates to this phone, or null when it must not be tried. */
-    fun fit(bundleSoc: String, deviceSoc: String?): Fit? =
-        choose(deviceSoc)?.takeIf { it.bundleSoc.equals(bundleSoc.trim(), ignoreCase = true) }?.fit
+    fun fit(bundleSoc: String, deviceSoc: String?): Fit? {
+        val choice = choose(deviceSoc) ?: return null
+        val bundle = bundleSoc.trim().uppercase()
+        return when {
+            bundle == choice.bundleSoc -> choice.fit
+            knownFailingAttempt[normalize(deviceSoc)] == bundle -> Fit.COMPATIBILITY_ATTEMPT
+            else -> null
+        }
+    }
+
+    /** True when trying [bundleSoc] on this phone is known to fail upstream, so the screen says so. */
+    fun hasKnownUpstreamFailure(bundleSoc: String, deviceSoc: String?): Boolean =
+        knownFailingAttempt[normalize(deviceSoc)] == bundleSoc.trim().uppercase()
 }

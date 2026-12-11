@@ -76,6 +76,14 @@ class BackendChoiceTest {
         assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, "SM8850", "SM8750"))
     }
 
+    @Test fun `an SM8845 phone uses an sm8845 bundle, may attempt an sm8850 bundle and nothing else`() {
+        assertNull(BackendChoice.npuBlocker(true, true, "SM8845", "SM8845"))
+        assertNull(BackendChoice.npuBlocker(true, true, "SM8850", "SM8845"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8750", "SM8845"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8845", "SM8850"))
+        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, true, null, "SM8845"))
+    }
+
     @Test fun `an NPU load that ended the process counts as an NPU failure for that file only`() {
         BackendChoice.markNpuLoading(app, "5:1")
         BackendChoice.settleInterruptedNpuLoad(app, "5:1")

@@ -50,7 +50,7 @@ class LicencesTest {
         for (entry in Licences.libraries + Licences.others) for (t in entry.texts) assertTrue("Missing asset $t", File(assets, t).length() > 500)
         val byName = (Licences.libraries + Licences.others).associateBy { it.name }
         val qnn = Licences.libraries.single { it.modules == listOf("com.qualcomm.qti:qnn-runtime") }
-        assertEquals("2.53.0", qnn.version)
+        assertEquals("2.50.0", qnn.version)
         assertTrue(qnn.texts.any { it.endsWith("NOTICE.txt") } && qnn.texts.any { it.contains("AI-Stack-License") })
         assertTrue(File(assets, qnn.texts.first { it.contains("AI-Stack-License") }).readText().contains("AI Stack License"))
         assertTrue(Licences.libraries.any { "com.google.ai.edge.litert:litert-npu-runtime-qualcomm" in it.modules && it.licence.startsWith("Apache") })
