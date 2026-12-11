@@ -14,6 +14,8 @@ SOURCE_SHA256=b4f86de05f54bda24e8633ef20375b81b3fcc5dace7c6ac9f4269644267ca4aa
 SOURCE_BYTES=2614578293
 PIP_PACKAGES=(ai-edge-litert==2.3.0 ai-edge-litert-sdk-qualcomm==2.3.0 litert-lm-builder==0.18.0 absl-py tomli)
 COMPILER_PACKAGE=litert-torch==0.10.0
+QAIRT_VERSION=2.50.0.260828
+QAIRT_URL=https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/$QAIRT_VERSION/v$QAIRT_VERSION.zip
 
 soc=SM8845
 work_dir="$HOME/.cache/hellfire-ass/npu"
@@ -42,6 +44,7 @@ soc=${soc^^}
 lower=${soc,,}
 venv="$work_dir/venv"
 model="$work_dir/models/$SOURCE_FILE"
+qairt_zip="$work_dir/models/v$QAIRT_VERSION.zip"
 output="$work_dir/out/gemma-4-E2B-it_qualcomm_${lower}.litertlm"
 url="https://huggingface.co/$SOURCE_REPO/resolve/$SOURCE_REV/$SOURCE_FILE"
 
@@ -69,14 +72,41 @@ if [ "$dry_run" = 0 ]; then
     [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
 fi
 
-step "2/5 pip install ${PIP_PACKAGES[*]} and $COMPILER_PACKAGE (no deps); the Qualcomm SDK package downloads QAIRT 2.50.0.260828 (about 3 GB) into the venv"
-# TMPDIR on disk: /tmp is often RAM-backed and the SDK download is large.
-run env TMPDIR="$work_dir/tmp" "$venv/bin/pip" install --quiet "${PIP_PACKAGES[@]}"
+step "2/5 pip install ${PIP_PACKAGES[*]} and $COMPILER_PACKAGE (no deps); then fetch the QAIRT $QAIRT_VERSION SDK (about 2.6 GB) and unpack its x86_64 compiler libraries into the venv"
+# TMPDIR on disk: /tmp is often RAM-backed. The SDK package would download the SDK while building and then lose it
+# (the wheel is built before the download), so its own download is skipped and the SDK is unpacked here instead.
+run env TMPDIR="$work_dir/tmp" SKIP_SDK_DOWNLOAD=1 "$venv/bin/pip" install --quiet "${PIP_PACKAGES[@]}"
 run env TMPDIR="$work_dir/tmp" "$venv/bin/pip" install --quiet --no-deps "$COMPILER_PACKAGE"
-if [ "$dry_run" = 0 ]; then
-    # The SDK package ships without the SDK when its download fails, so check it is really there.
-    "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if s.path_to_sdk_libs() else 1)' \
-        || die "the QAIRT SDK was not downloaded; remove $venv and run again"
+if [ "$dry_run" = 1 ]; then
+    echo "  would run: curl -fL -C - -o $qairt_zip $QAIRT_URL"
+    echo "  would unpack qairt/$QAIRT_VERSION/lib/x86_64-linux-clang from it into the venv's ai_edge_litert_sdk_qualcomm/data"
+else
+    "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if s.path_to_sdk_libs() else 1)' 2>/dev/null || {
+        curl -fL -C - --retry 3 -o "$qairt_zip" "$QAIRT_URL"
+        "$venv/bin/python" -I - "$qairt_zip" "qairt/$QAIRT_VERSION/lib/x86_64-linux-clang/" <<'PY'
+import pathlib, sys, zipfile
+import importlib.util
+zip_path, prefix = sys.argv[1:3]
+package = pathlib.Path(importlib.util.find_spec("ai_edge_litert_sdk_qualcomm").origin).parent
+target = package / "data" / "lib" / "x86_64-linux-clang"
+count = 0
+with zipfile.ZipFile(zip_path) as z:
+    for info in z.infolist():
+        if info.filename.startswith(prefix) and not info.is_dir():
+            out = target / pathlib.PurePosixPath(info.filename[len(prefix):])
+            assert target in out.resolve().parents, info.filename
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(info) as src, open(out, "wb") as dst:
+                while chunk := src.read(1 << 20):
+                    dst.write(chunk)
+            out.chmod(info.external_attr >> 16 & 0o777 or 0o644)
+            count += 1
+print(f"unpacked {count} files into {target}")
+PY
+    }
+    "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if (s.path_to_sdk_libs() / "libQnnHtp.so").is_file() else 1)' \
+        || die "the QAIRT SDK libraries are missing from the venv; remove $venv and run again"
+    rm -f "$qairt_zip"
 fi
 
 step "3/5 download $SOURCE_FILE ($SOURCE_BYTES bytes) at revision $SOURCE_REV and check sha256 $SOURCE_SHA256"
