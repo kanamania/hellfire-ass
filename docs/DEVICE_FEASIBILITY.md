@@ -8,6 +8,7 @@ domain or a live account.
 
 | Check | Command / evidence | Status |
 |---|---|---|
+| Full suite on the LAN compute node (2026-12-11, commit 676cb46) | KaribuMiniPC, WSL Ubuntu 24.04: Node 24.13.0, OpenJDK 21, PostgreSQL 18.7 (socket only); tools, relay pytest, web API, website typecheck, WhatsApp, Telegram, then `./gradlew -PgitCommit=<sha> :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (node): tools 29, relay 45, web API 37/37, typecheck OK, WhatsApp 7, Telegram 3, Android 904 tests / 0 failures / 6 skipped, lint 0 errors; `HellFire-Ass-0.14.0-code14-debug.apk` 136,924,591 B, sha256 16fad8c86ebbda108e93b94ab912ce31cad624dc9df74d5e572f4695507e7c9a, with the commit pin embedded (same entries as the host build; it compresses smaller there) |
 | Android unit tests, lint, debug APK | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (host): 904 tests, 0 failures, 6 skipped; lint 0 errors; `HellFire-Ass-0.14.0-code14-debug.apk` (about 144 MB, smaller than 0.13.0 because native libraries are now compressed in the APK) |
 | Web API; website typecheck | `cd web/api && npm test`; `cd web/frontend && npm run typecheck` | PASS (host): 37/37; typecheck OK |
 | Relay, WhatsApp worker, Telegram worker | `pytest -q`; `npm test` | PASS (host): relay 45, WhatsApp 7, Telegram 3 |
