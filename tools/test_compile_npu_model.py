@@ -27,7 +27,7 @@ class CompileNpuModelTest(unittest.TestCase):
         self.assertIn('gemma-4-E2B-it_qualcomm_sm8850.litertlm', result.stdout)
 
     def test_bad_arguments_are_rejected(self):
-        for args in (['--soc', 'Tensor G5'], ['--soc', 'SM88'], ['--soc'], ['--memory-max', 'lots'], ['--work-dir', ''], ['--bogus']):
+        for args in (['--soc', 'Tensor G5'], ['--soc', 'SM88'], ['--soc'], ['--memory-max', 'lots'], ['--swap-max', 'lots'], ['--work-dir', ''], ['--bogus']):
             result = run('--dry-run', *args)
             self.assertEqual(2, result.returncode, args)
             self.assertIn('compile-npu-model:', result.stderr)

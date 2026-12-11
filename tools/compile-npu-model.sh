@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Compiles Google's uncompiled Gemma 4 E2B LiteRT-LM bundle for one Qualcomm SoC (default SM8845, OnePlus 15R) on this PC.
-#   tools/compile-npu-model.sh [--soc SM8845] [--work-dir DIR] [--memory-max 3500M] [--dry-run]
+#   tools/compile-npu-model.sh [--soc SM8845] [--work-dir DIR] [--memory-max 3500M] [--swap-max 0] [--dry-run]
+#   --swap-max lets the capped compile spill to disk swap (slow, but fits a PC with little free RAM), e.g. --swap-max 32G.
+#   Do not use it with zram-only swap: zram is compressed RAM, so the compile would still take memory from the desktop.
 # Uses Google's official AOT tooling: ai-edge-litert 2.3.0 (ai_edge_litert.aot compiler plugin, the LiteRT train of the app's dispatch 2.3.2) with the QAIRT 2.50.0.260828 SDK
 # that ai-edge-litert-sdk-qualcomm 2.3.0 downloads (about 3 GB, Qualcomm's licence applies), and the litert_lm_npu_compiler module
 # from litert-torch 0.10.0 (installed without torch; its package __init__ is stubbed because the compiler does not use torch).
@@ -20,8 +22,9 @@ QAIRT_URL=https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcom
 soc=SM8845
 work_dir="$HOME/.cache/hellfire-ass/npu"
 memory_max=3500M
+swap_max=0
 dry_run=0
-usage="Usage: compile-npu-model.sh [--soc SMxxxx] [--work-dir DIR] [--memory-max SIZE] [--dry-run]"
+usage="Usage: compile-npu-model.sh [--soc SMxxxx] [--work-dir DIR] [--memory-max SIZE] [--swap-max SIZE] [--dry-run]"
 
 die() { echo "compile-npu-model: $*" >&2; exit 2; }
 
@@ -30,6 +33,7 @@ while [ $# -gt 0 ]; do
         --soc) [ $# -ge 2 ] || die "--soc needs a value"; soc=$2; shift 2 ;;
         --work-dir) [ $# -ge 2 ] || die "--work-dir needs a value"; work_dir=$2; shift 2 ;;
         --memory-max) [ $# -ge 2 ] || die "--memory-max needs a value"; memory_max=$2; shift 2 ;;
+        --swap-max) [ $# -ge 2 ] || die "--swap-max needs a value"; swap_max=$2; shift 2 ;;
         --dry-run) dry_run=1; shift ;;
         -h|--help) echo "$usage"; exit 0 ;;
         *) die "unknown argument: $1. $usage" ;;
@@ -39,6 +43,7 @@ done
 soc=${soc^^}
 [[ $soc =~ ^SM[0-9]{4}$ ]] || die "--soc must look like SM8845, got: $soc"
 [[ $memory_max =~ ^[0-9]+[KMG]$ ]] || die "--memory-max must look like 3500M or 4G, got: $memory_max"
+[[ $swap_max =~ ^(0|[0-9]+[KMG])$ ]] || die "--swap-max must be 0 or look like 32G, got: $swap_max"
 [ -n "$work_dir" ] || die "--work-dir must not be empty"
 
 lower=${soc,,}
@@ -124,13 +129,13 @@ else
     [ "$actual" = "$SOURCE_SHA256" ] || die "sha256 mismatch for $model: $actual"
 fi
 
-step "4/5 compile for $soc (qualcomm backend, memory cap $memory_max) into $output"
+step "4/5 compile for $soc (qualcomm backend, memory cap $memory_max, swap $swap_max) into $output"
 if [ "$dry_run" = 1 ]; then
-    echo "  would run: systemd-run --user --scope -p MemoryMax=$memory_max -p MemorySwapMax=0 python -I - $soc $model $output"
+    echo "  would run: systemd-run --user --scope -p MemoryMax=$memory_max -p MemorySwapMax=$swap_max python -I - $soc $model $output"
 else
     cap=()
     if command -v systemd-run >/dev/null; then
-        cap=(systemd-run --user --scope --quiet -p "MemoryMax=$memory_max" -p MemorySwapMax=0)
+        cap=(systemd-run --user --scope --quiet -p "MemoryMax=$memory_max" -p "MemorySwapMax=$swap_max")
     else
         echo "  warning: systemd-run not found, running without a memory cap" >&2
     fi

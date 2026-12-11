@@ -107,19 +107,22 @@ Implemented and unit-tested on the host only; nothing below ran on the phone or 
   phone makes a new token, writes it to the server over SSH, restarts that service, checks the
   service accepts it, and only then updates its own account. If the check fails it puts the old
   file back and restarts again.
-- **NPU on previous Snapdragon flagship bundles:** the app now ships Qualcomm's LiteRT NPU
-  runtime (`litert-npu-runtime-qualcomm` 2.3.2, Apache-2.0) and QNN HTP libraries
-  (`qnn-runtime` 2.53.0, Qualcomm AI Stack License, which allows distribution inside an app)
-  for Hexagon v81 and v85, i.e. Snapdragon 8 Elite Gen 5 (SM8850) and newer, the owner's target;
-  SM8750 and older chips are told their HTP libraries are not included. No NPU model is downloaded by the app: the Gemma 3 bundles for
-  SM8550/SM8650/SM8750/SM8850 on Hugging Face are gated, so accept the Gemma terms there,
-  download the `.litertlm` file named for your chip (`…_sm8850.litertlm` for the 8 Elite Gen 5; on
-  the Gen 6 use the same SM8850 file) and import it with **Use my own .litertlm model**. An exact chip match is used as is; on a newer
-  Snapdragon the newest earlier bundle is tried as a "compatibility attempt". Whether an older
-  bundle runs on a newer NPU is not established; a failed or interrupted NPU load is recorded and
-  Auto falls back to GPU, then CPU. LiteRT-LM stays at 0.12.0 (0.19+ needs a Kotlin upgrade).
-  Native libraries are now extracted on install, so the installed app is larger (about 76 MB of
-  Qualcomm libraries) while the APK is smaller.
+- **NPU for the OnePlus 15R (SM8845, Snapdragon 8 Gen 5, Hexagon v81):** the app ships Qualcomm's
+  LiteRT NPU runtime (`litert-npu-runtime-qualcomm` 2.3.2, Apache-2.0) and QNN HTP v81 libraries
+  (`qnn-runtime` 2.50.0, Qualcomm AI Stack License, which allows distribution inside an app). An
+  explicit chip table maps SoCs to Hexagon versions; chips other than v81 (SM8845, SM8850) are told
+  their HTP libraries are not included. No SM8845 model is published, so compile one on a PC:
+  `tools/compile-npu-model.sh` downloads Google's ungated, hash-pinned
+  `gemma-4-E2B-it_NPU_Uncompiled.litertlm` and compiles it for SM8845 with Google's AOT tooling
+  (ai-edge-litert 2.3.0, QAIRT 2.50, matching the runtime above), writing
+  `~/.cache/hellfire-ass/npu/out/gemma-4-E2B-it_qualcomm_sm8845.litertlm`. The compile needs more
+  than 5 GB of free RAM (it did not fit on this PC; try `--memory-max 14G` on a bigger machine, or
+  `--swap-max` with disk swap). Copy the file to the phone and import it with **Use my own .litertlm
+  model**. A file for the same chip is used as is; an SM8850 file on SM8845 is only a "compatibility
+  attempt" (LiteRT issue #7516 reports that failing). A failed or interrupted NPU load is recorded
+  and Auto falls back to GPU, then CPU. LiteRT-LM stays at 0.12.0: newer Qualcomm dispatch (2.4.x)
+  needs LiteRT-LM 0.19+, which needs a Kotlin upgrade. Native libraries are extracted on install, so
+  the installed app is larger while the APK is smaller.
 - **Open-source licences:** Settings › Open-source licences lists every library the app ships with its
   licence and, where required, the full text and notices (including Qualcomm's AI Stack License and
   NOTICE, and SQLCipher's licence). A unit test fails if a shipped dependency has no entry.

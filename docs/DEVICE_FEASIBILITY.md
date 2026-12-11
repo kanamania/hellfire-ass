@@ -8,10 +8,10 @@ domain or a live account.
 
 | Check | Command / evidence | Status |
 |---|---|---|
-| Android unit tests, lint, debug APK | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (host): 901 tests, 0 failures, 6 skipped; lint 0 errors; `HellFire-Ass-0.14.0-code14-debug.apk` (about 144 MB, smaller than 0.13.0 because native libraries are now compressed in the APK) |
+| Android unit tests, lint, debug APK | `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (host): 904 tests, 0 failures, 6 skipped; lint 0 errors; `HellFire-Ass-0.14.0-code14-debug.apk` (about 144 MB, smaller than 0.13.0 because native libraries are now compressed in the APK) |
 | Web API; website typecheck | `cd web/api && npm test`; `cd web/frontend && npm run typecheck` | PASS (host): 37/37; typecheck OK |
 | Relay, WhatsApp worker, Telegram worker | `pytest -q`; `npm test` | PASS (host): relay 45, WhatsApp 7, Telegram 3 |
-| Tools, incl. provisioning scripts | `python3 -m unittest discover -s tools` | PASS (host): 26 |
+| Tools, incl. provisioning scripts | `python3 -m unittest discover -s tools` | PASS (host): 29 |
 
 | Item | Status | Evidence / what remains |
 |---|---|---|
@@ -22,7 +22,7 @@ domain or a live account.
 | Phone provisioning (Settings › Server): jsch SSH, host-key pin, app Ed25519 key (Bouncy Castle; earlier ECDSA keys kept), Ed25519/ECDSA/RSA host keys, GitHub clone at `BuildConfig.GIT_COMMIT`, secrets and env files over stdin, phone-side scrypt hash, auto-pairing | PASS (host, fake transport; scrypt matches RFC 7914 and Node vectors); `assembleRelease` with R8 rules built on the branch | NOT TESTED: jsch on Android 10+, Ed25519 key generation and login on Android 10–12, Ed25519-only and ECDSA-only servers, an existing ECDSA key, `sudo -S`, a full run, the fallback when the commit is not on GitHub, scrypt time on the phone |
 | Open-source licences screen (31 entries, Qualcomm AI Stack License and NOTICE, verbatim SQLCipher licence) with a completeness test | PASS (host) | Scrolling and expanding the 130 KB Qualcomm notice on the phone NOT TESTED |
 | Token rotation (S6) with rollback, per relay and web sync | PASS (host, fake transport) | Real restarts and probes NOT TESTED |
-| NPU on previous-flagship bundles (Qualcomm runtime 2.3.2, QNN 2.53.0 HTP v81/v85 for the owner's 8 Elite Gen 5 (SM8850) or Gen 6, owner-imported bundle, compatibility attempt, fallback after a failed or interrupted load) | PARTIAL: code and choice logic PASS (host); no bundle in the catalog (gated) | NOT TESTED: `adb shell getprop ro.soc.model`; import an SM8850 (or nearest earlier) Gemma 3 bundle; the "compatibility attempt" note; NPU prompt and benchmark; fallback to GPU/CPU with no crash; native libraries loading together. Running an older bundle on a newer HTP is not established. NOT MEASURED |
+| NPU for the OnePlus 15R (SM8845, v81): chip table, dispatch 2.3.2 + `qnn-runtime` 2.50.0 (v81 only), `tools/compile-npu-model.sh` for an SM8845 Gemma 4 E2B bundle, SM8850 file only as a compatibility attempt, fallback after a failed or interrupted load | PARTIAL: code, chip table and tool tests PASS (host: Android 904/0/6, tools); compile BLOCKED on this PC (killed above 5 GB RAM during `prefill_decode`) | NOT TESTED: `adb shell getprop ro.soc.model`; compile on a machine with ~14 GB free RAM; import the sm8845 file; NPU prompt and benchmark on LiteRT-LM 0.12.0 (Gemma 4 NPU support unproven); fallback to GPU/CPU with no crash. NOT MEASURED |
 
 ## 2026-12-08 review fixes and features
 

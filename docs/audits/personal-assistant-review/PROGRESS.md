@@ -124,3 +124,5 @@ dependency without the owner's approval). Schema changes: only one group at a ti
 Final checks (2026-12-10, main after R1 and version 0.14.0 code 14): Android unit 894/0/6, lint 0, `HellFire-Ass-0.14.0-code14-debug.apk`; web API 37/37; frontend typecheck OK; relay 45; WhatsApp 7; Telegram 3; tools 26. Docs updated (README, START_HERE, DEVICE_FEASIBILITY, DECISIONS). Follow-up run complete; resume cron deleted.
 
 Owner follow-up (2026-12-10): licences screen, Ed25519 (approved `bcprov-jdk18on` 1.87 via jsch's BC classes) and NPU trimmed to HTP v81/v85 for the 8 Elite Gen 5/6 — merged `feat/licences-ed25519`; main 901/0/6, lint 0, debug APK built.
+
+SM8845 follow-up (2026-12-11): owner phone is a OnePlus 15R (SM8845, v81). Merged `feat/npu-sm8845` (chip table, qnn-runtime 2.50.0, `tools/compile-npu-model.sh` + `--swap-max`); main 904/0/6, lint 0. Model compile BLOCKED on this PC (needs >5 GB free RAM).
