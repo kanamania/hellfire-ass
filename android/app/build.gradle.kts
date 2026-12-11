@@ -86,7 +86,7 @@ android {
     sourceSets.getByName("profile").manifest.srcFile("src/benchmark/AndroidManifest.xml")
     lint { abortOnError = true }
     // The Hexagon skel libraries are loaded by the DSP from files, so native libraries must be extracted into nativeLibraryDir.
-    // Only the HTP pieces for Snapdragon 8 Elite Gen 5 (v81) and newer are kept; JIT (Prepare), DSP, GPU and older-HTP libraries are not needed for ahead-of-time bundles.
+    // Only the HTP pieces for Hexagon v81 (Snapdragon 8 Gen 5 and 8 Elite Gen 5, the newest in qnn-runtime 2.50.0) and newer are kept; JIT (Prepare), DSP, GPU and older-HTP libraries are not needed for ahead-of-time bundles.
     packaging {
         jniLibs {
             useLegacyPackaging = true

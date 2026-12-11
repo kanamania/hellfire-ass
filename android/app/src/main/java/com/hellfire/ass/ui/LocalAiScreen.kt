@@ -53,8 +53,11 @@ fun LocalAiScreen(app: HellFireApp) {
     }
     Text(stringResource(R.string.ai_backend_help))
     if (npuBlocker != null) Text(stringResource(R.string.ai_backend_npu_unavailable, stringResource(blockerText(npuBlocker))))
-    if (npuBlocker == null && BackendChoice.bundleFit(context) == NpuBundles.Fit.COMPATIBILITY_ATTEMPT)
-        Text(stringResource(R.string.ai_backend_npu_attempt, BackendChoice.installedBundleSoc(context).orEmpty(), BackendChoice.deviceSoc().orEmpty()))
+    if (npuBlocker == null && BackendChoice.bundleFit(context) == NpuBundles.Fit.COMPATIBILITY_ATTEMPT) {
+        val bundle = BackendChoice.installedBundleSoc(context).orEmpty()
+        val knownFailure = NpuBundles.hasKnownUpstreamFailure(bundle, BackendChoice.deviceSoc())
+        Text(stringResource(if (knownFailure) R.string.ai_backend_npu_attempt_known_failure else R.string.ai_backend_npu_attempt, bundle, BackendChoice.deviceSoc().orEmpty()))
+    }
     BackendChoice.lastFallback(context).takeIf { it.isNotEmpty() }?.let { Text(stringResource(R.string.ai_backend_last_fallback, it)) }
     OutlinedTextField(prompt, { prompt = it }, label = { Text(stringResource(R.string.ui_local_question_or_extraction_prompt)) }, modifier = Modifier.fillMaxWidth())
     Button(enabled = !busy && prompt.isNotBlank(), onClick = {

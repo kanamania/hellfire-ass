@@ -30,7 +30,7 @@ private const val APACHE = L + "Apache-2.0.txt"
 /** Hand-maintained. When a runtime dependency is added or its version changes, update this list; LicencesTest fails until it matches. */
 object Licences {
     val libraries = listOf(
-        Licence("Qualcomm QNN runtime (HTP libraries)", listOf("com.qualcomm.qti:qnn-runtime"), "2.53.0", "Qualcomm AI Stack License",
+        Licence("Qualcomm QNN runtime (HTP libraries)", listOf("com.qualcomm.qti:qnn-runtime"), "2.50.0", "Qualcomm AI Stack License",
             listOf(L + "Qualcomm-AI-Stack-License.txt", L + "Qualcomm-qnn-runtime-NOTICE.txt"), note = R.string.lic_note_qualcomm),
         Licence("LiteRT NPU runtime for Qualcomm", listOf("com.google.ai.edge.litert:litert-npu-runtime-qualcomm"), "2.3.2", "Apache License 2.0", listOf(APACHE)),
         Licence("LiteRT-LM", listOf("com.google.ai.edge.litertlm:litertlm-android"), "0.12.0", "Apache License 2.0", listOf(APACHE)),
