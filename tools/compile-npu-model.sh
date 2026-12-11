@@ -78,11 +78,11 @@ step "2/5 pip install ${PIP_PACKAGES[*]} and $COMPILER_PACKAGE (no deps); then f
 run env TMPDIR="$work_dir/tmp" SKIP_SDK_DOWNLOAD=1 "$venv/bin/pip" install --quiet "${PIP_PACKAGES[@]}"
 run env TMPDIR="$work_dir/tmp" "$venv/bin/pip" install --quiet --no-deps "$COMPILER_PACKAGE"
 if [ "$dry_run" = 1 ]; then
-    echo "  would run: curl -fL -C - -o $qairt_zip $QAIRT_URL"
+    echo "  would run: curl -fsSL -C - --retry 5 --retry-all-errors -o $qairt_zip $QAIRT_URL"
     echo "  would unpack qairt/$QAIRT_VERSION/lib/x86_64-linux-clang from it into the venv's ai_edge_litert_sdk_qualcomm/data"
 else
     "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if s.path_to_sdk_libs() else 1)' 2>/dev/null || {
-        curl -fL -C - --retry 3 -o "$qairt_zip" "$QAIRT_URL"
+        curl -fsSL -C - --retry 5 --retry-all-errors -o "$qairt_zip" "$QAIRT_URL"
         "$venv/bin/python" -I - "$qairt_zip" "qairt/$QAIRT_VERSION/lib/x86_64-linux-clang/" <<'PY'
 import pathlib, sys, zipfile
 import importlib.util
@@ -107,13 +107,19 @@ PY
     "$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s, sys; sys.exit(0 if (s.path_to_sdk_libs() / "libQnnHtp.so").is_file() else 1)' \
         || die "the QAIRT SDK libraries are missing from the venv; remove $venv and run again"
     rm -f "$qairt_zip"
+    # Qualcomm's x86_64 libraries need LLVM's libc++, libc++abi and libunwind (soname .so.1) on the host.
+    sdk_libs=$("$venv/bin/python" -I -c 'import ai_edge_litert_sdk_qualcomm as s; print(s.path_to_sdk_libs())')
+    missing=$(LD_LIBRARY_PATH=$sdk_libs ldd "$sdk_libs/libQnnHtp.so" "$sdk_libs/libHtpPrepare.so" | grep 'not found' || true)
+    [ -z "$missing" ] || die "missing host libraries:
+$missing
+Install LLVM libc++1, libc++abi1 and libunwind (Debian: libc++1-19 libc++abi1-19 libunwind-19; Arch: libc++ libc++abi plus an LLVM libunwind.so.1), or copy those .so.1 files into $sdk_libs"
 fi
 
 step "3/5 download $SOURCE_FILE ($SOURCE_BYTES bytes) at revision $SOURCE_REV and check sha256 $SOURCE_SHA256"
 if [ "$dry_run" = 1 ]; then
-    echo "  would run: curl -fL -C - -o $model $url"
+    echo "  would run: curl -fsSL -C - --retry 5 --retry-all-errors -o $model $url"
 else
-    curl -fL -C - --retry 3 -o "$model" "$url"
+    curl -fsSL -C - --retry 5 --retry-all-errors -o "$model" "$url"
     actual=$(sha256sum "$model" | cut -d' ' -f1)
     [ "$actual" = "$SOURCE_SHA256" ] || die "sha256 mismatch for $model: $actual"
 fi
@@ -130,7 +136,8 @@ else
     fi
     started=$(date +%s)
     # memory.peak of the scope's cgroup is read before the scope ends.
-    "${cap[@]}" bash -c '
+    # Intermediate files (about the size of the model) go to the work dir, not a RAM-backed /tmp.
+    TMPDIR="$work_dir/tmp" "${cap[@]}" bash -c '
         "$1" -I - "$2" "$3" "$4" <<< "$5"; status=$?
         cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.peak
         [ -r "$cg" ] && echo "peak memory: $(( $(cat "$cg") / 1048576 )) MiB"
