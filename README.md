@@ -78,7 +78,7 @@ and no gateway was deployed.
   with background survival, location reminders and Telegram queued. The remaining
   plan is in DEVICE_FEASIBILITY.md. Host and emulator
   evidence remain distinct from actual handset, energy and OEM results.
-- **Not done:** nothing has run on the physical OnePlus 16, with a live
+- **Not done:** nothing has run on the physical OnePlus 15R (the target since 2026-12-11), with a live
   mail/WhatsApp/Google account or a real SMS corpus. Public Whisper and Silero model
   files ran on the host and emulator; GPU/NPU compatibility remains unverified.
   Full phase acceptance stays **PARTIAL**.
@@ -95,7 +95,7 @@ The media review on 2026-11-17 found functional defects missed by the integratio
 checks. Four interrupted fix branches were completed sequentially; see the
 latest checkpoint in [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md). Passing
 builds are not evidence of successful playback, sharing, backup or sync on a phone.
-The current owner-selected target is a OnePlus 16; device checks remain NOT TESTED.
+The current owner-selected target is a OnePlus 15R (SM8845, Snapdragon 8 Gen 5); device checks remain NOT TESTED.
 
 ## New in 2026-12-10
 

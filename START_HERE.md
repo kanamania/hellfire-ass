@@ -6,7 +6,7 @@ Latest host checks: Android unit 901 tests, 0 failures, 6 skipped; lint 0 errors
 [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for what is verified and what is NOT TESTED.
 The server can now be set up from the phone (Settings › Server); see README.
 The owner authorized all phases and keeps physical device testing for last.
-The owner-selected target is now a OnePlus 16, described as Snapdragon 8 Elite Gen 6;
+The owner-selected target is now a OnePlus 15R with SM8845 (Snapdragon 8 Gen 5), since 2026-12-11;
 read actual firmware, ABI and CPU/accelerator capabilities from the connected phone.
 No physical-device, model-performance or live-account success is claimed.
 

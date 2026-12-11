@@ -3,7 +3,8 @@
 ## 2026-12-10 follow-up run
 
 Version 0.14.0 (code 14), Room and backup schema 26 (unchanged). Host evidence only: nothing ran on
-the OnePlus 16, a real server, the owner's domain or a live account.
+the target phone (now a OnePlus 15R, SM8845, owner update 2026-12-11), a real server, the owner's
+domain or a live account.
 
 | Check | Command / evidence | Status |
 |---|---|---|
