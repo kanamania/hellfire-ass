@@ -11,9 +11,10 @@ val ownerSigning = Properties().apply {
     if (source.isFile) source.inputStream().use { load(it) }
 }
 
-val gitCommit: String = try {
-    providers.exec { commandLine("git", "rev-parse", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText.get().trim().takeIf { Regex("[0-9a-f]{40}").matches(it) } ?: ""
-} catch (e: Exception) { "" }
+// -PgitCommit=<sha> is for build hosts that get the source without .git (the LAN compute node).
+val gitCommit: String = (providers.gradleProperty("gitCommit").orNull ?: try {
+    providers.exec { commandLine("git", "rev-parse", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText.get().trim()
+} catch (e: Exception) { "" }).trim().takeIf { Regex("[0-9a-f]{40}").matches(it) } ?: ""
 
 android {
     namespace = "com.hellfire.ass"
