@@ -1,5 +1,25 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-12 daily loop
+
+Version 0.15.0 (code 15). Room and backup schema 26, unchanged. No phone was connected
+(`adb devices` empty), so nothing below is a OnePlus 15R, live-account, or real-SMS result.
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| Android unit tests and lint | KaribuMiniPC, WSL Ubuntu 24.04, `/opt/hellfire-ass`: `./gradlew :app:testDebugUnitTest :app:lintDebug --offline` | PASS (node): 919 tests, 0 failures, 6 skipped; lint 0 errors. Not a device run |
+
+| Item | Status | What remains |
+|---|---|---|
+| Own-account SMS phrasing is `OWN_TRANSFER`; a named payee stays `EXPENSE` | PASS (host, synthetic) | Real provider templates and a reviewed corpus are still absent. Selcom/DTB wording NOT TESTED |
+| Same Lipa namba on another channel matches for 24 hours; amount-only copies stay at 10 minutes | PASS (host logic) | A closer different-merchant row can hide a later same-till copy. Real delayed notifications NOT TESTED |
+| 21:00 notice opens the cash sheet; one tap posts the parsed cash rows | PASS (host) | Alarm delivery, Swahili notification text, and the sheet on the phone NOT TESTED |
+| Ask no longer says it can answer anything. "What did we agree" returns saved passages or abstains | PASS (host) | Spoken use and real cross-channel recall NOT TESTED |
+| Speech spans can be played from the recording screen. They do not split the file or prove a summary sentence | PASS (code) | Playback on the phone NOT TESTED |
+| Web mirror candidate rows omit the reference column. Transcript label says the server can read the text | PASS (host) | The evidence text can still contain a reference. A selected transcript category is still plaintext on the server |
+| Notification snapshots are written to an app-private spool before the in-memory queue | PASS (host) | Process kill on the phone NOT TESTED |
+| Channel rows state WhatsApp Web and Telegram cannot send, and email does not save attachments | PASS (strings) | Live pairing NOT TESTED |
+
 ## 2026-12-10 follow-up run
 
 Version 0.14.0 (code 14), Room and backup schema 26 (unchanged). Host evidence only: nothing ran on
@@ -75,7 +95,7 @@ Features:
 | FX4 launcher shortcuts; progress notifications (download, restore, analysis); Ask accuracy counts; local tool calls rewritten to commands | PASS (host) | NOT TESTED: shortcuts, notifications on the phone, tool-call emission and accuracy of the on-device model |
 | FX5 EmbeddingGemma 300M (ONNX, q4, 256 dims) with Kotlin tokenizer, switching and re-index, Swahili cases | PASS (host); tokenizer parity test is skipped unless `HELLFIRE_GEMMA_TOKENIZER` is set | NOT TESTED: load on arm64, latency, RAM and battery during re-index, Swahili recall |
 | FX6 backend picker Auto/CPU/GPU/NPU with recorded fallback and benchmark screen | PASS (host) for choice logic | GPU and CPU on the phone NOT TESTED. Benchmark is owner-run |
-| FX6 NPU | BLOCKED | LiteRT-LM 0.12.0 has `Backend.NPU(nativeLibraryDir)` but ships no Qualcomm dispatch/QNN libraries, and no litert-community bundle targets the phone's chip. Needs an owner decision: a LiteRT-LM bump (0.19.1 was seen cached), the QNN licence and a bundle compiled for the SoC |
+| FX6 NPU | Superseded | This 2026-12-08 BLOCKED row is historical. The 2026-12-10 follow-up run above is the current status: PARTIAL (v81 runtime and an SM8845 compile exist; phone load is NOT TESTED). |
 | FX8 savings goals (schema 25, goals card, tagging, Ask, Brief when behind) | PASS (host) | NOT TESTED: 24→25 upgrade on an installed database, the goal flow, Swahili wording, restore of a real pre-25 archive. Phone only, not mirrored to the web |
 | FX7 reference finder (schema 26, encrypted values, masked Ask answers, Reveal behind biometric/PIN, never to cloud AI or web) | PASS (host) | NOT TESTED: Reveal prompt with fingerprint and PIN-only on API 29 and 30+, refusal without a screen lock, charging backfill, real Tanzanian message wording (all fixtures synthetic). 4–8 digit numbers redacted at capture cannot be found |
 | Toolchain: AGP 9.1.1, Gradle 9.3.1, compileSdk 37, KSP 2.3.15 (required by androidx.appfunctions 1.0.0) | PASS (host): unit, lint, `assembleDebug` and `assembleRelease` | Benchmark and profile variants not rebuilt; hosted CI with platform 37 NOT TESTED |
@@ -1181,7 +1201,7 @@ Google Drive receives only the owner-approved encrypted portable archive.
 | 2 — AI/finance | Integer ledger, separate fees/transfers/reversals/evidence, review edits, provider-scoped merchant aliases, cash/date review, strict candidate schemas, LiteRT-LM adapter and bundled OCR | PARTIAL | Gemma 4 E2B/fallback benchmark BLOCKED without owner-selected compatible model/device; representative provider corpus unavailable; 95% accuracy NOT ESTABLISHED |
 | 3 — communications | IMAPS/SMTP, UIDVALIDITY/MIME handling, bounded visible IDLE, drafts/one-use approval/recovery, encrypted relay, owner-selected whatsapp-web.js capture and optional Meta adapters | PARTIAL | Live Web pairing/restart/message coverage and Gmail access NOT TESTED; optional Meta eligibility/Coexistence remains unverified; no real sends or deployment |
 | 4 — tasks/alarms | Evidence-linked candidates, owner activation, escalation, Done/Snooze/Reschedule, durable restoration, nightly review and morning/evening query briefs | PARTIAL | Physical alarm/Doze/DND/permission/reboot tests NOT TESTED; overdue repeat interval owner-configurable (5–1440 minutes, default 10) |
-| 5 — media | Encrypted originals, SAF import/folder scanning, adaptive-noise-floor VAD intervals and AAC-LC/ADTS compressed encrypted recording during visible owner recording, compiled whisper JNI adapter, chunked processing, OCR/PDF/video sampling, bundled ML Kit image labels, playback/export/delete/manual and experimental automatic speaker labels/summary review | PARTIAL | Actual decoder/STT/OCR/label/model accuracy and OEM file visibility NOT TESTED. On-device AAC encoder output/size/battery NOT TESTED. Speaker grouping, owner-voice matching and name placeholders are implemented (owner-imported ONNX embedding model, ONNX Runtime 1.31.1) but their accuracy is NOT TESTED; learned VAD is not implemented; no simulated outputs |
+| 5 — media | Encrypted originals, SAF import/folder scanning, adaptive-noise-floor VAD intervals and AAC-LC/ADTS compressed encrypted recording during visible owner recording, compiled whisper JNI adapter, chunked processing, OCR/PDF/video sampling, bundled ML Kit image labels, playback/export/delete/manual and experimental automatic speaker labels/summary review | PARTIAL | Actual decoder/STT/OCR/label/model accuracy and OEM file visibility NOT TESTED. On-device AAC encoder output/size/battery NOT TESTED. Speaker grouping, owner-voice matching and name placeholders are implemented (owner-imported ONNX embedding model, ONNX Runtime 1.31.1) but their accuracy is NOT TESTED; optional learned VAD exists (`LearnedVad.kt`) when `files/models/vad.onnx` is present and is NOT TESTED on device; speech spans are stored but were not used to split clips at the time of this row; no simulated outputs |
 | 6 — assistant/stability/backup | Source queries/links, deterministic finance/briefs, typed review-only proposals, confirm-first English/Kiswahili voice/chat commands (reminders, memory notes, task done/snooze/reschedule, cash review items, email/WhatsApp drafts), memory provenance/correction/forget, encrypted portable backup/staging/recovery, startup storage and send recovery | PARTIAL | Full native/device backup round trip, SQLCipher conversion/Keystore, battery/peak RAM/thermal and usability tests NOT TESTED. Literal retrieval is bounded. Semantic search code is present (owner-imported MediaPipe text embedder, arm64-v8a only) but retrieval quality, indexing speed and battery cost are NOT TESTED; no autonomous capability is claimed |
 
 ## Host verification

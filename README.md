@@ -11,6 +11,15 @@ testing until last. No phone, live account or personal corpus was used to establ
 Downloaded public model weights stay outside Git. No real recipient was contacted
 and no gateway was deployed.
 
+## Current status — 2026-12-12
+
+Version **0.15.0** (code 15). Room schema stays 26. On the LAN compute node: Android unit
+919 tests, 0 failures, 6 skipped; lint 0 errors. No phone was connected. The 21:00 cash
+check-in posts on one confirmation, Ask abstains when no saved passage states an agreement,
+and a notification is spooled to disk before the in-memory queue. Real SMS, the OnePlus 15R,
+and live accounts remain NOT TESTED. See the 2026-12-12 checkpoint in
+[DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md).
+
 ## Current status — 2026-12-08
 
 - **Latest verified checks on `main` (host only):** Android unit tests 857 run, 0
@@ -58,7 +67,7 @@ and no gateway was deployed.
   the 2026-11-16 review findings, **multiple email inboxes and WhatsApp accounts**, and
   **Gemma 4 E2B downloaded on first launch with on-device update checks**, and the
   **daily brief, waiting-on, people, debts, bills, expiry reminders, capture alerts and
-  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.14.0** (code 14), Room schema **26**, backup schema **26** (restores 8 and 10–26).
+  action templates**, plus **local contact picking and person links**, and **device-calendar context and approved event changes**. Debug/release version **0.15.0** (code 15), Room schema **26**, backup schema **26** (restores 8 and 10–26).
 - **News and media:** scheduled/readable/spoken news, source controls, saved stories and news Ask; device library, media playback, local analysis/search, capture drawer, sanitized sharing, encrypted library sync and backup coverage. See the setup notes below.
 - **Web access:** an optional web copy (NestJS API, Postgres, Next.js site in `web/`)
   synced from the phone. The site can ask the phone for a few reversible changes, which the

@@ -32,6 +32,10 @@ object Money {
     }
 }
 
+object FinanceChecks {
+    fun balanceGap(stated: Long?, ledger: Long): Long? = stated?.let { if (it != ledger) it - ledger else null }
+}
+
 data class ParsedFinance(val provider: String, val reference: String?, val kind: String,
     val amount: Long, val fee: Long, val merchant: String?, val evidence: String)
 
@@ -120,6 +124,10 @@ object FinanceParser {
     private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada)" +
         "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\.?\\s*($NUMBER)")
     private val refund = Regex("(?i)\\b(reversal|reversed|imebatilishwa|refund|returned|umerejeshewa)\\b")
+    private val ownPhrase = Regex("(?i)\\bown\\s+account\\s+transfer\\b")
+    private val swahiliOwn = Regex("(?i)\\bkutoka\\s+akaunti\\s+yako\\b.{0,80}?\\bkwenda\\s+akaunti\\s+yako\\b")
+    private val englishOwn = Regex("(?i)\\b(?:transferred|transfer)\\b.{0,120}?\\bfrom\\s+(?:your|ur)\\s+(a/c|[\\p{L}\\p{N}-]+).{0,80}?\\bto\\s+(?:your|ur)\\s+(a/c|[\\p{L}\\p{N}-]+)")
+    private val ownAccountWords = setOf("account", "wallet", "akaunti")
     private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you|paid\\s+you|imelipwa\\s+na|umewekewa|umetumiwa|deposit(?:ed)?)\\b|\\bCr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))|\\btransferred\\s+(?:\\S+\\s+){0,4}?to\\s+(?:your|ur|you)\\b")
     private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)" +
         // "transferred" / "payment of ... successful" only when the text also names the owner as sender or a payee.
@@ -130,17 +138,34 @@ object FinanceParser {
     /**
      * Direction from the owner's side. The earliest direction verb wins, so "debited TZS 50,000 and credited to JOHN"
      * is an expense. A reversed incoming payment ("the TZS 5,000 you received ... has been reversed") is money leaving.
+     * OWN_TRANSFER only when both sides are the owner's accounts, or the text says "own account transfer".
      */
     private fun kind(text: String): String? {
         val inAt = incoming.find(text)?.range?.first
         val outAt = outgoing.find(text)?.range?.first
         if (refund.containsMatchIn(text)) return if (inAt != null && (outAt == null || inAt < outAt)) "EXPENSE" else "REFUND"
+        if (ownTransfer(text)) return "OWN_TRANSFER"
         return when {
             inAt == null && outAt == null -> null
             outAt == null -> "INCOME"
             inAt == null -> "EXPENSE"
             else -> if (outAt < inAt) "EXPENSE" else "INCOME"
         }
+    }
+
+    /**
+     * Own-account movement: "transferred from your M-Pesa to your CRDB", "kutoka akaunti yako kwenda akaunti yako",
+     * or "own account transfer". A named payee ("to JOHN", "kwa Juma") is not this.
+     */
+    private fun ownTransfer(text: String): Boolean {
+        if (ownPhrase.containsMatchIn(text) || swahiliOwn.containsMatchIn(text)) return true
+        val sides = englishOwn.find(text) ?: return false
+        return ownAccount(sides.groupValues[1]) && ownAccount(sides.groupValues[2])
+    }
+
+    private fun ownAccount(token: String): Boolean {
+        val word = token.lowercase(Locale.ROOT)
+        return word == "a/c" || word in ownAccountWords || named(word) != null
     }
 }
 

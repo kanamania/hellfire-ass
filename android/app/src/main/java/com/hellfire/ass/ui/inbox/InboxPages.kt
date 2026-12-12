@@ -170,7 +170,7 @@ fun EmailPage() {
                 val id = account.getString("id")
                 val state = states.firstOrNull { it.adapter == Accounts.mailState(id) }
                 val idle = states.firstOrNull { it.adapter == Accounts.idleState(id) }?.takeIf { it.state == "ACTIVE_BOUNDED_SESSION" }
-                ListRow(account.optString("address"), subtitle = listOfNotNull(state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "Waiting for first sync",
+                ListRow(account.optString("address"), subtitle = listOfNotNull(stringResource(R.string.cap_email), state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "Waiting for first sync",
                     idle?.let { "live" }).joinToString(" · "), icon = HfIcons.Mail, tone = Tone.Info, chevron = true, onClick = { startEdit(account) })
             }
         }
@@ -341,7 +341,7 @@ fun WhatsAppPage() {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) ListDivider(16.dp)
                 val state = states.firstOrNull { it.adapter == Accounts.gatewayState(account.getString("id")) }
-                ListRow(Accounts.label(account), subtitle = listOfNotNull(when (Accounts.transport(account)) { "web" -> "WhatsApp Web · capture only"; "telegram" -> "Telegram · capture only"; else -> "Business API" },
+                ListRow(Accounts.label(account), subtitle = listOfNotNull(when (Accounts.transport(account)) { "web" -> stringResource(R.string.cap_whatsapp_web); "telegram" -> stringResource(R.string.cap_telegram); else -> "Business API" },
                     state?.let { it.state.lowercase().replace('_', ' ') + (it.error?.let { e -> " · $e" } ?: "") } ?: "waiting for first sync",
                     GatewayAdapter.savedDrops(app, account.getString("id")).let { (expired, full) ->
                         listOfNotNull(expired.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_expired, it) }, full.takeIf { it > 0 }?.let { stringResource(R.string.ui_relay_full, it) }).joinToString(" · ").ifEmpty { null } }).joinToString(" · "),

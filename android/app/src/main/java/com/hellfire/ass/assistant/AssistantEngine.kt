@@ -41,6 +41,8 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
         if (command != null) return@withContext propose(command)
         BrainDump.text(query)?.let { return@withContext brainDump(it) }
         reference(lower)?.let { return@withContext it }
+        val headedSearch = lower.startsWith("search ") || lower.startsWith("tafuta ") || lower.startsWith("find ")
+        if (!headedSearch && AskRouting.agreement(lower)) return@withContext agreement(query)
         if (!AskRouting.skipNews(lower)) app.news.ask(query, clock.millis())?.let { news ->
             return@withContext Answer(news.text, news.eventIds.map { "news:$it" })
         }
@@ -118,6 +120,16 @@ class AssistantEngine(private val app: HellFireApp, private val clock: Clock = C
             else -> search(query.replace(Regex("(?i)^(search|find|what do you know about|tafuta)\\s+"), "").trim().trimEnd('?'))
         }
     }
+    private suspend fun agreement(query: String): Answer {
+        val remainder = AskRouting.agreementRemainder(query)
+        val searched = remainder.takeIf { it.length in 2..300 && SearchText.keywords(it).isNotEmpty() }
+            ?: query.trim().trimEnd('?').trim().take(300)
+        val found = search(searched)
+        val passages = found.evidence.isNotEmpty()
+        if (!passages && !found.text.startsWith("No matching saved evidence")) return found
+        return found.copy(text = AskRouting.agreementText(passages, found.text))
+    }
+
     /** "What's my LUKU meter number": masked values with where they came from; falls through to ordinary search when nothing is stored. */
     private suspend fun reference(lower: String): Answer? {
         if (!com.hellfire.ass.memory.ReferenceBook.enabled(app)) return null

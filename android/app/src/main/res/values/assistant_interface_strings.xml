@@ -16,7 +16,7 @@
     <string name="assistant_draft_ready">%1$s draft is ready · not sent</string>
     <string name="assistant_task_not_scheduled">Found in your messages · not scheduled yet</string>
     <string name="assistant_review_not_finished">\u0020· not reviewed yet</string>
-    <string name="assistant_ask_hint">Ask anything, or say “log cash”</string>
+    <string name="assistant_ask_hint">Spending, tasks, reminders, log cash, or search saved messages</string>
     <string name="assistant_ask_by_voice">Ask by voice</string>
     <string name="assistant_saved_history">Saved history</string>
     <string name="assistant_request_failed">That request failed. Check the result before trying again; nothing was sent.</string>

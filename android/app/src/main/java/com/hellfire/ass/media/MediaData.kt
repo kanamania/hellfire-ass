@@ -75,6 +75,7 @@ interface MediaDao {
     @Query("SELECT COALESCE(SUM(size), 0) FROM media_item") suspend fun totalSize(): Long
     @Query("UPDATE transcript_segment SET speaker=:speaker WHERE id=:id") suspend fun speaker(id: String, speaker: String)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun span(value: SpeechSpan)
+    @Query("SELECT * FROM speech_span WHERE mediaId=:id ORDER BY startMs") fun observeSpans(id: String): Flow<List<SpeechSpan>>
     @Query("SELECT * FROM speech_span WHERE mediaId=:id ORDER BY startMs") suspend fun spans(id: String): List<SpeechSpan>
     @Query("SELECT * FROM media_item WHERE state = 'DELETING'") suspend fun deleting(): List<MediaItem>
     @Query("SELECT * FROM media_item WHERE state IN ('QUEUED','PROCESSING')") suspend fun unfinished(): List<MediaItem>

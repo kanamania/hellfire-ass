@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_cash_checkin_title">HellFire Ass · cash check-in</string>
+    <string name="dl_cash_checkin_text">Today\'s cash check-in is waiting.</string>
+    <string name="dl_today_expenses">Today\'s posted expenses</string>
+    <string name="dl_unknown_merchants">Unknown merchants</string>
+    <string name="dl_none_today">None logged today</string>
+    <string name="dl_no_unknown">No unknown merchants</string>
+    <string name="dl_post_cash">Post to cash account</string>
+    <string name="dl_post_cash_count">Post %1$d to %2$s</string>
+    <string name="dl_posted_cash">Posted to the cash account %1$s.</string>
+    <string name="dl_not_posted">Not posted. %1$s</string>
+    <string name="dl_not_posted_check">Check the account and use a description and amount for each item.</string>
+</resources>

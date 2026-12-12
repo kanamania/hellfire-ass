@@ -21,11 +21,14 @@ import com.hellfire.ass.tasks.TaskTime
 import com.hellfire.ass.ui.ContactChoiceStateSaver
 import com.hellfire.ass.ui.Fmt
 import com.hellfire.ass.ui.LocalEnv
+import com.hellfire.ass.ui.UiLanguage
 import com.hellfire.ass.ui.components.*
 import com.hellfire.ass.ui.theme.Hf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.util.UUID
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.contacts.ContactChoice
@@ -183,7 +186,7 @@ fun MerchantSheet(provider: String, number: String, alias: MerchantAlias?, onDon
     }
 }
 
-/** Existing cash-expense parser: owner text becomes review candidates, never ledger entries directly. */
+/** One tap parses the sentence, keeps the source event, and posts each item to the selected account. */
 @Composable
 fun CashSheet(onDone: (String?) -> Unit) {
     val app = LocalEnv.current.app
@@ -194,27 +197,53 @@ fun CashSheet(onDone: (String?) -> Unit) {
     var accountId by rememberSaveable { mutableStateOf<String?>(null) }
     var category by rememberSaveable { mutableStateOf("Other") }
     var busy by remember { mutableStateOf(false) }
+    var checkIn by remember { mutableStateOf(CashCheckIn.Lines(emptyList(), emptyList())) }
     LaunchedEffect(accounts) {
         if (accounts.none { it.id == accountId }) accountId = accounts.singleOrNull()?.id
     }
+    LaunchedEffect(Unit) {
+        checkIn = withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            val day = Instant.ofEpochMilli(now).atZone(TaskTime.zone).toLocalDate()
+            val start = day.atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()
+            val end = day.plusDays(1).atStartOfDay(TaskTime.zone).toInstant().toEpochMilli()
+            CashCheckIn.lines(
+                app.database.finances().entriesBetween(start, end),
+                app.database.finances().reviewCandidates(),
+                app.database.finances().aliases().first(),
+                now,
+            )
+        }
+    }
     val preview = remember(text) { if (text.isBlank()) null else runCatching { CashParser.parse(text) }.getOrNull() }
+    val selected = accounts.firstOrNull { it.id == accountId }
     var error by remember { mutableStateOf<String?>(null) }
     HfBottomSheet(onDismiss = { onDone(null) }) {
         Text(stringResource(R.string.ui_add_cash_spending), style = Hf.type.cardTitle.copy(fontSize = 18.sp), color = Hf.colors.onSurface)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            GroupLabel(stringResource(R.string.dl_today_expenses))
+            if (checkIn.expenses.isEmpty()) Note(stringResource(R.string.dl_none_today))
+            else checkIn.expenses.forEach { Note(it) }
+            GroupLabel(stringResource(R.string.dl_unknown_merchants))
+            if (checkIn.unknownMerchants.isEmpty()) Note(stringResource(R.string.dl_no_unknown))
+            else checkIn.unknownMerchants.forEach { Note(it) }
+        }
         HfTextField(text, { text = it }, stringResource(R.string.ui_e_g_bodaboda_elfu_tatu_na_chakula_elfu), singleLine = false, minLines = 2)
         DateTimeField(date, { date = it }, stringResource(R.string.ui_when_east_africa_time))
         ChoiceField(stringResource(R.string.ui_category), category, Categories, { it }, { category = it })
-        ChoiceField(stringResource(R.string.ui_account), accounts.firstOrNull { it.id == accountId }, accounts, { it.label }, { accountId = it.id })
+        ChoiceField(stringResource(R.string.ui_account), selected, accounts, { it.label }, { accountId = it.id })
         if (accounts.isEmpty()) Note(stringResource(R.string.ui_add_an_account_in_money_accounts_to))
         if (preview != null) KvList(preview.map { it.first to "TZS " + Fmt.amount(it.second) })
         else if (text.isNotBlank()) Note(stringResource(R.string.ui_write_each_item_as_a_description_and))
         error?.let { Banner(it, Tone.Danger, null) }
-        PrimaryButton(if (preview == null) "Add for review" else "Add ${preview.size} for review", {
+        val postLabel = if (preview != null && selected != null) stringResource(R.string.dl_post_cash_count, preview.size, selected.label)
+            else stringResource(R.string.dl_post_cash)
+        PrimaryButton(postLabel, {
             busy = true
             scope.launch {
                 try {
-                    withContext(Dispatchers.IO) {
-                        requireNotNull(app.database.finances().account(requireNotNull(accountId)))
+                    val postedTo = withContext(Dispatchers.IO) {
+                        val account = requireNotNull(app.database.finances().account(requireNotNull(accountId)))
                         val parts = CashParser.parse(text)
                         val raw = NotificationSnapshot(UUID.randomUUID().toString(), "owner.cash", TaskTime.parse(date), System.currentTimeMillis(),
                             source = "owner_entry", fields = mapOf("text" to listOf(text)))
@@ -223,15 +252,25 @@ fun CashSheet(onDone: (String?) -> Unit) {
                         app.events.capture(raw, app.packageName)
                         app.database.withTransaction {
                             parts.forEachIndexed { index, (description, value) ->
-                                app.database.finances().candidate(FinanceCandidate(UUID.randomUUID().toString(), normalized.id, index, "MANUAL", null, "EXPENSE",
-                                    value, 0, null, description, raw.postedAt, accountId = accountId, category = category))
+                                val candidateId = UUID.randomUUID().toString()
+                                require(app.database.finances().candidate(FinanceCandidate(candidateId, normalized.id, index, "MANUAL", null, "EXPENSE",
+                                    value, 0, null, description, raw.postedAt, accountId = account.id, category = category)) != -1L) { "Cash item was not saved" }
+                                val result = app.finances.approve(candidateId, account.id, "EXPENSE", category, description)
+                                require(result.startsWith("Transaction posted")) { result }
                             }
                         }
+                        account.label
                     }
-                    onDone("Cash items added to To confirm. They count once you confirm them.")
-                } catch (caught: Exception) { Diagnostics.warn(caught); error = "Could not save. Check the account and use a description + amount for each item." }
+                    onDone(UiLanguage.context(app).getString(R.string.dl_posted_cash, postedTo))
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (caught: Exception) {
+                    Diagnostics.warn(caught)
+                    val detail = caught.message?.takeIf { it.isNotBlank() } ?: UiLanguage.context(app).getString(R.string.dl_not_posted_check)
+                    error = UiLanguage.context(app).getString(R.string.dl_not_posted, detail)
+                }
                 finally { busy = false }
             }
-        }, Modifier.fillMaxWidth(), enabled = preview != null && accounts.any { it.id == accountId } && !busy, height = 52.dp)
+        }, Modifier.fillMaxWidth(), enabled = preview != null && selected != null && !busy, height = 52.dp)
     }
 }

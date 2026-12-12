@@ -731,7 +731,7 @@
     <string name="w_ask_hint">Ask about your money, tasks and messages.</string>
     <string name="w_you_asked">You asked: %1$s</string>
     <string name="w_answer_hidden">Answer hidden · tap to open</string>
-    <string name="w_ask_anything">Ask anything…</string>
+    <string name="w_ask_anything">Spending, tasks, search…</string>
     <string name="w_recording">Recording</string>
     <string name="w_saved">Saved</string>
     <string name="w_ready">Ready</string>

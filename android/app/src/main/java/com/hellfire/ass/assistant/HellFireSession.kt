@@ -274,7 +274,7 @@ class HellFireSession(private val sessionContext: Context) : VoiceInteractionSes
         }
         label("HellFire Ass · offline assistant")
         val field = EditText(sessionContext).apply {
-            hint = "Ask or command: tasks tomorrow, remind me to…, log cash…"
+            hint = sessionContext.getString(R.string.assistant_ask_hint)
             contentDescription = "Question for HellFire"
             setSingleLine(true)
             setTextColor(Color.rgb(35, 30, 27))
