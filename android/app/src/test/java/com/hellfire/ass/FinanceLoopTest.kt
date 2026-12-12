@@ -29,4 +29,11 @@ class FinanceLoopTest {
         assertNull(FinanceChecks.balanceGap(null, 1_000))
         assertEquals(250L, FinanceChecks.balanceGap(1_250, 1_000))
     }
+
+    @Test fun `synthetic reference is removed from mirrored evidence and the amount stays`() {
+        val text = FinanceParser.redactReference("Synthetic ref SYNTHETIC-123 TZS 5,000 lipa namba 123456")
+        assertFalse(text, text.contains("SYNTHETIC-123"))
+        assertTrue(text, text.contains("5,000"))
+        assertTrue(text, text.contains("123456"))
+    }
 }

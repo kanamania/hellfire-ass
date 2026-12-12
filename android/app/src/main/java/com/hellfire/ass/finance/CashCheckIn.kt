@@ -31,4 +31,16 @@ object CashCheckIn {
         }.distinctBy { it.provider to it.merchant }.map { "${it.provider} · ${it.merchant}" }
         return Lines(expenses, unknown)
     }
+
+    /** A chosen category applies to every item. The default "Other" uses the item words, so bodaboda and chakula are not both Other. */
+    fun categoryFor(description: String, chosen: String): String {
+        if (!chosen.equals("Other", ignoreCase = true)) return chosen
+        val text = description.lowercase()
+        return when {
+            Regex("\\b(bodaboda|taxi|dala|bus|transport)\\b").containsMatchIn(text) -> "Transport"
+            Regex("\\b(chakula|food|lunch|dinner|grocer(?:y|ies))\\b").containsMatchIn(text) -> "Food"
+            Regex("\\b(mafuta|fuel|petrol)\\b").containsMatchIn(text) -> "Fuel"
+            else -> chosen
+        }
+    }
 }

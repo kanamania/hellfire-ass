@@ -233,7 +233,7 @@ fun CashSheet(onDone: (String?) -> Unit) {
         ChoiceField(stringResource(R.string.ui_category), category, Categories, { it }, { category = it })
         ChoiceField(stringResource(R.string.ui_account), selected, accounts, { it.label }, { accountId = it.id })
         if (accounts.isEmpty()) Note(stringResource(R.string.ui_add_an_account_in_money_accounts_to))
-        if (preview != null) KvList(preview.map { it.first to "TZS " + Fmt.amount(it.second) })
+        if (preview != null) KvList(preview.map { (description, value) -> description to "TZS " + Fmt.amount(value) + " · " + CashCheckIn.categoryFor(description, category) })
         else if (text.isNotBlank()) Note(stringResource(R.string.ui_write_each_item_as_a_description_and))
         error?.let { Banner(it, Tone.Danger, null) }
         val postLabel = if (preview != null && selected != null) stringResource(R.string.dl_post_cash_count, preview.size, selected.label)
@@ -253,12 +253,15 @@ fun CashSheet(onDone: (String?) -> Unit) {
                         app.database.withTransaction {
                             parts.forEachIndexed { index, (description, value) ->
                                 val candidateId = UUID.randomUUID().toString()
+                                val itemCategory = CashCheckIn.categoryFor(description, category)
                                 require(app.database.finances().candidate(FinanceCandidate(candidateId, normalized.id, index, "MANUAL", null, "EXPENSE",
-                                    value, 0, null, description, raw.postedAt, accountId = account.id, category = category)) != -1L) { "Cash item was not saved" }
-                                val result = app.finances.approve(candidateId, account.id, "EXPENSE", category, description)
+                                    value, 0, null, description, raw.postedAt, accountId = account.id, category = itemCategory)) != -1L) { "Cash item was not saved" }
+                                val result = app.finances.approve(candidateId, account.id, "EXPENSE", itemCategory, description)
                                 require(result.startsWith("Transaction posted")) { result }
                             }
                         }
+                        val day = java.time.Instant.ofEpochMilli(System.currentTimeMillis()).atZone(TaskTime.zone).toLocalDate().toString()
+                        app.database.tasks().completeReview(day, System.currentTimeMillis())
                         account.label
                     }
                     onDone(UiLanguage.context(app).getString(R.string.dl_posted_cash, postedTo))

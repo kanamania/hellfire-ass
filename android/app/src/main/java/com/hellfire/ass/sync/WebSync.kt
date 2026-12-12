@@ -69,7 +69,8 @@ object WebSync {
         Kind("account", "SELECT id, label, currency, createdAt FROM finance_account", "createdAt"),
         Kind("ledger", "SELECT id, accountId, kind, amount, category, description, occurredAt, createdAt, groupId, reversesId FROM ledger_entry", "occurredAt"),
         Kind("candidate", "SELECT c.id, c.provider, c.kind, c.amount, c.fee, c.merchant, c.evidence, c.occurredAt, c.accountId, c.category " +
-            "FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId WHERE c.state = 'REVIEW' AND c.evidence <> '' AND e.securitySensitive = 0", "occurredAt"),
+            "FROM finance_candidate c JOIN source_event e ON e.id = c.sourceId WHERE c.state = 'REVIEW' AND c.evidence <> '' AND e.securitySensitive = 0", "occurredAt",
+            enrich = { _, _, row -> row.put("evidence", com.hellfire.ass.finance.FinanceParser.redactReference(row.optString("evidence"))) }),
         Kind("balance", "SELECT provider AS id, provider, amount, observedAt FROM provider_balance", "observedAt"),
         Kind("task", "SELECT t.id, t.title, t.dueAt, t.party, t.evidence, t.state, t.createdAt, t.updatedAt, t.completedAt, t.direction, t.amount, t.kind, t.repeatMonthly " +
             "FROM assistant_task t JOIN source_event e ON e.id = t.sourceId WHERE t.evidence <> '' AND e.securitySensitive = 0", "dueAt"),

@@ -25,7 +25,7 @@ class HellFireNotificationListener : NotificationListenerService() {
     private val inbox = Channel<Queued>(256)
     private val pendingDrops = AtomicInteger()
     private val reposts = RepostCoalescer()
-    private val spool by lazy { NotificationSpool(File(filesDir, "notification-spool")) }
+    private val spool by lazy { NotificationSpool(File(filesDir, "notification-spool"), { (application as HellFireApp).cipher }) }
 
     override fun onCreate() {
         super.onCreate()
@@ -103,7 +103,9 @@ class HellFireNotificationListener : NotificationListenerService() {
                 NotificationCaptureStatus.error.value = "Capture queue full; some notifications were not saved."
                 return
             }
-            inbox.trySend(Queued(snapshot, file))
+            if (!inbox.trySend(Queued(snapshot, file)).isSuccess) scope.launch {
+                try { inbox.send(Queued(snapshot, file)) } catch (e: CancellationException) { throw e } catch (caught: Exception) { Diagnostics.warn(caught) }
+            }
         } catch (caught: Exception) { Diagnostics.warn(caught);
             pendingDrops.incrementAndGet()
             NotificationCaptureStatus.dropped.value += 1

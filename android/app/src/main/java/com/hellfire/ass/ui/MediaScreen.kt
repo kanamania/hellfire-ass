@@ -225,7 +225,7 @@ fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: (
         }
         if (shownSegments < segments.size) TextButton(onClick = { segmentPages++ }) { Text(stringResource(R.string.ui_show_more_segments)) }
         spans.forEach { span ->
-            Text(stringResource(R.string.cap_speech_span, span.startMs, span.endMs))
+            Text(stringResource(R.string.cap_speech_span, span.startMs / 1000, span.endMs / 1000))
             if (item.mime.startsWith("audio/") || item.mime.startsWith("video/")) TextButton(enabled = playback == null && !recording, onClick = {
                 playback = scope.launch { try { playOriginal(app, item, span.startMs) }
                     catch (e: CancellationException) { throw e }
