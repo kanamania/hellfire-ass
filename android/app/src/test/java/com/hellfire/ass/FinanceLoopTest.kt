@@ -36,4 +36,12 @@ class FinanceLoopTest {
         assertTrue(text, text.contains("5,000"))
         assertTrue(text, text.contains("123456"))
     }
+
+    @Test fun `synthetic leading id is removed and plain words after a reference keyword stay`() {
+        val text = FinanceParser.redactReference("SYN12ABC34 Confirmed. TZS 2,000 paid")
+        assertFalse(text, text.contains("SYN12ABC34"))
+        assertTrue(text, text.contains("2,000"))
+        assertEquals("Muamala umekamilika", FinanceParser.redactReference("Muamala umekamilika"))
+        assertEquals("Reference: invoice", FinanceParser.redactReference("Reference: invoice"))
+    }
 }

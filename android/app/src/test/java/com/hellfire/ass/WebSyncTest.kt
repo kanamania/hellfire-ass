@@ -180,6 +180,15 @@ class WebSyncTest {
         assertFalse(server.rows.toString().contains("482910"))
     }
 
+    @Test fun `mirrored message text drops the transaction id`() = runBlocking {
+        event("paid", "android_sms", "Synthetic Ref: SYN98765XY umelipa TSh 3,000 lipa namba 123456")
+        val server = FakeServer()
+        sync(server)
+        val text = server.data("event", "paid").getJSONObject("fields").getJSONArray("text").getString(0)
+        assertFalse(text, text.contains("SYN98765XY"))
+        assertTrue(text, text.contains("3,000") && text.contains("123456"))
+    }
+
     @Test fun `contact picks and person keys stay out of the web copy`() = runBlocking {
         seed()
         val server = FakeServer()

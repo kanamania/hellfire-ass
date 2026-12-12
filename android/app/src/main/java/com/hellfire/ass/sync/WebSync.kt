@@ -89,7 +89,9 @@ object WebSync {
             val blob = db.query("SELECT encryptedPayload FROM source_event WHERE id = ?", arrayOf(row.getString("id"))).use { if (it.moveToFirst()) it.getBlob(0) else null }
             val fields = blob?.let { JSONObject(cipher.decrypt(it).toString(Charsets.UTF_8)).optJSONObject("fields") } ?: JSONObject()
             row.remove("payloadHash")
-            row.put("fields", JSONObject().apply { eventFields.forEach { name -> fields.optJSONArray(name)?.let { put(name, it) } } })
+            row.put("fields", JSONObject().apply { eventFields.forEach { name -> fields.optJSONArray(name)?.let { values ->
+                put(name, JSONArray().apply { for (i in 0 until values.length()) put(com.hellfire.ass.finance.FinanceParser.redactReference(values.optString(i))) })
+            } } })
         },
         Kind("news_event", "SELECT id, headline, eventType, topics, place, status, version, score, level, protectedPublic, independentSources, articleCount, " +
             "verification, firstSeenAt, updatedAt, lastArticleAt, summaryJson, scoreJson FROM news_event WHERE id IN ($NEWS_EVENTS)", "lastArticleAt", newsWindow) { _, _, row ->
