@@ -6,10 +6,10 @@ import org.json.JSONObject
 /** Plaintext mirror permissions are separate from encrypted library sync and cloud-AI consent. */
 object WebProjectionPolicy {
     val labels: Map<String, String> = linkedMapOf(
-        "account" to "Account names", "ledger" to "Confirmed payments", "candidate" to "Payments awaiting review",
+        "account" to "Account names", "ledger" to "Confirmed payments", "candidate" to "Payment amounts awaiting review",
         "balance" to "Provider balances", "summary" to "Money totals and account balances", "task" to "Tasks and their evidence",
         "message" to "Email and linked messages", "draft" to "Reply drafts", "event" to "SMS and message/payment notifications",
-        "media" to "Recording details and summaries", "transcript" to "Recording transcripts", "memory" to "Saved memory",
+        "media" to "Recording details and summaries", "transcript" to "Recording transcripts. The server can read the transcript text in plaintext.", "memory" to "Saved memory",
         "news_event" to "News stories", "news_version" to "News updates", "news_article" to "News articles",
         "news_briefing" to "News briefings", "news_state" to "News choices", "news_progress" to "News playback progress",
         "news_source" to "News sources",

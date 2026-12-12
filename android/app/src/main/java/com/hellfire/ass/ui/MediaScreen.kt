@@ -174,6 +174,7 @@ fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: (
     }
     selectedItem?.let { item -> key(item.id) {
         val segments by remember(item.id) { app.database.media().segments(item.id) }.collectAsStateWithLifecycle(initialValue = emptyList())
+        val spans by remember(item.id) { app.database.media().observeSpans(item.id) }.collectAsStateWithLifecycle(initialValue = emptyList())
         var name by remember { mutableStateOf(item.name) }
         var date by remember { mutableStateOf(item.recordedAt?.let(TaskTime::display).orEmpty()) }
         Text(item.name, style = MaterialTheme.typography.titleMedium)
@@ -223,6 +224,15 @@ fun MediaScreen(app: HellFireApp, permissions: PermissionStatus, onPermission: (
             }) { Text(stringResource(R.string.ui_play_from_timestamp)) }
         }
         if (shownSegments < segments.size) TextButton(onClick = { segmentPages++ }) { Text(stringResource(R.string.ui_show_more_segments)) }
+        spans.forEach { span ->
+            Text(stringResource(R.string.cap_speech_span, span.startMs, span.endMs))
+            if (item.mime.startsWith("audio/") || item.mime.startsWith("video/")) TextButton(enabled = playback == null && !recording, onClick = {
+                playback = scope.launch { try { playOriginal(app, item, span.startMs) }
+                    catch (e: CancellationException) { throw e }
+                    catch (caught: Exception) { Diagnostics.warn(caught); result = "Playback failed." }
+                    finally { playback = null } }
+            }) { Text(stringResource(R.string.ui_play_from_timestamp)) }
+        }
     } }
     }
     deletion?.let { item -> AlertDialog(onDismissRequest = { deletion = null }, title = { Text(stringResource(R.string.ui_delete_2, item.name)) },

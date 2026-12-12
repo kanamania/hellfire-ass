@@ -5,6 +5,7 @@ import android.service.notification.StatusBarNotification
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.events.NotificationSnapshot
 import com.hellfire.ass.processing.CaptureWork
+import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -18,21 +19,30 @@ object NotificationCaptureStatus {
 }
 
 class HellFireNotificationListener : NotificationListenerService() {
+    private data class Queued(val snapshot: NotificationSnapshot, val file: File?)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val inbox = Channel<NotificationSnapshot>(256)
+    private val inbox = Channel<Queued>(256)
     private val pendingDrops = AtomicInteger()
     private val reposts = RepostCoalescer()
+    private val spool by lazy { NotificationSpool(File(filesDir, "notification-spool")) }
 
     override fun onCreate() {
         super.onCreate()
         val app = application as HellFireApp
         scope.launch {
+            for (saved in spool.pending()) {
+                if (!inbox.trySend(Queued(saved.snapshot, saved.file)).isSuccess) break
+            }
             for (first in inbox) {
                 val batch = mutableListOf(first)
                 while (batch.size < 32) batch += inbox.tryReceive().getOrNull() ?: break
                 var captured = false
-                for (snapshot in batch) {
-                    try { captured = app.events.capture(snapshot, packageName) || captured }
+                for (queued in batch) {
+                    try {
+                        captured = app.events.capture(queued.snapshot, packageName) || captured
+                        queued.file?.delete()
+                    }
                     catch (e: CancellationException) { throw e }
                     catch (caught: Exception) { Diagnostics.warn(caught);
                         NotificationCaptureStatus.error.value = "Notification storage failed. Check local storage."
@@ -86,11 +96,14 @@ class HellFireNotificationListener : NotificationListenerService() {
         try {
             val snapshot = AndroidNotificationAdapter.snapshot(sbn, kind, reason, ranks)
             if (!reposts.keep(snapshot, System.currentTimeMillis())) return
-            if (!inbox.trySend(snapshot).isSuccess) {
+            val file = spool.offer(snapshot)
+            if (file == null) {
                 pendingDrops.incrementAndGet()
                 NotificationCaptureStatus.dropped.value += 1
                 NotificationCaptureStatus.error.value = "Capture queue full; some notifications were not saved."
+                return
             }
+            inbox.trySend(Queued(snapshot, file))
         } catch (caught: Exception) { Diagnostics.warn(caught);
             pendingDrops.incrementAndGet()
             NotificationCaptureStatus.dropped.value += 1

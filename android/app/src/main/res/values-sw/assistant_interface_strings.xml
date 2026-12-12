@@ -16,7 +16,7 @@
     <string name="assistant_draft_ready">Rasimu ya %1$s iko tayari · haijatumwa</string>
     <string name="assistant_task_not_scheduled">Imepatikana katika ujumbe wako · haijapangiwa ukumbusho</string>
     <string name="assistant_review_not_finished">\u0020· bado haijahakikiwa</string>
-    <string name="assistant_ask_hint">Uliza swali, au sema “nimelipa”</string>
+    <string name="assistant_ask_hint">Matumizi, kazi, vikumbusho, nimelipa, au tafuta ujumbe uliohifadhiwa</string>
     <string name="assistant_ask_by_voice">Uliza kwa sauti</string>
     <string name="assistant_saved_history">Historia iliyohifadhiwa</string>
     <string name="assistant_request_failed">Ombi halikukamilika. Hakiki matokeo kabla ya kujaribu tena; hakuna kilichotumwa.</string>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_cash_checkin_title">HellFire Ass · hakiki pesa taslimu</string>
+    <string name="dl_cash_checkin_text">Ukaguzi wa pesa taslimu wa leo unasubiri.</string>
+    <string name="dl_today_expenses">Matumizi yaliyowekwa leo</string>
+    <string name="dl_unknown_merchants">Wafanyabiashara wasiojulikana</string>
+    <string name="dl_none_today">Hakuna yaliyowekwa leo</string>
+    <string name="dl_no_unknown">Hakuna wafanyabiashara wasiojulikana</string>
+    <string name="dl_post_cash">Ingiza kwenye akaunti ya pesa taslimu</string>
+    <string name="dl_post_cash_count">Ingiza %1$d kwenye %2$s</string>
+    <string name="dl_posted_cash">Imeingizwa kwenye akaunti ya pesa taslimu %1$s.</string>
+    <string name="dl_not_posted">Haijaingizwa. %1$s</string>
+    <string name="dl_not_posted_check">Angalia akaunti, na kila kipengee kiwe na maelezo na kiasi.</string>
+</resources>

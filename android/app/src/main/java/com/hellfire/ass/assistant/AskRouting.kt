@@ -23,6 +23,13 @@ object AskRouting {
     fun catchup(lower: String): Boolean = com.hellfire.ass.insights.Catchup.asks(lower)
     fun brief(lower: String): Boolean = brief.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower)
     fun tasks(lower: String): Boolean = tasks.containsMatchIn(lower) || agenda.containsMatchIn(lower)
+    private val agreementPhrase = Regex("(?i)\\b(?:what did\\b.{0,60}?\\bagree|what (?:have )?(?:we|i) agreed|\\w*kubaliana|makubaliano)\\b")
+    private val agreementWords = Regex("(?i)\\b(?:agree|agreed|\\w*kubaliana|makubaliano)\\b")
+    fun agreement(lower: String): Boolean = agreementPhrase.containsMatchIn(lower)
+    fun agreementRemainder(query: String): String =
+        agreementWords.replace(query, " ").replace(Regex("\\s+"), " ").trim().trimEnd('?', '.', '!')
+    fun agreementText(found: Boolean, searchText: String): String =
+        if (found) "Saved passages that may be the agreement. This is not a conclusion.\n$searchText" else "No saved message states that agreement."
     /** Task lists for a generic "what do I have" also show that window's appointments. */
     fun withAgenda(lower: String): Boolean = agenda.containsMatchIn(lower) || CalendarAgendaLogic.question.containsMatchIn(lower)
     /** A short "na ..."/"and ..." follow-up continues a money question only if it names no other subject. */

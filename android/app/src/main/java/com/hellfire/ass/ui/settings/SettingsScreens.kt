@@ -189,12 +189,12 @@ fun SettingsHub() {
         }
         Group(stringResource(R.string.ui_connected_accounts)) {
             val mailFailing = states.count { it.adapter.startsWith("EMAIL_IMAP:") && it.state == "FAILED" }
-            ListRow(stringResource(R.string.ui_email), subtitle = when (mail) { 0 -> "Not connected"; 1 -> "1 inbox"; else -> "$mail inboxes" } + if (mailFailing > 0) " · $mailFailing failing" else "",
+            ListRow(stringResource(R.string.ui_email), subtitle = (when (mail) { 0 -> "Not connected"; 1 -> "1 inbox"; else -> "$mail inboxes" } + if (mailFailing > 0) " · $mailFailing failing" else "") + " · " + stringResource(R.string.cap_email),
                 icon = HfIcons.Mail, tone = Tone.Info, chevron = true, onClick = { nav.push(Screen.Email) })
             ListDivider()
             ListRow(stringResource(R.string.ui_whatsapp), subtitle = when {
                     gateways.isEmpty() -> "Not connected"
-                    gateways.size == 1 -> if (gateways[0] == "web") "WhatsApp Web · capture only" else "Business API"
+                    gateways.size == 1 -> when (gateways[0]) { "web" -> stringResource(R.string.cap_whatsapp_web); "telegram" -> stringResource(R.string.cap_telegram); else -> "Business API" }
                     else -> "${gateways.size} accounts"
                 },
                 icon = HfIcons.Chat, tone = Tone.Success, chevron = true, onClick = { nav.push(Screen.WhatsApp) })

@@ -22,6 +22,7 @@ import java.util.UUID
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.insights.Briefs
+import com.hellfire.ass.ui.UiLanguage
 
 /** Notification decisions for reminders, kept pure so they can be tested without Android. */
 object TaskAlerts {
@@ -63,6 +64,8 @@ object TaskScheduler {
     private fun quietHours(app: HellFireApp): Boolean = app.getSharedPreferences("capture", 0).getBoolean("quiet_hours", true)
     private fun openTask(app: HellFireApp, id: String?): PendingIntent = PendingIntent.getActivity(app, 71, Intent(app, MainActivity::class.java)
         .setData(Uri.parse(if (id == null) "hellfire://tasks" else "hellfire://task/$id")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun openCash(app: HellFireApp): PendingIntent = PendingIntent.getActivity(app, 72, Intent(app, MainActivity::class.java)
+        .setData(Uri.parse("hellfire://money/cash")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     private suspend fun reviewTime(app: HellFireApp, now: Long): Long? {
         if (!app.getSharedPreferences("capture", 0).getBoolean("nightly_review", true)) return null
         val local = Instant.ofEpochMilli(now).atZone(TaskTime.zone)
@@ -311,9 +314,10 @@ object TaskScheduler {
         val day = local.toLocalDate().toString()
         val reviewHour = reviewHour(app)
         if (app.getSharedPreferences("capture", 0).getBoolean("nightly_review", true) && local.hour >= reviewHour && !app.database.tasks().reviewedOrPrompted(day)) {
+            val strings = UiLanguage.context(app)
             manager.notify("cash-review", 72, Notification.Builder(app, TaskAlerts.REVIEW).setSmallIcon(R.drawable.ic_hellfire)
-                .setContentTitle("HellFire Ass · evening review").setContentText("Review today's transactions, unknown merchants and unlogged cash expenses.")
-                .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).build())
+                .setContentTitle(strings.getString(R.string.dl_cash_checkin_title)).setContentText(strings.getString(R.string.dl_cash_checkin_text))
+                .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(openCash(app)).build())
             app.database.tasks().review(DailyReview(day, createdAt = now))
         }
         if (local.hour >= reviewHour) app.requestWidgetRefresh()

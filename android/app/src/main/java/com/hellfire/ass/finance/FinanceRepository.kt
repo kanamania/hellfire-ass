@@ -217,8 +217,14 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         // An SMS and the notifications about it rarely share a parsed reference. Only a different channel (source kind
         // or app) counts, so two genuine equal payments arriving as two SMS both stay in review.
         val event = db.events().find(sourceId)
-        val match = if (referenced || event == null) null else dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
-            occurredAt, occurredAt - CROSS_SOURCE_WINDOW, occurredAt + CROSS_SOURCE_WINDOW, event.source, event.packageName, parsed.reference)
+        val till = parsed.merchant
+        val match = if (referenced || event == null) null else {
+            val day = if (till == null) null else dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
+                occurredAt, occurredAt - MERCHANT_CROSS_SOURCE_WINDOW, occurredAt + MERCHANT_CROSS_SOURCE_WINDOW,
+                event.source, event.packageName, parsed.reference)?.takeIf { it.merchant == till }
+            day ?: dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
+                occurredAt, occurredAt - CROSS_SOURCE_WINDOW, occurredAt + CROSS_SOURCE_WINDOW, event.source, event.packageName, parsed.reference)
+        }
         val candidate = FinanceCandidate(id, sourceId, provider = parsed.provider, reference = parsed.reference, kind = parsed.kind,
             amount = parsed.amount, fee = parsed.fee, merchant = parsed.merchant, evidence = parsed.evidence, occurredAt = occurredAt,
             state = if (referenced || match != null) "DUPLICATE" else "REVIEW", duplicateOf = match?.id)
@@ -230,7 +236,11 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         }
     }
 
-    companion object { const val CROSS_SOURCE_WINDOW = 10 * 60_000L }
+    companion object {
+        const val CROSS_SOURCE_WINDOW = 10 * 60_000L
+        /** Same Lipa namba on another channel; amount-only copies stay on [CROSS_SOURCE_WINDOW]. */
+        const val MERCHANT_CROSS_SOURCE_WINDOW = 24 * 60 * 60_000L
+    }
 }
 
 data class FinanceSummary(val income: Long, val expenses: Long, val sourceIds: List<String>)
