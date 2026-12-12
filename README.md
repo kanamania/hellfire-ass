@@ -14,7 +14,7 @@ and no gateway was deployed.
 ## Current status — 2026-12-12
 
 Version **0.15.1** (code 16). Room schema stays 26. On the LAN compute node: Android unit
-923 tests, 0 failures, 6 skipped; lint 0 errors. No phone was connected. The 21:00 cash
+926 tests, 0 failures, 6 skipped; lint 0 errors. No phone was connected. The 21:00 cash
 check-in posts on one confirmation, Ask abstains when no saved passage states an agreement,
 and a notification is spooled to an encrypted file before the in-memory queue. Real SMS, the OnePlus 15R,
 and live accounts remain NOT TESTED. See the 2026-12-12 checkpoint in

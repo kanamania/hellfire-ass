@@ -7,16 +7,16 @@ Version 0.15.1 (code 16). Room and backup schema 26, unchanged. No phone was con
 
 | Check | Command / evidence | Status |
 |---|---|---|
-| Android unit tests and lint | KaribuMiniPC, WSL Ubuntu 24.04: `./gradlew :app:testDebugUnitTest :app:lintDebug` | PASS (node): 923 tests, 0 failures, 6 skipped; lint 0 errors. Not a device run |
+| Android unit tests and lint | KaribuMiniPC, WSL Ubuntu 24.04: `./gradlew :app:testDebugUnitTest :app:lintDebug` | PASS (node): 926 tests, 0 failures, 6 skipped; lint 0 errors. Not a device run |
 
 | Item | Status | What remains |
 |---|---|---|
 | Own-account SMS phrasing is `OWN_TRANSFER`; a named payee stays `EXPENSE` | PASS (host, synthetic) | Real provider templates and a reviewed corpus are still absent. Selcom/DTB wording NOT TESTED |
 | Same Lipa namba on another channel matches for 24 hours; amount-only copies stay at 10 minutes | PASS (host, `ReviewFixesTest`) | The 24-hour match requires the same merchant number, so a closer different till cannot hide it. Real delayed notifications NOT TESTED |
 | 21:00 notice opens the cash sheet; one tap posts the parsed cash rows | PASS (host) | Alarm delivery, Swahili notification text, and the sheet on the phone NOT TESTED |
-| Ask no longer says it can answer anything. "What did we agree" returns saved passages or abstains | PASS (host) | Spoken use and real cross-channel recall NOT TESTED |
+| Ask no longer says it can answer anything. "What did we agree" returns saved passages or abstains; other parties' agreements go to News | PASS (host) | Spoken use and real cross-channel recall NOT TESTED |
 | Speech spans can be played from the recording screen, shown in seconds. They do not split the file or prove a summary sentence | PASS (code) | Playback on the phone NOT TESTED |
-| Web mirror candidate rows omit the reference column. Transcript label says the server can read the text | PASS (host) | The evidence text can still contain a reference. A selected transcript category is still plaintext on the server |
+| Web mirror candidate rows omit the reference column; mirrored candidate evidence and SMS/notification text have transaction ids replaced. Transcript label says the server can read the text | PASS (host, synthetic) | Ids in real provider wording that the parser does not recognise stay in the text (real SMS NOT TESTED). A selected transcript category is still plaintext on the server |
 | Notification snapshots are written to an encrypted app-private spool before the in-memory queue | PASS (host; test key, not Android Keystore) | Process kill and Keystore encryption on the phone NOT TESTED |
 | Channel rows state WhatsApp Web and Telegram cannot send, and email does not save attachments | PASS (strings) | Live pairing NOT TESTED |
 

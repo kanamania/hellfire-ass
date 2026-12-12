@@ -23,8 +23,10 @@ object AskRouting {
     fun catchup(lower: String): Boolean = com.hellfire.ass.insights.Catchup.asks(lower)
     fun brief(lower: String): Boolean = brief.containsMatchIn(lower) && !FinanceQuestion.isQuestion(lower)
     fun tasks(lower: String): Boolean = tasks.containsMatchIn(lower) || agenda.containsMatchIn(lower)
-    private val agreementPhrase = Regex("(?i)\\b(?:what did\\b.{0,60}?\\bagree|what (?:have )?(?:we|i) agreed|\\w*kubaliana|makubaliano)\\b")
-    private val agreementWords = Regex("(?i)\\b(?:agree|agreed|\\w*kubaliana|makubaliano)\\b")
+    /** Only agreements the owner was part of: "we"/"I" in English, tu-/ni- verbs or yetu/yangu in Swahili. Other parties' deals stay with News. */
+    private val agreementPhrase = Regex("(?i)\\b(?:what did (?:we|i)\\b.{0,60}?\\bagree|what did\\b.{0,60}?\\s(?:and|&)\\s+(?:i|me)\\s+agree" +
+        "|what did\\b.{0,60}?\\bagree\\b.{0,40}?\\b(?:with|to)\\s+(?:me|us)|what (?:have )?(?:we|i) agreed|(?:tu|ni)(?:li|me)kubaliana|makubaliano\\s+(?:yetu|yangu))\\b")
+    private val agreementWords = Regex("(?i)\\b(?:agree|agreed|\\w*kubaliana|makubaliano(?:\\s+(?:yetu|yangu))?)\\b")
     fun agreement(lower: String): Boolean = agreementPhrase.containsMatchIn(lower)
     fun agreementRemainder(query: String): String =
         agreementWords.replace(query, " ").replace(Regex("\\s+"), " ").trim().trimEnd('?', '.', '!')

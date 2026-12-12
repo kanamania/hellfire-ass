@@ -71,10 +71,11 @@ object FinanceParser {
     private val leadingId = Regex("^\\s*([A-Z0-9]{8,12})\\.?\\s+(?i:confirmed|imethibitishwa|imekamilika)")
     private fun reference(text: String): String? = reference.find(text)?.groupValues?.get(1)
         ?: leadingId.find(text)?.groupValues?.get(1)?.takeIf { id -> id.any(Char::isLetter) && id.any(Char::isDigit) }
-    /** Removes a parsed transaction id so a web copy of the message does not carry the reference. Amounts stay. */
+    /** Removes transaction ids so a web copy of a message does not carry them. Amounts and Lipa numbers stay. */
     fun redactReference(text: String): String {
-        val withoutKeyword = reference.replace(text) { it.value.replace(it.groupValues[1], "[reference]") }
-        return leadingId.replace(withoutKeyword) { it.value.replace(it.groupValues[1], "[reference]") }
+        // Only ids with a digit: the keyword pattern also matches plain words ("Muamala umekamilika").
+        val hide = { match: MatchResult -> match.groupValues[1].let { id -> if (id.any(Char::isDigit)) match.value.replace(id, "[reference]") else match.value } }
+        return leadingId.replace(reference.replace(text, hide), hide)
     }
     private val merchant = Regex("(?i)\\b(?:lipa\\s+namba|merchant(?:\\s+id)?)[ :#-]*([0-9]{3,12})\\b")
     /**

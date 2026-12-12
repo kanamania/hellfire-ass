@@ -13,7 +13,8 @@ class AgreementRoutingTest {
             "what did asha and i agree about the invoice in september",
             "tulikubaliana",
             "tumekubaliana",
-            "makubaliano",
+            "makubaliano yetu",
+            "what did asha agree with me",
             "tulikubaliana nini na asha septemba",
         )) assertTrue(q, AskRouting.agreement(q))
     }
@@ -23,6 +24,15 @@ class AgreementRoutingTest {
         assertFalse(AskRouting.agreement("spending this month"))
         assertFalse(AskRouting.agreement("what do i have today"))
         assertFalse(AskRouting.agreement("remind me to pay rent"))
+    }
+
+    @Test fun `other parties' agreements stay with News`() {
+        for (q in listOf(
+            "what did kenya and tanzania agree",
+            "what did kenya and tanzania agree on trade",
+            "makubaliano ya kenya na tanzania",
+            "walikubaliana nini",
+        )) assertFalse(q, AskRouting.agreement(q))
     }
 
     @Test fun `remainderKeepsPersonAndMonth`() {
