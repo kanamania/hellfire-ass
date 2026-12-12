@@ -53,4 +53,10 @@ class CashCheckInTest {
         assertEquals(listOf("lunch · TZS 4,000"), lines.expenses)
         assertTrue(lines.expenses.none { it.contains("Reversal") || it.contains("fake") })
     }
+
+    @Test fun `default category follows the item words`() {
+        assertEquals("Transport", CashCheckIn.categoryFor("bodaboda", "Other"))
+        assertEquals("Food", CashCheckIn.categoryFor("chakula", "Other"))
+        assertEquals("Family", CashCheckIn.categoryFor("bodaboda", "Family"))
+    }
 }

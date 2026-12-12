@@ -113,6 +113,21 @@ class ReviewFixesTest {
         assertEquals(listOf("REVIEW", "REVIEW", "REVIEW"), listOf("one", "two", "late").map { db.finances().candidatesFor(it).single().state })
     }
 
+    @Test fun `a late notification for the same till matches across channels even when another till is closer`() = runBlocking {
+        val repo = FinanceRepository(db)
+        source("till1", "android_sms"); source("till2", "android_sms"); source("late", "android_notification", "com.wallet")
+        source("amountOnly", "android_notification", "com.wallet")
+        val hour = 60 * 60_000L
+        repo.collect("till1", 0, "MPESA", "M-PESA umelipa TSh 5,000 lipa namba 111111")
+        repo.collect("till2", hour, "MPESA", "M-PESA umelipa TSh 5,000 lipa namba 222222")
+        repo.collect("late", 2 * hour, "MPESA", "M-PESA umelipa TSh 5,000 lipa namba 111111")
+        repo.collect("amountOnly", 3 * hour, "MPESA", "M-PESA umelipa TSh 5,000 sokoni")
+        val late = db.finances().candidatesFor("late").single()
+        assertEquals("DUPLICATE", late.state)
+        assertEquals(db.finances().candidatesFor("till1").single().id, late.duplicateOf)
+        assertEquals("REVIEW", db.finances().candidatesFor("amountOnly").single().state)
+    }
+
     @Test fun `one payment seen as an SMS and two app notifications leaves one review item`() = runBlocking {
         val repo = FinanceRepository(db)
         source("note", "android_notification", "com.sms.app"); source("sms", "android_sms"); source("push", "android_notification", "com.wallet")

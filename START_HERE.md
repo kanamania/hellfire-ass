@@ -1,7 +1,7 @@
 # Start HellFire Ass with Codex
 
-Current software baseline: version 0.15.0 (code 15), Room/backup schema 26 (2026-12-12).
-Latest node checks: Android unit 919 tests, 0 failures, 6 skipped; lint 0 errors. See the
+Current software baseline: version 0.15.1 (code 16), Room/backup schema 26 (2026-12-12).
+Latest node checks: Android unit 923 tests, 0 failures, 6 skipped; lint 0 errors. See the
 "2026-12-12 daily loop" checkpoint at the top of
 [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md) for what is verified and what is NOT TESTED.
 The server can now be set up from the phone (Settings › Server); see README.

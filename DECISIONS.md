@@ -461,10 +461,10 @@ No new runtime dependencies. Existing action approvals and capture-all policy st
 
 ## 2026-12-12 — Daily loop
 
-- **Version 0.15.0 (code 15).** Schema stays 26. No new dependency.
+- **Version 0.15.1 (code 16).** Schema stays 26. No new dependency. The 24-hour Lipa match requires the same merchant number. A default cash category follows the item words. A posted cash check-in closes that day's review. Mirrored payment evidence has the transaction id removed. A full notification queue waits instead of leaving the spool file until the next process start. Spool files are encrypted. Speech spans show seconds.
 - **Cash check-in posts on the confirming tap.** The 21:00 notice opens the cash sheet. Parsed rows are posted through the existing ledger approval, not left for a second review. The sheet shows today's posted expenses and unnamed Lipa numbers.
 - **Own-account wording is not spending.** "Transferred from your M-Pesa to your CRDB", "kutoka akaunti yako kwenda akaunti yako", and "own account transfer" are `OWN_TRANSFER`. A named payee stays an expense. This is not a provider template and is not checked against real SMS.
 - **Same Lipa namba, other channel, 24 hours.** Amount-only copies stay on the 10-minute window. Same reference was already deduped with no time limit.
 - **Agreement answers are passages or an abstention.** Ask does not claim it can answer anything.
 - **Web candidate rows do not include the reference column.** Selecting recording transcripts still uploads plaintext; the label says so.
-- **Notification spool.** One app-private file per accepted notification, deleted after Room capture. Cap 200.
+- **Notification spool.** One app-private file per accepted notification, deleted after Room capture. Cap 200. Each file is encrypted with the device key (`PayloadCipher`), because it holds the snapshot before OTP redaction. Replay after a kill is safe: capture skips an event id it already stored.

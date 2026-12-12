@@ -219,9 +219,9 @@ class FinanceRepository(private val db: EventDatabase, private val suppress: sus
         val event = db.events().find(sourceId)
         val till = parsed.merchant
         val match = if (referenced || event == null) null else {
-            val day = if (till == null) null else dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
+            val day = if (till == null) null else dao.crossSourceMerchantMatch(parsed.provider, parsed.kind, parsed.amount, till,
                 occurredAt, occurredAt - MERCHANT_CROSS_SOURCE_WINDOW, occurredAt + MERCHANT_CROSS_SOURCE_WINDOW,
-                event.source, event.packageName, parsed.reference)?.takeIf { it.merchant == till }
+                event.source, event.packageName, parsed.reference)
             day ?: dao.crossSourceMatch(parsed.provider, parsed.kind, parsed.amount,
                 occurredAt, occurredAt - CROSS_SOURCE_WINDOW, occurredAt + CROSS_SOURCE_WINDOW, event.source, event.packageName, parsed.reference)
         }

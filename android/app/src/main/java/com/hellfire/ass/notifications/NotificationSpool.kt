@@ -1,13 +1,17 @@
 package com.hellfire.ass.notifications
 
 import com.hellfire.ass.events.NotificationSnapshot
+import com.hellfire.ass.security.PayloadCipher
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-/** One app-private file per accepted notification, so a process kill does not drop it before Room. */
-class NotificationSpool(private val root: File, private val cap: Int = CAP) {
+/**
+ * One app-private file per accepted notification, so a process kill does not drop it before Room.
+ * Files are encrypted with the device key: they hold the snapshot before OTP redaction.
+ */
+class NotificationSpool(private val root: File, private val cipher: () -> PayloadCipher, private val cap: Int = CAP) {
     data class Saved(val file: File, val snapshot: NotificationSnapshot)
 
     init {
@@ -20,9 +24,10 @@ class NotificationSpool(private val root: File, private val cap: Int = CAP) {
         val id = UUID.randomUUID().toString()
         val dest = File(root, "$id.json")
         val tmp = File(root, "$id.tmp")
-        tmp.writeText(encode(snapshot), Charsets.UTF_8)
+        val sealed = cipher().encrypt(encode(snapshot).toByteArray(Charsets.UTF_8))
+        tmp.writeBytes(sealed)
         if (!tmp.renameTo(dest)) {
-            dest.writeText(tmp.readText(Charsets.UTF_8), Charsets.UTF_8)
+            dest.writeBytes(sealed)
             tmp.delete()
         }
         dest
@@ -30,7 +35,7 @@ class NotificationSpool(private val root: File, private val cap: Int = CAP) {
 
     fun pending(): List<Saved> = synchronized(this) {
         files().mapNotNull { file ->
-            runCatching { Saved(file, decode(file.readText(Charsets.UTF_8))) }.getOrElse {
+            runCatching { Saved(file, decode(String(cipher().decrypt(file.readBytes()), Charsets.UTF_8))) }.getOrElse {
                 file.delete()
                 null
             }
