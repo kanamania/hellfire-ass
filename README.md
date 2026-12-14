@@ -11,6 +11,14 @@ testing until last. No phone, live account or personal corpus was used to establ
 Downloaded public model weights stay outside Git. No real recipient was contacted
 and no gateway was deployed.
 
+## Current status — 2026-12-14
+
+The owner's phone is now a **OnePlus 13s** (SM8750, Snapdragon 8 Elite, Hexagon v79), replacing the
+OnePlus 15R. The app now also ships the QNN HTP **v79** libraries (about 19 MB more native code), so
+the NPU can be tried on SM8750 as well as SM8845/SM8850. No Gemma 4 E2B bundle is published for
+SM8750: compile one with `tools/compile-npu-model.sh` (now defaults to `--soc SM8750`) and import
+`gemma-4-E2B-it_qualcomm_sm8750.litertlm`. Phone results remain NOT TESTED.
+
 ## Current status — 2026-12-12
 
 Version **0.15.1** (code 16). Room schema stays 26. On the LAN compute node: Android unit
@@ -104,7 +112,7 @@ The media review on 2026-11-17 found functional defects missed by the integratio
 checks. Four interrupted fix branches were completed sequentially; see the
 latest checkpoint in [DEVICE_FEASIBILITY.md](docs/DEVICE_FEASIBILITY.md). Passing
 builds are not evidence of successful playback, sharing, backup or sync on a phone.
-The current owner-selected target is a OnePlus 15R (SM8845, Snapdragon 8 Gen 5); device checks remain NOT TESTED.
+The owner's phone is a OnePlus 13s (SM8750, Snapdragon 8 Elite, 16 GB/512 GB, since 2026-12-14); device checks remain NOT TESTED.
 
 ## New in 2026-12-10
 

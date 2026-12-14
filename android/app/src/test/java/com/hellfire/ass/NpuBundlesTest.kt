@@ -26,6 +26,15 @@ class NpuBundlesTest {
         assertEquals(NpuBundles.Choice("SM8850", Fit.EXACT), NpuBundles.choose(" sm8850 "))
     }
 
+    @Test fun `the OnePlus 13s chip gets its own sm8750 bundle as an exact match and no other`() {
+        assertEquals(NpuBundles.Choice("SM8750", Fit.EXACT), NpuBundles.choose("SM8750"))
+        assertEquals(Fit.EXACT, NpuBundles.fit("sm8750", " SM8750 "))
+        assertNull(NpuBundles.fit("SM8850", "SM8750"))
+        assertNull(NpuBundles.fit("SM8845", "SM8750"))
+        assertFalse(NpuBundles.hasKnownUpstreamFailure("SM8750", "SM8750"))
+        assertTrue(NpuBundles.htpLibrariesShipped("SM8750"))
+    }
+
     @Test fun `an SM8850 bundle on an SM8845 phone is only a compatibility attempt with a known upstream failure`() {
         assertEquals(Fit.COMPATIBILITY_ATTEMPT, NpuBundles.fit("SM8850", "SM8845"))
         assertTrue(NpuBundles.hasKnownUpstreamFailure("SM8850", "SM8845"))
@@ -44,10 +53,10 @@ class NpuBundlesTest {
     }
 
     @Test fun `chips whose HTP version is not shipped, unknown older chips and other vendors get no bundle`() {
-        for (soc in listOf("SM8750", "SM8650", "SM8550", "SM8450", "SM8475", "SM7675", "SM8735", "MT6989", "Tensor G5", "s5e9945", "", "  ", null))
+        for (soc in listOf("SM8650", "SM8550", "SM8450", "SM8475", "SM7675", "SM8735", "MT6989", "Tensor G5", "s5e9945", "", "  ", null))
             assertNull(soc, NpuBundles.choose(soc))
         assertNull(NpuBundles.fit("SM8550", "SM8650"))
-        assertFalse(NpuBundles.htpLibrariesShipped("SM8750"))
+        assertFalse(NpuBundles.htpLibrariesShipped("SM8650"))
         assertFalse(NpuBundles.htpLibrariesShipped("SM8735"))
         assertTrue(NpuBundles.htpLibrariesShipped("SM8845"))
         assertTrue(NpuBundles.htpLibrariesShipped("SM8850"))

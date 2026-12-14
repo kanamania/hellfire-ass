@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compiles Google's uncompiled Gemma 4 E2B LiteRT-LM bundle for one Qualcomm SoC (default SM8845, OnePlus 15R) on this PC.
-#   tools/compile-npu-model.sh [--soc SM8845] [--work-dir DIR] [--memory-max 3500M] [--swap-max 0] [--dry-run]
+# Compiles Google's uncompiled Gemma 4 E2B LiteRT-LM bundle for one Qualcomm SoC (default SM8750, the owner's OnePlus 13s) on this PC.
+#   tools/compile-npu-model.sh [--soc SM8750] [--work-dir DIR] [--memory-max 3500M] [--swap-max 0] [--dry-run]
 #   --swap-max lets the capped compile spill to disk swap (slow, but fits a PC with little free RAM), e.g. --swap-max 32G.
 #   Do not use it with zram-only swap: zram is compressed RAM, so the compile would still take memory from the desktop.
 # Uses Google's official AOT tooling: ai-edge-litert 2.3.0 (ai_edge_litert.aot compiler plugin, the LiteRT train of the app's dispatch 2.3.2) with the QAIRT 2.50.0.260828 SDK
@@ -19,7 +19,7 @@ COMPILER_PACKAGE=litert-torch==0.10.0
 QAIRT_VERSION=2.50.0.260828
 QAIRT_URL=https://softwarecenter.qualcomm.com/api/download/software/sdks/Qualcomm_AI_Runtime_Community/All/$QAIRT_VERSION/v$QAIRT_VERSION.zip
 
-soc=SM8845
+soc=SM8750
 work_dir="$HOME/.cache/hellfire-ass/npu"
 memory_max=3500M
 swap_max=0

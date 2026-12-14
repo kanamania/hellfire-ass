@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Date:** 2026-11-13  
 **Owner:** Personal-use project  
-**Primary platform:** Android / owner-selected OnePlus 15R, SM8845 (firmware to verify; owner update 2026-12-11)
+**Primary platform:** Android / owner's OnePlus 13s 16 GB/512 GB, SM8750 (firmware to verify; owner update 2026-12-14)
 **Project/app name:** **HellFire Ass** (exact spelling and capitalization)  
 **Assistant invocation name:** **HellFire**  
 **Proposed Android application ID:** `com.hellfire.ass`  
@@ -14,6 +14,10 @@
 > **INSTRUCTION FOR CODEX:** This document is the source of truth for the initial implementation. Build incrementally; do **not** attempt to implement every feature in a single pass. Start with the Phase 0 feasibility implementation and deliver a compiling application plus real tests. Record unsupported or unverified behavior instead of inventing workarounds or falsely claiming completion. Ask for credentials or device interaction only when a specific milestone requires them. Never commit secrets or recordings.
 
 ---
+
+**Owner device update — 2026-12-14:** The owner now has a **OnePlus 13s, 16 GB RAM / 512 GB, SM8750
+(Snapdragon 8 Elite, Hexagon v79)**, replacing the OnePlus 15R below. The app ships HTP v79 and v81
+libraries, so both chips can use the NPU; compile the Gemma bundle for SM8750.
 
 **Owner device update — 2026-12-11:** The target phone is now a **OnePlus 15R with SM8845
 (Snapdragon 8 Gen 5, Hexagon v81)**, replacing the OnePlus 16 named below. Earlier references to the

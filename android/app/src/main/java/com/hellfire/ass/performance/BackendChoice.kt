@@ -35,7 +35,7 @@ object BackendChoice {
     enum class NpuBlocker(val english: String) {
         NO_DISPATCH_LIBRARY("This build has no Qualcomm LiteRT dispatch library (libLiteRtDispatch_Qualcomm), so the LiteRT-LM runtime cannot reach the NPU."),
         NO_QNN_RUNTIME("The Qualcomm QNN HTP libraries (libQnnHtp and a Hexagon skel) are missing from this install."),
-        NO_HTP_FOR_CHIP("The HTP libraries for this chip are not included in this build (only Hexagon HTP v81 chips: Snapdragon 8 Gen 5 / SM8845 and 8 Elite Gen 5 / SM8850)."),
+        NO_HTP_FOR_CHIP("The HTP libraries for this chip are not included in this build (only Hexagon HTP v79 and v81 chips: Snapdragon 8 Elite / SM8750, 8 Gen 5 / SM8845 and 8 Elite Gen 5 / SM8850)."),
         NOT_NPU_BUNDLE("The installed model is not an NPU-compiled bundle (no Snapdragon chip in its file name)."),
         SOC_MISMATCH("The installed NPU bundle targets a different chip than this phone reports."),
     }
