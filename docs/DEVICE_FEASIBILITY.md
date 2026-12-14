@@ -1,5 +1,17 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-14 OnePlus 13s (SM8750) NPU support
+
+The owner's phone is now a OnePlus 13s, 16 GB/512 GB, SM8750 (Snapdragon 8 Elite, Hexagon HTP v79). No phone was
+connected (`adb devices` empty), so nothing below is a device result.
+
+| Check | Command / evidence | Status |
+|---|---|---|
+| HTP v79 shipped next to v81; SM8750 gets an exact-match sm8750 bundle, other chips' bundles are refused on it | KaribuMiniPC, WSL Ubuntu 24.04: `./gradlew :app:testDebugUnitTest --tests NpuBundlesTest --tests BackendChoiceTest :app:lintDebug :app:assembleDebug` | PASS (node): 21 tests, 0 failures; lint 0 errors; `HellFire-Ass-0.15.1-code16-debug.apk` contains `libQnnHtpV79Skel.so` (18,513,604 B) and `libQnnHtpV79Stub.so`. Full unit suite not rerun |
+| `tools/compile-npu-model.sh` defaults to SM8750 | `python3 -m unittest discover -s tools -p test_compile_npu_model.py` | PASS (node): 3 tests |
+| SM8750 Gemma 4 E2B bundle | litert-community publishes none for SM8750 (checked 2026-12-14) | NOT RUN: compile with `tools/compile-npu-model.sh --soc SM8750` |
+| NPU on the phone | `adb shell getprop ro.soc.model`, import the sm8750 file, prompt and benchmark | NOT TESTED |
+
 ## 2026-12-12 daily loop
 
 Version 0.15.1 (code 16). Room and backup schema 26, unchanged. No phone was connected

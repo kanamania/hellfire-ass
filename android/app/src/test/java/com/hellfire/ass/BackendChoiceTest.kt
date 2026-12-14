@@ -66,14 +66,21 @@ class BackendChoiceTest {
     }
 
     @Test fun `chips whose HTP libraries are no longer shipped are blocked with their own reason`() {
-        for (soc in listOf("SM8750", "SM8650", "SM8550", "SM8450")) assertEquals(soc, NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, soc, soc))
-        assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, null, "SM8750"))
+        for (soc in listOf("SM8650", "SM8550", "SM8450")) assertEquals(soc, NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, soc, soc))
+        assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, null, "SM8650"))
     }
 
     @Test fun `a newer Snapdragon phone may attempt the newest previous flagship bundle only`() {
         assertNull(BackendChoice.npuBlocker(true, true, "SM8850", "SM8975"))
         assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8750", "SM8975"))
-        assertEquals(NpuBlocker.NO_HTP_FOR_CHIP, BackendChoice.npuBlocker(true, true, "SM8850", "SM8750"))
+    }
+
+    @Test fun `the OnePlus 13s (SM8750) uses an sm8750 bundle and nothing else`() {
+        assertNull(BackendChoice.npuBlocker(true, true, "SM8750", "SM8750"))
+        assertNull(BackendChoice.npuBlocker(true, true, "sm8750", " sm8750 "))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8850", "SM8750"))
+        assertEquals(NpuBlocker.SOC_MISMATCH, BackendChoice.npuBlocker(true, true, "SM8845", "SM8750"))
+        assertEquals(NpuBlocker.NOT_NPU_BUNDLE, BackendChoice.npuBlocker(true, true, null, "SM8750"))
     }
 
     @Test fun `an SM8845 phone uses an sm8845 bundle, may attempt an sm8850 bundle and nothing else`() {

@@ -17,8 +17,8 @@ object NpuBundles {
         "SM8845" to 81, "SM8850" to 81,
     )
 
-    /** HTP versions whose libraries (libQnnHtpV*Stub/Skel) the app ships: qnn-runtime 2.50.0 has v81 as its newest, and 2.50.0 is the QAIRT the bundle is compiled with. */
-    private val shippedHexagon = setOf(81)
+    /** HTP versions whose libraries (libQnnHtpV*Stub/Skel) the app ships: v79 for the owner's SM8750 and v81, the newest in qnn-runtime 2.50.0 (the QAIRT bundles are compiled with). */
+    private val shippedHexagon = setOf(79, 81)
 
     private const val NEWEST_KNOWN = "SM8850"
 

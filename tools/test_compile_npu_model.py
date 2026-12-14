@@ -10,10 +10,10 @@ def run(*args):
 
 
 class CompileNpuModelTest(unittest.TestCase):
-    def test_dry_run_defaults_to_sm8845_and_names_the_output_after_it(self):
+    def test_dry_run_defaults_to_sm8750_and_names_the_output_after_it(self):
         result = run('--dry-run', '--work-dir', '/nonexistent/hf-npu')
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn('gemma-4-E2B-it_qualcomm_sm8845.litertlm', result.stdout)
+        self.assertIn('gemma-4-E2B-it_qualcomm_sm8750.litertlm', result.stdout)
         self.assertIn('b4f86de05f54bda24e8633ef20375b81b3fcc5dace7c6ac9f4269644267ca4aa', result.stdout)
         self.assertIn('ai-edge-litert==2.3.0', result.stdout)
         self.assertIn('MemoryMax=3500M', result.stdout)
