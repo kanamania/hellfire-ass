@@ -2,7 +2,7 @@
 
 ## 2026-12-15 voice command
 
-Assist on the OnePlus 13s opened the HellFire session. The recognizer was asked for `en-TZ`. The phone's on-device pack is `en-IN`. AiAi started a language download and dropped the connection before `startListening`. Version 0.15.2 asks for the phone's region when the language matches, and falls back to an installed pack. `VoiceRecognitionTest` passed on this PC because KaribuMiniPC was unreachable. The new APK was not installed: the phone's debug certificate does not match this PC's debug key, and the app was not uninstalled.
+Assist on the OnePlus 13s opened the HellFire session. The recognizer was asked for `en-TZ`. The phone's on-device pack is `en-IN`. AiAi started a language download and dropped the connection before `startListening`. Version 0.15.2 asks for the phone's region when the language matches, and falls back to an installed pack. `VoiceRecognitionTest` passed on this PC because KaribuMiniPC was unreachable. The owner then asked for the old app to be removed. `adb uninstall com.hellfire.ass` and `adb install HellFire-Ass-0.15.2-code17-debug.apk` succeeded. Uninstall cleared the assistant role (back to Google) and notification access. Voice on 0.15.2 is NOT TESTED until those are turned on again.
 
 ## 2026-12-15 read-only phone pass
 
