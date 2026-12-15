@@ -69,7 +69,8 @@ class LocalVoiceInput(
                 }
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })
-            val request = request(locale)
+            val device = context.resources.configuration.locales[0]
+            val request = request(VoiceRecognition.recognizerLocale(locale, device))
             if (Build.VERSION.SDK_INT >= 33) {
                 onStatus(strings.getString(R.string.voice_checking_language))
                 created.checkRecognitionSupport(request, context.mainExecutor, object : RecognitionSupportCallback {
@@ -77,6 +78,7 @@ class LocalVoiceInput(
                         if (turn != generation) return
                         val installed = support.installedOnDeviceLanguages
                         val selected = VoiceRecognition.installedLanguage(locale.toLanguageTag(), installed)
+                            ?: VoiceRecognition.installedLanguage(device.toLanguageTag(), installed)
                         if (selected == null) {
                             cancel(); onStatus(strings.getString(R.string.voice_language_unavailable)); return
                         }

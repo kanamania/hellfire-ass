@@ -32,7 +32,12 @@ class HellFireRecognitionService : RecognitionService() {
                     override fun onEvent(eventType: Int, params: Bundle?) { }
                 })
                 // Identity is enforced by createOnDeviceSpeechRecognizer, not an ignorable offline preference.
-                startListening(Intent(recognizerIntent).putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
+                val device = resources.configuration.locales[0]
+                val asked = recognizerIntent.getStringExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE)
+                val language = VoiceRecognition.recognizerLocale(java.util.Locale.forLanguageTag(asked ?: device.toLanguageTag()), device)
+                startListening(Intent(recognizerIntent)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, language.toLanguageTag())
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
             }
         } catch (caught: Exception) { Diagnostics.warn(caught); listener.error(SpeechRecognizer.ERROR_CLIENT) }
     }
