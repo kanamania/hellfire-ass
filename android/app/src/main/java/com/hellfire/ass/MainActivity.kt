@@ -97,7 +97,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Debug builds allow screenshots so UI work can be checked over adb; release builds keep them blocked.
+        if (!BuildConfig.DEBUG) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         pipScope.launch {
             kotlinx.coroutines.flow.combine(PlaybackFlags.playing, PlaybackFlags.video, PlaybackFlags.presentation) { playing, video, presentation ->
                 PlaybackLogic.shouldAutoEnterPip(video, playing, presentation)
