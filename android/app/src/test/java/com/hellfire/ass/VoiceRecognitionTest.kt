@@ -33,6 +33,12 @@ class VoiceRecognitionTest {
             assertNull(text, SpokenAnswer.confirmation(text))
     }
 
+    @Test fun `same language uses the phone region so listening can start`() {
+        val phone = java.util.Locale.forLanguageTag("en-IN")
+        assertEquals(phone, VoiceRecognition.recognizerLocale(java.util.Locale.forLanguageTag("en-TZ"), phone))
+        assertEquals(java.util.Locale.forLanguageTag("sw-TZ"), VoiceRecognition.recognizerLocale(java.util.Locale.forLanguageTag("sw-TZ"), phone))
+    }
+
     @Test fun `language selection never treats a downloadable language as installed`() {
         assertEquals("sw-KE", VoiceRecognition.installedLanguage("sw-TZ", listOf("en-US", "sw-KE")))
         assertNull(VoiceRecognition.installedLanguage("sw-TZ", listOf("en-US")))

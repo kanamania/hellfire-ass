@@ -1,5 +1,9 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-15 voice command
+
+Assist on the OnePlus 13s opened the HellFire session. The recognizer was asked for `en-TZ`. The phone's on-device pack is `en-IN`. AiAi started a language download and dropped the connection before `startListening`. Version 0.15.2 asks for the phone's region when the language matches, and falls back to an installed pack. `VoiceRecognitionTest` passed on this PC because KaribuMiniPC was unreachable. The new APK was not installed: the phone's debug certificate does not match this PC's debug key, and the app was not uninstalled.
+
 ## 2026-12-14 OnePlus 13s (SM8750) NPU support
 
 The owner's phone is now a OnePlus 13s, 16 GB/512 GB, SM8750 (Snapdragon 8 Elite, Hexagon HTP v79). It was connected

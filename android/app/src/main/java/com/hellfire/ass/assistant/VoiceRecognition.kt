@@ -24,6 +24,14 @@ data class VoiceRecognition(val alternatives: List<String>, val confidence: List
         private fun normalized(text: String) = text.lowercase(Locale.ROOT)
             .replace(Regex("[^\\p{L}\\p{N}:@+]+"), " ").trim()
 
+        /**
+         * The recognizer must be asked for a tag the phone already speaks. en-TZ on an en-IN phone
+         * makes the on-device service start a download and drop the session before listening.
+         * A different language is left unchanged so a support check can still find a Swahili pack.
+         */
+        fun recognizerLocale(preferred: Locale, device: Locale): Locale =
+            if (preferred.language.equals(device.language, true) && device.country.isNotEmpty()) device else preferred
+
         fun installedLanguage(requested: String, installed: List<String>): String? {
             val wanted = Locale.forLanguageTag(requested)
             return installed.firstOrNull { it.equals(requested, true) }
