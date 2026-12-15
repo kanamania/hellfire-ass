@@ -4,6 +4,18 @@
 
 Assist on the OnePlus 13s opened the HellFire session. The recognizer was asked for `en-TZ`. The phone's on-device pack is `en-IN`. AiAi started a language download and dropped the connection before `startListening`. Version 0.15.2 asks for the phone's region when the language matches, and falls back to an installed pack. `VoiceRecognitionTest` passed on this PC because KaribuMiniPC was unreachable. The new APK was not installed: the phone's debug certificate does not match this PC's debug key, and the app was not uninstalled.
 
+## 2026-12-15 read-only phone pass
+
+The same OnePlus 13s was on USB (`195dadc9`, CPH2723, `ro.soc.model` SM8750, Android 16 / SDK 36). Read-only only: no role change, no permission grant, no recording, no send.
+
+| Check | Evidence | Status |
+|---|---|---|
+| Installed build | `dumpsys package com.hellfire.ass`: versionName 0.15.1, versionCode 16, primaryCpuAbi arm64-v8a, debuggable, sideloaded (`installerPackageName=null`). Process was running | PASS (phone) |
+| Default assistant | `settings get secure assistant` and `dumpsys role`: holder is `com.google.android.googlequicksearchbox`. `HellFireVoiceService` is registered, not selected | PARTIAL |
+| Notification listener | `enabled_notification_listeners` includes `com.hellfire.ass/.notifications.HellFireNotificationListener` | PASS (phone) |
+| Permissions | Granted: SMS read/receive, calendar read/write, post notifications, microphone (appop foreground), media audio/images/video. Not granted: fine/coarse/background location, contacts, camera, phone state. Exact alarm allowed. Battery whitelist includes the app | PASS (state only) |
+| Gesture, hotword, alarm firing, NPU prompt | Not exercised | NOT TESTED |
+
 ## 2026-12-14 OnePlus 13s (SM8750) NPU support
 
 The owner's phone is now a OnePlus 13s, 16 GB/512 GB, SM8750 (Snapdragon 8 Elite, Hexagon HTP v79). It was connected
