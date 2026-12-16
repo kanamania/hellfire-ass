@@ -25,8 +25,8 @@ android {
         minSdk = 29
         targetSdk = 36
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
-        versionCode = 17
-        versionName = "0.15.2"
+        versionCode = 18
+        versionName = "0.16.0"
         testInstrumentationRunner = "com.hellfire.ass.PredeviceRunner"
         buildConfigField("boolean", "EMULATOR_BUILD", "false")
         // The commit this build came from; the server setup checks the same code out. Empty without git.

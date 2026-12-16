@@ -21,6 +21,7 @@ object HfIcons {
     val Spark = icon("M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z")
     val Task = icon(rect(4f, 4f, 16f, 16f, 4f), "m8.5 12 2.5 2.5 4.5-5")
     val Inbox = icon("M3 13h5l1.5 3h5L16 13h5", "M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z")
+    val Grid = icon(rect(4f, 4f, 7f, 7f, 2f), rect(13f, 4f, 7f, 7f, 2f), rect(4f, 13f, 7f, 7f, 2f), rect(13f, 13f, 7f, 7f, 2f))
     val Filter = icon("M4 5h16l-6 8v5l-4 2v-7z")
     val Export = icon("M12 3v12M7 8l5-5 5 5M5 14v6h14v-6")
     val Download = icon("M12 4v11M7 10l5 5 5-5M5 20h14")

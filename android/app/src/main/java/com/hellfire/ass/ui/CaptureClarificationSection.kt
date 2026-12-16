@@ -24,17 +24,17 @@ import kotlinx.coroutines.*
 
 /** The same questions opened by the notification and evening review; no second inbox. */
 @Composable
-fun CaptureClarificationSection() {
+fun CaptureClarificationSection(skipPayments: Boolean = false) {
     val app = LocalEnv.current.app
     val nav = LocalNav.current
     val scope = rememberCoroutineScope()
-    val questions by remember { app.database.clarifications().observe() }.collectAsStateWithLifecycle(emptyList())
-    val pendingCount by remember { app.database.clarifications().count() }.collectAsStateWithLifecycle(0)
+    val observed by remember { app.database.clarifications().observe() }.collectAsStateWithLifecycle(emptyList())
+    // Payment questions are answered in the grouped payment review, which saves the same details.
+    val questions = if (skipPayments) observed.filter { it.kind != "PAYMENT" } else observed
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(app) { withContext(Dispatchers.IO) { Clarifications.reconcile(app) } }
-    if (questions.isNotEmpty()) SectionCard(stringResource(R.string.clarify_title)) {
-        Note(stringResource(R.string.clarify_pending, pendingCount))
+    if (questions.isNotEmpty()) SectionCard(stringResource(if (skipPayments) R.string.oh_other_questions else R.string.clarify_title)) {
         status?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Hf.colors.onSurface) }
         questions.take(4).forEach { q ->
             val label = stringResource(when (q.kind) { "PAYMENT", "PAYMENT_DETAILS" -> R.string.clarify_payment
@@ -42,9 +42,7 @@ fun CaptureClarificationSection() {
             ListRow(label, subtitle = Fmt.dayTime(q.createdAt) + if (q.notBefore > System.currentTimeMillis() && q.updatedAt > q.createdAt) " · " + stringResource(R.string.clarify_later) else "",
                 chevron = true, onClick = { selected = q.id })
         }
-        if (questions.size > 4) questions.drop(4).forEach { q ->
-            QuietButton(Fmt.dayTime(q.createdAt) + " · " + stringResource(R.string.clarify_open), { selected = q.id })
-        }
+        if (questions.size > 4) Note(stringResource(R.string.oh_review_waiting, questions.size - 4))
     }
     val q = questions.firstOrNull { it.id == selected }
     if (q != null) key(q.id) {

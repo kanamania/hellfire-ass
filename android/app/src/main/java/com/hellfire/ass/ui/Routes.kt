@@ -71,8 +71,8 @@ fun TabContent(tab: MainTab) {
         MainTab.Home -> HomeScreen()
         MainTab.Money -> MoneyScreen()
         MainTab.Ask -> AskTab()
-        MainTab.Tasks -> TasksTab()
         MainTab.Inbox -> InboxTab()
+        MainTab.More -> MorePage()
     }
 }
 
@@ -131,6 +131,8 @@ fun RouteContent(route: Route) {
         Screen.Language -> LanguagePage()
         Screen.Reconcile -> ReconcilePage()
         Screen.Review -> ReviewPage()
+        Screen.Tasks -> TasksTab()
+        Screen.PaymentReview -> PaymentReviewPage(route.arg)
         Screen.Share -> SharePage()
         Screen.Brief -> BriefPage(route.arg)
         Screen.Waiting -> WaitingPage()

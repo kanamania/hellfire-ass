@@ -90,7 +90,7 @@ fun TasksTab() {
 
     Box(Modifier.fillMaxSize()) {
         ScrollPage(bottomInset = 92.dp) {
-            ScreenHeader(stringResource(R.string.ui_tasks)) { IconCircleButton(HfIcons.Bolt, stringResource(R.string.ui_templates), { nav.push(Screen.Templates) }) }
+            PushedTopBar(stringResource(R.string.ui_tasks), onBack = { nav.pop() }) { IconCircleButton(HfIcons.Bolt, stringResource(R.string.ui_templates), { nav.push(Screen.Templates) }) }
             SegmentedControl(listOf("Today", "Upcoming", "Done"), view, { view = it }, label = { when (it) { "Today" -> stringResource(R.string.ui_today); "Upcoming" -> stringResource(R.string.ui_upcoming); "Done" -> stringResource(R.string.ui_done); else -> it } })
             banner?.let { Banner(it, modifier = Modifier.clickableRow { banner = null }) }
             undo?.let { t ->

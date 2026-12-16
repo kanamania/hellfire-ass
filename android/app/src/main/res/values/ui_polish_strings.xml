@@ -742,4 +742,52 @@
     <string name="ui_event_timezone_e_g_africa_dar_es" formatted="false">Event timezone · e.g. Africa/Dar_es_Salaam</string>
     <string name="ui_people_present_you_type_them" formatted="false">People present (you type them)</string>
     <string name="ui_where_you_are" formatted="false">Where you are</string>
+    <string name="oh_more">More</string>
+    <string name="oh_review_waiting">%1$d waiting</string>
+    <string name="oh_review_detail">Payments and questions, in groups</string>
+    <string name="oh_new_task">New task</string>
+    <string name="oh_brief">Brief</string>
+    <string name="oh_nothing_next">Nothing due in the next two days.</string>
+    <string name="oh_budgets">Budgets</string>
+    <string name="oh_bills_detail">Due dates and reminders</string>
+    <string name="oh_debts_detail">Owed to you and by you</string>
+    <string name="oh_budgets_detail">Monthly limits</string>
+    <string name="oh_accounts_detail">Balances and providers</string>
+    <string name="oh_groups_title">%1$d payments in %2$d groups</string>
+    <string name="oh_group_held">%1$d confirmations wait for the debit alert</string>
+    <string name="oh_group_filled">Filled in: %1$s</string>
+    <string name="oh_group_empty">No category yet</string>
+    <string name="oh_one_by_one">One by one</string>
+    <string name="oh_change_all">Change all</string>
+    <string name="oh_other_questions">Other questions</string>
+    <string name="oh_bulk_title">Check before changing</string>
+    <string name="oh_bulk_fill">Fill in account and category</string>
+    <string name="oh_bulk_post">Post filled-in payments</string>
+    <string name="oh_bulk_reject">Not payments</string>
+    <string name="oh_bulk_fill_change">Sets the account and category. The payments stay pending until you post them.</string>
+    <string name="oh_bulk_post_change">Posts each payment with its own account and category. Confirmations and transfers are left out.</string>
+    <string name="oh_bulk_reject_change">Takes these out of review. Nothing is posted.</string>
+    <string name="oh_bulk_affected">%1$d of %2$d will change</string>
+    <string name="oh_bulk_held">%1$d stay in review: DTB confirmations without a matching debit alert.</string>
+    <string name="oh_bulk_more">…and %1$d more</string>
+    <string name="oh_bulk_confirm_fill">Fill in %1$d</string>
+    <string name="oh_bulk_confirm_post">Post %1$d</string>
+    <string name="oh_bulk_confirm_reject">Remove %1$d</string>
+    <string name="oh_bulk_done">%1$d changed.</string>
+    <string name="oh_bulk_none">Nothing in this group can change this way.</string>
+    <string name="oh_bulk_failed">Stopped after %1$d. Review the rest one by one.</string>
+    <string name="oh_payment_position">%1$d of %2$d</string>
+    <string name="oh_original_sms">Original message</string>
+    <string name="oh_later">Later</string>
+    <string name="oh_save_details">Save details</string>
+    <string name="oh_approve_post">Approve and post</string>
+    <string name="oh_details_saved">Details saved. The payment still waits for you to post it.</string>
+    <string name="oh_pick_account_category">Choose an account and a category.</string>
+    <string name="oh_group_done">This group is done.</string>
+    <string name="oh_more_everyday">Everyday</string>
+    <string name="oh_more_files">Files and news</string>
+    <string name="oh_more_setup">Setup</string>
+    <string name="oh_ai_panel">AI side panel</string>
+    <string name="oh_due_today">%1$d due today</string>
+    <string name="oh_confirmation_note">This confirmation may repeat a debit alert. Post it only if no debit alert for it arrives.</string>
 </resources>

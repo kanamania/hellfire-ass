@@ -241,7 +241,7 @@ fun AskTab() {
                     context.getString(R.string.ui_spent_today) -> send("spending today")
                     else -> send("tasks tomorrow")
                 } },
-                onMic = { listen() }, enabled = running == null)
+                onMic = { if (voiceActive) voice.stop() else listen() }, micActive = voiceActive, enabled = running == null)
         }
     }
     if (historySheet) HfBottomSheet({ historySheet = false }) {
