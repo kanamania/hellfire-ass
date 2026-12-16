@@ -136,17 +136,14 @@ class CaptureClarificationTest {
             CaptureQuestion("details:$id", id, "PAYMENT_DETAILS", id, createdAt = now, updatedAt = now, notBefore = now))
         repeat(2) { Clarifications.reconcile(app) }
         val candidate = db.finances().allCandidates().single()
-        val question = db.clarifications().open().single()
         assertEquals("EXPENSE", candidate.kind)
         assertEquals("Utilities", candidate.category)
-        assertEquals("PAYMENT", question.kind)
-        assertEquals(candidate.id, question.targetId)
         assertEquals("RESOLVED", db.clarifications().find("details:$notice")!!.state)
-
-        db.finances().addAccount(FinanceAccount("wallet", "Wallet", "MPESA"))
-        Clarifications.reconcile(app)
+        // The M-PESA SMS creates the M-Pesa account, so the payment needs no account question.
+        val account = db.finances().allAccounts().single()
+        assertEquals("MPESA", account.provider)
+        assertEquals(account.id, candidate.accountId)
         assertTrue(db.clarifications().open().isEmpty())
-        assertEquals("wallet", db.finances().findCandidate(candidate.id)!!.accountId)
         assertEquals(0, db.finances().entryCount())
     }
 
