@@ -1,5 +1,67 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-16 OnePlus payment clarification check
+
+The older analyzer timed out twice while taking a fresh pre-install sample. The
+updated 0.15.2 (code 17) debug APK installed with `adb install -r` on the OnePlus 13s
+and the new analyzer returned these counts while the app was open.
+
+| Updated APK sample (EAT) | Payment details | Payment | Task | Total open |
+|---|---:|---:|---:|---:|
+| 10:10:21 | 364 | 573 | 20 | 957 |
+| 10:11:34 | 182 | 578 | 20 | 780 |
+| 10:13:00, after reinstalling the signed handover APK | 182 | 578 | 20 | 780 |
+
+**PASS (phone).** Reconciliation closed 182 payment-details questions between the
+two samples. The phone retained HellFire's assistant selection, notification
+access, and captured records. The Accounts screen showed buttons for Airtel Money,
+CRDB, DTB, M-Pesa, NMB and Selcom. The database had zero accounts and ledger
+entries in all three samples. The installed APK and
+`HellFire-Ass-0.15.2-code17-debug.apk` both had SHA-256
+`6d71b5d127b6b9c3264db86c007739d7d2d6a0d6325354401022ae0338929113`
+and the APK embeds capture commit `e1b3d868b7e5a235fa67b26abb8223f4aa7b1028`.
+
+**PARTIAL (phone).** The remaining details include 14 TIPS/TANQR confirmations.
+Keep them in review until there is corroborating debit evidence. At 10:11:34, all
+578 review candidates still lacked an account and 457 also lacked a category.
+The account buttons were displayed, and adding the owner's actual accounts
+remains **NOT TESTED** on the phone.
+
+## 2026-12-15 payment clarification backlog
+
+The earlier OnePlus 13s run installed the in-progress 0.15.2 debug build and measured the
+following open questions. The owner deferred further phone testing until 2026-12-16,
+so the prior polling loop was stopped at the last saved sample.
+
+| Earlier phone sample (EAT) | Payment details | Payment | Task | Total open |
+|---|---:|---:|---:|---:|
+| Before capture rules (handoff baseline) | 1,252 | 585 | 2 | 1,839 |
+| 16:54:26 | 375 | 567 | 4 | 946 |
+| 16:58:11 | 363 | 567 | 4 | 934 |
+
+**PARTIAL (earlier phone build).** By 16:58:11, 889 payment-details questions and 45
+payment questions were marked resolved. The snapshot still had zero accounts and zero ledger
+entries. Of 567 candidates in review, all lacked an account and 479 also lacked a category.
+The final backlog and the effect of adding provider accounts are **NOT TESTED**.
+
+**PASS (KaribuMiniPC).** `./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest`
+completed successfully. The unit suite reported 935 passed, 6 skipped and 0 failures
+across 141 suites. Lint reported 0 errors. The regression tests cover legacy candidates,
+the 501st open question, and payment alerts that include offer or balance wording.
+
+The updated reconciliation scans all open question IDs, including those beyond the
+500-row list limit. Ambiguous successful bank confirmations stay in review when the
+debit evidence may be missing. Previously resolved questions retain their recorded state.
+
+For the next authorized OnePlus pass, install the versioned debug APK in place with
+`adb install -r`. Take an aggregate snapshot before and after using **Money › Accounts**
+to add the provider accounts the owner uses. The debug receiver writes counts to app-private
+`no_backup/analysis.json`. Remove the previous file with
+`adb shell run-as com.hellfire.ass rm -f no_backup/analysis.json`, then broadcast with
+`adb shell am broadcast -n com.hellfire.ass/.debug.AnalysisReceiver` and read the snapshot with
+`adb exec-out run-as com.hellfire.ass cat no_backup/analysis.json`. Remove the snapshot when done.
+The report groups unresolved payment details by provider, notice and parser outcome.
+
 ## 2026-12-15 voice command
 
 Assist on the OnePlus 13s opened the HellFire session. The recognizer was asked for `en-TZ`. The phone's on-device pack is `en-IN`. AiAi started a language download and dropped the connection before `startListening`. Version 0.15.2 asks for the phone's region when the language matches, and falls back to an installed pack. `VoiceRecognitionTest` passed on this PC because KaribuMiniPC was unreachable. The new APK was not installed: the phone's debug certificate does not match this PC's debug key, and the app was not uninstalled.
