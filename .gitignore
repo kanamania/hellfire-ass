@@ -44,3 +44,6 @@ server/telegram/state/
 
 # Private APK signing material stays on the owner’s machine.
 android/signing.properties
+
+docs/Savings_Plan_Nov2026-Dec2041.xlsx
+docs/HANDOFF_budgeting.md
