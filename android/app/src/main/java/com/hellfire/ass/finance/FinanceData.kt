@@ -46,10 +46,18 @@ interface FinanceDao {
     @Query("UPDATE finance_candidate SET accountId = COALESCE(:account, accountId), category = COALESCE(:category, category) WHERE id = :id AND state = 'REVIEW'")
     suspend fun suggestReview(id: String, account: String?, category: String?)
 
+    @Query("UPDATE finance_candidate SET accountId = COALESCE(accountId, :account), category = COALESCE(category, :category) WHERE id = :id AND state = 'REVIEW'")
+    suspend fun fillReview(id: String, account: String?, category: String?)
+
     @Query("UPDATE ledger_entry SET personKey = :key WHERE id = :id") suspend fun setPerson(id: String, key: String?)
 
     @Insert suspend fun addAccount(account: FinanceAccount)
     @Query("SELECT * FROM finance_account ORDER BY label") fun accounts(): Flow<List<FinanceAccount>>
+    @Query("SELECT * FROM finance_account WHERE provider = :provider") suspend fun accountsFor(provider: String): List<FinanceAccount>
+    @Query("SELECT DISTINCT provider FROM finance_candidate WHERE state = 'REVIEW' AND accountId IS NULL AND provider != 'MANUAL' AND provider NOT IN (SELECT provider FROM finance_account) ORDER BY provider")
+    fun providersWithoutAccount(): Flow<List<String>>
+    /** A parser correction applies only to a payment the owner has not decided yet. */
+    @Query("UPDATE finance_candidate SET kind = :kind WHERE id = :id AND state = 'REVIEW'") suspend fun correctReviewKind(id: String, kind: String)
     @Query("SELECT * FROM finance_account ORDER BY label") suspend fun allAccounts(): List<FinanceAccount>
     @Query("SELECT COUNT(*) FROM finance_candidate WHERE state='REVIEW'") suspend fun reviewCount(): Int
     @Query("SELECT * FROM finance_account WHERE id = :id") suspend fun account(id: String): FinanceAccount?

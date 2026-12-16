@@ -29,4 +29,9 @@
     <string name="clarify_no_account">Ongeza akaunti kwenye Fedha kabla ya kuhifadhi maelezo ya malipo.</string>
     <string name="clarify_saved">Maelezo yamehifadhiwa kwa ukaguzi.</string>
     <string name="clarify_pending">Maswali %1$d ya ufafanuzi bado yanahitaji majibu.</string>
+    <string name="accounts_found_title">Zimepatikana kwenye ujumbe wako</string>
+    <string name="accounts_found_detail">Ongeza akaunti unazotumia ili kujaza taarifa za akaunti zinazokosekana kwenye malipo yanayosubiri uhakiki.</string>
+    <string name="accounts_add_provider">Ongeza %1$s</string>
+    <string name="accounts_provider_added">%1$s imeongezwa.</string>
+    <string name="accounts_provider_add_failed">Akaunti haikuweza kuhifadhiwa.</string>
 </resources>

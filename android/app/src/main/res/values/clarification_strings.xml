@@ -29,4 +29,9 @@
     <string name="clarify_no_account">Add an account in Money before saving payment details.</string>
     <string name="clarify_saved">Details saved for review.</string>
     <string name="clarify_pending">%1$d clarification questions still need an answer.</string>
+    <string name="accounts_found_title">Found in your messages</string>
+    <string name="accounts_found_detail">Add the accounts you use to fill in missing account details for payments in review.</string>
+    <string name="accounts_add_provider">Add %1$s</string>
+    <string name="accounts_provider_added">%1$s added.</string>
+    <string name="accounts_provider_add_failed">Account could not be saved.</string>
 </resources>

@@ -6,6 +6,8 @@ import com.hellfire.ass.communications.ActionAudit
 import com.hellfire.ass.data.SourceEvent
 import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.finance.FinanceCandidate
+import com.hellfire.ass.finance.FinanceNotice
+import com.hellfire.ass.finance.FinanceParser
 import com.hellfire.ass.finance.Money
 import com.hellfire.ass.finance.ReviewChoices
 import com.hellfire.ass.tasks.AssistantTask
@@ -27,27 +29,50 @@ object Clarifications {
         if (text.isBlank()) return
         val db = app.database
         val payments = db.finances().candidatesFor(event.id)
-        for (payment in payments.filter { it.state == "REVIEW" }) {
-            val key = ReviewChoices.key(app, payment)
-            val saved = app.skills.payment(key, payment.id, event.id, applied = false)?.second
-                ?: ReviewChoices.read(app, key)
-            val alias = payment.merchant?.let { db.finances().merchant(payment.provider, it) }
-            val account = payment.accountId ?: saved?.first?.takeIf { db.finances().account(it) != null }
-            val categoryChoice = payment.category ?: saved?.second ?: alias?.category ?: com.hellfire.ass.finance.FinanceParser.categoryHint(payment.kind, payment.evidence)
-            db.finances().suggestReview(payment.id, account, categoryChoice)
-            if (ClarificationPolicy.missingPayment(account, categoryChoice) || (payment.merchant != null && alias == null))
-                add(app, event, "PAYMENT", payment.id, now)
-        }
+        for (payment in payments.filter { it.state == "REVIEW" })
+            if (suggest(app, payment)) add(app, event, "PAYMENT", payment.id, now)
         val tasks = db.tasks().fromSource(event.id)
         tasks.filter { it.state == "REVIEW" }.forEach {
             if (duplicateTask(app, event, it, now)) db.tasks().close(it.id, "DUPLICATE", now)
             else add(app, event, "TASK", it.id, now)
         }
         val knownBalanceOnly = label == "FINANCE_CANDIDATE" && payments.isEmpty() && !ClarificationPolicy.paymentAction(text) &&
-            com.hellfire.ass.finance.FinanceParser.balance(fields["sender_hint"]?.firstOrNull().orEmpty(), text) != null
+            !FinanceParser.hasPaymentDirection(text) && FinanceParser.balance(fields["sender_hint"]?.firstOrNull().orEmpty(), text) != null
         ClarificationPolicy.missing(label, text, payments.isNotEmpty() || knownBalanceOnly, tasks.isNotEmpty())?.let {
             add(app, event, it, event.id, now)
         }
+    }
+
+    /** Fills missing review fields and returns whether the payment still needs clarification. */
+    private suspend fun suggest(app: HellFireApp, payment: FinanceCandidate): Boolean {
+        val dao = app.database.finances()
+        val saved = if (ClarificationPolicy.missingPayment(payment.accountId, payment.category)) {
+            val key = ReviewChoices.key(app, payment)
+            app.skills.payment(key, payment.id, payment.sourceId, applied = false)?.second ?: ReviewChoices.read(app, key)
+        } else null
+        val alias = payment.merchant?.let { dao.merchant(payment.provider, it) }
+        val account = payment.accountId ?: saved?.first?.takeIf { dao.account(it) != null }
+            ?: payment.provider.takeUnless { it == "MANUAL" }?.let { dao.accountsFor(it).singleOrNull()?.id }
+        val category = payment.category ?: saved?.second ?: alias?.category ?: FinanceParser.categoryHint(payment.kind, payment.evidence)
+        if (account != payment.accountId || category != payment.category) dao.fillReview(payment.id, account, category)
+        return ClarificationPolicy.missingPayment(account, category) || (payment.merchant != null && alias == null)
+    }
+
+    /** Applies known provider SMS corrections to legacy income candidates in review. */
+    private suspend fun reparse(app: HellFireApp, payment: FinanceCandidate, source: SourceEvent): FinanceCandidate? {
+        if (source.source != "android_sms" || payment.kind != "INCOME" || payment.sourceId != source.id ||
+            payment.provider !in setOf("DTB", "MPESA")) return payment
+        val text = EventText.raw(app, source)
+        if (payment.provider == "DTB" && FinanceNotice.notAPayment(text)) {
+            app.finances.reject(payment.id)
+            return null
+        }
+        if (payment.provider != "MPESA" || !FinanceParser.sentToRecipient(text)) return payment
+        val parsed = FinanceParser.parse("M-PESA", text) ?: return payment
+        if (parsed.kind != "EXPENSE" || parsed.reference == null || parsed.reference != payment.reference ||
+            parsed.amount != payment.amount || parsed.fee != payment.fee) return payment
+        app.database.finances().correctReviewKind(payment.id, parsed.kind)
+        return payment.copy(kind = parsed.kind)
     }
 
     private suspend fun add(app: HellFireApp, source: SourceEvent, kind: String, target: String, now: Long) {
@@ -87,26 +112,30 @@ object Clarifications {
     /** Another review screen may have resolved the decision before notification delivery. */
     suspend fun reconcile(app: HellFireApp, now: Long = System.currentTimeMillis()) {
         val db = app.database
-        for (queued in db.clarifications().open()) db.withTransaction {
-            val q = db.clarifications().find(queued.id)?.takeIf { it.state == "OPEN" } ?: return@withTransaction
+        for (id in db.clarifications().openIdsForReconciliation()) db.withTransaction {
+            val q = db.clarifications().find(id)?.takeIf { it.state == "OPEN" } ?: return@withTransaction
             val source = db.events().find(q.sourceId)
-            val resolved = source == null || !source.contentAvailable || source.securitySensitive || when (q.kind) {
-                "PAYMENT" -> db.finances().findCandidate(q.targetId).let { payment ->
-                    payment == null || payment.state != "REVIEW" || (!ClarificationPolicy.missingPayment(payment.accountId, payment.category) &&
-                        (payment.merchant == null || db.finances().merchant(payment.provider, payment.merchant) != null))
-                }
+            val resolved = source == null || !source.contentAvailable || source.securitySensitive || source.kind == "REMOVED" || when (q.kind) {
+                "PAYMENT" -> db.finances().findCandidate(q.targetId)
+                    ?.takeIf { it.state == "REVIEW" }?.let { reparse(app, it, source) }?.let { !suggest(app, it) } ?: true
                 "TASK" -> db.tasks().task(q.targetId).let { it == null || it.state != "REVIEW" }
                 "PAYMENT_DETAILS", "TASK_DETAILS", "PURPOSE" -> {
-                    val payments = if (q.kind != "TASK_DETAILS") db.finances().candidatesFor(q.sourceId) else emptyList()
+                    var payments = if (q.kind != "TASK_DETAILS") db.finances().candidatesFor(q.sourceId) else emptyList()
+                    var notice = false
+                    if (q.kind == "PAYMENT_DETAILS" && payments.isEmpty()) {
+                        val fields = EventText.fields(app, source)
+                        val text = EventText.raw(fields)
+                        val sender = fields["sender_hint"].orEmpty().joinToString(" ") + " " + source.packageName
+                        app.finances.collect(source.id, source.occurredAt, sender, text.replace("\"", ""))
+                        payments = db.finances().candidatesFor(q.sourceId)
+                        notice = payments.isEmpty() && FinanceNotice.skipsQuestion(text)
+                    }
                     val tasks = if (q.kind != "PAYMENT_DETAILS") db.tasks().fromSource(q.sourceId) else emptyList()
                     // Replace an unresolved interpretation with the actual derived record, never a second candidate.
-                    for (payment in payments.filter { it.state == "REVIEW" }) {
-                        val merchantMissing = payment.merchant?.let { db.finances().merchant(payment.provider, it) == null } == true
-                        if (ClarificationPolicy.missingPayment(payment.accountId, payment.category) || merchantMissing)
-                            add(app, source!!, "PAYMENT", payment.id, now)
-                    }
-                    for (task in tasks.filter { it.state == "REVIEW" }) add(app, source!!, "TASK", task.id, now)
-                    payments.isNotEmpty() || tasks.isNotEmpty()
+                    for (payment in payments.filter { it.state == "REVIEW" })
+                        if (suggest(app, payment)) add(app, source, "PAYMENT", payment.id, now)
+                    for (task in tasks.filter { it.state == "REVIEW" }) add(app, source, "TASK", task.id, now)
+                    payments.isNotEmpty() || tasks.isNotEmpty() || notice
                 }
                 else -> false
             }

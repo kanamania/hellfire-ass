@@ -94,18 +94,34 @@ object FinanceParser {
         val amount = runCatching { java.math.BigDecimal(value.replace(",", "")).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact() }.getOrNull() ?: return null
         return if (amount >= 0) provider to amount else null
     }
-    private val airtime = Regex("(?i)\\b(airtime|bundles?|vifurushi|kifurushi|vocha|muda wa maongezi)\\b")
+    private val airtime = Regex("(?i)\\b(airtime|bundles?|vifurushi|kifurushi|vocha|muda wa maongezi|recharge|mnos)\\b")
     private val cashOut = Regex("(?i)\\b(withdraw(?:al|n|ed)?|cash[- ]?out|kutoa pesa|umetoa|umetolewa)\\b")
-    /** A starting category for an outgoing payment from its wording; the owner still confirms it. */
-    fun categoryHint(kind: String, text: String): String? = if (kind != "EXPENSE") null else when {
-        airtime.containsMatchIn(text) -> "Airtime"
-        cashOut.containsMatchIn(text) -> "Cash-out"
+    private val loan = Regex("(?i)\\b(mkopo|loan|deni)\\b")
+    private val utilities = Regex("(?i)\\b(luku|umeme|tanesco|dawasa|maji)\\b")
+    private val serviceFee = Regex("(?i)\\b(umekatwa|ussd|service (?:fee|charge))\\b")
+    private val interest = Regex("(?i)\\b(gawio|interest|riba ya akiba)\\b")
+    /** A starting category from the wording; the owner still confirms it. */
+    fun categoryHint(kind: String, text: String): String? = when (kind) {
+        "EXPENSE" -> when {
+            loan.containsMatchIn(text) -> "Loans"
+            airtime.containsMatchIn(text) -> "Airtime"
+            utilities.containsMatchIn(text) -> "Utilities"
+            cashOut.containsMatchIn(text) -> "Cash-out"
+            serviceFee.containsMatchIn(text) -> "Fees"
+            else -> null
+        }
+        "INCOME" -> when {
+            loan.containsMatchIn(text) -> "Loans"
+            interest.containsMatchIn(text) -> "Interest"
+            else -> null
+        }
         else -> null
     }
     fun parse(sender: String, text: String): ParsedFinance? {
         val provider = provider(sender, text) ?: return null
+        if (FinanceNotice.notAPayment(text)) return null
         if (Regex("(?i)\\b(failed|unsuccessful|declined|imeshindwa|umeshindwa|haijafanikiwa|haikufanikiwa|haijakamilika|haujakamilika|inasubiri|pending)\\b").containsMatchIn(text)) return null
-        val kind = kind(text) ?: return null
+        val kind = kind(provider, text) ?: return null
         // A balance figure is never the payment amount.
         val balances = balanceRegex.findAll(text).map { it.range }.toList()
         val amounts = amount.findAll(text).filter { hit -> balances.none { hit.range.first in it } }.toList()
@@ -129,13 +145,15 @@ object FinanceParser {
     private val foreignCurrency = Regex("(?i)\\b(?:USD|EUR|GBP|KES|UGX|RWF|ZAR|CNY|AED)\\b|\\$")
     private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada)" +
         "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\.?\\s*($NUMBER)")
+    fun sentToRecipient(text: String) = leadingId.containsMatchIn(text) && recipientReceived.containsMatchIn(text)
+    private val recipientReceived = Regex("(?i)\\bconfirmed\\.\\s+[^.]{1,80}?\\bhas received\\s+(?:TZS|TShs?)\\.?\\s*[0-9]")
     private val refund = Regex("(?i)\\b(reversal|reversed|imebatilishwa|refund|returned|umerejeshewa)\\b")
     private val ownPhrase = Regex("(?i)\\bown\\s+account\\s+transfer\\b")
     private val swahiliOwn = Regex("(?i)\\bkutoka\\s+akaunti\\s+yako\\b.{0,80}?\\bkwenda\\s+akaunti\\s+yako\\b")
     private val englishOwn = Regex("(?i)\\b(?:transferred|transfer)\\b.{0,120}?\\bfrom\\s+(?:your|ur)\\s+(a/c|[\\p{L}\\p{N}-]+).{0,80}?\\bto\\s+(?:your|ur)\\s+(a/c|[\\p{L}\\p{N}-]+)")
     private val ownAccountWords = setOf("account", "wallet", "akaunti")
     private val incoming = Regex("(?i)\\b(received|umepokea|imeingia|umeweka|deposited|amekutumia|amekuwekea|sent\\s+you|paid\\s+you|imelipwa\\s+na|umewekewa|umetumiwa|deposit(?:ed)?)\\b|\\bCr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\b(?!\\s+to\\s+(?!your|ur|you|account|a/c|akaunti))|\\btransferred\\s+(?:\\S+\\s+){0,4}?to\\s+(?:your|ur|you)\\b")
-    private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)" +
+    private val outgoing = Regex("(?i)\\b(paid(?!\\s+you\\b)|debited|sent(?!\\s+you\\b)|umelipa|umetuma|imelipwa(?!\\s+na\\b)|umetoa|umetolewa|imetumwa(?!\\s+kwako\\b)|imetolewa|umefanikiwa\\s+kurejesha|umerejesha|umekatwa|withdrawn|withdrew|withdrawal|umenunua|bought|purchased)\\b|\\bDr\\b(?=[\\s:]*(?:TZS|TShs?|Tsh|[0-9]))|\\bcredited\\s+to\\s+(?!your|ur|you|account|a/c|akaunti)" +
         // "transferred" / "payment of ... successful" only when the text also names the owner as sender or a payee.
         "|\\byou(?:'ve|\\s+have)?\\s+transferred\\b|\\btransferred\\b(?=.{0,100}?\\bfrom\\s+(?:your|ur)\\s+(?:account|a/c|wallet)\\b)" +
         "|\\btransferred\\s+(?:\\S+\\s+){0,4}?to\\s+(?!your\\b|ur\\b|you\\b|account\\b|a/c\\b)\\p{L}" +
@@ -146,11 +164,16 @@ object FinanceParser {
      * is an expense. A reversed incoming payment ("the TZS 5,000 you received ... has been reversed") is money leaving.
      * OWN_TRANSFER only when both sides are the owner's accounts, or the text says "own account transfer".
      */
-    private fun kind(text: String): String? {
+    private val otherPaymentWording = Regex("(?i)\\b(?:deducted|deduction|imetumwa kwako|malipo (?:yame|ya)\\p{L}*)\\b")
+    fun hasPaymentDirection(text: String) = kind("", text) != null || otherPaymentWording.containsMatchIn(text)
+
+    private fun kind(provider: String, text: String): String? {
         val inAt = incoming.find(text)?.range?.first
         val outAt = outgoing.find(text)?.range?.first
         if (refund.containsMatchIn(text)) return if (inAt != null && (outAt == null || inAt < outAt)) "EXPENSE" else "REFUND"
         if (ownTransfer(text)) return "OWN_TRANSFER"
+        // M-Pesa tells the sender "QK12ABC3D4 Confirmed. JOHN DOE has received Tsh 5,000": money out, not in.
+        if (provider == "MPESA" && sentToRecipient(text)) return "EXPENSE"
         return when {
             inAt == null && outAt == null -> null
             outAt == null -> "INCOME"

@@ -26,6 +26,8 @@ interface ClarificationDao {
     fun observe(limit: Int = 100): Flow<List<CaptureQuestion>>
     @Query("SELECT * FROM capture_question WHERE state='OPEN' ORDER BY createdAt LIMIT :limit")
     suspend fun open(limit: Int = 500): List<CaptureQuestion>
+    @Query("SELECT id FROM capture_question WHERE state='OPEN' ORDER BY CASE WHEN kind='PAYMENT' THEN 0 ELSE 1 END, createdAt, id")
+    suspend fun openIdsForReconciliation(): List<String>
     @Query("SELECT * FROM capture_question WHERE state='OPEN' AND notBefore<=:now AND notifiedAt IS NULL ORDER BY createdAt LIMIT 100")
     suspend fun due(now: Long): List<CaptureQuestion>
     @Query("SELECT MIN(notBefore) FROM capture_question WHERE state='OPEN' AND notifiedAt IS NULL")
