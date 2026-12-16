@@ -96,7 +96,7 @@ object FinanceParser {
     }
     private val airtime = Regex("(?i)\\b(airtime|bundles?|vifurushi|kifurushi|vocha|muda wa maongezi|recharge|mnos)\\b")
     private val cashOut = Regex("(?i)\\b(withdraw(?:al|n|ed)?|cash[- ]?out|kutoa pesa|umetoa|umetolewa)\\b")
-    private val loan = Regex("(?i)\\b(mkopo|loan|deni)\\b")
+    private val loan = Regex("(?i)\\b(mkopo|loan|deni|songesha)\\b")
     private val utilities = Regex("(?i)\\b(luku|umeme|tanesco|dawasa|maji)\\b")
     private val serviceFee = Regex("(?i)\\b(umekatwa|ussd|service (?:fee|charge))\\b")
     private val interest = Regex("(?i)\\b(gawio|interest|riba ya akiba)\\b")
@@ -143,9 +143,27 @@ object FinanceParser {
     }
 
     private val foreignCurrency = Regex("(?i)\\b(?:USD|EUR|GBP|KES|UGX|RWF|ZAR|CNY|AED)\\b|\\$")
-    private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada)" +
+    private val feeRegex = Regex("(?i)\\b((?:total\\s+)?transaction\\s+(?:cost|fee|charge)s?|fees?|charges?|makato|gharama(?:\\s+za\\s+muamala)?|tozo|levy|ada\\s+ya\\s+muamala|ada\\s+jumla|ada)" +
         "[\\s:,.-]*?(?:(?:ni|of|is)\\s+)?(?:TZS|TShs?|Tsh)?\\.?\\s*($NUMBER)")
-    fun sentToRecipient(text: String) = leadingId.containsMatchIn(text) && recipientReceived.containsMatchIn(text)
+    // Names are written in capitals or capitalized words: "sent to JOHN DOE", "kwa Juma", "kutoka SONGESHA".
+    private const val NAME = "(\\p{Lu}[\\p{L}\\p{N}&'-]*(?:[ \\t]+\\p{Lu}[\\p{L}\\p{N}&'-]*){0,5})"
+    private val partyAfter = Regex("(?<![\\p{L}\\p{N}])(?i:to|from|kwa|kwenda|kutoka(?:\\s+kwa)?)\\s+$NAME")
+    private val partyBefore = Regex("(?<![\\p{L}\\p{N}])$NAME\\s+(?i:has\\s+received|sent\\s+you|amekutumia|amekuwekea)\\b")
+    private val partyStop = setOf("on", "tarehe", "kwenye", "ref", "saa", "salio", "makato", "ada", "new", "balance", "account", "akaunti",
+        "namba", "tsh", "tshs", "tzs", "total", "fee", "fees", "via", "at", "kama", "for", "your", "yako", "you", "kutumia", "using", "muamala")
+
+    /** The other side of a payment as the message names it, or null. Display only; never changes a posted amount. */
+    fun counterparty(text: String): String? {
+        return (partyAfter.findAll(text) + partyBefore.findAll(text)).firstNotNullOfOrNull { m ->
+            m.groupValues[1].split(Regex("[ \\t]+")).takeWhile { it.lowercase(Locale.ROOT) !in partyStop }
+                .joinToString(" ").trim('-', '\'').takeIf { name -> name.length >= 2 && name.count(Char::isLetter) >= 2 }
+        }
+    }
+
+    /** Loan wording ("mkopo", "loan", "Songesha"): the other side is a lender. */
+    fun isLoan(text: String) = loan.containsMatchIn(text)
+
+    fun sentToRecipient(text: String) =leadingId.containsMatchIn(text) && recipientReceived.containsMatchIn(text)
     private val recipientReceived = Regex("(?i)\\bconfirmed\\.\\s+[^.]{1,80}?\\bhas received\\s+(?:TZS|TShs?)\\.?\\s*[0-9]")
     private val refund = Regex("(?i)\\b(reversal|reversed|imebatilishwa|refund|returned|umerejeshewa)\\b")
     private val ownPhrase = Regex("(?i)\\bown\\s+account\\s+transfer\\b")

@@ -22,6 +22,8 @@ import com.hellfire.ass.clarification.Clarifications
 import com.hellfire.ass.finance.FinanceAccount
 import com.hellfire.ass.finance.FinanceCandidate
 import com.hellfire.ass.finance.FinanceNotice
+import com.hellfire.ass.finance.FinanceParser
+import com.hellfire.ass.finance.providerName
 import com.hellfire.ass.finance.MerchantAlias
 import com.hellfire.ass.finance.ReviewGroups
 import com.hellfire.ass.finance.ReviewGroups.Bulk
@@ -182,7 +184,8 @@ private fun BulkPreviewSheet(g: ReviewGroups.Group, all: List<FinanceCandidate>,
                             when (chosen) {
                                 Bulk.FILL -> app.database.finances().suggestReview(c.id, chosenAccount, chosenCategory)
                                 Bulk.POST -> app.finances.approve(c.id, c.accountId!!, c.kind, c.category!!,
-                                    aliases.firstOrNull { it.provider == c.provider && it.number == c.merchant }?.name ?: Fmt.kind(c.kind))
+                                    aliases.firstOrNull { it.provider == c.provider && it.number == c.merchant }?.name
+                                        ?: FinanceParser.counterparty(c.evidence) ?: Fmt.kind(c.kind))
                                 Bulk.NOT_PAYMENT -> app.finances.reject(c.id)
                             }
                             changed++

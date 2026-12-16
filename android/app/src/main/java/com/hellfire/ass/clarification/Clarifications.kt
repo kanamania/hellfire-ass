@@ -1,10 +1,12 @@
 package com.hellfire.ass.clarification
 
 import androidx.room.withTransaction
+import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.communications.ActionAudit
 import com.hellfire.ass.data.SourceEvent
 import com.hellfire.ass.events.NotificationNormalizer
+import com.hellfire.ass.finance.AccountStatements
 import com.hellfire.ass.finance.FinanceCandidate
 import com.hellfire.ass.finance.FinanceNotice
 import com.hellfire.ass.finance.FinanceParser
@@ -14,6 +16,7 @@ import com.hellfire.ass.tasks.AssistantTask
 import com.hellfire.ass.tasks.TaskTime
 import com.hellfire.ass.ui.EventText
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 
 object Clarifications {
     fun enabled(app: HellFireApp) = app.getSharedPreferences("capture", 0).getBoolean("clarify_after_capture", true)
@@ -112,6 +115,10 @@ object Clarifications {
     /** Another review screen may have resolved the decision before notification delivery. */
     suspend fun reconcile(app: HellFireApp, now: Long = System.currentTimeMillis()) {
         val db = app.database
+        // Provider accounts first, so the payments below find their account. A failure here must not stop the questions.
+        try { AccountStatements.setUp(app) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (caught: Exception) { Diagnostics.warn(caught) }
         for (id in db.clarifications().openIdsForReconciliation()) db.withTransaction {
             val q = db.clarifications().find(id)?.takeIf { it.state == "OPEN" } ?: return@withTransaction
             val source = db.events().find(q.sourceId)
