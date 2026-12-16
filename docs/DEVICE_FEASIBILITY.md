@@ -19,8 +19,11 @@ saved before "Ada Jumla" was read, and the people list stopped after 30 rows wit
 | `HellFire-Ass-0.16.1-code19-debug.apk`, re-signed with this PC's debug key, `adb install -r` on the OnePlus 13s (`195dadc9`) | PASS (phone): installed in place, versionName 0.16.1, versionCode 19. Signed sha256 `8fb8999c79502cfc9c8fa96172c16677e0f623715d59bbfe39814437e9fc65cb` |
 | M-Pesa fees already in review | PASS (phone): before install, M-Pesa waiting fees were 125,671. After restart on 0.16.1 they were 133,651. In, out, and the 173 not-posted count did not change. Airtel, CRDB, DTB, NMB and Selcom fee lines were unchanged. Debug analysis after the check: 6 accounts, 0 ledger entries |
 | People list, English | PASS (phone): 0.16.0 showed a non-clickable "49 more". 0.16.1 shows "Showing 30 of 79" and a focusable **Show 49 more** button, 168 px tall at 560 dpi (48 dp) and full width. One tap showed 60 of 79 and **Show 19 more**. The next tap showed 79 of 79, removed the button, and left focus on the count |
-| Posting sheet fee field | NOT TESTED: the Accounts statement uses the repaired fee; a payment sheet was not opened |
-| Kiswahili layout on the OnePlus | NOT TESTED: the phone locked before More › Settings › Language. The in-app language preference was left on English |
+| Review and post, English | PASS (phone): opens 578 payments in 11 groups. Change all opens the preview (Fill in / Post filled-in payments / Not payments). Back closes it. Nothing was confirmed |
+| Posting sheet | PARTIAL (phone): Approve and post opens the sheet with the account filled and Fee TZS shown. It was dismissed without Confirm. Two M-Pesa sheets showed fee 0. One message used "ada ya Tsh…" rather than "Ada Jumla"; that wording is still not read as a fee |
+| Save details | PARTIAL (phone): the account is already filled, so the old "add an account first" block is gone. The button was not tapped |
+| Kiswahili Accounts | PASS (phone): Akaunti, Kutoka kwenye ujumbe wako, Imeingia/Imetoka/Ada, Hakiki na uingize, Watu na wakopeshaji, Inaonyesha 30 kati ya 79, and a clickable Onyesha 49 zaidi (168 px at 560 dpi). One tap showed 60 kati ya 79. Language was switched back to English |
+| Ledger after these checks | PASS (phone): debug analysis still shows 6 accounts and 0 ledger entries |
 
 ## 2026-12-16 accounts and statements from captured payments
 
