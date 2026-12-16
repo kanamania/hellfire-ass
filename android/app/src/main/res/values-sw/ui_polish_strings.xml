@@ -742,4 +742,52 @@
     <string name="ui_event_timezone_e_g_africa_dar_es" formatted="false">Saa za eneo la tukio · mf. Africa/Dar_es_Salaam</string>
     <string name="ui_people_present_you_type_them" formatted="false">Watu waliopo (unawaandika wewe)</string>
     <string name="ui_where_you_are" formatted="false">Ulipo</string>
+    <string name="oh_more">Zaidi</string>
+    <string name="oh_review_waiting">%1$d yanasubiri</string>
+    <string name="oh_review_detail">Malipo na maswali, kwa makundi</string>
+    <string name="oh_new_task">Jukumu jipya</string>
+    <string name="oh_brief">Muhtasari</string>
+    <string name="oh_nothing_next">Hakuna kinachotakiwa ndani ya siku mbili.</string>
+    <string name="oh_budgets">Bajeti</string>
+    <string name="oh_bills_detail">Tarehe za kulipa na vikumbusho</string>
+    <string name="oh_debts_detail">Unachodai na unachodaiwa</string>
+    <string name="oh_budgets_detail">Kikomo cha kila mwezi</string>
+    <string name="oh_accounts_detail">Salio na watoa huduma</string>
+    <string name="oh_groups_title">Malipo %1$d katika makundi %2$d</string>
+    <string name="oh_group_held">Uthibitisho %1$d unasubiri ujumbe wa makato</string>
+    <string name="oh_group_filled">Imejazwa: %1$s</string>
+    <string name="oh_group_empty">Bado hayana aina</string>
+    <string name="oh_one_by_one">Moja moja</string>
+    <string name="oh_change_all">Badilisha yote</string>
+    <string name="oh_other_questions">Maswali mengine</string>
+    <string name="oh_bulk_title">Hakiki kabla ya kubadilisha</string>
+    <string name="oh_bulk_fill">Jaza akaunti na aina</string>
+    <string name="oh_bulk_post">Rekodi malipo yaliyojazwa</string>
+    <string name="oh_bulk_reject">Si malipo</string>
+    <string name="oh_bulk_fill_change">Inaweka akaunti na aina. Malipo yanabaki yakisubiri hadi uyarekodi.</string>
+    <string name="oh_bulk_post_change">Inarekodi kila malipo kwa akaunti na aina yake. Uthibitisho na uhamisho haviguswi.</string>
+    <string name="oh_bulk_reject_change">Yanaondolewa kwenye mapitio. Hakuna kinachorekodiwa.</string>
+    <string name="oh_bulk_affected">%1$d kati ya %2$d yatabadilika</string>
+    <string name="oh_bulk_held">%1$d yanabaki kwenye mapitio: uthibitisho wa DTB usio na ujumbe wa makato unaolingana.</string>
+    <string name="oh_bulk_more">…na mengine %1$d</string>
+    <string name="oh_bulk_confirm_fill">Jaza %1$d</string>
+    <string name="oh_bulk_confirm_post">Rekodi %1$d</string>
+    <string name="oh_bulk_confirm_reject">Ondoa %1$d</string>
+    <string name="oh_bulk_done">%1$d yamebadilishwa.</string>
+    <string name="oh_bulk_none">Hakuna katika kundi hili kinachoweza kubadilishwa hivi.</string>
+    <string name="oh_bulk_failed">Imesimama baada ya %1$d. Pitia yaliyobaki moja moja.</string>
+    <string name="oh_payment_position">%1$d kati ya %2$d</string>
+    <string name="oh_original_sms">Ujumbe halisi</string>
+    <string name="oh_later">Baadaye</string>
+    <string name="oh_save_details">Hifadhi taarifa</string>
+    <string name="oh_approve_post">Idhinisha na urekodi</string>
+    <string name="oh_details_saved">Taarifa zimehifadhiwa. Malipo bado yanasubiri uyarekodi.</string>
+    <string name="oh_pick_account_category">Chagua akaunti na aina.</string>
+    <string name="oh_group_done">Kundi hili limekamilika.</string>
+    <string name="oh_more_everyday">Kila siku</string>
+    <string name="oh_more_files">Faili na habari</string>
+    <string name="oh_more_setup">Usanidi</string>
+    <string name="oh_ai_panel">Paneli ya AI</string>
+    <string name="oh_due_today">%1$d leo</string>
+    <string name="oh_confirmation_note">Uthibitisho huu unaweza kurudia ujumbe wa makato. Urekodi tu kama hakuna ujumbe wa makato wake.</string>
 </resources>

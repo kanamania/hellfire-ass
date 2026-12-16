@@ -348,16 +348,16 @@ fun SegmentedControl(
             val on = option == selected
             Box(
                 (if (compact) Modifier else Modifier.weight(1f))
-                    .heightIn(min = if (compact) 34.dp else 38.dp)
+                    .heightIn(min = if (compact) 34.dp else 44.dp)
                     .then(if (on) Modifier.shadow(1.dp, CircleShape) else Modifier)
                     .clip(CircleShape)
                     .background(if (on) Hf.colors.surface else Color.Transparent)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(option) })
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = if (compact) 16.dp else 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label(option), style = Hf.type.label.copy(fontSize = if (compact) 13.sp else 13.5.sp, fontWeight = FontWeight.SemiBold),
-                    color = if (on) Hf.colors.onSurface else Hf.colors.muted)
+                    color = if (on) Hf.colors.onSurface else Hf.colors.muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -484,6 +484,7 @@ fun Composer(
     suggestions: List<String> = emptyList(),
     onSuggestion: (String) -> Unit = {},
     onMic: (() -> Unit)? = null,
+    micActive: Boolean = false,
     enabled: Boolean = true,
 ) {
     val c = Hf.colors
@@ -495,7 +496,7 @@ fun Composer(
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                Modifier.weight(1f).height(50.dp).clip(CircleShape).background(c.surface).border(1.dp, c.outline, CircleShape)
+                Modifier.weight(1f).height(56.dp).clip(CircleShape).background(c.surface).border(1.dp, c.outline, CircleShape)
                     .padding(start = 18.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -511,17 +512,17 @@ fun Composer(
                 }
                 val canSend = enabled && value.isNotBlank()
                 Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(if (canSend) c.primary else c.fill)
+                    Modifier.size(44.dp).clip(CircleShape).background(if (canSend) c.primary else c.fill)
                         .clickable(enabled = canSend, role = Role.Button, onClick = onSend)
                         .describedBy(R.string.ui_send),
                     contentAlignment = Alignment.Center,
                 ) { Icon(HfIcons.ArrowUp, null, Modifier.size(18.dp), tint = if (canSend) c.onPrimary else c.muted) }
             }
             if (onMic != null) Box(
-                Modifier.size(50.dp).clip(CircleShape).background(c.inverse).clickable(enabled = enabled, role = Role.Button, onClick = onMic)
-                    .describedBy(R.string.ui_speak),
+                Modifier.size(56.dp).clip(CircleShape).background(if (micActive) c.danger else c.primary).clickable(enabled = enabled || micActive, role = Role.Button, onClick = onMic)
+                    .describedBy(if (micActive) R.string.voice_finish else R.string.ui_speak),
                 contentAlignment = Alignment.Center,
-            ) { Icon(HfIcons.Mic, null, Modifier.size(22.dp), tint = c.onInverse) }
+            ) { Icon(if (micActive) HfIcons.Close else HfIcons.Mic, null, Modifier.size(24.dp), tint = c.onPrimary) }
         }
     }
 }

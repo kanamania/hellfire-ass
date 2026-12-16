@@ -44,8 +44,8 @@ import com.hellfire.ass.ui.drawer.DrawerHost
 import com.hellfire.ass.ui.player.MiniPlayerOverlay
 
 enum class MainTab(@androidx.annotation.StringRes val label: Int, val icon: ImageVector) {
-    Home(R.string.ui_home, HfIcons.Home), Money(R.string.ui_money, HfIcons.Money), Ask(R.string.ui_ask, HfIcons.Spark),
-    Tasks(R.string.ui_tasks, HfIcons.Task), Inbox(R.string.ui_inbox, HfIcons.Inbox),
+    Home(R.string.ui_today, HfIcons.Home), Money(R.string.ui_money, HfIcons.Money), Ask(R.string.ui_ask, HfIcons.Spark),
+    Inbox(R.string.ui_inbox, HfIcons.Inbox), More(R.string.oh_more, HfIcons.Grid),
 }
 
 /** Screens pushed over the tabs: back arrow, no bottom bar. */
@@ -53,7 +53,7 @@ enum class Screen {
     Setup, Settings, Permissions, CloudAi, LocalModels, Email, WhatsApp, Backup, Device, Recordings, Reminders, Memory, Widgets, WebAccess, ServerSetup, Licences, Performance, AskAccuracy, Guard,
     Accounts, Budgets, Transaction, Source, Task, Message, MediaItem,
     Reports, ReportMoney, ReportCategory, ReportAccounts, ReportStatement, ReportCapture, FixSms, ReportTasks, ReportMessages, ReportMedia, ReportAi,
-    Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy, References,
+    Tasks, PaymentReview, Brief, Waiting, People, Person, Debts, Bills, Templates, TemplateEdit, Review, Share, Reconcile, Language, Skills, Recovery, GuidedSetup, Privacy, References,
     // Media intelligence (schema v18). Args are built and parsed only through com.hellfire.ass.library.LibraryRoutes.
     Library, MediaDetail, Player, UniversalInbox, InboxItem, Search, ShareWithAi, ProcessingQueue, SyncDashboard, BackupDashboard, StatusDashboard, MediaSettings,
     News, NewsReader, NewsStory, NewsSettings, NewsSources, NewsInterests, NewsHealth,
@@ -100,7 +100,7 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
                 ?: if (uri.getQueryParameter("voice") == "1") "voice" else null)
             "money" -> when (parts.firstOrNull()) {
                 "cash" -> tab(MainTab.Money, "cash")
-                "review" -> tab(MainTab.Money, "review")
+                "review" -> { tab(MainTab.Money); push(Screen.Review) }
                 "accounts" -> { tab(MainTab.Money); push(Screen.Accounts) }
                 "budgets" -> { tab(MainTab.Money); push(Screen.Budgets) }
                 else -> tab(MainTab.Money)
@@ -111,9 +111,9 @@ class Nav(private val stack: SnapshotStateList<Route>, private val tabState: Mut
                     "story" -> parts.getOrNull(1)?.let { push(Screen.NewsStory, it) }
                     "settings" -> push(Screen.NewsSettings)
                 } }
-            "tasks" -> tab(MainTab.Tasks, if (parts.firstOrNull() == "new") "new" else null)
+            "tasks" -> { tab(MainTab.Home, if (parts.firstOrNull() == "new") "new" else null); push(Screen.Tasks) }
             "source" -> { tab(MainTab.Home); parts.firstOrNull()?.let { push(Screen.Source, it) } }
-            "task" -> { tab(MainTab.Tasks); parts.firstOrNull()?.let { push(Screen.Task, it) } }
+            "task" -> { tab(MainTab.Home); push(Screen.Tasks); parts.firstOrNull()?.let { push(Screen.Task, it) } }
             "library" -> {
                 tab(MainTab.Home)
                 val kind = when (parts.firstOrNull()) {

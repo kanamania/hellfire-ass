@@ -39,6 +39,8 @@ interface ClarificationDao {
     @Query("UPDATE capture_question SET notifiedAt=:now, updatedAt=:now WHERE id IN (:ids) AND state='OPEN' AND notBefore<=:now")
     suspend fun notified(ids: List<String>, now: Long)
     @Query("SELECT COUNT(*) FROM capture_question WHERE state='OPEN'") fun count(): Flow<Int>
+    /** Open questions other than payment ones, which are already counted as payments waiting for review. */
+    @Query("SELECT COUNT(*) FROM capture_question WHERE state='OPEN' AND kind != 'PAYMENT'") fun countOther(): Flow<Int>
 }
 
 object ClarificationSchema {

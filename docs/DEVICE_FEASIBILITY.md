@@ -1,5 +1,28 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-16 one-handed redesign (0.16.0, code 18)
+
+Five tabs: Today, Money, Ask, Inbox, More. Tasks is a pushed screen. The floating AI
+edge tab is gone; the AI side panel opens from More and from Share/Inbox as before.
+Review groups payments by provider and type. Tapping a payment opens a focused screen
+where Save details stores account and category without posting. Posting still goes
+through the existing approval sheet. "Change all" opens a preview that lists every
+affected payment and the proposed change, with an explicit confirm button. Bulk
+changes never touch a DTB TIPS/TANQR confirmation that has no matching debit alert
+(same provider and amount, within a day), and confirmations are never bulk-posted.
+
+| Check | Result |
+|---|---|
+| KaribuMiniPC, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (node): 946 tests, 0 failures, 6 skipped (new `ReviewGroupsTest` 5/5, `StringResourceParityTest` covers the 48 new English/Kiswahili strings); lint 0 errors |
+| `HellFire-Ass-0.16.0-code18-debug.apk`, re-signed with this PC's debug key, `adb install -r` on the OnePlus 13s | PASS (phone): installed in place, versionCode 18; sha256 `b23d5cee1b5ef5d85aa954dcbacb873ed361d23e26d069bfbf6256502f6c5599` |
+| Today → All tasks | PASS (phone): opens Tasks with a back arrow; the "Upcoming" tab label fits on one line |
+| Today → Review | PASS (phone): count uses live data (805 = 578 payments + 227 other open items); 578 payments in 11 groups; a payment opens the focused screen with amount, provider, original SMS, account and category; Later moved to 2 of 230 |
+| Bulk preview | PASS (phone): opens without changing anything and lists each affected payment with its proposed change. Confirming was NOT TESTED on owner data |
+| Save details on the phone | NOT TESTED: the phone has no accounts yet, so it can only show "Add an account first" |
+| Money → Add cash | PASS (phone): the docked Add cash and Report sit above the nav bar; the sheet opens |
+| Ask → microphone | PARTIAL (phone): the field and mic stay above the keyboard; tapping the mic reported that the language has no on-device speech pack, so no listening was verified |
+| Kiswahili layout on the phone | NOT TESTED: the phone ran in English; strings exist in both locales |
+
 ## 2026-12-16 OnePlus payment clarification check
 
 The older analyzer timed out twice while taking a fresh pre-install sample. The

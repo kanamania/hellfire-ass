@@ -22,6 +22,9 @@ object FinanceNotice {
         else -> of(text) != null && !FinanceParser.hasPaymentDirection(text)
     }
 
+    /** A DTB TIPS/TANQR "successfully processed" message: it may repeat a debit alert or be the only record of it. */
+    fun isConfirmation(text: String) = confirmation.containsMatchIn(text)
+
     /** Request acknowledgments and deposit-limit ads can contain both a direction word and an amount. */
     fun notAPayment(text: String) = pending.containsMatchIn(text) || depositOffer.containsMatchIn(text)
 }

@@ -417,7 +417,7 @@ fun SourcePage(id: String) {
 }
 
 /** How the owner's providers are usually written. */
-private fun providerName(code: String) = when (code) {
+fun providerName(code: String) = when (code) {
     "MPESA" -> "M-Pesa"; "AIRTEL" -> "Airtel Money"; "MIXX" -> "Mixx by Yas"; "HALOPESA" -> "HaloPesa"; "AZAMPESA" -> "AzamPesa"
     "SELCOM" -> "Selcom"; else -> code
 }

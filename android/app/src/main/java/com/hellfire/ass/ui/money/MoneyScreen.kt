@@ -69,7 +69,6 @@ fun MoneyScreen() {
     val scope = rememberCoroutineScope()
     val accounts by remember { dao.accounts() }.collectAsStateWithLifecycle(emptyList())
     val candidates by remember { dao.candidates() }.collectAsStateWithLifecycle(emptyList())
-    val aliases by remember { dao.aliases() }.collectAsStateWithLifecycle(emptyList())
     val reviews by remember { app.database.tasks().reviews() }.collectAsStateWithLifecycle(emptyList())
     var month by remember { mutableStateOf(YearMonth.now(TaskTime.zone)) }
     val start = Fmt.startOf(month.atDay(1)); val end = Fmt.startOf(month.plusMonths(1).atDay(1))
@@ -89,65 +88,35 @@ fun MoneyScreen() {
                 .filter { it.state == "REJECTED" }.sortedByDescending { it.occurredAt }.take(10)
         }
     }
-    var reviewId by rememberSaveable { mutableStateOf<String?>(null) }
-    var reviewFocus by rememberSaveable { mutableStateOf("") }
-    val reviewing = candidates.firstOrNull { it.id == reviewId }?.let { it to reviewFocus }
-    var naming by remember { mutableStateOf<FinanceCandidate?>(null) }
     var cashOpen by remember { mutableStateOf(nav.consume("cash")) }
     var banner by remember { mutableStateOf<String?>(null) }
     var confirmReview by remember { mutableStateOf<String?>(null) }
-    val reviewAnchor = remember { BringIntoViewRequester() }
-    val focusReview = remember { nav.consume("review") }
-    LaunchedEffect(focusReview, candidates.size) { if (focusReview) runCatching { reviewAnchor.bringIntoView() } }
 
-    Box(Modifier.fillMaxSize()) {
-        ScrollPage(bottomInset = 96.dp) {
-            ScreenHeader(stringResource(R.string.ui_money)) {
-                MonthChip(month) { month = it }
-                Row(
-                    Modifier.height(36.dp).clip(CircleShape).background(Hf.colors.primaryContainer).clickableRow { nav.push(Screen.ReportMoney) }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(HfIcons.Reports, null, Modifier.size(15.dp), tint = Hf.colors.primaryPressed)
-                    Text(stringResource(R.string.ui_report), style = Hf.type.label.copy(fontWeight = FontWeight.SemiBold), color = Hf.colors.primaryPressed)
-                }
-            }
+    Column(Modifier.fillMaxSize()) {
+        ScrollPage(Modifier.weight(1f)) {
+            ScreenHeader(stringResource(R.string.ui_money)) { MonthChip(month) { month = it } }
             banner?.let { Banner(it, modifier = Modifier.clickableRow { banner = null }) }
             BalanceCard(accounts, balances, totals, onOpen = { nav.push(Screen.Accounts) }, onAdd = { nav.push(Screen.Accounts, "add") })
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                HfChip(stringResource(R.string.ui_use_a_template), { nav.push(Screen.Templates) })
-                HfChip(stringResource(R.string.ui_check_account_balance), { nav.push(Screen.Reconcile) })
-                HfChip(stringResource(R.string.ui_bills), { nav.push(Screen.Bills) })
-                HfChip(stringResource(R.string.ui_debts), { nav.push(Screen.Debts) })
-            }
-            MoneyInsightsCard()
-            GoalsCard()
-            val byCategory = remember(entries) { posted(entries, accounts).groupBy { it.entry.category }
-                .mapValues { (_, v) -> v.sumOf(::spend) }.filterValues { it > 0 }.toList() }
-            if (byCategory.isNotEmpty()) ChartCard("Where it went", trailing = month.month.getDisplayName(java.time.format.TextStyle.SHORT, UiLanguage.locale)) {
-                PieChart(byCategory, Fmt::compact, maxSlices = 5, centerLabel = Fmt.compact(byCategory.sumOf { it.second }),
-                    onClick = { nav.push(Screen.ReportCategory, it) }, description = "This month's spending by category")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HfChip(stringResource(R.string.ui_calendar), { nav.push(Screen.ReportMoney, "calendar") })
-                    HfChip(stringResource(R.string.ui_full_report), { nav.push(Screen.ReportMoney) })
-                }
-            }
-
             if (reviews.isNotEmpty()) ActionCard(context = "Nightly review · %02d:00 reminder".format(com.hellfire.ass.tasks.TaskScheduler.reviewHour(app)), contextIcon = HfIcons.Alarm, contextTone = Tone.Warning,
                 actions = { PrimaryButton(stringResource(R.string.ui_i_reviewed, reviews.first().day), { confirmReview = reviews.first().day }) }) {
                 Text(stringResource(R.string.ui_check, reviews.joinToString { it.day }), style = Hf.type.cardTitle.copy(fontSize = 15.sp), color = Hf.colors.onSurface)
                 Text(stringResource(R.string.ui_look_over_the_payments_below_name),
                     style = Hf.type.rowSubtitle.copy(fontSize = 13.sp), color = Hf.colors.muted)
             }
-
-            Column(Modifier.bringIntoViewRequester(reviewAnchor), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (candidates.isNotEmpty()) SectionHeader(stringResource(R.string.ui_to_confirm), trailing = if (candidates.size == 1) "1 waiting" else "${candidates.size} waiting")
-                candidates.take(30).forEach { candidate ->
-                    CandidateCard(candidate, aliases.firstOrNull { it.provider == candidate.provider && it.number == candidate.merchant },
-                        onConfirm = { reviewId = candidate.id; reviewFocus = "" }, onName = { naming = candidate },
-                        onCategory = { reviewId = candidate.id; reviewFocus = "category" })
-                }
+            ListCard {
+                ListRow(stringResource(R.string.ui_to_confirm), subtitle = stringResource(R.string.oh_review_waiting, candidates.size), icon = HfIcons.Check,
+                    tone = if (candidates.isEmpty()) Tone.Neutral else Tone.Warning, chevron = true, onClick = { nav.push(Screen.Review) })
+                ListDivider()
+                ListRow(stringResource(R.string.ui_bills), subtitle = stringResource(R.string.oh_bills_detail), icon = HfIcons.Bolt, tone = Tone.Info, chevron = true, onClick = { nav.push(Screen.Bills) })
+                ListDivider()
+                ListRow(stringResource(R.string.ui_debts), subtitle = stringResource(R.string.oh_debts_detail), icon = HfIcons.Bank, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Debts) })
+                ListDivider()
+                ListRow(stringResource(R.string.oh_budgets), subtitle = stringResource(R.string.oh_budgets_detail), icon = HfIcons.Reports, tone = Tone.Primary, chevron = true, onClick = { nav.push(Screen.Budgets) })
+                ListDivider()
+                ListRow(stringResource(R.string.ui_accounts), subtitle = stringResource(R.string.oh_accounts_detail), icon = HfIcons.Money, tone = Tone.Success,
+                    trailing = { CountBadge(accounts.size) }, chevron = true, onClick = { nav.push(Screen.Accounts) })
+                ListDivider()
+                ListRow(stringResource(R.string.ui_check_account_balance), icon = HfIcons.Search, tone = Tone.Neutral, chevron = true, onClick = { nav.push(Screen.Reconcile) })
             }
 
             if (webDismissed.isNotEmpty()) {
@@ -173,19 +142,16 @@ fun MoneyScreen() {
                     LedgerRow(e, accounts) { nav.push(Screen.Transaction, e.id) }
                 }
             }
+            MoneyInsightsCard()
+            GoalsCard()
         }
-        Row(
-            Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp).height(52.dp)
-                .shadow(10.dp, CircleShape, ambientColor = Hf.colors.inverse, spotColor = Hf.colors.inverse)
-                .clip(CircleShape).background(Hf.colors.inverse).clickableRow { cashOpen = true }.padding(start = 16.dp, end = 20.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(HfIcons.Plus, null, Modifier.size(22.dp), tint = Hf.colors.onInverse)
-            Text(stringResource(R.string.ui_add_cash), style = Hf.type.rowTitle, color = Hf.colors.onInverse)
+        // Docked in the layout, not floating over it, so the list always ends above these buttons.
+        Row(Modifier.fillMaxWidth().background(Hf.colors.background).padding(horizontal = ScreenPadding, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(stringResource(R.string.ui_add_cash), { cashOpen = true }, Modifier.weight(1f), icon = HfIcons.Plus, height = 52.dp)
+            SecondaryButton(stringResource(R.string.ui_report), { nav.push(Screen.ReportMoney) }, Modifier.weight(1f).heightIn(min = 52.dp), icon = HfIcons.Reports)
         }
     }
-    reviewing?.let { (c, focus) -> CandidateReviewSheet(c, accounts, aliases, focus, onDone = { msg -> reviewId = null; if (msg != null) banner = msg }) }
-    naming?.let { c -> MerchantSheet(c.provider, c.merchant.orEmpty(), aliases.firstOrNull { it.provider == c.provider && it.number == c.merchant }) { msg -> naming = null; if (msg != null) banner = msg } }
     if (cashOpen) CashSheet { msg -> cashOpen = false; if (msg != null) banner = msg }
     confirmReview?.let { day -> ConfirmDialog("Mark $day reviewed?", "This clears the nightly review reminder for that day. Payments still waiting stay in To confirm.",
         "Mark reviewed", onConfirm = {
@@ -268,31 +234,6 @@ fun candidateTitle(c: FinanceCandidate, alias: MerchantAlias?): String = when {
     c.merchant != null -> "Lipa namba ${c.merchant}"
     c.provider == "MANUAL" -> c.evidence.take(60)
     else -> Fmt.kind(c.kind)
-}
-
-@Composable
-private fun CandidateCard(c: FinanceCandidate, alias: MerchantAlias?, onConfirm: () -> Unit, onName: () -> Unit, onCategory: () -> Unit) {
-    val unknown = c.merchant != null && alias == null
-    val (icon, tone) = categoryStyle(alias?.category ?: "", c.kind)
-    HfCard(padding = PaddingValues(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (unknown) IconTile(text = "?", tone = Tone.Warning) else IconTile(icon = icon, tone = tone)
-                Column(Modifier.weight(1f)) {
-                    Text(candidateTitle(c, alias), style = Hf.type.rowTitle, color = Hf.colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(if (c.provider == "MANUAL") "Cash, your entry" else "Source message", Fmt.relativeDay(c.occurredAt),
-                        if (unknown) "New merchant" else c.category ?: alias?.category, if (c.reference == null && c.provider != "MANUAL") "No reference" else null).joinToString(" · "),
-                        style = Hf.type.rowSubtitle, color = Hf.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Text(if (c.kind == "INCOME" || c.kind == "REFUND") "+" + Fmt.amount(c.amount) else Fmt.outflow(c.amount),
-                    style = Hf.type.figure.copy(fontSize = 16.sp), color = if (c.kind == "INCOME" || c.kind == "REFUND") Hf.colors.success else Hf.colors.onSurface)
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton(stringResource(R.string.ui_confirm), onConfirm)
-                if (unknown) SecondaryButton(stringResource(R.string.ui_name_this_merchant), onName) else SecondaryButton(stringResource(R.string.ui_change_category), onCategory)
-            }
-        }
-    }
 }
 
 @Composable
