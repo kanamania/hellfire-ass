@@ -67,9 +67,11 @@ object EventText {
     fun raw(app: HellFireApp, event: SourceEvent): String = when {
         event.securitySensitive -> "Authentication content was redacted when this was captured."
         !event.contentAvailable -> "Android did not share the content of this notification."
-        else -> fields(app, event).let { f -> listOf("title", "text", "big_text", "text_lines", "messages", "sub_text")
-            .flatMap { f[it].orEmpty() }.filter(String::isNotBlank).distinct().joinToString("\n") }
+        else -> raw(fields(app, event))
     }
+    fun raw(fields: Map<String, List<String>>): String =
+        listOf("title", "text", "big_text", "text_lines", "messages", "sub_text")
+            .flatMap { fields[it].orEmpty() }.filter(String::isNotBlank).distinct().joinToString("\n")
     fun sourceLabel(event: SourceEvent): String = when (event.source) {
         "android_sms" -> "SMS"; "android_notification" -> "Notification"; "email_imap" -> "Email"
         "whatsapp_web", "whatsapp_business" -> "WhatsApp"; "telegram" -> "Telegram"; "owner_entry" -> "Your entry"; "owner_memory" -> "Your note"

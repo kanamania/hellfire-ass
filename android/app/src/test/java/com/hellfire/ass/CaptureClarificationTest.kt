@@ -3,6 +3,7 @@ package com.hellfire.ass
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import com.hellfire.ass.clarification.*
 import com.hellfire.ass.data.EventDatabase
 import com.hellfire.ass.events.NotificationSnapshot
@@ -42,10 +43,10 @@ class CaptureClarificationTest {
         app.getSharedPreferences("capture", 0).edit().putBoolean("clarify_after_capture", false).commit()
     }
     @After fun close() = db.close()
-    private suspend fun captured(source: String, text: String, key: String = "1"): String {
+    private suspend fun captured(source: String, text: String, key: String = "1", sender: String = "SELCOM"): String {
         val at = System.currentTimeMillis()
         return app.events.store(NotificationSnapshot(key, "fixture", at, at, source = source,
-            fields = mapOf("text" to listOf(text), "sender_hint" to listOf("SELCOM"))), app.packageName)!!.id
+            fields = mapOf("text" to listOf(text), "sender_hint" to listOf(sender))), app.packageName)!!.id
     }
     @Test fun missing_payment_details_are_one_question_and_do_not_post() = runBlocking {
         val id = captured("android_sms", "Umelipa TZS 15000 kwa DUKA. Ref SLC12345")
@@ -124,6 +125,68 @@ class CaptureClarificationTest {
         assertTrue(db.clarifications().open().isEmpty())
         Clarifications.collect(app, db.events().find(id)!!, "FINANCE_CANDIDATE")
         assertTrue(db.clarifications().open().isEmpty())
+    }
+
+    @Test fun reconciliation_backfills_real_payments_and_closes_old_notice_questions() = runBlocking {
+        val text = "Imethibitishwa. Tsh10,000.00 imetumwa kwa LUKU kwenye akaunti namba 12345678901."
+        val payment = captured("android_sms", text, "payment", "M-PESA")
+        val notice = captured("android_sms", "Umefikia 80% ya matumizi ya MB za kifurushi chako.", "usage")
+        val now = System.currentTimeMillis()
+        for (id in listOf(payment, notice)) db.clarifications().insert(
+            CaptureQuestion("details:$id", id, "PAYMENT_DETAILS", id, createdAt = now, updatedAt = now, notBefore = now))
+        repeat(2) { Clarifications.reconcile(app) }
+        val candidate = db.finances().allCandidates().single()
+        val question = db.clarifications().open().single()
+        assertEquals("EXPENSE", candidate.kind)
+        assertEquals("Utilities", candidate.category)
+        assertEquals("PAYMENT", question.kind)
+        assertEquals(candidate.id, question.targetId)
+        assertEquals("RESOLVED", db.clarifications().find("details:$notice")!!.state)
+
+        db.finances().addAccount(FinanceAccount("wallet", "Wallet", "MPESA"))
+        Clarifications.reconcile(app)
+        assertTrue(db.clarifications().open().isEmpty())
+        assertEquals("wallet", db.finances().findCandidate(candidate.id)!!.accountId)
+        assertEquals(0, db.finances().entryCount())
+    }
+
+    @Test fun legacy_parser_corrections_apply_to_review_only() = runBlocking {
+        val text = "QK12ABC3D4 Confirmed. TEST SHOP has received Tsh 25000."
+        val pending = "Dear Customer, your Instant Payment transfer request for TZS 50,000 has been received and is being processed."
+        val now = System.currentTimeMillis()
+        suspend fun legacy(id: String, sender: String, provider: String, body: String, state: String, amount: Long, ref: String?) {
+            val source = captured("android_sms", body, id, sender)
+            db.finances().candidate(FinanceCandidate(id, source, provider = provider, reference = ref,
+                kind = "INCOME", amount = amount, fee = 0, merchant = null, evidence = body, occurredAt = now, state = state))
+            db.clarifications().insert(CaptureQuestion("q:$id", source, "PAYMENT", id, createdAt = now, updatedAt = now, notBefore = now))
+        }
+        legacy("recipient", "M-PESA", "MPESA", text, "REVIEW", 25_000L, "QK12ABC3D4")
+        legacy("pending", "DTB", "DTB", pending, "REVIEW", 50_000L, null)
+        legacy("approved", "M-PESA", "MPESA", text.replace("QK12ABC3D4", "QK12ABC3D5"), "APPROVED", 25_000L, "QK12ABC3D5")
+        Clarifications.reconcile(app)
+        assertEquals("EXPENSE", db.finances().findCandidate("recipient")!!.kind)
+        assertEquals("REJECTED", db.finances().findCandidate("pending")!!.state)
+        assertEquals("INCOME", db.finances().findCandidate("approved")!!.kind)
+        assertEquals("q:recipient", db.clarifications().open().single().id)
+    }
+
+    @Test fun reconciliation_reaches_questions_beyond_the_open_list_limit() = runBlocking {
+        val source = captured("android_sms", "Payment notice", "old")
+        val notice = captured("android_sms", "Umefikia 80% ya matumizi ya MB za kifurushi chako.", "new")
+        val now = System.currentTimeMillis()
+        db.withTransaction {
+            repeat(500) { index ->
+                val id = "task-$index"
+                db.tasks().insert(AssistantTask(id, source, "Review invoice", now + 60_000L, party = "UNKNOWN",
+                    evidence = "Synthetic", createdAt = now, updatedAt = now))
+                db.clarifications().insert(CaptureQuestion("q:$id", source, "TASK", id, createdAt = now, updatedAt = now, notBefore = now))
+            }
+            db.clarifications().insert(CaptureQuestion("q:notice", notice, "PAYMENT_DETAILS", notice,
+                createdAt = now + 1L, updatedAt = now, notBefore = now))
+        }
+        Clarifications.reconcile(app)
+        assertEquals("RESOLVED", db.clarifications().find("q:notice")!!.state)
+        assertEquals(500, db.clarifications().openIdsForReconciliation().size)
     }
 
     @Test fun generic_questions_follow_the_derived_record_and_clear_when_handled_elsewhere() = runBlocking {

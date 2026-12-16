@@ -22,11 +22,13 @@ import com.hellfire.ass.ui.components.*
 import com.hellfire.ass.ui.theme.Hf
 import com.hellfire.ass.ui.theme.HfIcons
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.hellfire.ass.Diagnostics
 import com.hellfire.ass.HellFireApp
 import com.hellfire.ass.assistant.AssistantEngine
+import com.hellfire.ass.clarification.Clarifications
 import com.hellfire.ass.contacts.ContactChoice
 import com.hellfire.ass.contacts.ContactLinks
 import com.hellfire.ass.events.NotificationNormalizer
@@ -111,6 +113,34 @@ fun AccountsPage(focusAdd: Boolean = false) {
     var message by remember { mutableStateOf<String?>(null) }
     var setting by remember { mutableStateOf<FinanceAccount?>(null) }
     var confirmAdd by remember { mutableStateOf(false) }
+    val unmatched by remember { dao.providersWithoutAccount() }.collectAsStateWithLifecycle(emptyList())
+    @Composable fun FoundProvidersCard() {
+        SectionCard(stringResource(R.string.accounts_found_title)) {
+            Note(stringResource(R.string.accounts_found_detail))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                unmatched.forEach { provider ->
+                    val name = providerName(provider)
+                    val added = stringResource(R.string.accounts_provider_added, name)
+                    val failed = stringResource(R.string.accounts_provider_add_failed)
+                    SecondaryButton(stringResource(R.string.accounts_add_provider, name), { scope.launch {
+                        try {
+                            app.database.withTransaction {
+                                if (dao.accountsFor(provider).isEmpty())
+                                    dao.addAccount(FinanceAccount(label = name, provider = provider))
+                            }
+                            message = added
+                            app.captureScope.launch {
+                                try { Clarifications.reconcile(app) }
+                                catch (cancelled: CancellationException) { throw cancelled }
+                                catch (caught: Exception) { Diagnostics.warn(caught) }
+                            }
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (caught: Exception) { Diagnostics.warn(caught); message = failed }
+                    } })
+                }
+            }
+        }
+    }
     @Composable fun AddAccountCard() {
         SectionCard("Add an account") {
             HfTextField(label, { label = it }, stringResource(R.string.ui_account_name_e_g_m_pesa_or_crdb_current))
@@ -125,6 +155,7 @@ fun AccountsPage(focusAdd: Boolean = false) {
     PushedPage(stringResource(R.string.ui_accounts), breadcrumb = "Money") {
         message?.let { Banner(it) }
         val formFirst = focusAdd || accounts.isEmpty()
+        if (unmatched.isNotEmpty()) FoundProvidersCard()
         if (formFirst) AddAccountCard()
         val prefs = remember { app.getSharedPreferences("capture", 0) }
         var autoPost by remember { mutableStateOf(prefs.getBoolean("auto_post", false)) }
@@ -383,4 +414,10 @@ fun SourcePage(id: String) {
         }, onDismiss = { deleting = false })
         Note(stringResource(R.string.ui_captured_records_are_read_only))
     }
+}
+
+/** How the owner's providers are usually written. */
+private fun providerName(code: String) = when (code) {
+    "MPESA" -> "M-Pesa"; "AIRTEL" -> "Airtel Money"; "MIXX" -> "Mixx by Yas"; "HALOPESA" -> "HaloPesa"; "AZAMPESA" -> "AzamPesa"
+    "SELCOM" -> "Selcom"; else -> code
 }

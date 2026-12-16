@@ -29,11 +29,12 @@ fun CaptureClarificationSection() {
     val nav = LocalNav.current
     val scope = rememberCoroutineScope()
     val questions by remember { app.database.clarifications().observe() }.collectAsStateWithLifecycle(emptyList())
+    val pendingCount by remember { app.database.clarifications().count() }.collectAsStateWithLifecycle(0)
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(questions.map { it.id }) { withContext(Dispatchers.IO) { Clarifications.reconcile(app) } }
+    LaunchedEffect(app) { withContext(Dispatchers.IO) { Clarifications.reconcile(app) } }
     if (questions.isNotEmpty()) SectionCard(stringResource(R.string.clarify_title)) {
-        Note(stringResource(R.string.clarify_pending, questions.size))
+        Note(stringResource(R.string.clarify_pending, pendingCount))
         status?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Hf.colors.onSurface) }
         questions.take(4).forEach { q ->
             val label = stringResource(when (q.kind) { "PAYMENT", "PAYMENT_DETAILS" -> R.string.clarify_payment
