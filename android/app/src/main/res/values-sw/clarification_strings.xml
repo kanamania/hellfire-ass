@@ -45,5 +45,6 @@
     <string name="parties_title">Watu na wakopeshaji</string>
     <string name="parties_detail">Majina yaliyopatikana kwenye ujumbe wa malipo, yaliyoingizwa au yanayosubiri. Kiasi cha kulia ni kilichotoka kwao ukitoa kilichokwenda kwao. Ada huenda kwa mtoa huduma.</string>
     <string name="parties_lender">Mkopeshaji</string>
-    <string name="parties_more">%1$d zaidi</string>
+    <string name="parties_more">Onyesha %1$d zaidi</string>
+    <string name="parties_showing">Inaonyesha %1$d kati ya %2$d</string>
 </resources>

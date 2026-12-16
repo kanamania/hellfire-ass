@@ -58,6 +58,7 @@ interface FinanceDao {
     fun providersWithoutAccount(): Flow<List<String>>
     /** A parser correction applies only to a payment the owner has not decided yet. */
     @Query("UPDATE finance_candidate SET kind = :kind WHERE id = :id AND state = 'REVIEW'") suspend fun correctReviewKind(id: String, kind: String)
+    @Query("UPDATE finance_candidate SET fee = :fee WHERE id = :id AND state = 'REVIEW'") suspend fun correctReviewFee(id: String, fee: Long)
     @Query("SELECT * FROM finance_account ORDER BY label") suspend fun allAccounts(): List<FinanceAccount>
     @Query("SELECT COUNT(*) FROM finance_candidate WHERE state='REVIEW'") suspend fun reviewCount(): Int
     @Query("SELECT * FROM finance_account WHERE id = :id") suspend fun account(id: String): FinanceAccount?

@@ -42,6 +42,7 @@ object AccountStatements {
      * every unassigned payment in review to its provider's single account. Never posts. Returns the accounts created.
      */
     suspend fun setUp(app: HellFireApp): Int {
+        repairPendingFees(app.database)
         val db = app.database
         val dao = db.finances()
         val review = dao.reviewCandidates().filter { it.provider != "MANUAL" }
@@ -60,6 +61,25 @@ object AccountStatements {
                 byProvider[c.provider]?.singleOrNull()?.let { dao.fillReview(c.id, it.id, FinanceParser.categoryHint(c.kind, c.evidence)) }
             created
         }
+    }
+
+    /**
+     * Payments already in review were parsed before "Ada Jumla" counted as a fee, so their saved fee is still 0.
+     * Re-read that fee from the same message when the amount and kind still match. Never posts, and never lowers a fee.
+     */
+    suspend fun repairPendingFees(db: EventDatabase): Int = db.withTransaction {
+        val dao = db.finances()
+        var fixed = 0
+        for (c in dao.reviewCandidates()) {
+            if (c.provider != "MPESA") continue
+            val parsed = FinanceParser.parse("M-PESA", c.evidence) ?: continue
+            if (parsed.amount != c.amount || parsed.kind != c.kind) continue
+            if (parsed.reference != null && c.reference != null && parsed.reference != c.reference) continue
+            if (parsed.fee <= c.fee) continue
+            dao.correctReviewFee(c.id, parsed.fee)
+            fixed++
+        }
+        fixed
     }
 
     /** An SMS or app notification from the provider itself, not a message that only mentions it. */

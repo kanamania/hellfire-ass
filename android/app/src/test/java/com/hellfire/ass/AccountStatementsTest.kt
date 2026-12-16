@@ -76,6 +76,32 @@ class AccountStatementsTest {
         assertEquals(500, parsed.fee)
     }
 
+    @Test fun pending_mpesa_fee_missed_by_the_old_parser_is_repaired_without_posting() = runBlocking {
+        val text = "QK12ABC3D4 Imethibitishwa. Tsh10,000.00 imetumwa kwa TIPS-CRDB kwenye akaunti namba 0150000000 tarehe 1/12/26 saa 10:00 AM Ada Jumla Tsh500.00"
+        val source = sms("old-fee", "M-PESA", text)
+        val saved = db.finances().candidatesFor(source).single()
+        db.finances().correctReviewFee(saved.id, 0)
+        db.finances().candidate(FinanceCandidate("mismatch", source, position = 1, provider = "MPESA", reference = "QK12ABC3D4",
+            kind = "EXPENSE", amount = 1, fee = 0, merchant = null, evidence = text, occurredAt = 1))
+        db.finances().candidate(FinanceCandidate("posted", source, position = 2, provider = "MPESA", reference = "QK12ABC3D4",
+            kind = "EXPENSE", amount = 10_000, fee = 0, merchant = null, evidence = text, occurredAt = 2, state = "APPROVED"))
+        val school = sms("school", "M-PESA", "Umelipa ada TZS 500,000 kwa SHULE YA MSINGI. Ref ABC12345")
+        val schoolSaved = db.finances().candidatesFor(school).single()
+        assertEquals(0, schoolSaved.fee)
+        assertEquals(1, AccountStatements.repairPendingFees(db))
+        assertEquals(500, db.finances().findCandidate(saved.id)!!.fee)
+        assertEquals(0, db.finances().findCandidate("mismatch")!!.fee)
+        assertEquals(0, db.finances().findCandidate("posted")!!.fee)
+        assertEquals(0, db.finances().findCandidate(schoolSaved.id)!!.fee)
+        assertEquals(0, AccountStatements.repairPendingFees(db))
+        assertEquals(0, db.finances().entryCount())
+        assertEquals(1, AccountStatements.setUp(app))
+        assertEquals(500, AccountStatements.load(db).statements.single().waiting.fees)
+        val repaired = db.finances().findCandidate(saved.id)!!
+        app.finances.approve(repaired.id, repaired.accountId!!, repaired.kind, repaired.category ?: "Transfer", "Payee")
+        assertEquals(-500, db.finances().allEntries().single { it.kind == "FEE" }.amount)
+    }
+
     private fun entry(id: String, kind: String, amount: Long, account: String = "m", reverses: String? = null) =
         LedgerEntry(id, account, "k:$id", kind, amount, "C", "d", 1, 1, id, reverses)
     private fun candidate(id: String, kind: String, amount: Long, fee: Long = 0, state: String = "REVIEW", account: String? = "m",
