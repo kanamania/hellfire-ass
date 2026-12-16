@@ -34,4 +34,16 @@
     <string name="accounts_add_provider">Add %1$s</string>
     <string name="accounts_provider_added">%1$s added.</string>
     <string name="accounts_provider_add_failed">Account could not be saved.</string>
+    <string name="statement_title">From your messages</string>
+    <string name="statement_detail">HellFire made an account for each provider that sent you payment messages. Totals include payments still waiting for you to post them.</string>
+    <string name="statement_in_out_fees">In %1$s · Out %2$s · Fees %3$s</string>
+    <string name="statement_adjustments">Opening balance and corrections %1$s</string>
+    <string name="statement_waiting">%1$d not posted yet</string>
+    <string name="statement_sms_balance">Last SMS balance %1$s · %2$s</string>
+    <string name="statement_total">Total</string>
+    <string name="statement_review_post">Review and post</string>
+    <string name="parties_title">People and lenders</string>
+    <string name="parties_detail">Names found in payment messages, posted or waiting. The amount on the right is what came from them minus what went to them. Fees go to the provider.</string>
+    <string name="parties_lender">Lender</string>
+    <string name="parties_more">%1$d more</string>
 </resources>

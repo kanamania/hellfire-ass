@@ -1,5 +1,34 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-16 accounts and statements from captured payments
+
+Owner decision: create accounts from the captured data, show money in, money out, fees and the total
+per account, and list the people and lenders the messages name. Figures come from the messages; the
+owner chose "statement, then confirm", so nothing is posted to the ledger without approval.
+
+- Every reconcile pass (app start, after capture, opening Accounts) creates one account per provider
+  whose **own** sender ID or app sent a payment now in review. A provider that only appears in someone
+  else's message gets no account; the existing "Found in your messages" button still covers it.
+  Unassigned payments in review are assigned to their provider's only account, with a category hint.
+- Money › Accounts › **From your messages**: per account, In, Out, Fees, opening balance and
+  corrections, how many payments are not posted yet, the last SMS-stated balance and date, and a
+  Total, which is the ledger balance plus the waiting payments. DTB TIPS/TANQR confirmations never
+  count, because they repeat a debit alert or are ambiguous. "Review and post" opens the grouped
+  review, whose bulk Post (with its preview) moves the payments into the ledger.
+- **People and lenders**: names read from the wording ("sent to JOHN DOE", "JOHN DOE has received",
+  "kwa/kwenda/kutoka NAME"), with In, Out, Fees and in-minus-out. Loan messages without a name
+  are grouped as "<provider> loan" and marked Lender. These figures are display-only and include both
+  posted and waiting payments.
+- Bulk-posted entries use the payee name as their description when no Lipa-namba alias exists.
+- The M-Pesa wording "Ada Jumla Tsh500.00" is now read as a fee (it was missed before).
+
+| Check | Result |
+|---|---|
+| KaribuMiniPC, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` at `548a58a` | PASS (node): 951 tests, 0 failures, 6 skipped; new `AccountStatementsTest` 6/6; lint 0 errors; `HellFire-Ass-0.16.0-code18-debug.apk` built (version not bumped, not installed) |
+| `CaptureClarificationTest` reconciliation case | Updated: an M-PESA SMS now creates the M-Pesa account, so its payment question closes without an owner-added account; still no ledger entry |
+| Counterparty names on the owner's real messages | NOT TESTED: checked only against the synthetic provider formats in the tests |
+| Accounts page on the OnePlus 13s, English and Kiswahili | NOT TESTED |
+
 ## 2026-12-16 one-handed redesign (0.16.0, code 18)
 
 Five tabs: Today, Money, Ask, Inbox, More. Tasks is a pushed screen. The floating AI

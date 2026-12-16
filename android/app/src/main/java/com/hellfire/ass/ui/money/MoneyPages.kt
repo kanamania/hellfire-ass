@@ -34,6 +34,8 @@ import com.hellfire.ass.contacts.ContactLinks
 import com.hellfire.ass.events.NotificationNormalizer
 import com.hellfire.ass.events.NotificationSnapshot
 import com.hellfire.ass.finance.ProviderBalance
+import com.hellfire.ass.finance.AccountStatements
+import com.hellfire.ass.finance.providerName
 import com.hellfire.ass.tasks.TaskTime
 import com.hellfire.ass.ui.insights.DebtPrefill
 import com.hellfire.ass.ui.insights.DebtSheet
@@ -114,6 +116,50 @@ fun AccountsPage(focusAdd: Boolean = false) {
     var setting by remember { mutableStateOf<FinanceAccount?>(null) }
     var confirmAdd by remember { mutableStateOf(false) }
     val unmatched by remember { dao.providersWithoutAccount() }.collectAsStateWithLifecycle(emptyList())
+    val review by remember { dao.candidates() }.collectAsStateWithLifecycle(emptyList())
+    var overview by remember { mutableStateOf<AccountStatements.Overview?>(null) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { AccountStatements.setUp(app) }.onFailure { Diagnostics.warn(it) } } }
+    LaunchedEffect(accounts, entries, review) { overview = withContext(Dispatchers.IO) { runCatching { AccountStatements.load(app.database) }.onFailure { Diagnostics.warn(it) }.getOrNull() } }
+    @Composable fun StatementsCard(statements: List<AccountStatements.Statement>) {
+        SectionCard(stringResource(R.string.statement_title)) {
+            Note(stringResource(R.string.statement_detail))
+            statements.forEach { st ->
+                val all = st.all
+                val lines = listOfNotNull(
+                    stringResource(R.string.statement_in_out_fees, Fmt.amount(all.moneyIn), Fmt.outflow(all.moneyOut), Fmt.outflow(all.fees)),
+                    st.adjustments.takeIf { it != 0L }?.let { stringResource(R.string.statement_adjustments, Fmt.signed(it)) },
+                    st.waiting.count.takeIf { it > 0 }?.let { stringResource(R.string.statement_waiting, it) },
+                    st.stated?.let { stringResource(R.string.statement_sms_balance, Fmt.amount(it.amount), Fmt.day(it.observedAt)) })
+                Row(Modifier.fillMaxWidth().clickableRow { nav.push(Screen.ReportStatement, st.account.id) }.padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(st.account.label, style = Hf.type.rowTitle, color = Hf.colors.onSurface)
+                        lines.forEach { Text(it, style = Hf.type.rowSubtitle, color = Hf.colors.muted) }
+                    }
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                        Text(Fmt.amount(st.total), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface)
+                        Text(stringResource(R.string.statement_total), style = Hf.type.label, color = Hf.colors.muted)
+                    }
+                }
+            }
+            if (statements.any { it.waiting.count > 0 })
+                SecondaryButton(stringResource(R.string.statement_review_post), { nav.push(Screen.Review) }, Modifier.fillMaxWidth())
+        }
+    }
+    @Composable fun PartiesCard(parties: List<AccountStatements.Party>) {
+        SectionCard(stringResource(R.string.parties_title)) {
+            Note(stringResource(R.string.parties_detail))
+            val lender = stringResource(R.string.parties_lender)
+            parties.take(30).forEach { p ->
+                val t = p.totals
+                ListRow(if (p.lender) "${p.name} · $lender" else p.name, minHeight = 56.dp,
+                    subtitle = stringResource(R.string.statement_in_out_fees, Fmt.amount(t.moneyIn), Fmt.outflow(t.moneyOut), Fmt.outflow(t.fees)),
+                    tone = Tone.Neutral, tileText = p.name.take(1),
+                    trailing = { Text(Fmt.signed(p.net), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface) })
+            }
+            if (parties.size > 30) Note(stringResource(R.string.parties_more, parties.size - 30))
+        }
+    }
     @Composable fun FoundProvidersCard() {
         SectionCard(stringResource(R.string.accounts_found_title)) {
             Note(stringResource(R.string.accounts_found_detail))
@@ -156,6 +202,8 @@ fun AccountsPage(focusAdd: Boolean = false) {
         message?.let { Banner(it) }
         val formFirst = focusAdd || accounts.isEmpty()
         if (unmatched.isNotEmpty()) FoundProvidersCard()
+        overview?.statements?.filter { it.all.count > 0 || it.adjustments != 0L || it.stated != null }?.takeIf { it.isNotEmpty() }?.let { StatementsCard(it) }
+        overview?.parties?.takeIf { it.isNotEmpty() }?.let { PartiesCard(it) }
         if (formFirst) AddAccountCard()
         val prefs = remember { app.getSharedPreferences("capture", 0) }
         var autoPost by remember { mutableStateOf(prefs.getBoolean("auto_post", false)) }
@@ -414,10 +462,4 @@ fun SourcePage(id: String) {
         }, onDismiss = { deleting = false })
         Note(stringResource(R.string.ui_captured_records_are_read_only))
     }
-}
-
-/** How the owner's providers are usually written. */
-fun providerName(code: String) = when (code) {
-    "MPESA" -> "M-Pesa"; "AIRTEL" -> "Airtel Money"; "MIXX" -> "Mixx by Yas"; "HALOPESA" -> "HaloPesa"; "AZAMPESA" -> "AzamPesa"
-    "SELCOM" -> "Selcom"; else -> code
 }

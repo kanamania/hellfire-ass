@@ -34,4 +34,16 @@
     <string name="accounts_add_provider">Ongeza %1$s</string>
     <string name="accounts_provider_added">%1$s imeongezwa.</string>
     <string name="accounts_provider_add_failed">Akaunti haikuweza kuhifadhiwa.</string>
+    <string name="statement_title">Kutoka kwenye ujumbe wako</string>
+    <string name="statement_detail">HellFire imeunda akaunti kwa kila mtoa huduma aliyekutumia ujumbe wa malipo. Jumla zinajumuisha malipo ambayo bado hujayaingiza.</string>
+    <string name="statement_in_out_fees">Imeingia %1$s · Imetoka %2$s · Ada %3$s</string>
+    <string name="statement_adjustments">Salio la kuanzia na marekebisho %1$s</string>
+    <string name="statement_waiting">%1$d bado hayajaingizwa</string>
+    <string name="statement_sms_balance">Salio la SMS ya mwisho %1$s · %2$s</string>
+    <string name="statement_total">Jumla</string>
+    <string name="statement_review_post">Hakiki na uingize</string>
+    <string name="parties_title">Watu na wakopeshaji</string>
+    <string name="parties_detail">Majina yaliyopatikana kwenye ujumbe wa malipo, yaliyoingizwa au yanayosubiri. Kiasi cha kulia ni kilichotoka kwao ukitoa kilichokwenda kwao. Ada huenda kwa mtoa huduma.</string>
+    <string name="parties_lender">Mkopeshaji</string>
+    <string name="parties_more">%1$d zaidi</string>
 </resources>
