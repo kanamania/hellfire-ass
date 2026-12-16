@@ -3,9 +3,15 @@ package com.hellfire.ass.ui.money
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -147,17 +153,26 @@ fun AccountsPage(focusAdd: Boolean = false) {
         }
     }
     @Composable fun PartiesCard(parties: List<AccountStatements.Party>) {
+        var shown by remember { mutableIntStateOf(30) }
+        val visible = parties.take(shown)
+        val countFocus = remember { FocusRequester() }
+        val allShown = parties.size > 30 && shown >= parties.size
+        LaunchedEffect(allShown) { if (allShown) countFocus.requestFocus() }
         SectionCard(stringResource(R.string.parties_title)) {
             Note(stringResource(R.string.parties_detail))
+            if (parties.size > 30) Text(stringResource(R.string.parties_showing, visible.size, parties.size),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.then(if (allShown) Modifier.focusRequester(countFocus).focusable() else Modifier),
+                style = Hf.type.rowSubtitle, color = Hf.colors.muted)
             val lender = stringResource(R.string.parties_lender)
-            parties.take(30).forEach { p ->
+            visible.forEach { p ->
                 val t = p.totals
                 ListRow(if (p.lender) "${p.name} · $lender" else p.name, minHeight = 56.dp,
                     subtitle = stringResource(R.string.statement_in_out_fees, Fmt.amount(t.moneyIn), Fmt.outflow(t.moneyOut), Fmt.outflow(t.fees)),
                     tone = Tone.Neutral, tileText = p.name.take(1),
                     trailing = { Text(Fmt.signed(p.net), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface) })
             }
-            if (parties.size > 30) Note(stringResource(R.string.parties_more, parties.size - 30))
+            if (parties.size > shown) SecondaryButton(stringResource(R.string.parties_more, parties.size - shown),
+                { shown = (shown + 30).coerceAtMost(parties.size) }, Modifier.fillMaxWidth())
         }
     }
     @Composable fun FoundProvidersCard() {

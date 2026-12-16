@@ -1,5 +1,23 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-16 pending M-Pesa fees and the people list
+
+The phone check of the accounts build found two gaps. Payments already in review still had the fee
+saved before "Ada Jumla" was read, and the people list stopped after 30 rows with only a count.
+
+- Each account-setup pass re-reads a pending M-Pesa payment and stores the higher fee when the same
+  message still parses to the same amount and kind. A different amount or reference, another provider,
+  an already decided payment, or a fee that would go down is left alone. Nothing is posted. The
+  statement and the posting sheet then use that stored fee.
+- People and lenders still open with 30 rows. **Show more** / **Onyesha N zaidi** is a 44dp button
+  that reveals the next 30. The visible count ("Showing N of M") is announced, and focus moves to
+  that count when the last rows are shown.
+
+| Check | Result |
+|---|---|
+| KaribuMiniPC, `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` | PASS (node): 952 tests, 0 failures, 6 skipped; `AccountStatementsTest` 6/6, including the pending-fee repair; lint 0 errors (579 warnings, 14 hints); `HellFire-Ass-0.16.1-code19-debug.apk` built |
+| Repaired fees and Show more on the OnePlus 13s, English and Kiswahili | NOT TESTED |
+
 ## 2026-12-16 accounts and statements from captured payments
 
 Owner decision: create accounts from the captured data, show money in, money out, fees and the total
