@@ -93,7 +93,7 @@ fun RouteContent(route: Route) {
         Screen.Settings -> SettingsHub()
         Screen.Permissions -> PermissionsPage()
         Screen.CloudAi -> PushedPage(if (route.arg == "budget") "Monthly AI budget" else "Cloud AI", breadcrumb = "Settings") { AiSettingsScreen(env.app, budgetOnly = route.arg == "budget") }
-        Screen.LocalModels -> PushedPage(stringResource(R.string.ui_on_device_models), breadcrumb = "Settings") { SectionCard("Language model and offline reading") { LocalAiScreen(env.app) }; ModelExtractionSection() }
+        Screen.LocalModels -> PushedPage(stringResource(R.string.ui_on_device_models), breadcrumb = "Settings") { LocalAiScreen(env.app) }
         Screen.Recordings -> PushedPage(stringResource(R.string.ui_recordings), breadcrumb = "Settings") {
             MediaScreen(env.app, env.permissions, a.onMicrophone)
             SectionCard("60-second microphone test") { MicTestSection(env.app, env.permissions, a.onMicrophone, a.onSettings) }

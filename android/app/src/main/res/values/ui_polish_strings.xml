@@ -21,7 +21,6 @@
     <string name="ui_no_evidence_captured" formatted="false">No evidence captured.</string>
     <string name="ui_local_encrypted_evidence_has_a_50_mib" formatted="false">Local encrypted evidence has a 50 MiB cap. Full storage pauses new capture; heartbeats continue. Hardware power-off cannot be blocked. A server alert means a missed check-in, not confirmed theft.</string>
     <string name="ui_read_selected_image_offline" formatted="false">Read selected image offline</string>
-    <string name="ui_local_ai" formatted="false">Local AI</string>
     <string name="ui_capture_ledger_calculations_and" formatted="false">Capture, ledger calculations and reminders do not require a model. Model output is untrusted text and cannot execute actions.</string>
     <string name="ui_use_my_own_litertlm_model_instead" formatted="false">Use my own .litertlm model instead</string>
     <string name="ui_local_question_or_extraction_prompt" formatted="false">Local question or extraction prompt</string>
@@ -43,7 +42,6 @@
     <string name="ui_approve_and_send_this_request" formatted="false">Approve and send this request</string>
     <string name="ui_choose_a_model_and_enter_a_question_of" formatted="false">Choose a model and enter a question of up to 1,500 characters to prepare a preview.</string>
     <string name="ui_cancel_request" formatted="false">Cancel request</string>
-    <string name="ui_mb_n">%1$s · %2$s · %3$s MB\n%4$s</string>
     <string name="ui_sha_256_nrevision">SHA-256: %1$s\nRevision: %2$s</string>
     <string name="ui_gemma_4_e2b_installed_revision_sha_256">Gemma 4 E2B installed revision: %1$s · SHA-256 %2$s</string>
     <string name="ui_allow_cloud_ai" formatted="false">Allow cloud AI</string>

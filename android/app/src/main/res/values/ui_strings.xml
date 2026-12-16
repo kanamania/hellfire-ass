@@ -393,13 +393,11 @@
     <string name="ui_model" formatted="false">Model</string>
     <string name="ui_choose_a_compatible_format_from_a" formatted="false">Choose a compatible format from a trusted publisher. No model name or download URL needs typing.</string>
     <string name="ui_publisher_and_model_details" formatted="false">Publisher and model details</string>
-    <string name="ui_download_and_use_selected_model" formatted="false">Download and use selected model</string>
     <string name="ui_pause_download" formatted="false">Pause download</string>
     <string name="ui_pause_gemma_download" formatted="false">Pause Gemma download</string>
     <string name="ui_install_published_gemma_update" formatted="false">Install published Gemma update</string>
     <string name="ui_check_gemma_updates" formatted="false">Check Gemma updates</string>
     <string name="ui_not_installed" formatted="false">Not installed</string>
-    <string name="ui_imported_model" formatted="false">Imported model</string>
     <string name="ui_search_memory" formatted="false">Search memory</string>
     <string name="ui_load_older_memories" formatted="false">Load older memories</string>
     <string name="ui_save_with_provenance" formatted="false">Save with provenance</string>
@@ -433,9 +431,6 @@
     <string name="ui_revision" formatted="false">Revision</string>
     <string name="ui_uses" formatted="false">Uses</string>
     <string name="ui_updated" formatted="false">Updated</string>
-    <string name="ui_language_model" formatted="false">Language model</string>
-    <string name="ui_speech_model" formatted="false">Speech model</string>
-    <string name="ui_meaning_search" formatted="false">Meaning search</string>
     <string name="ui_choose" formatted="false">Choose</string>
     <string name="ui_all_meaningful_topic_words_must_match" formatted="false">All meaningful topic words must match. Skills cannot override source facts.</string>
     <string name="ui_exact_repeated_text_from_the_original" formatted="false">Exact repeated text from the original source app</string>
@@ -802,4 +797,25 @@
     <string name="ui_timeline">Timeline</string>
     <string name="ui_waveform">Waveform, tap to seek</string>
     <string name="ui_drawer_handle">Open assistant drawer</string>
+    <string name="models_installed_title">On this phone</string>
+    <string name="models_installed_note">These models run on this phone only. Capture, money and reminders work without them.</string>
+    <string name="models_kind_language">Assistant</string>
+    <string name="models_kind_language_help">Answers your questions on this phone</string>
+    <string name="models_kind_speech">Speech to text</string>
+    <string name="models_kind_speech_help">Turns recordings into text</string>
+    <string name="models_kind_meaning">Meaning search</string>
+    <string name="models_kind_meaning_help">Finds things by meaning, not only exact words</string>
+    <string name="models_own_file">Your own file</string>
+    <string name="models_own_file_npu">Your own file, NPU build for %1$s</string>
+    <string name="models_get_title">Get a model</string>
+    <string name="models_choice_summary">%1$d MB · %2$s</string>
+    <string name="models_replaces">Your current model for this stays in use until the new one is checked and loads.</string>
+    <string name="models_download">Download (Wi-Fi only)</string>
+    <string name="models_show_technical">Show technical settings</string>
+    <string name="models_hide_technical">Hide technical settings</string>
+    <string name="models_last_message">Last download message: %1$s</string>
+    <string name="models_engine_title">Language model engine</string>
+    <string name="models_try_title">Try the language model</string>
+    <string name="models_image_title">Read text from an image</string>
+    <string name="models_tools_title">Meaning search tools</string>
 </resources>

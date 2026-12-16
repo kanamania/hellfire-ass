@@ -393,13 +393,11 @@
     <string name="ui_model" formatted="false">Modeli</string>
     <string name="ui_choose_a_compatible_format_from_a" formatted="false">Chagua fomati inayofaa kutoka kwa mchapishaji anayeaminika. Huhitaji kuandika jina la modeli au anwani ya upakuaji.</string>
     <string name="ui_publisher_and_model_details" formatted="false">Mchapishaji na maelezo ya modeli</string>
-    <string name="ui_download_and_use_selected_model" formatted="false">Pakua na tumia modeli iliyochaguliwa</string>
     <string name="ui_pause_download" formatted="false">Sitisha upakuaji</string>
     <string name="ui_pause_gemma_download" formatted="false">Sitisha upakuaji wa Gemma</string>
     <string name="ui_install_published_gemma_update" formatted="false">Sakinisha sasisho la Gemma lililochapishwa</string>
     <string name="ui_check_gemma_updates" formatted="false">Angalia masasisho ya Gemma</string>
     <string name="ui_not_installed" formatted="false">Haijasakinishwa</string>
-    <string name="ui_imported_model" formatted="false">Modeli iliyoletwa</string>
     <string name="ui_search_memory" formatted="false">Tafuta kumbukumbu</string>
     <string name="ui_load_older_memories" formatted="false">Pakia kumbukumbu za zamani</string>
     <string name="ui_save_with_provenance" formatted="false">Hifadhi pamoja na chanzo</string>
@@ -433,9 +431,6 @@
     <string name="ui_revision" formatted="false">Toleo</string>
     <string name="ui_uses" formatted="false">Mara ilipotumiwa</string>
     <string name="ui_updated" formatted="false">Imesasishwa</string>
-    <string name="ui_language_model" formatted="false">Modeli ya lugha</string>
-    <string name="ui_speech_model" formatted="false">Modeli ya sauti</string>
-    <string name="ui_meaning_search" formatted="false">Utafutaji wa maana</string>
     <string name="ui_choose" formatted="false">Chagua</string>
     <string name="ui_all_meaningful_topic_words_must_match" formatted="false">Maneno yote muhimu ya mada lazima yalingane. Ujuzi hauwezi kubatilisha ukweli wa chanzo.</string>
     <string name="ui_exact_repeated_text_from_the_original" formatted="false">Maandishi halisi yanayojirudia kutoka programu ya chanzo cha asili</string>
@@ -802,4 +797,25 @@
     <string name="ui_timeline">Ratiba ya alama</string>
     <string name="ui_waveform">Mawimbi ya sauti, gusa kuruka</string>
     <string name="ui_drawer_handle">Fungua droo ya msaidizi</string>
+    <string name="models_installed_title">Kwenye simu hii</string>
+    <string name="models_installed_note">Modeli hizi zinafanya kazi kwenye simu hii tu. Kunasa, pesa na vikumbusho vinafanya kazi bila hizo.</string>
+    <string name="models_kind_language">Msaidizi</string>
+    <string name="models_kind_language_help">Hujibu maswali yako kwenye simu hii</string>
+    <string name="models_kind_speech">Sauti kuwa maandishi</string>
+    <string name="models_kind_speech_help">Hubadilisha rekodi kuwa maandishi</string>
+    <string name="models_kind_meaning">Utafutaji wa maana</string>
+    <string name="models_kind_meaning_help">Hupata vitu kwa maana, si kwa maneno halisi tu</string>
+    <string name="models_own_file">Faili lako mwenyewe</string>
+    <string name="models_own_file_npu">Faili lako mwenyewe, toleo la NPU la %1$s</string>
+    <string name="models_get_title">Pata modeli</string>
+    <string name="models_choice_summary">MB %1$d · %2$s</string>
+    <string name="models_replaces">Modeli yako ya sasa ya kazi hii inaendelea kutumika hadi mpya ikaguliwe na ifunguke.</string>
+    <string name="models_download">Pakua (Wi-Fi tu)</string>
+    <string name="models_show_technical">Onyesha mipangilio ya kiufundi</string>
+    <string name="models_hide_technical">Ficha mipangilio ya kiufundi</string>
+    <string name="models_last_message">Ujumbe wa mwisho wa upakuaji: %1$s</string>
+    <string name="models_engine_title">Injini ya modeli ya lugha</string>
+    <string name="models_try_title">Jaribu modeli ya lugha</string>
+    <string name="models_image_title">Soma maandishi kwenye picha</string>
+    <string name="models_tools_title">Zana za utafutaji wa maana</string>
 </resources>
