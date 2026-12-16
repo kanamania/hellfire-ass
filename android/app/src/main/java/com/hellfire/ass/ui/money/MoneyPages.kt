@@ -3,7 +3,16 @@ package com.hellfire.ass.ui.money
 import androidx.compose.ui.res.stringResource
 import com.hellfire.ass.R
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -152,27 +161,44 @@ fun AccountsPage(focusAdd: Boolean = false) {
                 SecondaryButton(stringResource(R.string.statement_review_post), { nav.push(Screen.Review) }, Modifier.fillMaxWidth())
         }
     }
+    val scroll = rememberScrollState()
+    var viewportTop by remember { mutableFloatStateOf(0f) }
     @Composable fun PartiesCard(parties: List<AccountStatements.Party>) {
-        var shown by remember { mutableIntStateOf(30) }
-        val visible = parties.take(shown)
+        var query by rememberSaveable { mutableStateOf("") }
+        val matches = remember(parties, query) { query.trim().let { q -> if (q.isEmpty()) parties else parties.filter { it.name.contains(q, ignoreCase = true) } } }
+        var shown by remember(query) { mutableIntStateOf(30) }
+        val visible = matches.take(shown)
         val countFocus = remember { FocusRequester() }
-        val allShown = parties.size > 30 && shown >= parties.size
+        val allShown = matches.size > 30 && shown >= matches.size
         LaunchedEffect(allShown) { if (allShown) countFocus.requestFocus() }
+        // Where the search field would sit in the scrolled content; while the list scrolls past, the field is held at the top.
+        var listTop by remember { mutableFloatStateOf(0f) }
+        var listHeight by remember { mutableIntStateOf(0) }
+        var fieldHeight by remember { mutableIntStateOf(0) }
         SectionCard(stringResource(R.string.parties_title)) {
             Note(stringResource(R.string.parties_detail))
-            if (parties.size > 30) Text(stringResource(R.string.parties_showing, visible.size, parties.size),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.then(if (allShown) Modifier.focusRequester(countFocus).focusable() else Modifier),
-                style = Hf.type.rowSubtitle, color = Hf.colors.muted)
-            val lender = stringResource(R.string.parties_lender)
-            visible.forEach { p ->
-                val t = p.totals
-                ListRow(if (p.lender) "${p.name} · $lender" else p.name, minHeight = 56.dp,
-                    subtitle = stringResource(R.string.statement_in_out_fees, Fmt.amount(t.moneyIn), Fmt.outflow(t.moneyOut), Fmt.outflow(t.fees)),
-                    tone = Tone.Neutral, tileText = p.name.take(1),
-                    trailing = { Text(Fmt.signed(p.net), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface) })
+            Column(Modifier.onGloballyPositioned { listTop = it.positionInRoot().y - viewportTop + scroll.value; listHeight = it.size.height },
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.zIndex(1f)
+                    .offset { IntOffset(0, (scroll.value - listTop).roundToInt().coerceIn(0, (listHeight - fieldHeight).coerceAtLeast(0))) }
+                    .onSizeChanged { fieldHeight = it.height }.background(Hf.colors.surface).padding(vertical = 4.dp)) {
+                    HfTextField(query, { query = it }, stringResource(R.string.parties_search))
+                }
+                if (matches.isEmpty()) Note(stringResource(R.string.parties_no_match, query.trim()))
+                if (matches.size > 30) Text(stringResource(R.string.parties_showing, visible.size, matches.size),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }.then(if (allShown) Modifier.focusRequester(countFocus).focusable() else Modifier),
+                    style = Hf.type.rowSubtitle, color = Hf.colors.muted)
+                val lender = stringResource(R.string.parties_lender)
+                visible.forEach { p ->
+                    val t = p.totals
+                    ListRow(if (p.lender) "${p.name} · $lender" else p.name, minHeight = 56.dp,
+                        subtitle = stringResource(R.string.statement_in_out_fees, Fmt.amount(t.moneyIn), Fmt.outflow(t.moneyOut), Fmt.outflow(t.fees)),
+                        tone = Tone.Neutral, tileText = p.name.take(1),
+                        trailing = { Text(Fmt.signed(p.net), style = Hf.type.rowTitle.copy(fontFeatureSettings = "tnum"), color = Hf.colors.onSurface) })
+                }
+                if (matches.size > shown) SecondaryButton(stringResource(R.string.parties_more, matches.size - shown),
+                    { shown = (shown + 30).coerceAtMost(matches.size) }, Modifier.fillMaxWidth())
             }
-            if (parties.size > shown) SecondaryButton(stringResource(R.string.parties_more, parties.size - shown),
-                { shown = (shown + 30).coerceAtMost(parties.size) }, Modifier.fillMaxWidth())
         }
     }
     @Composable fun FoundProvidersCard() {
@@ -213,7 +239,7 @@ fun AccountsPage(focusAdd: Boolean = false) {
             } else confirmAdd = true }, Modifier.fillMaxWidth(), enabled = label.isNotBlank())
         }
     }
-    PushedPage(stringResource(R.string.ui_accounts), breadcrumb = "Money") {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { viewportTop = it.positionInRoot().y }) { PushedPage(stringResource(R.string.ui_accounts), breadcrumb = "Money", scroll = scroll) {
         message?.let { Banner(it) }
         val formFirst = focusAdd || accounts.isEmpty()
         if (unmatched.isNotEmpty()) FoundProvidersCard()
@@ -252,7 +278,7 @@ fun AccountsPage(focusAdd: Boolean = false) {
                 onClick = { nav.push(Screen.Budgets) })
         }
         if (!formFirst) AddAccountCard()
-    }
+    } }
     setting?.let { a -> BalanceSheet(a) { msg -> setting = null; if (msg != null) message = msg } }
     if (confirmAdd) ConfirmDialog("Add ${label.trim()} with TZS ${opening.toLongOrNull()?.let(Fmt::amount) ?: opening}?",
         "The starting balance becomes one confirmed opening-balance entry, evidenced by your statement. It never counts as income.", "Add account",

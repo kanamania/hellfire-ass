@@ -5,6 +5,7 @@ import com.hellfire.ass.R
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -204,9 +205,9 @@ fun HellFireRoot(app: HellFireApp, permissions: PermissionStatus, actions: Permi
 
 /** Standard scrolling page body with screen padding and section gaps. */
 @Composable
-fun ScrollPage(modifier: Modifier = Modifier, bottomInset: Dp = 24.dp, gap: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
+fun ScrollPage(modifier: Modifier = Modifier, bottomInset: Dp = 24.dp, gap: Dp = 16.dp, scroll: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        modifier.fillMaxSize().verticalScroll(scroll)
             .padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = bottomInset),
         verticalArrangement = Arrangement.spacedBy(gap), content = content,
     )
@@ -214,9 +215,10 @@ fun ScrollPage(modifier: Modifier = Modifier, bottomInset: Dp = 24.dp, gap: Dp =
 
 /** Pushed page with the back arrow top bar. */
 @Composable
-fun PushedPage(title: String, breadcrumb: String? = null, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+fun PushedPage(title: String, breadcrumb: String? = null, actions: @Composable RowScope.() -> Unit = {},
+    scroll: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
     val nav = LocalNav.current
-    ScrollPage {
+    ScrollPage(scroll = scroll) {
         PushedTopBar(title, onBack = { nav.pop() }, breadcrumb = breadcrumb, actions = actions)
         content()
     }

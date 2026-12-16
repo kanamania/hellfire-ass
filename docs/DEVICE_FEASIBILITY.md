@@ -1,5 +1,27 @@
 # HellFire Ass — implementation and feasibility
 
+## 2026-12-16 people search and a shorter model screen (0.16.2, code 20)
+
+- People and lenders has a **Search names** / **Tafuta majina** field that filters by name. While
+  the list scrolls past, the field stays at the top of the screen. It leaves with the list's last rows.
+- On-device models opens with **On this phone**: what is installed for Assistant, Speech to text and
+  Meaning search, in plain words. Below it is **Get a model**: picker, size, Download (Wi-Fi only).
+  Hashes, revision, update check, engine choice, own-file import, test prompt, image reading,
+  meaning-search tools and payment extraction sit behind **Show technical settings**. Download
+  messages show while a download runs. Older ones are under technical settings, so a past failure
+  no longer stays on the main screen.
+- Model on the OnePlus 13s, read-only: `files/models/assistant.litertlm`, 2,619,329,653 B, sha256
+  `7ed48343…6401110`. That is the SM8750 NPU bundle compiled on KaribuMiniPC on 2026-12-14. Prefs:
+  source `imported`, bundle SoC SM8750, backend Auto. The saved message "The downloaded Gemma 4 E2B
+  file did not load…" came from a later generic Gemma download. It failed the load check, so the
+  NPU bundle stayed installed.
+
+| Check | Command / evidence | Result |
+| --- | --- | --- |
+| Compile, lint, debug APK | KaribuMiniPC `/opt/hellfire-ass`: `./gradlew :app:compileDebugKotlin :app:lintDebug :app:assembleDebug` | PASS (node): `HellFire-Ass-0.16.2-code20-debug.apk`, 142,338,277 B, sha256 `272c8542…a920b8406` |
+| English/Kiswahili string parity and related tests | `:app:testDebugUnitTest --tests StringResourceParityTest --tests EverydaySkillsTest` | PASS (node): 24 tests, 0 failures. The full unit suite was not rerun |
+| Pinned search and model screen on the phone | — | NOT TESTED: the build was not installed |
+
 ## 2026-12-16 pending M-Pesa fees and the people list
 
 The phone check of the accounts build found two gaps. Payments already in review still had the fee

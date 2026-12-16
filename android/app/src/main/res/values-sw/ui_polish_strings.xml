@@ -21,7 +21,6 @@
     <string name="ui_no_evidence_captured" formatted="false">Hakuna ushahidi uliokusanywa.</string>
     <string name="ui_local_encrypted_evidence_has_a_50_mib" formatted="false">Ushahidi uliosimbwa wa ndani una kikomo cha MiB 50. Hifadhi ikijaa, ukusanyaji mpya husimama; ishara za uhai huendelea. Kuzima kwa nguvu ya vifaa hakuwezi kuzuiwa. Arifa ya seva inamaanisha kukosa kuripoti, si wizi uliothibitishwa.</string>
     <string name="ui_read_selected_image_offline" formatted="false">Soma picha iliyochaguliwa bila mtandao</string>
-    <string name="ui_local_ai" formatted="false">AI ya kwenye simu</string>
     <string name="ui_capture_ledger_calculations_and" formatted="false">Unasaji, hesabu za leja na vikumbusho havihitaji modeli. Matokeo ya modeli ni maandishi yasiyoaminika na hayawezi kutekeleza vitendo.</string>
     <string name="ui_use_my_own_litertlm_model_instead" formatted="false">Tumia modeli yangu ya .litertlm badala yake</string>
     <string name="ui_local_question_or_extraction_prompt" formatted="false">Swali la ndani au maelekezo ya kutoa taarifa</string>
@@ -43,7 +42,6 @@
     <string name="ui_approve_and_send_this_request" formatted="false">Idhinisha na utume ombi hili</string>
     <string name="ui_choose_a_model_and_enter_a_question_of" formatted="false">Chagua modeli na uandike swali la hadi herufi 1,500 ili kuandaa hakiki.</string>
     <string name="ui_cancel_request" formatted="false">Ghairi ombi</string>
-    <string name="ui_mb_n">%1$s · %2$s · MB %3$s\n%4$s</string>
     <string name="ui_sha_256_nrevision">SHA-256: %1$s\nToleo: %2$s</string>
     <string name="ui_gemma_4_e2b_installed_revision_sha_256">Toleo lililosakinishwa la Gemma 4 E2B: %1$s · SHA-256 %2$s</string>
     <string name="ui_allow_cloud_ai" formatted="false">Ruhusu AI ya mtandaoni</string>
